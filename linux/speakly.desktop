@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Speakly
+Comment=Voice dictation
+Exec=speakly %u
+Terminal=false
+Categories=Utility;
+MimeType=x-scheme-handler/speakly;
+StartupWMClass=ai.example.speakly

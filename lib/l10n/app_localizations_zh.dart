@@ -266,6 +266,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connClosed => '已关闭';
 
   @override
+  String get audarSection => 'Audar 语音服务';
+
+  @override
+  String get sttBackend => '语音后端';
+
+  @override
+  String get audarApiBase => 'Audar API 地址（https://…）';
+
+  @override
+  String get audarLanguage => '识别语言，如 zh（留空自动识别）';
+
+  @override
+  String get audarSignedOut => '未登录 Audar';
+
+  @override
+  String get audarSignIn => '登录';
+
+  @override
+  String get audarSigningIn => '请在浏览器中完成登录…';
+
+  @override
+  String get audarCancel => '取消';
+
+  @override
+  String audarSignedInAs(String name) {
+    return '已登录：$name';
+  }
+
+  @override
+  String audarBalance(String amount) {
+    return '余额：$amount';
+  }
+
+  @override
+  String get audarSignOut => '退出登录';
+
+  @override
+  String audarSignInFailed(String reason) {
+    return 'Audar 登录失败：$reason';
+  }
+
+  @override
+  String get audarSessionExpired => 'Audar 登录已过期，请重新登录。';
+
+  @override
   String get errNoAudio => '声音太小，请大声一点再试一次。';
 
   @override
@@ -555,6 +600,51 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get connClosed => '已關閉';
+
+  @override
+  String get audarSection => 'Audar 語音服務';
+
+  @override
+  String get sttBackend => '語音後端';
+
+  @override
+  String get audarApiBase => 'Audar API 位址（https://…）';
+
+  @override
+  String get audarLanguage => '辨識語言，如 zh（留空自動辨識）';
+
+  @override
+  String get audarSignedOut => '未登入 Audar';
+
+  @override
+  String get audarSignIn => '登入';
+
+  @override
+  String get audarSigningIn => '請在瀏覽器中完成登入…';
+
+  @override
+  String get audarCancel => '取消';
+
+  @override
+  String audarSignedInAs(String name) {
+    return '已登入：$name';
+  }
+
+  @override
+  String audarBalance(String amount) {
+    return '餘額：$amount';
+  }
+
+  @override
+  String get audarSignOut => '登出';
+
+  @override
+  String audarSignInFailed(String reason) {
+    return 'Audar 登入失敗：$reason';
+  }
+
+  @override
+  String get audarSessionExpired => 'Audar 登入已過期，請重新登入。';
 
   @override
   String get errNoAudio => '聲音太小，請大聲一點再試一次。';

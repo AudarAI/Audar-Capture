@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter/services.dart';
 
 /// One captured audio packet: an Opus packet (60 ms) or a PCM16 chunk.
@@ -143,5 +145,95 @@ class SyntheticPcmCapture implements AudioCapture {
     // Not awaited: close() never completes once the listener has cancelled.
     unawaited(_ctl?.close());
     _ctl = null;
+  }
+}
+
+// ------------------------------------------------------------ URLs & links
+
+/// Opens a URL in the user's default browser.
+abstract interface class UrlOpener {
+  Future<void> open(Uri url);
+}
+
+class SystemUrlOpener implements UrlOpener {
+  const SystemUrlOpener();
+
+  @override
+  Future<void> open(Uri url) async {
+    final (cmd, args) = Platform.isMacOS
+        ? ('open', [url.toString()])
+        // rundll32 takes the URL verbatim; `cmd /c start` would split it at `&`.
+        : Platform.isWindows
+            ? ('rundll32', ['url.dll,FileProtocolHandler', url.toString()])
+            : ('xdg-open', [url.toString()]);
+    final r = await Process.run(cmd, args);
+    if (r.exitCode != 0) throw ProcessException(cmd, args, '${r.stderr}', r.exitCode);
+  }
+}
+
+/// `speakly://…` links delivered to the app (cold start and while running).
+abstract interface class DeepLinks {
+  Stream<Uri> get links;
+}
+
+class AppLinksDeepLinks implements DeepLinks {
+  @override
+  // No plugin (tests, unsupported platform) just means no links.
+  Stream<Uri> get links => AppLinks().uriLinkStream.handleError((Object _) {});
+}
+
+/// Custom URL scheme used for the SSO callback.
+const urlScheme = 'speakly';
+const _desktopFileName = 'ai.example.speakly.desktop';
+
+/// Windows `reg add` invocations registering [urlScheme] for [exe] (per user).
+List<List<String>> windowsUrlSchemeCommands(String exe) {
+  const key = r'HKCU\Software\Classes\' + urlScheme;
+  return [
+    ['add', key, '/ve', '/d', 'URL:Speakly', '/f'],
+    ['add', key, '/v', 'URL Protocol', '/d', '', '/f'],
+    ['add', '$key\\shell\\open\\command', '/ve', '/d', '"$exe" "%1"', '/f'],
+  ];
+}
+
+/// Linux desktop entry routing `x-scheme-handler/speakly` to [exe].
+String linuxDesktopEntry(String exe) => '''
+[Desktop Entry]
+Type=Application
+Name=Speakly
+Exec="$exe" %u
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/$urlScheme;
+''';
+
+/// Registers [urlScheme] with the OS for this executable. Idempotent and
+/// best-effort: failures are returned, never thrown. macOS needs nothing here
+/// (`CFBundleURLTypes` in Info.plist).
+Future<Object?> registerUrlScheme({
+  String? executable,
+  String? home,
+  Future<ProcessResult> Function(String cmd, List<String> args)? run,
+}) async {
+  final exe = executable ?? Platform.resolvedExecutable;
+  final exec = run ?? Process.run;
+  try {
+    if (Platform.isWindows) {
+      for (final args in windowsUrlSchemeCommands(exe)) {
+        await exec('reg', args);
+      }
+    } else if (Platform.isLinux) {
+      final dir = Directory('${home ?? Platform.environment['HOME']}/.local/share/applications');
+      final file = File('${dir.path}/$_desktopFileName');
+      final entry = linuxDesktopEntry(exe);
+      if (file.existsSync() && file.readAsStringSync() == entry) return null;
+      dir.createSync(recursive: true);
+      file.writeAsStringSync(entry);
+      await exec('xdg-mime', ['default', _desktopFileName, 'x-scheme-handler/$urlScheme']);
+      await exec('update-desktop-database', [dir.path]);
+    }
+    return null;
+  } catch (e) {
+    return e;
   }
 }

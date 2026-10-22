@@ -497,15 +497,18 @@ AudarStep _onEvent(AudarSessionState s, AudarEvent e) {
 
 // ============================================================ 3. tokens
 
-typedef AudarHttpPost = Future<({int status, String body})> Function(
-    Uri url, Map<String, String> headers, String body);
+typedef AudarHttpResponse = ({int status, String body});
 
-Future<({int status, String body})> ioHttpPost(Uri url, Map<String, String> headers, String body) async {
+/// One HTTP round trip; injectable so tests can fake the Audar API.
+typedef AudarHttp = Future<AudarHttpResponse> Function(String method, Uri url, Map<String, String> headers,
+    [String? body]);
+
+Future<AudarHttpResponse> ioHttp(String method, Uri url, Map<String, String> headers, [String? body]) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
   try {
-    final req = await client.postUrl(url);
+    final req = await client.openUrl(method, url);
     headers.forEach(req.headers.set);
-    req.add(utf8.encode(body));
+    if (body != null) req.add(utf8.encode(body));
     final res = await req.close();
     return (status: res.statusCode, body: await res.transform(utf8.decoder).join());
   } finally {
@@ -513,35 +516,90 @@ Future<({int status, String body})> ioHttpPost(Uri url, Map<String, String> head
   }
 }
 
-/// Exchanges the API key for a short-lived `stk_` session token
-/// (`POST /v1/speech/session-tokens`) and caches it until shortly before expiry.
+/// A failed Audar API call: non-2xx status, `code != 0`, or a malformed body.
+class AudarApiException implements Exception {
+  AudarApiException(this.status, {this.code, this.message = ''});
+  final int status;
+  final int? code;
+  final String message;
+
+  bool get isUnauthorized => status == 401 || status == 403;
+
+  @override
+  String toString() =>
+      'AudarApiException(HTTP $status${code == null ? '' : ', code $code'}${message.isEmpty ? '' : ': $message'})';
+}
+
+/// The `data` object of an Audar `{code, message, data}` reply.
+Map<String, Object?> unwrapAudarData(AudarHttpResponse res) {
+  Object? json;
+  try {
+    json = jsonDecode(res.body);
+  } on FormatException {
+    json = null;
+  }
+  final code = json is Map && json['code'] is num ? (json['code'] as num).toInt() : null;
+  final message = json is Map && json['message'] is String ? json['message'] as String : '';
+  if (res.status < 200 || res.status >= 300 || (code != null && code != 0)) {
+    throw AudarApiException(res.status, code: code, message: message);
+  }
+  final data = json is Map ? json['data'] : null;
+  if (data is! Map) throw AudarApiException(res.status, code: code, message: 'malformed response');
+  return data.cast<String, Object?>();
+}
+
+/// Exchanges the caller's credential (Bearer JWT or API key) for a short-lived
+/// `stk_` session token (`POST /v1/speech/session-tokens`) and caches it until
+/// shortly before expiry.
 class AudarTokenProvider {
   AudarTokenProvider({
     required this.apiBase,
-    required this.apiKey,
+    required this.authHeaders,
+    this.onUnauthorized,
     this.ttl = const Duration(seconds: 300),
     this.refreshMargin = const Duration(seconds: 30),
     DateTime Function()? clock,
-    AudarHttpPost? post,
+    AudarHttp? http,
   })  : _clock = clock ?? DateTime.now,
-        _post = post ?? ioHttpPost;
+        _http = http ?? ioHttp;
 
-  final Uri apiBase;
-  final String apiKey;
+  /// Authenticates with a fixed API key (`X-API-Key`), for development.
+  factory AudarTokenProvider.apiKey({
+    required Uri apiBase,
+    required String apiKey,
+    DateTime Function()? clock,
+    AudarHttp? http,
+  }) =>
+      AudarTokenProvider(
+          apiBase: () => apiBase, authHeaders: () async => {'X-API-Key': apiKey}, clock: clock, http: http);
+
+  /// Read on every request, so a settings change applies immediately.
+  final Uri Function() apiBase;
+
+  /// Credential headers; may throw [SttError] (e.g. not signed in).
+  final Future<Map<String, String>> Function() authHeaders;
+
+  /// Called once on a 401/403 (e.g. to force a JWT refresh) before retrying.
+  final Future<void> Function()? onUnauthorized;
   final Duration ttl;
   final Duration refreshMargin;
   final DateTime Function() _clock;
-  final AudarHttpPost _post;
+  final AudarHttp _http;
 
-  ({String token, DateTime expiresAt})? _cached;
+  ({String token, DateTime expiresAt, Uri base})? _cached;
   Future<String>? _pending;
 
-  Uri get endpoint => apiBase.replace(path: '${_trimSlash(apiBase.path)}/v1/speech/session-tokens');
+  Uri get endpoint {
+    final base = apiBase();
+    return base.replace(path: '${_trimSlash(base.path)}/v1/speech/session-tokens');
+  }
 
   /// A valid token; concurrent callers share one request. Throws [SttError].
   Future<String> token() {
     final c = _cached;
-    if (c != null && _clock().isBefore(c.expiresAt.subtract(refreshMargin))) return Future.value(c.token);
+    if (c != null && c.base == apiBase() && _clock().isBefore(c.expiresAt.subtract(refreshMargin))) {
+      return Future.value(c.token);
+    }
     return _pending ??= _fetch().whenComplete(() => _pending = null);
   }
 
@@ -549,31 +607,23 @@ class AudarTokenProvider {
   void invalidate() => _cached = null;
 
   Future<String> _fetch() async {
-    ({int status, String body}) res;
+    final base = apiBase();
+    var res = await _send();
+    if ((res.status == 401 || res.status == 403) && onUnauthorized != null) {
+      await onUnauthorized!();
+      res = await _send();
+    }
+    final Map<String, Object?> data;
     try {
-      res = await _post(endpoint, {'X-API-Key': apiKey, 'Content-Type': 'application/json; charset=utf-8'},
-          jsonEncode({'ttl': ttl.inSeconds}));
-    } catch (e) {
-      throw SttError(ErrorCode.networkError, 'session token: $e');
+      data = unwrapAudarData(res);
+    } on AudarApiException catch (e) {
+      throw SttError(e.isUnauthorized ? ErrorCode.authInvalidCredentials : ErrorCode.httpStatusError,
+          'session token: $e');
     }
-    if (res.status == 401 || res.status == 403) {
-      throw SttError(ErrorCode.authInvalidCredentials, 'session token: HTTP ${res.status}');
+    final token = data['token'];
+    if (token is! String || token.isEmpty) {
+      throw SttError(ErrorCode.httpStatusError, 'session token: bad response');
     }
-    if (res.status < 200 || res.status >= 300) {
-      throw SttError(ErrorCode.httpStatusError, 'session token: HTTP ${res.status}');
-    }
-    Object? json;
-    try {
-      json = jsonDecode(res.body);
-    } on FormatException {
-      json = null;
-    }
-    final data = json is Map ? json['data'] : null;
-    final code = json is Map ? json['code'] : null;
-    if (data is! Map || (code != null && code != 0) || data['token'] is! String || (data['token'] as String).isEmpty) {
-      throw SttError(ErrorCode.httpStatusError, 'session token: bad response${code == null ? '' : ' (code $code)'}');
-    }
-    final token = data['token'] as String;
     final now = _clock();
     // Prefer the relative lifetime: immune to clock skew with the server.
     final expiresAt = switch ((data['expires_in'], data['expires_at'])) {
@@ -581,8 +631,18 @@ class AudarTokenProvider {
       (_, num epoch) => DateTime.fromMillisecondsSinceEpoch(epoch.toInt() * 1000),
       _ => now.add(ttl),
     };
-    _cached = (token: token, expiresAt: expiresAt);
+    _cached = (token: token, expiresAt: expiresAt, base: base);
     return token;
+  }
+
+  Future<AudarHttpResponse> _send() async {
+    final auth = await authHeaders();
+    try {
+      return await _http('POST', endpoint, {...auth, 'Content-Type': 'application/json; charset=utf-8'},
+          jsonEncode({'ttl': ttl.inSeconds}));
+    } catch (e) {
+      throw SttError(ErrorCode.networkError, 'session token: $e');
+    }
   }
 }
 
@@ -634,20 +694,21 @@ class AudarSttSession implements RecognitionSession {
     required this.tokens,
     required this.connector,
     required this.wsBase,
-    String codec = 'pcm',
+    this.codec = 'pcm',
     this.inputSampleRate = 24000,
     this.language,
     this.provider,
     this.hotwords = const [],
     this.polishTimeout = audarPolishTimeout,
     this.finishTimeout = audarFinishTimeout,
-  }) : _resampler = PcmResampler(inputSampleRate, audarSampleRate) {
-    if (codec != 'pcm') throw ArgumentError.value(codec, 'codec', 'Audar accepts PCM only');
-  }
+  }) : _resampler = PcmResampler(inputSampleRate, audarSampleRate);
 
   final AudarTokenProvider tokens;
   final AudarSocketConnector connector;
   final Uri wsBase;
+
+  /// Capture codec; anything but `pcm` fails at [start].
+  final String codec;
   final int inputSampleRate;
 
   /// Recognition language (e.g. `zh`); null lets the server auto-detect.
@@ -683,6 +744,8 @@ class AudarSttSession implements RecognitionSession {
   Future<void> start(Map<String, Object?> context) async {
     if (_started) throw StateError('start() called twice');
     _started = true;
+    // Audar accepts raw 16-bit PCM only.
+    if (codec != 'pcm') throw _failLocally(SttError(ErrorCode.voiceInvalidFormat, 'Audar needs PCM, got $codec'));
     _polish = AudarPolishConfig.fromContext(context, language: language);
     _state = _state.copyWith(polishEnabled: _polish!.enabled);
     final String token;

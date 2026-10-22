@@ -270,6 +270,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connClosed => 'closed';
 
   @override
+  String get audarSection => 'Audar speech service';
+
+  @override
+  String get sttBackend => 'Speech backend';
+
+  @override
+  String get audarApiBase => 'Audar API (https://…)';
+
+  @override
+  String get audarLanguage =>
+      'Recognition language, e.g. zh (empty = auto-detect)';
+
+  @override
+  String get audarSignedOut => 'Not signed in to Audar';
+
+  @override
+  String get audarSignIn => 'Sign in';
+
+  @override
+  String get audarSigningIn => 'Finish signing in in your browser…';
+
+  @override
+  String get audarCancel => 'Cancel';
+
+  @override
+  String audarSignedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String audarBalance(String amount) {
+    return 'Balance: $amount';
+  }
+
+  @override
+  String get audarSignOut => 'Sign out';
+
+  @override
+  String audarSignInFailed(String reason) {
+    return 'Audar sign-in failed: $reason';
+  }
+
+  @override
+  String get audarSessionExpired =>
+      'Your Audar session has expired. Please sign in again.';
+
+  @override
   String get errNoAudio =>
       'Voice too quiet. Please speak louder and try again.';
 

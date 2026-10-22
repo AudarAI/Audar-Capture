@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -10,7 +11,9 @@ import '../core/i18n/language_variants.dart';
 import '../platform/platform_services.dart';
 import '../services/dictation/dictation_controller.dart';
 import '../services/flow/flow_client.dart';
+import '../services/auth/audar_auth.dart';
 import '../services/flow/flow_socket.dart';
+import '../services/stt/audar_stt_session.dart';
 import '../services/stt/stt_session.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/strings.dart';
@@ -33,12 +36,16 @@ class AppServices {
     required this.flow,
     required this.dictation,
     required this.systemLocale,
+    required this.audarAuth,
   });
 
   final SettingsRepository settings;
   final HotkeyConfigService hotkeys;
   final FlowClient flow;
   final DictationController dictation;
+
+  /// Audar SSO session; its tokens authenticate [AudarSttSession].
+  final AudarAuth audarAuth;
   final String systemLocale;
 
   /// Locale the UI should render in right now.
@@ -52,6 +59,10 @@ class AppServices {
   factory AppServices.create({
     ConfigBackend? backend,
     FlowSocketConnector? connector,
+    AudarHttp? audarHttp,
+    AudarSocketConnector? audarConnector,
+    UrlOpener? urlOpener,
+    DeepLinks? deepLinks,
     AudioCapture? capture,
     TextInserter? inserter,
     HotkeyPlatform? platform,
@@ -80,10 +91,34 @@ class AppServices {
       sessionCookie: () => settings.sessionId.isEmpty ? null : settings.sessionId,
       clock: clock,
     );
+    final audarAuth = AudarAuth(
+      apiBase: () => Uri.parse(settings.audarApiBase),
+      store: store,
+      opener: urlOpener ?? const SystemUrlOpener(),
+      callbacks: (deepLinks ?? AppLinksDeepLinks()).links,
+      http: audarHttp,
+      clock: clock,
+    );
+    final audarTokens = AudarTokenProvider(
+      apiBase: () => Uri.parse(settings.audarApiBase),
+      authHeaders: () async => {'Authorization': 'Bearer ${await audarAuth.accessToken()}'},
+      onUnauthorized: audarAuth.forceRefresh,
+      clock: clock,
+      http: audarHttp,
+    );
     final dictation = DictationController(
       capture: capture ?? SyntheticPcmCapture(),
       inserter: inserter ?? ClipboardInserter(),
-      createSession: (sid, codec) => SttSession(client: flow, sessionId: sid, codec: codec),
+      // Read per utterance, so switching backends needs no restart.
+      createSession: (sid, codec) => settings.sttBackend == 'audar'
+          ? AudarSttSession(
+              tokens: audarTokens,
+              connector: audarConnector ?? IoAudarSocket.connect,
+              wsBase: settings.audarWsBase,
+              codec: codec,
+              language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+            )
+          : SttSession(client: flow, sessionId: sid, codec: codec),
       clock: clock,
       settings: () => DictationSettings(
         dictationEnabled: settings.dictationEnabled,
@@ -101,7 +136,14 @@ class AppServices {
         'enableAIPolish': true,
       },
     );
-    return AppServices(settings: settings, hotkeys: hotkeys, flow: flow, dictation: dictation, systemLocale: locale);
+    if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
+    return AppServices(
+        settings: settings,
+        hotkeys: hotkeys,
+        flow: flow,
+        dictation: dictation,
+        systemLocale: locale,
+        audarAuth: audarAuth);
   }
 
   static String _newCuid(UserConfigStore store) {
@@ -113,6 +155,7 @@ class AppServices {
 
   Future<void> dispose() async {
     dictation.dispose();
+    audarAuth.dispose();
     await flow.close();
     await hotkeys.dispose();
     await settings.store.dispose();

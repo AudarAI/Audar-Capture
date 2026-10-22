@@ -579,6 +579,84 @@ abstract class AppLocalizations {
   /// **'closed'**
   String get connClosed;
 
+  /// No description provided for @audarSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar speech service'**
+  String get audarSection;
+
+  /// No description provided for @sttBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech backend'**
+  String get sttBackend;
+
+  /// No description provided for @audarApiBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar API (https://…)'**
+  String get audarApiBase;
+
+  /// No description provided for @audarLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition language, e.g. zh (empty = auto-detect)'**
+  String get audarLanguage;
+
+  /// No description provided for @audarSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in to Audar'**
+  String get audarSignedOut;
+
+  /// No description provided for @audarSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get audarSignIn;
+
+  /// No description provided for @audarSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in in your browser…'**
+  String get audarSigningIn;
+
+  /// No description provided for @audarCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get audarCancel;
+
+  /// No description provided for @audarSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String audarSignedInAs(String name);
+
+  /// No description provided for @audarBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance: {amount}'**
+  String audarBalance(String amount);
+
+  /// No description provided for @audarSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get audarSignOut;
+
+  /// No description provided for @audarSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar sign-in failed: {reason}'**
+  String audarSignInFailed(String reason);
+
+  /// No description provided for @audarSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Audar session has expired. Please sign in again.'**
+  String get audarSessionExpired;
+
   /// No description provided for @errNoAudio.
   ///
   /// In en, this message translates to:

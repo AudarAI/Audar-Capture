@@ -113,8 +113,15 @@ class FakeTokenEndpoint {
 
   int get calls => requests.length;
 
-  Future<({int status, String body})> post(Uri url, Map<String, String> headers, String body) async {
-    requests.add((url: url, headers: headers, body: body));
+  /// Unauthorized replies to send before succeeding (e.g. an expired JWT).
+  int rejectNext = 0;
+
+  Future<AudarHttpResponse> request(String method, Uri url, Map<String, String> headers, [String? body]) async {
+    requests.add((url: url, headers: headers, body: body ?? ''));
+    if (rejectNext > 0) {
+      rejectNext--;
+      return (status: 401, body: '{"code":401,"message":"unauthorized","data":null}');
+    }
     final n = requests.length;
     if (gate case final g?) await g.future;
     return (
@@ -126,5 +133,37 @@ class FakeTokenEndpoint {
             'data': {'token': 'stk_$n', 'expires_in': expiresIn, 'expires_at': 0},
           }),
     );
+  }
+}
+
+/// Fake Audar HTTP API: routes `METHOD /path` to handlers and records calls.
+class FakeAudarHttp {
+  final Map<String, AudarHttpResponse Function(Map<String, String> headers, Object? body)> routes = {};
+  final List<({String method, Uri url, Map<String, String> headers, Object? body})> calls = [];
+
+  /// When set, every call fails like a dropped connection.
+  Object? networkError;
+
+  /// When set, calls complete only when this does.
+  Completer<void>? gate;
+
+  void on(String route, AudarHttpResponse Function(Map<String, String> headers, Object? body) handler) =>
+      routes[route] = handler;
+
+  /// `{code: 0, message: ok, data}` with HTTP 200.
+  static AudarHttpResponse ok(Object? data) => (status: 200, body: jsonEncode({'code': 0, 'message': 'ok', 'data': data}));
+  static AudarHttpResponse fail(int status, [String message = 'error']) =>
+      (status: status, body: jsonEncode({'code': status, 'message': message, 'data': null}));
+
+  List<String> get routesCalled => [for (final c in calls) '${c.method} ${c.url.path}'];
+
+  Future<AudarHttpResponse> request(String method, Uri url, Map<String, String> headers, [String? body]) async {
+    final decoded = body == null || body.isEmpty ? null : jsonDecode(body);
+    calls.add((method: method, url: url, headers: headers, body: decoded));
+    if (gate case final g?) await g.future;
+    if (networkError case final e?) throw e;
+    final handler = routes['$method ${url.path}'];
+    if (handler == null) return fail(404, 'no route');
+    return handler(headers, decoded);
   }
 }

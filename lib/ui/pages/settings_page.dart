@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_locale.dart';
 import '../../app/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/auth/audar_auth.dart';
 import '../../services/flow/flow_client.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.settings, required this.flow});
+  const SettingsPage({super.key, required this.settings, required this.flow, required this.audarAuth});
   final SettingsRepository settings;
   final FlowClient flow;
+  final AudarAuth audarAuth;
 
   /// Language names are shown in their own script so they stay recognisable
   /// whatever the current UI language is.
@@ -29,7 +33,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: settings,
+        listenable: Listenable.merge([settings, audarAuth]),
         builder: (context, _) {
           final l = AppLocalizations.of(context);
           return ListView(padding: const EdgeInsets.all(24), children: [
@@ -94,6 +98,35 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             const Divider(height: 32),
+            Text(l.audarSection, style: Theme.of(context).textTheme.titleMedium),
+            ListTile(
+              title: Text(l.sttBackend),
+              trailing: DropdownButton<String>(
+                key: const Key('stt-backend'),
+                value: settings.sttBackend,
+                onChanged: (v) => settings.sttBackend = v!,
+                items: const [
+                  DropdownMenuItem(value: 'genspark', child: Text('Genspark')),
+                  DropdownMenuItem(value: 'audar', child: Text('Audar')),
+                ],
+              ),
+            ),
+            _AudarAccountTile(auth: audarAuth),
+            const SizedBox(height: 8),
+            TextFormField(
+              key: const Key('audar-api-base'),
+              initialValue: settings.audarApiBase,
+              decoration: InputDecoration(labelText: l.audarApiBase),
+              onFieldSubmitted: (v) => settings.audarApiBase = v,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              key: const Key('audar-language'),
+              initialValue: settings.audarLanguage,
+              decoration: InputDecoration(labelText: l.audarLanguage),
+              onFieldSubmitted: (v) => settings.audarLanguage = v,
+            ),
+            const Divider(height: 32),
             Text(l.connectionSection, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             TextFormField(
@@ -117,4 +150,49 @@ class SettingsPage extends StatelessWidget {
           ]);
         },
       );
+}
+
+/// Sign-in state of the Audar account, with the matching action.
+class _AudarAccountTile extends StatelessWidget {
+  const _AudarAccountTile({required this.auth});
+  final AudarAuth auth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    switch (auth.status) {
+      case AudarAuthStatus.signedOut:
+        return ListTile(
+          title: Text(l.audarSignedOut),
+          trailing: FilledButton(
+            key: const Key('audar-sign-in'),
+            onPressed: () => unawaited(auth.signIn()),
+            child: Text(l.audarSignIn),
+          ),
+        );
+      case AudarAuthStatus.signingIn:
+        return ListTile(
+          leading: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          title: Text(l.audarSigningIn),
+          trailing: TextButton(
+            key: const Key('audar-cancel-sign-in'),
+            onPressed: auth.cancelSignIn,
+            child: Text(l.audarCancel),
+          ),
+        );
+      case AudarAuthStatus.signedIn:
+        final a = auth.account;
+        final name = [a?.email, a?.displayName].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => 'Audar');
+        final balance = a?.balance;
+        return ListTile(
+          title: Text(l.audarSignedInAs(name)),
+          subtitle: balance == null ? null : Text(l.audarBalance('${balance.toStringAsFixed(2)} ${a!.currency}'.trim())),
+          trailing: OutlinedButton(
+            key: const Key('audar-sign-out'),
+            onPressed: () => unawaited(auth.signOut()),
+            child: Text(l.audarSignOut),
+          ),
+        );
+    }
+  }
 }

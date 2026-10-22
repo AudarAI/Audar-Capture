@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app_services.dart';
+import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
+import '../services/stt/stt_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
 import 'pages/settings_page.dart';
@@ -49,6 +53,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  StreamSubscription<SttError>? _authFailures;
 
   @override
   void initState() {
@@ -58,6 +63,20 @@ class _HomeShellState extends State<HomeShell> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).askGensparkOpened)));
     });
+    _authFailures = widget.services.audarAuth.failures.listen((e) {
+      if (!mounted) return;
+      final l = AppLocalizations.of(context);
+      final text = e.code == ErrorCode.authExpired
+          ? l.audarSessionExpired
+          : l.audarSignInFailed(e.message.isEmpty ? '${e.code}' : e.message);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_authFailures?.cancel());
+    super.dispose();
   }
 
   @override
@@ -68,7 +87,7 @@ class _HomeShellState extends State<HomeShell> {
       HomePage(services: s),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
-      SettingsPage(settings: s.settings, flow: s.flow),
+      SettingsPage(settings: s.settings, flow: s.flow, audarAuth: s.audarAuth),
     ];
     return Scaffold(
       body: Row(children: [

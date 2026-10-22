@@ -6,6 +6,8 @@ import '../core/config/user_config.dart';
 import '../core/i18n/language_variants.dart';
 import 'app_locale.dart';
 
+const defaultAudarApiBase = 'https://api.staging.audarai.com';
+
 /// Typed view over the `user-config` sections the app uses (SPEC C-2).
 class SettingsRepository extends ChangeNotifier {
   SettingsRepository(this.store);
@@ -104,4 +106,26 @@ class SettingsRepository extends ChangeNotifier {
   set serverBase(String v) => _set('connection', 'wsBase', v);
   String get sessionId => store.get('connection', 'sessionId');
   set sessionId(String v) => _set('connection', 'sessionId', v);
+
+  /// Speech backend: `audar` only on an exact match, otherwise `genspark`.
+  String get sttBackend => store.get('connection', 'sttBackend') == 'audar' ? 'audar' : 'genspark';
+  set sttBackend(String v) => _set('connection', 'sttBackend', v == 'audar' ? 'audar' : 'genspark');
+
+  /// Audar API origin (relay, account, speech). Blank resets to the default.
+  String get audarApiBase {
+    final v = store.get('connection', 'audarApiBase').trim();
+    return v.isEmpty ? defaultAudarApiBase : v;
+  }
+
+  set audarApiBase(String v) => _set('connection', 'audarApiBase', v.trim());
+
+  /// WebSocket origin derived from [audarApiBase] (https → wss, http → ws).
+  Uri get audarWsBase {
+    final api = Uri.parse(audarApiBase);
+    return api.replace(scheme: api.scheme == 'http' ? 'ws' : 'wss');
+  }
+
+  /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
+  String get audarLanguage => store.get('connection', 'audarLanguage').trim();
+  set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());
 }

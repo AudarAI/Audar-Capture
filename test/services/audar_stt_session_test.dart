@@ -18,11 +18,11 @@ void main() {
   late FakeTokenEndpoint tokenEndpoint;
   late AudarTokenProvider tokens;
 
-  AudarTokenProvider makeTokens(FakeAsync async) => AudarTokenProvider(
+  AudarTokenProvider makeTokens(FakeAsync async) => AudarTokenProvider.apiKey(
         apiBase: Uri.parse('https://api.test'),
         apiKey: 'key-1',
         clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
-        post: tokenEndpoint.post,
+        http: tokenEndpoint.request,
       );
 
   AudarSttSession makeSession({String? language, List<String> hotwords = const []}) => AudarSttSession(
@@ -379,14 +379,19 @@ void main() {
     });
   });
 
-  test('opus codec is rejected', () {
-    expect(
-        () => AudarSttSession(
-            tokens: AudarTokenProvider(apiBase: Uri.parse('https://h'), apiKey: 'k'),
-            connector: server.connect,
-            wsBase: Uri.parse('wss://h'),
-            codec: 'opus'),
-        throwsArgumentError);
+  test('non-PCM codec fails at start, not at construction', () {
+    fakeAsync((async) {
+      tokens = makeTokens(async);
+      final st = AudarSttSession(tokens: tokens, connector: server.connect, wsBase: Uri.parse('wss://h'), codec: 'opus');
+      Object? err;
+      st.start({}).catchError((Object e) {
+        err = e;
+      });
+      async.flushMicrotasks();
+      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.voiceInvalidFormat));
+      expect(tokenEndpoint.calls, 0);
+      expect(server.sockets, isEmpty);
+    });
   });
 
   group('AudarTokenProvider', () {
@@ -463,10 +468,84 @@ void main() {
       });
     }
 
-    test('network failure → networkError', () {
+    test('bearer credential: 401 triggers onUnauthorized once, then retries', () {
+      fakeAsync((async) {
+        var bearer = 'jwt-old';
+        var refreshes = 0;
+        tokenEndpoint.rejectNext = 1;
+        final p = AudarTokenProvider(
+          apiBase: () => Uri.parse('https://api.test'),
+          authHeaders: () async => {'Authorization': 'Bearer $bearer'},
+          onUnauthorized: () async {
+            refreshes++;
+            bearer = 'jwt-new';
+          },
+          http: tokenEndpoint.request,
+        );
+        String? t;
+        p.token().then((v) => t = v);
+        async.flushMicrotasks();
+        expect(t, 'stk_2');
+        expect(refreshes, 1);
+        expect([for (final r in tokenEndpoint.requests) r.headers['Authorization']], ['Bearer jwt-old', 'Bearer jwt-new']);
+      });
+    });
+
+    test('still unauthorized after the retry → authInvalidCredentials', () {
+      fakeAsync((async) {
+        tokenEndpoint.rejectNext = 2;
+        final p = AudarTokenProvider(
+          apiBase: () => Uri.parse('https://api.test'),
+          authHeaders: () async => {'Authorization': 'Bearer x'},
+          onUnauthorized: () async {},
+          http: tokenEndpoint.request,
+        );
+        Object? err;
+        p.token().catchError((Object e) {
+          err = e;
+          return '';
+        });
+        async.flushMicrotasks();
+        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authInvalidCredentials));
+        expect(tokenEndpoint.calls, 2);
+      });
+    });
+
+    test('authHeaders failure (not signed in) propagates', () {
       fakeAsync((async) {
         final p = AudarTokenProvider(
-            apiBase: Uri.parse('https://h'), apiKey: 'k', post: (_, _, _) async => throw Exception('dns'));
+          apiBase: () => Uri.parse('https://api.test'),
+          authHeaders: () async => throw SttError(ErrorCode.authExpired, 'not signed in'),
+          http: tokenEndpoint.request,
+        );
+        Object? err;
+        p.token().catchError((Object e) {
+          err = e;
+          return '';
+        });
+        async.flushMicrotasks();
+        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired));
+        expect(tokenEndpoint.calls, 0);
+      });
+    });
+
+    test('changing the API base drops the cached token', () {
+      fakeAsync((async) {
+        var base = Uri.parse('https://a.test');
+        final p = AudarTokenProvider(apiBase: () => base, authHeaders: () async => {}, http: tokenEndpoint.request);
+        p.token();
+        async.flushMicrotasks();
+        base = Uri.parse('https://b.test');
+        p.token();
+        async.flushMicrotasks();
+        expect([for (final r in tokenEndpoint.requests) r.url.host], ['a.test', 'b.test']);
+      });
+    });
+
+    test('network failure → networkError', () {
+      fakeAsync((async) {
+        final p = AudarTokenProvider.apiKey(
+            apiBase: Uri.parse('https://h'), apiKey: 'k', http: (_, _, _, [_]) async => throw Exception('dns'));
         Object? err;
         p.token().catchError((Object e) {
           err = e;
