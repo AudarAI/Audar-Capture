@@ -32,6 +32,7 @@ abstract final class ErrorCode {
   static const sessionExpired = 301;
   static const sessionTerminated = 302;
   static const sessionInvalidState = 303;
+  static const invalidInput = 401;
   static const nativeModuleError = 501;
   static const fileSystemError = 502;
   static const permissionError = 503;

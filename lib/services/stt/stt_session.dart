@@ -5,6 +5,7 @@ import '../../core/dictation/session_rules.dart';
 import '../../core/errors/error_code.dart';
 import '../../core/protocol/flow_tlv.dart';
 import '../flow/flow_client.dart';
+import 'recognition_session.dart';
 
 enum RecognitionState { idle, preparing, connecting, ready, recognizing, reconnecting, completed, cancelled, error, destroyed }
 
@@ -56,7 +57,7 @@ class SttError implements Exception {
 }
 
 /// One dictation utterance on the flow socket (SPEC S-6..S-10).
-class SttSession implements FlowSessionListener {
+class SttSession implements FlowSessionListener, RecognitionSession {
   SttSession({
     required this.client,
     required this.sessionId,
@@ -95,6 +96,7 @@ class SttSession implements FlowSessionListener {
   Stream<RecognitionState> get states => _stateCtl.stream;
 
   /// Cumulative partial transcripts (`transcription_delta`).
+  @override
   Stream<String> get partials => _partialCtl.stream;
   bool get isTerminal => terminalRecognitionStates.contains(_state);
 
@@ -105,6 +107,7 @@ class SttSession implements FlowSessionListener {
   }
 
   /// Opens the transport and sends `init` + `start` with [context].
+  @override
   Future<void> start(Map<String, Object?> context) async {
     if (_state != RecognitionState.idle) throw StateError('start() called twice');
     _context = {...context, 'audio_format': audioFormat(codec), 'audio_source': audioSource};
@@ -141,6 +144,7 @@ class SttSession implements FlowSessionListener {
     }
   }
 
+  @override
   void sendAudio(List<int> frame) {
     if (isTerminal || _committed) return;
     if (audioState != AudioState.streaming) audioState = AudioState.streaming;
@@ -152,6 +156,7 @@ class SttSession implements FlowSessionListener {
   }
 
   /// Ends audio and waits for `finish` (30 s idle / 120 s total limits).
+  @override
   Future<RecognitionResult> commitAndWait() {
     if (_finish != null) return _finish!.future;
     _finish = Completer<RecognitionResult>();
@@ -171,6 +176,7 @@ class SttSession implements FlowSessionListener {
     _idleTimer = Timer(finishIdleTimeout, () => _fail(ErrorCode.connectionTimeout, 'no recognition activity'));
   }
 
+  @override
   Future<void> cancel() async {
     if (isTerminal) return;
     if (_startSent && client.isReady) {
@@ -190,6 +196,7 @@ class SttSession implements FlowSessionListener {
     }
   }
 
+  @override
   Future<void> dispose() async {
     _sendClose();
     _idleTimer?.cancel();

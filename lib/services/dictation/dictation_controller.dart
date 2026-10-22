@@ -6,6 +6,7 @@ import '../../core/dictation/middle_result_gate.dart';
 import '../../core/dictation/session_rules.dart';
 import '../../core/errors/error_code.dart';
 import '../../platform/platform_services.dart';
+import '../stt/recognition_session.dart';
 import '../stt/stt_session.dart';
 
 enum DictationPhase { idle, opening, recording, thinking, done, popup, cancelled, error }
@@ -38,8 +39,8 @@ class DictationStatus {
       );
 }
 
-/// Abstraction over [SttSession] creation so the controller can be tested.
-typedef SessionFactory = SttSession Function(String sessionId, String codec);
+/// Creates the recognition session for one utterance (Genspark flow or Audar).
+typedef SessionFactory = RecognitionSession Function(String sessionId, String codec);
 
 class DictationSettings {
   const DictationSettings({
@@ -90,7 +91,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
   bool get isProcessing => value.phase == DictationPhase.thinking;
   bool get isRecording => value.phase == DictationPhase.recording || value.phase == DictationPhase.opening;
 
-  SttSession? _session;
+  RecognitionSession? _session;
   StreamSubscription<AudioFrame>? _audioSub;
   StreamSubscription<String>? _partialSub;
 
