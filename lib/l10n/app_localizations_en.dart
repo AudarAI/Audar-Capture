@@ -347,4 +347,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errInternal => 'Internal error, please try again';
+
+  @override
+  String get navLogs => 'Logs';
+
+  @override
+  String get logsTitle => 'Logs';
+
+  @override
+  String get logsCopy => 'Copy all';
+
+  @override
+  String get logsCopied => 'Logs copied to clipboard';
+
+  @override
+  String get logsOpenFolder => 'Open log folder';
+
+  @override
+  String get logsClear => 'Clear';
+
+  @override
+  String get logsEmpty => 'No log entries yet';
+
+  @override
+  String logsLocation(String path) {
+    return 'Log files: $path';
+  }
+
+  @override
+  String get permissionsSection => 'Permissions';
+
+  @override
+  String get permissionsDescription =>
+      'Without these, voice input, meeting recording, and result insertion will not work.';
+
+  @override
+  String get permissionsRefresh => 'Refresh';
+
+  @override
+  String get permMicrophoneTitle => 'Microphone';
+
+  @override
+  String get permMicrophoneDesc =>
+      'Core dependency for voice input — the app cannot hear you without this.';
+
+  @override
+  String get permAccessibilityTitle => 'Accessibility';
+
+  @override
+  String get permAccessibilityDesc =>
+      'Inserts voice-input results into your target app and reads the app context during input. Without this, transcribed text has nowhere to land.';
+
+  @override
+  String get permSystemAudioTitle => 'System Audio';
+
+  @override
+  String get permSystemAudioDesc =>
+      'Records other participants in meetings (Zoom, Meet, Teams, Lark, Tencent). Without this, meeting recordings only contain your own voice.';
+
+  @override
+  String get permScreenRecordingTitle => 'Screen Recording';
+
+  @override
+  String get permScreenRecordingDesc =>
+      'Optional. Enables on-screen context awareness features. The app works without this — grant it only if you want screen-based assistance.';
+
+  @override
+  String get permStatusGranted => 'Granted';
+
+  @override
+  String get permStatusDenied => 'Denied';
+
+  @override
+  String get permStatusNotDetermined => 'Not granted';
+
+  @override
+  String get permStatusUnknown => 'Unknown';
+
+  @override
+  String get permActionGrant => 'Grant Access';
+
+  @override
+  String get permActionOpenSettings => 'Open System Settings';
+
+  @override
+  String get bannerMicNotDetermined =>
+      'Microphone access is needed for voice input';
+
+  @override
+  String get bannerMicDenied =>
+      'Microphone access was denied. Please enable it in System Settings';
+
+  @override
+  String get bannerMicRestricted =>
+      'Microphone access is restricted (Parental Controls or Enterprise Policy). Please contact your administrator';
+
+  @override
+  String get bannerNativeModule => 'Native module error.';
+
+  @override
+  String get bannerGrant => 'Grant Permission';
+
+  @override
+  String get bannerOpenSettings => 'Open System Settings';
+
+  @override
+  String get bannerAccessibility => 'Accessibility Access';
 }

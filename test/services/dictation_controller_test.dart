@@ -78,6 +78,20 @@ void main() {
     inserter = FakeInserter();
   });
 
+  test('microphone failure surfaces as an error instead of silently recording', () {
+    fakeAsync((async) {
+      final c = make(async);
+      c.togglePressed(VoiceMode.handsFree);
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.recording);
+      capture.ctl!.addError(Exception('microphone permission denied'));
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.error);
+      expect(c.value.error!.errorCode, ErrorCode.voicePermissionDenied);
+      expect(capture.stops, 1);
+    });
+  });
+
   test('D-1: hold ≥10 ms records; release + 200 ms stops; text inserted', () {
     fakeAsync((async) {
       scriptRecognizer(server, text: 'ship it');

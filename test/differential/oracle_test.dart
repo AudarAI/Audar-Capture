@@ -19,6 +19,7 @@ import 'package:speakly/core/i18n/language_variants.dart';
 import 'package:speakly/core/i18n/locales.dart';
 import 'package:speakly/core/imstyle/im_style.dart';
 import 'package:speakly/core/js_compat.dart';
+import 'package:speakly/core/permissions/permission_rules.dart';
 import 'package:speakly/core/layout/layout.dart';
 import 'package:speakly/core/protocol/binary_tlv.dart';
 import 'package:speakly/core/protocol/flow_tlv.dart';
@@ -104,6 +105,13 @@ Map<String, Object?> errOut(ErrorResponse r) => {
       ...r.toJson()..remove('details'),
       if (r.details != null) 'details': r.details,
     };
+
+/// A recorded native-helper ack (`{success, data, error}`).
+NativeAck ack(Object? v) {
+  final r = m(v);
+  final data = opt<Map>(r['data']);
+  return (success: r['success'] == true, data: data?.cast<String, Object?>(), error: opt<String>(r['error']));
+}
 
 const signer = ApiSigner(accessKey: 'a101', secretKey: 'TEST-ONLY-NOT-THE-REAL-SECRET-00');
 
@@ -333,6 +341,9 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
       a[0] as String, a[1] as String, a[2] as String, a[3] as String, (a[4] as num).toInt(), (a[5] as num).toInt()),
   'apiAuth.headerFromUrl': (a) => signer.generateHeaderFromUrl(
       a[0] as String, a[1] as String, a[2] as String, a[3] as String, (a[4] as num).toInt(), (a[5] as num).toInt()),
+  'perm.micStatus': (a) => microphoneStatusFromAck(ack(a[0])).wire,
+  'perm.bridgeUnavailable': (a) => isNativeBridgeUnavailable(ack(a[0])),
+  'perm.screenCaptureKey': (a) => screenCaptureFailureMessageKey(PermissionState.parse(a[0])),
 };
 
 void main() {

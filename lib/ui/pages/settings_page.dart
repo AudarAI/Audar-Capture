@@ -5,14 +5,23 @@ import 'package:flutter/material.dart';
 import '../../app/app_locale.dart';
 import '../../app/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
 import '../../services/flow/flow_client.dart';
+import '../permissions_ui.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.settings, required this.flow, required this.audarAuth});
+  const SettingsPage({
+    super.key,
+    required this.settings,
+    required this.flow,
+    required this.audarAuth,
+    this.permissions = const UngatedPermissions(),
+  });
   final SettingsRepository settings;
   final FlowClient flow;
   final AudarAuth audarAuth;
+  final SystemPermissions permissions;
 
   /// Language names are shown in their own script so they stay recognisable
   /// whatever the current UI language is.
@@ -97,6 +106,7 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             ),
+            PermissionsPanel(permissions: permissions),
             const Divider(height: 32),
             Text(l.audarSection, style: Theme.of(context).textTheme.titleMedium),
             ListTile(

@@ -8,7 +8,10 @@ import '../core/config/user_config.dart';
 import '../core/hotkeys/blacklist.dart';
 import '../core/hotkeys/hotkey_config.dart';
 import '../core/i18n/language_variants.dart';
+import '../core/log/logger.dart';
+import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
+import '../platform/system_permissions.dart';
 import '../services/dictation/dictation_controller.dart';
 import '../services/flow/flow_client.dart';
 import '../services/auth/audar_auth.dart';
@@ -37,6 +40,7 @@ class AppServices {
     required this.dictation,
     required this.systemLocale,
     required this.audarAuth,
+    this.permissions = const UngatedPermissions(),
   });
 
   final SettingsRepository settings;
@@ -46,15 +50,20 @@ class AppServices {
 
   /// Audar SSO session; its tokens authenticate [AudarSttSession].
   final AudarAuth audarAuth;
+
+  /// OS privacy permissions (Settings › Permissions and the banner).
+  final SystemPermissions permissions;
   final String systemLocale;
 
   /// Locale the UI should render in right now.
   Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
 
-  static File defaultConfigFile() {
-    final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
-    return File('$home/.speakly/user-config.json');
-  }
+  static String _home() =>
+      Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
+
+  static File defaultConfigFile() => File('${_home()}/.speakly/user-config.json');
+
+  static Directory defaultLogDir() => Directory('${_home()}/.speakly/logs');
 
   factory AppServices.create({
     ConfigBackend? backend,
@@ -65,6 +74,7 @@ class AppServices {
     DeepLinks? deepLinks,
     AudioCapture? capture,
     TextInserter? inserter,
+    SystemPermissions? permissions,
     HotkeyPlatform? platform,
     String? systemLocale,
     DateTime Function()? clock,
@@ -90,6 +100,7 @@ class AppServices {
       connector: connector ?? IoFlowSocket.connect,
       sessionCookie: () => settings.sessionId.isEmpty ? null : settings.sessionId,
       clock: clock,
+      log: const Logger('flow').info,
     );
     final audarAuth = AudarAuth(
       apiBase: () => Uri.parse(settings.audarApiBase),
@@ -107,7 +118,7 @@ class AppServices {
       http: audarHttp,
     );
     final dictation = DictationController(
-      capture: capture ?? SyntheticPcmCapture(),
+      capture: capture ?? RecordMicCapture(),
       inserter: inserter ?? ClipboardInserter(),
       // Read per utterance, so switching backends needs no restart.
       createSession: (sid, codec) => settings.sttBackend == 'audar'
@@ -143,7 +154,8 @@ class AppServices {
         flow: flow,
         dictation: dictation,
         systemLocale: locale,
-        audarAuth: audarAuth);
+        audarAuth: audarAuth,
+        permissions: permissions ?? NativeSystemPermissions.forCurrentPlatform(opener: urlOpener));
   }
 
   static String _newCuid(UserConfigStore store) {

@@ -39,5 +39,9 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Speakly records your voice to transcribe dictation.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Speakly records system audio to transcribe meetings.</string>
 </dict>
 </plist>

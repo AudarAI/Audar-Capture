@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import '../../core/audio/pcm_resampler.dart';
 import '../../core/dictation/middle_result_gate.dart';
 import '../../core/errors/error_code.dart';
+import '../../core/log/logger.dart';
 import '../../core/text/segment_join.dart';
 import 'recognition_session.dart';
 import 'stt_session.dart' show RecognitionResult, SttError;
@@ -687,6 +688,8 @@ class IoAudarSocket implements AudarSocket {
 
 // ============================================================ 5. assembly
 
+const _log = Logger('audar');
+
 /// One utterance on the Audar realtime WS. Audio is resampled to 16 kHz
 /// locally and buffered until `start` has gone out.
 class AudarSttSession implements RecognitionSession {
@@ -751,16 +754,19 @@ class AudarSttSession implements RecognitionSession {
     final String token;
     try {
       token = await tokens.token();
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('failed to get realtime token', e, st);
       if (_state.isTerminal) return;
       throw _failLocally(e);
     }
     if (_state.isTerminal) return;
     final AudarSocket socket;
     try {
+      _log.info('connecting to $wsBase (language=${language ?? 'auto'}, polish=${_polish!.enabled})');
       socket = await connector(
           buildAudarWsUrl(wsBase, token: token, language: language, provider: provider, hotwords: hotwords));
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('websocket connect failed', e, st);
       if (_state.isTerminal) return;
       throw _failLocally(e);
     }
@@ -769,12 +775,21 @@ class AudarSttSession implements RecognitionSession {
       return;
     }
     _socket = socket;
+    _log.info('websocket connected');
     _sub = socket.messages.listen(
       (m) {
-        if (m is String) _dispatch(ServerMessage(parseAudarMessage(m)));
+        if (m is String) {
+          final msg = parseAudarMessage(m);
+          _log.debug('<- ${msg.runtimeType}');
+          _dispatch(ServerMessage(msg));
+        }
       },
-      onError: (Object _) {}, // the close that follows decides the outcome
-      onDone: () => _dispatch(SocketClosed(socket.closeCode)),
+      // The close that follows decides the outcome.
+      onError: (Object e, StackTrace st) => _log.warn('websocket error', e, st),
+      onDone: () {
+        _log.info('websocket closed (code ${socket.closeCode})');
+        _dispatch(SocketClosed(socket.closeCode));
+      },
     );
   }
 
@@ -838,6 +853,7 @@ class AudarSttSession implements RecognitionSession {
   void _run(AudarAction a) {
     switch (a) {
       case SendStart():
+        _log.debug('-> start (flushing ${_buffer.length} buffered chunks, $_bufferedBytes bytes)');
         _socket?.sendText(jsonEncode(buildAudarStartFrame(_polish)));
         _startSent = true;
       case FlushBufferedAudio():
@@ -846,6 +862,7 @@ class AudarSttSession implements RecognitionSession {
         }
         _bufferedBytes = 0;
       case SendStop():
+        _log.debug('-> stop');
         _socket?.sendText(jsonEncode({'type': 'stop'}));
       case EmitPartial(:final text):
         if (!_partialCtl.isClosed) _partialCtl.add(text);
@@ -860,6 +877,7 @@ class AudarSttSession implements RecognitionSession {
       case Complete(:final text, :final asr, :final language):
         _settle(result: RecognitionResult(text: text, asr: asr, hasVoice: asr.isNotEmpty, language: language));
       case Fail(:final code, :final message):
+        _log.warn('session failed: $code $message');
         if (code == ErrorCode.authInvalidCredentials) tokens.invalidate();
         _settle(error: SttError(code, message));
       case CloseSocket(:final code):

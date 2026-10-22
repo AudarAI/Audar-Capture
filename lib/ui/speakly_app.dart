@@ -9,8 +9,10 @@ import '../l10n/app_localizations.dart';
 import '../services/stt/stt_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
+import 'pages/logs_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/shortcuts_page.dart';
+import 'permissions_ui.dart';
 
 class SpeaklyApp extends StatelessWidget {
   const SpeaklyApp({super.key, required this.services});
@@ -87,7 +89,8 @@ class _HomeShellState extends State<HomeShell> {
       HomePage(services: s),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
-      SettingsPage(settings: s.settings, flow: s.flow, audarAuth: s.audarAuth),
+      SettingsPage(settings: s.settings, flow: s.flow, audarAuth: s.audarAuth, permissions: s.permissions),
+      const LogsPage(),
     ];
     return Scaffold(
       body: Row(children: [
@@ -100,10 +103,16 @@ class _HomeShellState extends State<HomeShell> {
             NavigationRailDestination(icon: const Icon(Icons.keyboard_outlined), label: Text(l.navShortcuts)),
             NavigationRailDestination(icon: const Icon(Icons.translate), label: Text(l.navLanguages)),
             NavigationRailDestination(icon: const Icon(Icons.settings_outlined), label: Text(l.navSettings)),
+            NavigationRailDestination(icon: const Icon(Icons.receipt_long_outlined), label: Text(l.navLogs)),
           ],
         ),
         const VerticalDivider(width: 1),
-        Expanded(child: pages[_index]),
+        Expanded(
+          child: Column(children: [
+            Expanded(child: pages[_index]),
+            PermissionBanner(permissions: s.permissions),
+          ]),
+        ),
       ]),
     );
   }

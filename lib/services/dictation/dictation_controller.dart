@@ -5,9 +5,12 @@ import 'package:flutter/foundation.dart';
 import '../../core/dictation/middle_result_gate.dart';
 import '../../core/dictation/session_rules.dart';
 import '../../core/errors/error_code.dart';
+import '../../core/log/logger.dart';
 import '../../platform/platform_services.dart';
 import '../stt/recognition_session.dart';
 import '../stt/stt_session.dart';
+
+const _log = Logger('dictation');
 
 enum DictationPhase { idle, opening, recording, thinking, done, popup, cancelled, error }
 
@@ -94,6 +97,12 @@ class DictationController extends ValueNotifier<DictationStatus> {
   RecognitionSession? _session;
   StreamSubscription<AudioFrame>? _audioSub;
   StreamSubscription<String>? _partialSub;
+  Timer? _noAudioTimer;
+  int _frames = 0, _audioBytes = 0;
+  double _peakLevel = 0;
+
+  /// Warn when the microphone delivers nothing this long after starting.
+  static const noAudioWarning = Duration(seconds: 2);
 
   static int _seq = 0;
   static String _defaultSessionId() =>
@@ -137,6 +146,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
 
   /// Toggle modes (hands-free): first press starts, second press stops.
   void togglePressed(String mode) {
+    _log.debug('toggle pressed ($mode), phase=${value.phase.name}');
     if (isProcessing) return;
     if (isRecording) {
       _stopTimer?.cancel();
@@ -153,6 +163,10 @@ class DictationController extends ValueNotifier<DictationStatus> {
     value = DictationStatus(phase: DictationPhase.opening, mode: mode);
     final sid = _newSessionId();
     final session = _session = createSession(sid, capture.codec);
+    _log.info('start $mode session $sid (${session.runtimeType}, capture=${capture.runtimeType}/${capture.codec})');
+    _frames = 0;
+    _audioBytes = 0;
+    _peakLevel = 0;
     _sessionCreatedAt = _clock();
     final s = settings();
     _partialSub = session.partials.listen((p) {
@@ -161,8 +175,23 @@ class DictationController extends ValueNotifier<DictationStatus> {
       }
     });
     _audioSub = capture.start().listen((f) {
+      _frames++;
+      _audioBytes += f.data.length;
+      if (f.level > _peakLevel) _peakLevel = f.level;
       session.sendAudio(f.data);
       value = value.copyWith(level: f.level);
+    }, onError: (Object e, StackTrace st) {
+      _log.error('audio capture failed', e, st);
+      if (identical(_session, session)) {
+        unawaited(session.cancel());
+        unawaited(_finishWithError(e));
+      }
+    });
+    _noAudioTimer?.cancel();
+    _noAudioTimer = Timer(noAudioWarning, () {
+      if (identical(_session, session) && _frames == 0) {
+        _log.warn('no audio frames from ${capture.runtimeType} after ${noAudioWarning.inSeconds}s');
+      }
     });
     value = value.copyWith(phase: DictationPhase.recording);
     try {
@@ -175,7 +204,9 @@ class DictationController extends ValueNotifier<DictationStatus> {
         'wants_partial_results':
             wantsPartialResultsWireValue(mode: mode, screenQueryActive: false, settingEnabled: s.showMiddleResult),
       });
-    } catch (e) {
+      _log.info('session $sid started');
+    } catch (e, st) {
+      _log.error('session $sid failed to start', e, st);
       if (identical(_session, session)) await _finishWithError(e);
     }
   }
@@ -186,7 +217,10 @@ class DictationController extends ValueNotifier<DictationStatus> {
     if (session == null || !isRecording) return;
     _stopCapture();
     final life = _clock().difference(_sessionCreatedAt ?? _clock()).inMilliseconds;
+    _log.info('stop after ${life}ms: $_frames frames, $_audioBytes bytes, peak level ${_peakLevel.toStringAsFixed(2)}');
+    if (_frames == 0) _log.warn('no audio was captured during this session');
     if (isAccidentalKeyPress(pressedAtMs: _pressedAtMs, releasedAtMs: _releasedAtMs, sessionLifeMs: life)) {
+      _log.info('treated as accidental key press, cancelling');
       await session.cancel();
       _endSession(DictationStatus(
           phase: DictationPhase.cancelled, error: createErrorFromCode(ErrorCode.voiceCancelledBySystem)));
@@ -196,6 +230,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     try {
       final r = await session.commitAndWait();
       final text = r.text;
+      _log.info('result: text=${text?.length ?? 0} chars, asr=${r.asr?.length ?? 0} chars, hasVoice=${r.hasVoice}');
       if (text == null || text.isEmpty) {
         _endSession(
             DictationStatus(phase: DictationPhase.error, error: createErrorFromCode(ErrorCode.voiceNoAudioDetected)));
@@ -203,8 +238,10 @@ class DictationController extends ValueNotifier<DictationStatus> {
       }
       history.insert(0, (text: text, at: _clock()));
       final ins = await inserter.insert(text);
+      if (!ins.success) _log.info('insert failed (${ins.errorCode} ${ins.reason ?? ''}), showing result card');
       _endSession(DictationStatus(phase: ins.success ? DictationPhase.done : DictationPhase.popup, text: text));
-    } catch (e) {
+    } catch (e, st) {
+      _log.error('recognition failed', e, st);
       await _finishWithError(e);
     }
   }
@@ -212,6 +249,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
   Future<void> cancel() async {
     final session = _session;
     if (session == null) return;
+    _log.info('cancelled by user');
     _stopCapture();
     await session.cancel();
     _endSession(
@@ -221,6 +259,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
   void _stopCapture() {
     _holdTimer?.cancel();
     _stopTimer?.cancel();
+    _noAudioTimer?.cancel();
     // Subscription cancels and capture.stop() are fire-and-forget so a slow or
     // never-completing teardown future can't stall the recognition flow.
     unawaited(_audioSub?.cancel());
@@ -234,6 +273,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
       SttError(:final code, :final message) => createErrorFromCode(code, message.isEmpty ? null : message),
       _ => createErrorResponse('$e'),
     };
+    _log.warn('session ended with error ${err.errorCode}: ${err.rawMsg}');
     _endSession(DictationStatus(phase: DictationPhase.error, error: err));
   }
 
@@ -250,6 +290,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
   @override
   void dispose() {
     _holdTimer?.cancel();
+    _noAudioTimer?.cancel();
     _stopTimer?.cancel();
     unawaited(_audioSub?.cancel());
     unawaited(_partialSub?.cancel());

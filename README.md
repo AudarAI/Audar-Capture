@@ -11,8 +11,9 @@ This is a Flutter port of the observable behaviour of **Genspark Speakly 1.5.480
 ```
 lib/core/        pure logic: protocol (TLV/flow), audio containers, hotkeys, languages,
                  errors, auth helpers, settings store, text-op config, misc helpers
-lib/services/    flow multiplex WebSocket client, STT session, dictation controller
-lib/platform/    interfaces for mic / text insertion / global hotkeys (+ fallbacks)
+lib/services/    flow multiplex WebSocket client, STT session, dictation controller,
+                 permission panel/banner models
+lib/platform/    interfaces for mic / text insertion / global hotkeys / OS permissions (+ fallbacks)
 lib/ui/          Material 3 app: Home (FloatBar, hold-to-talk), Shortcuts, Languages, Settings
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
@@ -68,6 +69,7 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 ## Limitations (not ported)
 
 - **Native layers.** The CGEventTap global hotkeys, the Opus mic encoder, AX/clipboard text insertion and screen capture are not ported. Each is behind an interface in `lib/platform/`. `NativeBridge` defines the method-channel contract, but no macOS/Windows plugin code is included. The fallbacks are `SyntheticPcmCapture` and `ClipboardInserter`.
+- **Permissions** are the exception: `macos/Runner/PermissionsChannel.swift` implements the checks, prompts and System Settings links behind Settings → Permissions and the missing-permission banner (SPEC §8b). The original's drag-the-app-icon helper window is not ported. The Runner stays sandboxed: macOS can still grant it Accessibility, but posting keystrokes to other apps needs an unsandboxed build.
 - **Other subsystems.** Login flows, meetings, clipboard manager, translation popup windows, local ASR, telemetry and auto-update are not ported.
 - **Deliberate deviations from the original:**
   - no signing secret is bundled (`ApiSigner` takes an injected key);

@@ -716,6 +716,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Internal error, please try again'**
   String get errInternal;
+
+  /// No description provided for @navLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get navLogs;
+
+  /// No description provided for @logsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logsTitle;
+
+  /// No description provided for @logsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all'**
+  String get logsCopy;
+
+  /// No description provided for @logsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs copied to clipboard'**
+  String get logsCopied;
+
+  /// No description provided for @logsOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open log folder'**
+  String get logsOpenFolder;
+
+  /// No description provided for @logsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get logsClear;
+
+  /// No description provided for @logsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries yet'**
+  String get logsEmpty;
+
+  /// No description provided for @logsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Log files: {path}'**
+  String logsLocation(String path);
+
+  /// No description provided for @permissionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permissionsSection;
+
+  /// No description provided for @permissionsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Without these, voice input, meeting recording, and result insertion will not work.'**
+  String get permissionsDescription;
+
+  /// No description provided for @permissionsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get permissionsRefresh;
+
+  /// No description provided for @permMicrophoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get permMicrophoneTitle;
+
+  /// No description provided for @permMicrophoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Core dependency for voice input — the app cannot hear you without this.'**
+  String get permMicrophoneDesc;
+
+  /// No description provided for @permAccessibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get permAccessibilityTitle;
+
+  /// No description provided for @permAccessibilityDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserts voice-input results into your target app and reads the app context during input. Without this, transcribed text has nowhere to land.'**
+  String get permAccessibilityDesc;
+
+  /// No description provided for @permSystemAudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System Audio'**
+  String get permSystemAudioTitle;
+
+  /// No description provided for @permSystemAudioDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Records other participants in meetings (Zoom, Meet, Teams, Lark, Tencent). Without this, meeting recordings only contain your own voice.'**
+  String get permSystemAudioDesc;
+
+  /// No description provided for @permScreenRecordingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Recording'**
+  String get permScreenRecordingTitle;
+
+  /// No description provided for @permScreenRecordingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Enables on-screen context awareness features. The app works without this — grant it only if you want screen-based assistance.'**
+  String get permScreenRecordingDesc;
+
+  /// No description provided for @permStatusGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get permStatusGranted;
+
+  /// No description provided for @permStatusDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get permStatusDenied;
+
+  /// No description provided for @permStatusNotDetermined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not granted'**
+  String get permStatusNotDetermined;
+
+  /// No description provided for @permStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get permStatusUnknown;
+
+  /// No description provided for @permActionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Access'**
+  String get permActionGrant;
+
+  /// No description provided for @permActionOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open System Settings'**
+  String get permActionOpenSettings;
+
+  /// No description provided for @bannerMicNotDetermined.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed for voice input'**
+  String get bannerMicNotDetermined;
+
+  /// No description provided for @bannerMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access was denied. Please enable it in System Settings'**
+  String get bannerMicDenied;
+
+  /// No description provided for @bannerMicRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is restricted (Parental Controls or Enterprise Policy). Please contact your administrator'**
+  String get bannerMicRestricted;
+
+  /// No description provided for @bannerNativeModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Native module error.'**
+  String get bannerNativeModule;
+
+  /// No description provided for @bannerGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Permission'**
+  String get bannerGrant;
+
+  /// No description provided for @bannerOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open System Settings'**
+  String get bannerOpenSettings;
+
+  /// No description provided for @bannerAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility Access'**
+  String get bannerAccessibility;
 }
 
 class _AppLocalizationsDelegate

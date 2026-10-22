@@ -86,6 +86,8 @@ const LOAD = {
   imSrc: 'services/imStyleSources.js',
   wav: 'renderer/WavEncoder.js',
   apiAuth: 'utils/ApiAuth.js',
+  nbs: 'services/nativeBridgeStatus.js',
+  sqp: 'services/screenQueryPermission.js',
 };
 const M = {};
 for (const [k, rel] of Object.entries(LOAD)) M[k] = require(path.resolve(distSrc, rel));
@@ -423,6 +425,16 @@ suite('apiAuth.header', [
 suite('apiAuth.headerFromUrl', [
   ['GET', 'wss://www.genspark.ai/api/voice-realtime/ws/flow?t=1&gs-request-id=abc', 'cid', '', 1700000000, 2], ['GET', 'https://h/p', 'cid', '', 3, 2], ['GET', 'not a url', 'cid', '', 3, 2], ['GET', 'https://h/a%20b?q=%E4%BD%A0 x', 'c', '', 4, 2],
 ], (...a) => auth.generateHeaderFromURL(...a));
+
+// Native-helper permission acks (services/nativeBridgeStatus.js).
+const acks = [
+  [{ success: false, error: 'Native library not loaded' }], [{ success: false, error: 'native library not loaded' }], [{ success: false, error: 'boom' }], [{ success: false }],
+  ...['granted', 'denied', 'restricted', 'not-determined', 'unknown', 'bogus', 'Granted', '', 5, null].map((st) => [{ success: true, data: { status: st } }]),
+  [{ success: true }], [{ success: true, data: null }], [{ success: true, data: {} }], [{ success: false, data: { status: 'granted' } }], [{ success: false, error: 'Native library not loaded', data: { status: 'granted' } }],
+];
+suite('perm.micStatus', acks, (r) => M.nbs.toMicrophonePermissionStatus(r));
+suite('perm.bridgeUnavailable', acks, (r) => M.nbs.isNativeBridgeUnavailable(r));
+suite('perm.screenCaptureKey', ['granted', 'denied', 'restricted', 'not-determined', 'unknown', 'x', ''].map((st) => [st]), (st) => M.sqp.screenCaptureFailureMessageKey(st));
 
 // ---------------------------------------------------------------- async suites, then write
 (async () => {

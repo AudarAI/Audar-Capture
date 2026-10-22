@@ -339,6 +339,107 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errInternal => '内部错误，请重试';
+
+  @override
+  String get navLogs => '日志';
+
+  @override
+  String get logsTitle => '日志';
+
+  @override
+  String get logsCopy => '全部复制';
+
+  @override
+  String get logsCopied => '日志已复制到剪贴板';
+
+  @override
+  String get logsOpenFolder => '打开日志目录';
+
+  @override
+  String get logsClear => '清空';
+
+  @override
+  String get logsEmpty => '暂无日志';
+
+  @override
+  String logsLocation(String path) {
+    return '日志文件：$path';
+  }
+
+  @override
+  String get permissionsSection => '权限';
+
+  @override
+  String get permissionsDescription => '未授权时，语音输入、会议录音、结果插入都将无法正常工作。';
+
+  @override
+  String get permissionsRefresh => '刷新';
+
+  @override
+  String get permMicrophoneTitle => '麦克风';
+
+  @override
+  String get permMicrophoneDesc => '语音输入的核心权限。未授权时应用无法接收你的语音。';
+
+  @override
+  String get permAccessibilityTitle => '辅助功能';
+
+  @override
+  String get permAccessibilityDesc =>
+      '用于把语音转写结果插入到目标应用，并在输入过程中读取该应用的上下文。未授权时转写文字无法落到其他 App。';
+
+  @override
+  String get permSystemAudioTitle => '系统音频';
+
+  @override
+  String get permSystemAudioDesc =>
+      'Meeting 场景下录制其他参会人声音（Zoom、Meet、Teams、飞书、腾讯会议）。未授权时会议录音只能听到你自己。';
+
+  @override
+  String get permScreenRecordingTitle => '屏幕录制';
+
+  @override
+  String get permScreenRecordingDesc =>
+      '可选。启用屏幕内容感知相关功能。不授予也不影响使用，仅在你需要基于屏幕的辅助能力时再开启。';
+
+  @override
+  String get permStatusGranted => '已授权';
+
+  @override
+  String get permStatusDenied => '已拒绝';
+
+  @override
+  String get permStatusNotDetermined => '未授权';
+
+  @override
+  String get permStatusUnknown => '未知';
+
+  @override
+  String get permActionGrant => '授予权限';
+
+  @override
+  String get permActionOpenSettings => '打开系统设置';
+
+  @override
+  String get bannerMicNotDetermined => '需要麦克风权限以进行语音输入';
+
+  @override
+  String get bannerMicDenied => '麦克风权限已被拒绝，请在系统设置中启用';
+
+  @override
+  String get bannerMicRestricted => '麦克风权限受限（家长控制或企业策略），请联系管理员';
+
+  @override
+  String get bannerNativeModule => '原生模块错误。';
+
+  @override
+  String get bannerGrant => '授予权限';
+
+  @override
+  String get bannerOpenSettings => '打开系统设置';
+
+  @override
+  String get bannerAccessibility => '辅助功能权限';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -675,4 +776,105 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get errInternal => '內部錯誤，請重試';
+
+  @override
+  String get navLogs => '日誌';
+
+  @override
+  String get logsTitle => '日誌';
+
+  @override
+  String get logsCopy => '全部複製';
+
+  @override
+  String get logsCopied => '日誌已複製到剪貼簿';
+
+  @override
+  String get logsOpenFolder => '開啟日誌資料夾';
+
+  @override
+  String get logsClear => '清除';
+
+  @override
+  String get logsEmpty => '尚無日誌';
+
+  @override
+  String logsLocation(String path) {
+    return '日誌檔案：$path';
+  }
+
+  @override
+  String get permissionsSection => '權限';
+
+  @override
+  String get permissionsDescription => '未授權時，語音輸入、會議錄音、結果插入都將無法正常運作。';
+
+  @override
+  String get permissionsRefresh => '重新整理';
+
+  @override
+  String get permMicrophoneTitle => '麥克風';
+
+  @override
+  String get permMicrophoneDesc => '語音輸入的核心權限。未授權時應用無法接收你的語音。';
+
+  @override
+  String get permAccessibilityTitle => '輔助使用';
+
+  @override
+  String get permAccessibilityDesc =>
+      '用於把語音轉寫結果插入到目標應用，並在輸入過程中讀取該應用的上下文。未授權時轉寫文字無法落到其他 App。';
+
+  @override
+  String get permSystemAudioTitle => '系統音訊';
+
+  @override
+  String get permSystemAudioDesc =>
+      'Meeting 場景下錄製其他參會人聲音（Zoom、Meet、Teams、飛書、騰訊會議）。未授權時會議錄音只能聽到你自己。';
+
+  @override
+  String get permScreenRecordingTitle => '螢幕錄製';
+
+  @override
+  String get permScreenRecordingDesc =>
+      '選用。啟用螢幕內容感知相關功能。不授予也不影響使用，僅在你需要基於螢幕的輔助能力時再開啟。';
+
+  @override
+  String get permStatusGranted => '已授權';
+
+  @override
+  String get permStatusDenied => '已拒絕';
+
+  @override
+  String get permStatusNotDetermined => '未授權';
+
+  @override
+  String get permStatusUnknown => '未知';
+
+  @override
+  String get permActionGrant => '授予權限';
+
+  @override
+  String get permActionOpenSettings => '開啟系統設定';
+
+  @override
+  String get bannerMicNotDetermined => '需要麥克風權限以進行語音輸入';
+
+  @override
+  String get bannerMicDenied => '麥克風權限已被拒絕，請在系統設定中啟用';
+
+  @override
+  String get bannerMicRestricted => '麥克風權限受限（家長控制或企業政策），請聯絡管理員';
+
+  @override
+  String get bannerNativeModule => '原生模組錯誤。';
+
+  @override
+  String get bannerGrant => '授予權限';
+
+  @override
+  String get bannerOpenSettings => '開啟系統設定';
+
+  @override
+  String get bannerAccessibility => '輔助使用權限';
 }
