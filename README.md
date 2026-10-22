@@ -14,6 +14,7 @@ lib/core/        pure logic: protocol (TLV/flow), audio containers, hotkeys, lan
 lib/services/    flow multiplex WebSocket client, STT session, dictation controller
 lib/platform/    interfaces for mic / text insertion / global hotkeys (+ fallbacks)
 lib/ui/          Material 3 app: Home (FloatBar, hold-to-talk), Shortcuts, Languages, Settings
+lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
 test/differential/  replays oracle inputs against the Dart port (2,246 cases, 73 suites)
 test/services/   flow client / STT session / dictation controller vs. an in-process fake server
@@ -24,11 +25,35 @@ test/core/, test/ui/  unit and widget tests
 
 ```bash
 flutter pub get
-flutter test          # 126 tests
+flutter test          # 159 tests
 flutter run -d macos  # or linux / windows
 ```
 
 To dictate against a real backend, enter a `session_id` cookie in Settings → Connection. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
+
+## Localization
+
+The UI ships in English, Simplified Chinese and Traditional Chinese, using
+`flutter_localizations` and `gen-l10n`. The catalogues are `lib/l10n/app_*.arb`;
+the generated code lives in `lib/l10n/app_localizations*.dart` and is rebuilt by
+`flutter gen-l10n` (it also runs automatically on `flutter run`/`build`).
+
+- **Settings → Interface language** offers Follow system / English / 简体中文 /
+  繁體中文. The choice is stored in `preferences.language`, as in the original
+  client: `''` means follow the system.
+- **Following the system** applies the original UI-locale rule: HK/MO map to
+  Traditional and unsupported languages fall back to English. Two small
+  extensions: a `Hant` script subtag also selects Traditional, and `_`
+  separators are accepted.
+- **Original dotted i18n keys** (feature names, validation errors) are mapped to
+  the generated getters in `lib/ui/strings.dart`. Shortcut-conflict messages are
+  produced in the selected language.
+- **Tests:** `test/ui/l10n_test.dart` checks that all three catalogues have
+  identical keys and placeholders, and renders the app in each language.
+
+To add a language, add `lib/l10n/app_<locale>.arb` with the same keys, run
+`flutter gen-l10n`, and extend `resolveAppLocale` and `uiLanguageOptions` in
+`lib/app/app_locale.dart`.
 
 ## How behaviour equivalence is checked
 

@@ -1,0 +1,588 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => 'Speakly';
+
+  @override
+  String get navHome => '首页';
+
+  @override
+  String get navShortcuts => '快捷键';
+
+  @override
+  String get navLanguages => '语言';
+
+  @override
+  String get navSettings => '设置';
+
+  @override
+  String get askGensparkOpened => 'Ask Genspark（双击触发）';
+
+  @override
+  String get floatBarReady => '就绪';
+
+  @override
+  String get floatBarOpening => '正在开启…';
+
+  @override
+  String get floatBarListening => '正在聆听';
+
+  @override
+  String get floatBarThinking => '思考中…';
+
+  @override
+  String get floatBarInserted => '已插入';
+
+  @override
+  String get floatBarCopied => '已复制，请粘贴到需要的位置';
+
+  @override
+  String get floatBarCancelled => '已取消';
+
+  @override
+  String get floatBarError => '出错了';
+
+  @override
+  String floatBarSemantics(String label) {
+    return '悬浮条：$label';
+  }
+
+  @override
+  String get homeTitle => '听写';
+
+  @override
+  String homeHint(String key) {
+    return '按住 $key（或下方按钮）开始听写，松开即插入文字。';
+  }
+
+  @override
+  String get holdToTalk => '按住说话';
+
+  @override
+  String get handsFree => '免按模式';
+
+  @override
+  String get stopHandsFree => '停止免按模式';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get resultCardSubtitle => '无法输入到当前应用，文字已复制到剪贴板。';
+
+  @override
+  String get history => '历史记录';
+
+  @override
+  String get historyEmpty => '还没有听写记录。';
+
+  @override
+  String nativeHotkeyPrefix(String id) {
+    return '原生热键前缀：$id';
+  }
+
+  @override
+  String get shortcutsTitle => '快捷键';
+
+  @override
+  String get fnSuppressed => 'Fn 键已用于听写，系统的 Fn 功能（表情/听写）将被屏蔽。';
+
+  @override
+  String get addShortcut => '添加';
+
+  @override
+  String get shortcutRejected => '该快捷键不可用';
+
+  @override
+  String get recordPrompt => '请按下新的快捷键组合';
+
+  @override
+  String get shortcutAvailable => '可以使用';
+
+  @override
+  String get validationEmpty => '请至少按下一个键';
+
+  @override
+  String get validationSystemConflict => '该快捷键与系统快捷键冲突或已被保留';
+
+  @override
+  String validationInternalConflict(String mode) {
+    return '该快捷键与 [$mode] 冲突';
+  }
+
+  @override
+  String get featureDictation => '听写';
+
+  @override
+  String get featureHandsFree => '免按模式';
+
+  @override
+  String get featureHandsFreeNoWake => '免按模式（无唤醒）';
+
+  @override
+  String get featureScreenQuery => '屏幕问答';
+
+  @override
+  String get featureClipboardPanel => '剪贴板面板';
+
+  @override
+  String get featureScreenshot => '截图';
+
+  @override
+  String get featureScrollCapture => '滚动截图';
+
+  @override
+  String get featureScreenRecording => '录屏';
+
+  @override
+  String get featureTranslatePopup => '划词翻译（弹窗）';
+
+  @override
+  String get featureTranslateReplace => '划词翻译（替换）';
+
+  @override
+  String get mouseLeft => '鼠标左键';
+
+  @override
+  String get mouseRight => '鼠标右键';
+
+  @override
+  String get mouseMiddle => '鼠标中键';
+
+  @override
+  String get mouseBack => '鼠标后退键';
+
+  @override
+  String get mouseForward => '鼠标前进键';
+
+  @override
+  String mouseButtonN(String index) {
+    return '鼠标按键 $index';
+  }
+
+  @override
+  String get languagesTitle => '语言';
+
+  @override
+  String get outputSpelling => '输出拼写';
+
+  @override
+  String get followSystem => '跟随系统';
+
+  @override
+  String get chooseManually => '手动选择';
+
+  @override
+  String get languageEnglish => '英语';
+
+  @override
+  String get languageChinese => '中文';
+
+  @override
+  String variantFromLocale(String locale, String variant) {
+    return '系统区域 $locale → $variant';
+  }
+
+  @override
+  String spokenLanguagesTitle(int count) {
+    return '我使用的语言（$count）';
+  }
+
+  @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get interfaceLanguage => '界面语言';
+
+  @override
+  String get dictationMode => '听写模式';
+
+  @override
+  String get modePolish => 'AI 润色';
+
+  @override
+  String get modePolishDesc => '去除口头禅并整理格式（formatLevel 1）';
+
+  @override
+  String get modeFaithful => '原样输出';
+
+  @override
+  String get modeFaithfulDesc => '按你说的原话插入（formatLevel 0）';
+
+  @override
+  String get showLiveTranscript => '听写时显示实时转写';
+
+  @override
+  String get dictationEnabled => '启用听写';
+
+  @override
+  String get agentModeSetting => '双击打开 Ask Genspark';
+
+  @override
+  String get audioCodec => '音频编码';
+
+  @override
+  String get connectionSection => '连接（开发者）';
+
+  @override
+  String get voiceServer => '语音服务器（wss://…）';
+
+  @override
+  String get sessionCookie => 'session_id Cookie';
+
+  @override
+  String get sessionCookieHelp => '以明文保存在本地，不会写入日志。';
+
+  @override
+  String connectionState(String state) {
+    return '连接状态：$state';
+  }
+
+  @override
+  String get connIdle => '空闲';
+
+  @override
+  String get connConnecting => '连接中';
+
+  @override
+  String get connReady => '已连接';
+
+  @override
+  String get connBackoff => '重连中';
+
+  @override
+  String get connClosed => '已关闭';
+
+  @override
+  String get errNoAudio => '声音太小，请大声一点再试一次。';
+
+  @override
+  String get errCancelledByUser => '已由用户取消';
+
+  @override
+  String get errCancelledBySystem => '已被系统取消';
+
+  @override
+  String get errRecognitionFailed => '语音识别失败';
+
+  @override
+  String get errAuthFailed => '认证失败，请重新登录。';
+
+  @override
+  String get errConnectionFailed => '连接失败';
+
+  @override
+  String get errConnectionTimeout => '网络错误，请重试';
+
+  @override
+  String get errNetwork => '网络错误';
+
+  @override
+  String get errQuotaExceeded => '使用额度已用完，请升级套餐或等待额度重置。';
+
+  @override
+  String get errInternal => '内部错误，请重试';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppLocalizationsZhHant extends AppLocalizationsZh {
+  AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get appTitle => 'Speakly';
+
+  @override
+  String get navHome => '首頁';
+
+  @override
+  String get navShortcuts => '快捷鍵';
+
+  @override
+  String get navLanguages => '語言';
+
+  @override
+  String get navSettings => '設定';
+
+  @override
+  String get askGensparkOpened => 'Ask Genspark（按兩下觸發）';
+
+  @override
+  String get floatBarReady => '就緒';
+
+  @override
+  String get floatBarOpening => '正在開啟…';
+
+  @override
+  String get floatBarListening => '正在聆聽';
+
+  @override
+  String get floatBarThinking => '思考中…';
+
+  @override
+  String get floatBarInserted => '已插入';
+
+  @override
+  String get floatBarCopied => '已複製，請貼上到需要的位置';
+
+  @override
+  String get floatBarCancelled => '已取消';
+
+  @override
+  String get floatBarError => '發生錯誤';
+
+  @override
+  String floatBarSemantics(String label) {
+    return '懸浮列：$label';
+  }
+
+  @override
+  String get homeTitle => '聽寫';
+
+  @override
+  String homeHint(String key) {
+    return '按住 $key（或下方按鈕）開始聽寫，放開即插入文字。';
+  }
+
+  @override
+  String get holdToTalk => '按住說話';
+
+  @override
+  String get handsFree => '免按模式';
+
+  @override
+  String get stopHandsFree => '停止免按模式';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get resultCardSubtitle => '無法輸入到目前的應用程式，文字已複製到剪貼簿。';
+
+  @override
+  String get history => '歷史紀錄';
+
+  @override
+  String get historyEmpty => '還沒有聽寫紀錄。';
+
+  @override
+  String nativeHotkeyPrefix(String id) {
+    return '原生熱鍵前綴：$id';
+  }
+
+  @override
+  String get shortcutsTitle => '快捷鍵';
+
+  @override
+  String get fnSuppressed => 'Fn 鍵已用於聽寫，系統的 Fn 功能（表情符號/聽寫）將被停用。';
+
+  @override
+  String get addShortcut => '新增';
+
+  @override
+  String get shortcutRejected => '此快捷鍵無法使用';
+
+  @override
+  String get recordPrompt => '請按下新的快捷鍵組合';
+
+  @override
+  String get shortcutAvailable => '可以使用';
+
+  @override
+  String get validationEmpty => '請至少按下一個鍵';
+
+  @override
+  String get validationSystemConflict => '此快捷鍵與系統快捷鍵衝突或已被保留';
+
+  @override
+  String validationInternalConflict(String mode) {
+    return '此快捷鍵與 [$mode] 衝突';
+  }
+
+  @override
+  String get featureDictation => '聽寫';
+
+  @override
+  String get featureHandsFree => '免按模式';
+
+  @override
+  String get featureHandsFreeNoWake => '免按模式（無喚醒）';
+
+  @override
+  String get featureScreenQuery => '螢幕問答';
+
+  @override
+  String get featureClipboardPanel => '剪貼簿面板';
+
+  @override
+  String get featureScreenshot => '螢幕截圖';
+
+  @override
+  String get featureScrollCapture => '捲動截圖';
+
+  @override
+  String get featureScreenRecording => '螢幕錄影';
+
+  @override
+  String get featureTranslatePopup => '選取翻譯（彈出視窗）';
+
+  @override
+  String get featureTranslateReplace => '選取翻譯（取代）';
+
+  @override
+  String get mouseLeft => '滑鼠左鍵';
+
+  @override
+  String get mouseRight => '滑鼠右鍵';
+
+  @override
+  String get mouseMiddle => '滑鼠中鍵';
+
+  @override
+  String get mouseBack => '滑鼠上一頁鍵';
+
+  @override
+  String get mouseForward => '滑鼠下一頁鍵';
+
+  @override
+  String mouseButtonN(String index) {
+    return '滑鼠按鍵 $index';
+  }
+
+  @override
+  String get languagesTitle => '語言';
+
+  @override
+  String get outputSpelling => '輸出拼寫';
+
+  @override
+  String get followSystem => '跟隨系統';
+
+  @override
+  String get chooseManually => '手動選擇';
+
+  @override
+  String get languageEnglish => '英文';
+
+  @override
+  String get languageChinese => '中文';
+
+  @override
+  String variantFromLocale(String locale, String variant) {
+    return '系統地區 $locale → $variant';
+  }
+
+  @override
+  String spokenLanguagesTitle(int count) {
+    return '我使用的語言（$count）';
+  }
+
+  @override
+  String get settingsTitle => '設定';
+
+  @override
+  String get interfaceLanguage => '介面語言';
+
+  @override
+  String get dictationMode => '聽寫模式';
+
+  @override
+  String get modePolish => 'AI 潤飾';
+
+  @override
+  String get modePolishDesc => '去除贅詞並整理格式（formatLevel 1）';
+
+  @override
+  String get modeFaithful => '原樣輸出';
+
+  @override
+  String get modeFaithfulDesc => '照你說的原話插入（formatLevel 0）';
+
+  @override
+  String get showLiveTranscript => '聽寫時顯示即時轉寫';
+
+  @override
+  String get dictationEnabled => '啟用聽寫';
+
+  @override
+  String get agentModeSetting => '按兩下開啟 Ask Genspark';
+
+  @override
+  String get audioCodec => '音訊編碼';
+
+  @override
+  String get connectionSection => '連線（開發者）';
+
+  @override
+  String get voiceServer => '語音伺服器（wss://…）';
+
+  @override
+  String get sessionCookie => 'session_id Cookie';
+
+  @override
+  String get sessionCookieHelp => '以明文儲存在本機，不會寫入記錄檔。';
+
+  @override
+  String connectionState(String state) {
+    return '連線狀態：$state';
+  }
+
+  @override
+  String get connIdle => '閒置';
+
+  @override
+  String get connConnecting => '連線中';
+
+  @override
+  String get connReady => '已連線';
+
+  @override
+  String get connBackoff => '重新連線中';
+
+  @override
+  String get connClosed => '已關閉';
+
+  @override
+  String get errNoAudio => '聲音太小，請大聲一點再試一次。';
+
+  @override
+  String get errCancelledByUser => '已由使用者取消';
+
+  @override
+  String get errCancelledBySystem => '已被系統取消';
+
+  @override
+  String get errRecognitionFailed => '語音辨識失敗';
+
+  @override
+  String get errAuthFailed => '驗證失敗，請重新登入。';
+
+  @override
+  String get errConnectionFailed => '連線失敗';
+
+  @override
+  String get errConnectionTimeout => '網路錯誤，請重試';
+
+  @override
+  String get errNetwork => '網路錯誤';
+
+  @override
+  String get errQuotaExceeded => '使用額度已用完，請升級方案或等待額度重設。';
+
+  @override
+  String get errInternal => '內部錯誤，請重試';
+}

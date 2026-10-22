@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/dictation/dictation_controller.dart';
+import 'strings.dart';
 
 /// The recording capsule shown while dictating (mirrors the original FloatBar:
-/// a 36 px pill with a level meter, "thinking" shimmer and status text).
+/// a 36 px pill with a level meter, "thinking" state and status text).
 class FloatBar extends StatelessWidget {
   const FloatBar({super.key, required this.status});
   final DictationStatus status;
@@ -11,19 +13,20 @@ class FloatBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
     final (icon, label) = switch (status.phase) {
-      DictationPhase.idle => (Icons.mic_none, 'Ready'),
-      DictationPhase.opening => (Icons.mic, 'Opening…'),
-      DictationPhase.recording => (Icons.mic, 'Listening'),
-      DictationPhase.thinking => (Icons.auto_awesome, 'Thinking…'),
-      DictationPhase.done => (Icons.check_circle, 'Inserted'),
-      DictationPhase.popup => (Icons.content_paste, 'Copied – paste where you need it'),
-      DictationPhase.cancelled => (Icons.close, 'Cancelled'),
-      DictationPhase.error => (Icons.error_outline, status.error?.errorMsg ?? 'Error'),
+      DictationPhase.idle => (Icons.mic_none, l.floatBarReady),
+      DictationPhase.opening => (Icons.mic, l.floatBarOpening),
+      DictationPhase.recording => (Icons.mic, l.floatBarListening),
+      DictationPhase.thinking => (Icons.auto_awesome, l.floatBarThinking),
+      DictationPhase.done => (Icons.check_circle, l.floatBarInserted),
+      DictationPhase.popup => (Icons.content_paste, l.floatBarCopied),
+      DictationPhase.cancelled => (Icons.close, l.floatBarCancelled),
+      DictationPhase.error => (Icons.error_outline, status.error == null ? l.floatBarError : localizedError(l, status.error!)),
     };
     final active = status.phase == DictationPhase.recording;
     return Semantics(
-      label: 'FloatBar: $label',
+      label: l.floatBarSemantics(label),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 36,

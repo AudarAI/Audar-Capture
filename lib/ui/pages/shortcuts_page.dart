@@ -6,6 +6,7 @@ import '../../core/hotkeys/hotkey_binding.dart';
 import '../../core/hotkeys/hotkey_config.dart';
 import '../../core/hotkeys/hotkey_features.dart';
 import '../../core/hotkeys/keyboard.dart';
+import '../../l10n/app_localizations.dart';
 import '../key_mapping.dart';
 import '../strings.dart';
 
@@ -24,7 +25,7 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
     final excludeId = replaceIndex == null ? f.id : bindingHotkeyId(f.id, replaceIndex);
     final binding = await showDialog<HotkeyBinding>(
       context: context,
-      builder: (_) => _RecordDialog(hotkeys: hk, excludeId: excludeId, title: tr(f.i18nKey)),
+      builder: (_) => _RecordDialog(hotkeys: hk, excludeId: excludeId, title: trKey(AppLocalizations.of(context), f.i18nKey)),
     );
     if (binding == null || !mounted) return;
     final list = hk.getFeatureBindings(f.id);
@@ -34,7 +35,8 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
       list.add(binding);
     }
     if (!hk.setFeatureBindings(f.id, list) && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Shortcut rejected')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).shortcutRejected)));
     }
     setState(() {});
   }
@@ -46,24 +48,26 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Shortcuts', style: Theme.of(context).textTheme.headlineSmall),
+          Text(l.shortcutsTitle, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 8),
           if (hk.wantsFnSuppression)
-            const Text('Fn is used for dictation: the system Fn action (emoji/dictation) is suppressed.'),
+            Text(l.fnSuppressed),
           const SizedBox(height: 8),
           for (final f in hotkeyFeatures)
             Card(
               child: ListTile(
                 key: Key('feature-${f.id}'),
-                title: Text(tr(f.i18nKey)),
+                title: Text(trKey(l, f.i18nKey)),
                 subtitle: Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final (i, b) in hk.getFeatureBindings(f.id).indexed)
                     InputChip(
                       key: Key('binding-${f.id}-$i'),
-                      label: Text(hk.displayLabel(b, mouseLabel: (m) => tr(mouseButtonLabelKey(m).key))),
+                      label: Text(hk.displayLabel(b, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key))),
                       onPressed: () => _add(f, replaceIndex: i),
                       onDeleted: () => _remove(f, i),
                     ),
@@ -71,7 +75,7 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
                     ActionChip(
                       key: Key('add-${f.id}'),
                       avatar: const Icon(Icons.add, size: 16),
-                      label: const Text('Add'),
+                      label: Text(l.addShortcut),
                       onPressed: () => _add(f),
                     ),
                 ]),
@@ -79,6 +83,7 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
             ),
         ],
       );
+  }
 }
 
 /// Records a key chord: keys held together are collected until all are released.
@@ -124,12 +129,13 @@ class _RecordDialogState extends State<_RecordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final v = _validation;
     final message = v == null
-        ? 'Press the keys for the new shortcut'
+        ? l.recordPrompt
         : v.valid
-            ? 'Available'
-            : tr(v.error!, {'mode': v.conflictWith ?? ''});
+            ? l.shortcutAvailable
+            : trKey(l, v.error!, {'mode': v.conflictWith ?? ''});
     return AlertDialog(
       title: Text(widget.title),
       content: Focus(
@@ -149,11 +155,11 @@ class _RecordDialogState extends State<_RecordDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(
           key: const Key('save-shortcut'),
           onPressed: v?.valid == true ? () => Navigator.pop(context, HotkeyBinding(_codes)) : null,
-          child: const Text('Save'),
+          child: Text(l.save),
         ),
       ],
     );

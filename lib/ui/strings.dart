@@ -1,27 +1,44 @@
-/// English strings for the i18n keys the app displays. Missing keys fall back
-/// to the key itself, like the original's `t()`.
-const Map<String, String> _en = {
-  'settings.shortcuts.voiceTrigger.title': 'Dictation',
-  'settings.shortcuts.voiceTrigger.agentMode': 'Hands-free mode',
-  'settings.shortcuts.voiceTrigger.handsFreeNoWakeMode': 'Hands-free (no wake)',
-  'settings.shortcuts.screenQuery.title': 'Screen query',
-  'settings.clipboard.title': 'Clipboard panel',
-  'settings.clipboard.screenshotHotkey.title': 'Screenshot',
-  'settings.clipboard.scrollCaptureHotkey.title': 'Scrolling capture',
-  'settings.clipboard.recordingHotkey.title': 'Screen recording',
-  'settings.translation.popupHotkey': 'Translate selection (popup)',
-  'settings.translation.replaceHotkey': 'Translate selection (replace)',
-  'settings.shortcuts.mouseTrigger.left': 'Left click',
-  'settings.shortcuts.mouseTrigger.right': 'Right click',
-  'settings.shortcuts.mouseTrigger.middle': 'Middle click',
-  'settings.shortcuts.mouseTrigger.back': 'Mouse back',
-  'settings.shortcuts.mouseTrigger.forward': 'Mouse forward',
-  'shortcuts.validation.emptyShortcut': 'Please press at least one key',
-  'shortcuts.validation.systemConflict': 'This shortcut conflicts with system shortcuts or is reserved',
-  'shortcuts.validation.internalConflict': 'This shortcut conflicts with [{{mode}}]',
-};
+import '../core/errors/error_code.dart';
+import '../l10n/app_localizations.dart';
 
-String tr(String key, [Map<String, String> params = const {}]) {
-  final s = _en[key] ?? key;
-  return s.replaceAllMapped(RegExp(r'\{\{(\w+)\}\}'), (m) => params[m.group(1)] ?? m.group(0)!);
-}
+/// Translates the original client's dotted i18n keys (feature names, mouse
+/// labels, validation errors) through the generated localizations. Unknown
+/// keys fall back to the key itself, like the original's `t()`.
+String trKey(AppLocalizations l, String key, [Map<String, String> params = const {}]) => switch (key) {
+      'settings.shortcuts.voiceTrigger.title' => l.featureDictation,
+      'settings.shortcuts.voiceTrigger.agentMode' => l.featureHandsFree,
+      'settings.shortcuts.voiceTrigger.handsFreeNoWakeMode' => l.featureHandsFreeNoWake,
+      'settings.shortcuts.screenQuery.title' => l.featureScreenQuery,
+      'settings.clipboard.title' => l.featureClipboardPanel,
+      'settings.clipboard.screenshotHotkey.title' => l.featureScreenshot,
+      'settings.clipboard.scrollCaptureHotkey.title' => l.featureScrollCapture,
+      'settings.clipboard.recordingHotkey.title' => l.featureScreenRecording,
+      'settings.translation.popupHotkey' => l.featureTranslatePopup,
+      'settings.translation.replaceHotkey' => l.featureTranslateReplace,
+      'settings.shortcuts.mouseTrigger.left' => l.mouseLeft,
+      'settings.shortcuts.mouseTrigger.right' => l.mouseRight,
+      'settings.shortcuts.mouseTrigger.middle' => l.mouseMiddle,
+      'settings.shortcuts.mouseTrigger.back' => l.mouseBack,
+      'settings.shortcuts.mouseTrigger.forward' => l.mouseForward,
+      'settings.shortcuts.bindings.mouseButtonN' => l.mouseButtonN(params['index'] ?? ''),
+      'shortcuts.validation.emptyShortcut' => l.validationEmpty,
+      'shortcuts.validation.systemConflict' => l.validationSystemConflict,
+      'shortcuts.validation.internalConflict' => l.validationInternalConflict(params['mode'] ?? ''),
+      _ => key,
+    };
+
+/// Localized message for an error, keyed by the original `errorMsgKey`;
+/// falls back to the English default message.
+String localizedError(AppLocalizations l, ErrorResponse e) => switch (e.errorMsgKey) {
+      'error.voice.no_audio' => l.errNoAudio,
+      'error.voice.cancelled_by_user' => l.errCancelledByUser,
+      'error.voice.cancelled_by_system' => l.errCancelledBySystem,
+      'error.voice.recognition_failed' => l.errRecognitionFailed,
+      'error.auth.failed_403' => l.errAuthFailed,
+      'error.connection.failed' => l.errConnectionFailed,
+      'error.connection.timeout' => l.errConnectionTimeout,
+      'error.connection.network' => l.errNetwork,
+      'error.quota_exceeded' => l.errQuotaExceeded,
+      'error.internal' => l.errInternal,
+      _ => e.errorMsg,
+    };

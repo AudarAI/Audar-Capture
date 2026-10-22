@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../app/app_services.dart';
 import '../../core/dictation/middle_result_gate.dart';
+import '../../core/hotkeys/hotkey_binding.dart';
 import '../../core/hotkeys/hotkey_features.dart';
+import '../../l10n/app_localizations.dart';
 import '../../services/dictation/dictation_controller.dart';
 import '../float_bar.dart';
+import '../strings.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.services});
@@ -12,18 +15,20 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final dictation = services.dictation;
     final binding = services.hotkeys.getFeatureBindings('dictation').firstOrNull;
-    final keyLabel = binding == null ? 'Fn' : services.hotkeys.displayLabel(binding);
+    final keyLabel = binding == null
+        ? 'Fn'
+        : services.hotkeys.displayLabel(binding, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key));
     return ValueListenableBuilder<DictationStatus>(
       valueListenable: dictation,
       builder: (context, status, _) => ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text('Dictation', style: Theme.of(context).textTheme.headlineSmall),
+          Text(l.homeTitle, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
-          Text('Hold $keyLabel (or the button below) to dictate; release to insert.',
-              style: Theme.of(context).textTheme.bodyMedium),
+          Text(l.homeHint(keyLabel), style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 24),
           Center(child: FloatBar(status: status)),
           if (status.partial.isNotEmpty && status.phase == DictationPhase.recording)
@@ -33,17 +38,16 @@ class HomePage extends StatelessWidget {
             ),
           const SizedBox(height: 24),
           Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
-            _HoldToTalkButton(controller: dictation),
+            _HoldToTalkButton(controller: dictation, label: l.holdToTalk),
             OutlinedButton.icon(
               key: const Key('hands-free'),
               onPressed: status.phase == DictationPhase.thinking
                   ? null
                   : () => dictation.togglePressed(VoiceMode.handsFree),
               icon: const Icon(Icons.record_voice_over),
-              label: Text(dictation.isRecording ? 'Stop hands-free' : 'Hands-free'),
+              label: Text(dictation.isRecording ? l.stopHandsFree : l.handsFree),
             ),
-            if (dictation.isRecording)
-              TextButton(onPressed: dictation.cancel, child: const Text('Cancel')),
+            if (dictation.isRecording) TextButton(onPressed: dictation.cancel, child: Text(l.cancel)),
           ]),
           if (status.text != null && status.phase == DictationPhase.popup) ...[
             const SizedBox(height: 24),
@@ -52,22 +56,22 @@ class HomePage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.content_paste),
                 title: SelectableText(status.text!),
-                subtitle: const Text('Could not type into the focused app; the text is on your clipboard.'),
+                subtitle: Text(l.resultCardSubtitle),
               ),
             ),
           ],
           const SizedBox(height: 32),
-          Text('History', style: Theme.of(context).textTheme.titleMedium),
+          Text(l.history, style: Theme.of(context).textTheme.titleMedium),
           if (dictation.history.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Nothing dictated yet.')),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l.historyEmpty)),
           for (final h in dictation.history.take(20))
             ListTile(
               dense: true,
               title: Text(h.text),
-              subtitle: Text(TimeOfDay.fromDateTime(h.at).format(context)),
+              subtitle: Text(MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(h.at))),
             ),
           const SizedBox(height: 16),
-          Text('Native hotkey prefix: ${hotkeyFeature('dictation')!.nativeIdPrefix}#0',
+          Text(l.nativeHotkeyPrefix('${hotkeyFeature('dictation')!.nativeIdPrefix}#0'),
               style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
@@ -76,8 +80,9 @@ class HomePage extends StatelessWidget {
 }
 
 class _HoldToTalkButton extends StatelessWidget {
-  const _HoldToTalkButton({required this.controller});
+  const _HoldToTalkButton({required this.controller, required this.label});
   final DictationController controller;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Listener(
@@ -88,7 +93,7 @@ class _HoldToTalkButton extends StatelessWidget {
           key: const Key('hold-to-talk'),
           onPressed: () {},
           icon: const Icon(Icons.mic),
-          label: const Text('Hold to talk'),
+          label: Text(label),
         ),
       );
 }

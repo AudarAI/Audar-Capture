@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/config/user_config.dart';
 import '../core/i18n/language_variants.dart';
+import 'app_locale.dart';
 
 /// Typed view over the `user-config` sections the app uses (SPEC C-2).
 class SettingsRepository extends ChangeNotifier {
@@ -40,6 +41,14 @@ class SettingsRepository extends ChangeNotifier {
   }
 
   set audioCodec(String v) => _set('preferences', 'audioCodec', v);
+
+  /// UI language: `''` follows the system; otherwise `en`, `zh-CN` or `zh-TW`.
+  String get language {
+    final v = store.get('preferences', 'language');
+    return uiLanguageOptions.contains(v) ? v : uiLanguageSystem;
+  }
+
+  set language(String v) => _set('preferences', 'language', uiLanguageOptions.contains(v) ? v : uiLanguageSystem);
 
   String get theme => store.get('preferences', 'theme', 'system');
   set theme(String v) => _set('preferences', 'theme', v);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/settings_repository.dart';
 import '../../core/data/tables.g.dart' as tables;
 import '../../core/i18n/language_variants.dart';
+import '../../l10n/app_localizations.dart';
 
 class LanguagesPage extends StatelessWidget {
   const LanguagesPage({super.key, required this.settings, required this.systemLocale});
@@ -13,18 +14,19 @@ class LanguagesPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: settings,
         builder: (context, _) {
+          final l = AppLocalizations.of(context);
           final mode = settings.languageVariantMode;
           final map = settings.outputLanguageMap(systemLocale);
           final spoken = settings.spokenLanguages;
           return ListView(padding: const EdgeInsets.all(24), children: [
-            Text('Languages', style: Theme.of(context).textTheme.headlineSmall),
+            Text(l.languagesTitle, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
-            Text('Output spelling', style: Theme.of(context).textTheme.titleMedium),
+            Text(l.outputSpelling, style: Theme.of(context).textTheme.titleMedium),
             SegmentedButton<String>(
               key: const Key('variant-mode'),
-              segments: const [
-                ButtonSegment(value: 'system', label: Text('Follow system')),
-                ButtonSegment(value: 'manual', label: Text('Choose')),
+              segments: [
+                ButtonSegment(value: 'system', label: Text(l.followSystem)),
+                ButtonSegment(value: 'manual', label: Text(l.chooseManually)),
               ],
               selected: {mode},
               onSelectionChanged: (s) => settings.languageVariantMode = s.first,
@@ -32,8 +34,8 @@ class LanguagesPage extends StatelessWidget {
             const SizedBox(height: 8),
             for (final g in languageVariantGroups)
               ListTile(
-                title: Text(g.baseCode == 'en' ? 'English' : 'Chinese'),
-                subtitle: Text('System locale $systemLocale → ${defaultVariantForBase(g.baseCode, systemLocale)}'),
+                title: Text(g.baseCode == 'en' ? l.languageEnglish : l.languageChinese),
+                subtitle: Text(l.variantFromLocale(systemLocale, defaultVariantForBase(g.baseCode, systemLocale))),
                 trailing: DropdownButton<String>(
                   key: Key('variant-${g.baseCode}'),
                   value: map[g.baseCode],
@@ -42,7 +44,7 @@ class LanguagesPage extends StatelessWidget {
                 ),
               ),
             const Divider(height: 32),
-            Text('Languages I speak (${spoken.length})', style: Theme.of(context).textTheme.titleMedium),
+            Text(l.spokenLanguagesTitle(spoken.length), style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final (code, name) in tables.spokenLanguages)

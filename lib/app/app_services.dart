@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart' show Locale;
+
 import '../core/config/user_config.dart';
 import '../core/hotkeys/blacklist.dart';
 import '../core/hotkeys/hotkey_config.dart';
@@ -10,7 +12,9 @@ import '../services/dictation/dictation_controller.dart';
 import '../services/flow/flow_client.dart';
 import '../services/flow/flow_socket.dart';
 import '../services/stt/stt_session.dart';
+import '../l10n/app_localizations.dart';
 import '../ui/strings.dart';
+import 'app_locale.dart';
 import 'settings_repository.dart';
 
 const appVersion = '0.1.0';
@@ -37,6 +41,9 @@ class AppServices {
   final DictationController dictation;
   final String systemLocale;
 
+  /// Locale the UI should render in right now.
+  Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
+
   static File defaultConfigFile() {
     final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
     return File('$home/.speakly/user-config.json');
@@ -55,7 +62,10 @@ class AppServices {
     final settings = SettingsRepository(store);
     final hp = platform ?? currentHotkeyPlatform();
     final locale = systemLocale ?? Platform.localeName;
-    final hotkeys = HotkeyConfigService(store, platform: hp, translate: tr);
+    // Validation messages are produced in the currently selected UI language.
+    final hotkeys = HotkeyConfigService(store,
+        platform: hp,
+        translate: (key) => trKey(lookupAppLocalizations(resolveAppLocale(settings.language, locale)), key));
     final clientId = store.get('device', 'cuid').isNotEmpty ? store.get('device', 'cuid') : _newCuid(store);
     final flow = FlowClient(
       config: FlowClientConfig(

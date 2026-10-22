@@ -1,0 +1,687 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speakly'**
+  String get appTitle;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get navShortcuts;
+
+  /// No description provided for @navLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get navLanguages;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @askGensparkOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask Genspark (double press)'**
+  String get askGensparkOpened;
+
+  /// No description provided for @floatBarReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get floatBarReady;
+
+  /// No description provided for @floatBarOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening…'**
+  String get floatBarOpening;
+
+  /// No description provided for @floatBarListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get floatBarListening;
+
+  /// No description provided for @floatBarThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get floatBarThinking;
+
+  /// No description provided for @floatBarInserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted'**
+  String get floatBarInserted;
+
+  /// No description provided for @floatBarCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied – paste where you need it'**
+  String get floatBarCopied;
+
+  /// No description provided for @floatBarCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get floatBarCancelled;
+
+  /// No description provided for @floatBarError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get floatBarError;
+
+  /// No description provided for @floatBarSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'FloatBar: {label}'**
+  String floatBarSemantics(String label);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation'**
+  String get homeTitle;
+
+  /// No description provided for @homeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} (or the button below) to dictate; release to insert.'**
+  String homeHint(String key);
+
+  /// No description provided for @holdToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get holdToTalk;
+
+  /// No description provided for @handsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free'**
+  String get handsFree;
+
+  /// No description provided for @stopHandsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop hands-free'**
+  String get stopHandsFree;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @resultCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not type into the focused app; the text is on your clipboard.'**
+  String get resultCardSubtitle;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing dictated yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @nativeHotkeyPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Native hotkey prefix: {id}'**
+  String nativeHotkeyPrefix(String id);
+
+  /// No description provided for @shortcutsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get shortcutsTitle;
+
+  /// No description provided for @fnSuppressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fn is used for dictation: the system Fn action (emoji/dictation) is suppressed.'**
+  String get fnSuppressed;
+
+  /// No description provided for @addShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addShortcut;
+
+  /// No description provided for @shortcutRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut rejected'**
+  String get shortcutRejected;
+
+  /// No description provided for @recordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the keys for the new shortcut'**
+  String get recordPrompt;
+
+  /// No description provided for @shortcutAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get shortcutAvailable;
+
+  /// No description provided for @validationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please press at least one key'**
+  String get validationEmpty;
+
+  /// No description provided for @validationSystemConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This shortcut conflicts with system shortcuts or is reserved'**
+  String get validationSystemConflict;
+
+  /// No description provided for @validationInternalConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This shortcut conflicts with [{mode}]'**
+  String validationInternalConflict(String mode);
+
+  /// No description provided for @featureDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation'**
+  String get featureDictation;
+
+  /// No description provided for @featureHandsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free mode'**
+  String get featureHandsFree;
+
+  /// No description provided for @featureHandsFreeNoWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands-free (no wake)'**
+  String get featureHandsFreeNoWake;
+
+  /// No description provided for @featureScreenQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen query'**
+  String get featureScreenQuery;
+
+  /// No description provided for @featureClipboardPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard panel'**
+  String get featureClipboardPanel;
+
+  /// No description provided for @featureScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get featureScreenshot;
+
+  /// No description provided for @featureScrollCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolling capture'**
+  String get featureScrollCapture;
+
+  /// No description provided for @featureScreenRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen recording'**
+  String get featureScreenRecording;
+
+  /// No description provided for @featureTranslatePopup.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate selection (popup)'**
+  String get featureTranslatePopup;
+
+  /// No description provided for @featureTranslateReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate selection (replace)'**
+  String get featureTranslateReplace;
+
+  /// No description provided for @mouseLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left click'**
+  String get mouseLeft;
+
+  /// No description provided for @mouseRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right click'**
+  String get mouseRight;
+
+  /// No description provided for @mouseMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle click'**
+  String get mouseMiddle;
+
+  /// No description provided for @mouseBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse back'**
+  String get mouseBack;
+
+  /// No description provided for @mouseForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse forward'**
+  String get mouseForward;
+
+  /// No description provided for @mouseButtonN.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse button {index}'**
+  String mouseButtonN(String index);
+
+  /// No description provided for @languagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get languagesTitle;
+
+  /// No description provided for @outputSpelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Output spelling'**
+  String get outputSpelling;
+
+  /// No description provided for @followSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow system'**
+  String get followSystem;
+
+  /// No description provided for @chooseManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get chooseManually;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageChinese.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese'**
+  String get languageChinese;
+
+  /// No description provided for @variantFromLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'System locale {locale} → {variant}'**
+  String variantFromLocale(String locale, String variant);
+
+  /// No description provided for @spokenLanguagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages I speak ({count})'**
+  String spokenLanguagesTitle(int count);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @interfaceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface language'**
+  String get interfaceLanguage;
+
+  /// No description provided for @dictationMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation mode'**
+  String get dictationMode;
+
+  /// No description provided for @modePolish.
+  ///
+  /// In en, this message translates to:
+  /// **'AI polish'**
+  String get modePolish;
+
+  /// No description provided for @modePolishDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleans up filler words and formatting (formatLevel 1)'**
+  String get modePolishDesc;
+
+  /// No description provided for @modeFaithful.
+  ///
+  /// In en, this message translates to:
+  /// **'Faithful'**
+  String get modeFaithful;
+
+  /// No description provided for @modeFaithfulDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserts what you said (formatLevel 0)'**
+  String get modeFaithfulDesc;
+
+  /// No description provided for @showLiveTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Show live transcript while dictating'**
+  String get showLiveTranscript;
+
+  /// No description provided for @dictationEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation enabled'**
+  String get dictationEnabled;
+
+  /// No description provided for @agentModeSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-press opens Ask Genspark'**
+  String get agentModeSetting;
+
+  /// No description provided for @audioCodec.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio codec'**
+  String get audioCodec;
+
+  /// No description provided for @connectionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection (developer)'**
+  String get connectionSection;
+
+  /// No description provided for @voiceServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice server (wss://…)'**
+  String get voiceServer;
+
+  /// No description provided for @sessionCookie.
+  ///
+  /// In en, this message translates to:
+  /// **'session_id cookie'**
+  String get sessionCookie;
+
+  /// No description provided for @sessionCookieHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored locally in plain text; never logged.'**
+  String get sessionCookieHelp;
+
+  /// No description provided for @connectionState.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection: {state}'**
+  String connectionState(String state);
+
+  /// No description provided for @connIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'idle'**
+  String get connIdle;
+
+  /// No description provided for @connConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'connecting'**
+  String get connConnecting;
+
+  /// No description provided for @connReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get connReady;
+
+  /// No description provided for @connBackoff.
+  ///
+  /// In en, this message translates to:
+  /// **'reconnecting'**
+  String get connBackoff;
+
+  /// No description provided for @connClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'closed'**
+  String get connClosed;
+
+  /// No description provided for @errNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice too quiet. Please speak louder and try again.'**
+  String get errNoAudio;
+
+  /// No description provided for @errCancelledByUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by user'**
+  String get errCancelledByUser;
+
+  /// No description provided for @errCancelledBySystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled by system'**
+  String get errCancelledBySystem;
+
+  /// No description provided for @errRecognitionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recognition failed'**
+  String get errRecognitionFailed;
+
+  /// No description provided for @errAuthFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please log in again.'**
+  String get errAuthFailed;
+
+  /// No description provided for @errConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get errConnectionFailed;
+
+  /// No description provided for @errConnectionTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error, please try again'**
+  String get errConnectionTimeout;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error'**
+  String get errNetwork;
+
+  /// No description provided for @errQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage quota exceeded. Please upgrade your plan or wait for quota reset.'**
+  String get errQuotaExceeded;
+
+  /// No description provided for @errInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal error, please try again'**
+  String get errInternal;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,303 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Speakly';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navShortcuts => 'Shortcuts';
+
+  @override
+  String get navLanguages => 'Languages';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get askGensparkOpened => 'Ask Genspark (double press)';
+
+  @override
+  String get floatBarReady => 'Ready';
+
+  @override
+  String get floatBarOpening => 'Opening…';
+
+  @override
+  String get floatBarListening => 'Listening';
+
+  @override
+  String get floatBarThinking => 'Thinking…';
+
+  @override
+  String get floatBarInserted => 'Inserted';
+
+  @override
+  String get floatBarCopied => 'Copied – paste where you need it';
+
+  @override
+  String get floatBarCancelled => 'Cancelled';
+
+  @override
+  String get floatBarError => 'Error';
+
+  @override
+  String floatBarSemantics(String label) {
+    return 'FloatBar: $label';
+  }
+
+  @override
+  String get homeTitle => 'Dictation';
+
+  @override
+  String homeHint(String key) {
+    return 'Hold $key (or the button below) to dictate; release to insert.';
+  }
+
+  @override
+  String get holdToTalk => 'Hold to talk';
+
+  @override
+  String get handsFree => 'Hands-free';
+
+  @override
+  String get stopHandsFree => 'Stop hands-free';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get resultCardSubtitle =>
+      'Could not type into the focused app; the text is on your clipboard.';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get historyEmpty => 'Nothing dictated yet.';
+
+  @override
+  String nativeHotkeyPrefix(String id) {
+    return 'Native hotkey prefix: $id';
+  }
+
+  @override
+  String get shortcutsTitle => 'Shortcuts';
+
+  @override
+  String get fnSuppressed =>
+      'Fn is used for dictation: the system Fn action (emoji/dictation) is suppressed.';
+
+  @override
+  String get addShortcut => 'Add';
+
+  @override
+  String get shortcutRejected => 'Shortcut rejected';
+
+  @override
+  String get recordPrompt => 'Press the keys for the new shortcut';
+
+  @override
+  String get shortcutAvailable => 'Available';
+
+  @override
+  String get validationEmpty => 'Please press at least one key';
+
+  @override
+  String get validationSystemConflict =>
+      'This shortcut conflicts with system shortcuts or is reserved';
+
+  @override
+  String validationInternalConflict(String mode) {
+    return 'This shortcut conflicts with [$mode]';
+  }
+
+  @override
+  String get featureDictation => 'Dictation';
+
+  @override
+  String get featureHandsFree => 'Hands-free mode';
+
+  @override
+  String get featureHandsFreeNoWake => 'Hands-free (no wake)';
+
+  @override
+  String get featureScreenQuery => 'Screen query';
+
+  @override
+  String get featureClipboardPanel => 'Clipboard panel';
+
+  @override
+  String get featureScreenshot => 'Screenshot';
+
+  @override
+  String get featureScrollCapture => 'Scrolling capture';
+
+  @override
+  String get featureScreenRecording => 'Screen recording';
+
+  @override
+  String get featureTranslatePopup => 'Translate selection (popup)';
+
+  @override
+  String get featureTranslateReplace => 'Translate selection (replace)';
+
+  @override
+  String get mouseLeft => 'Left click';
+
+  @override
+  String get mouseRight => 'Right click';
+
+  @override
+  String get mouseMiddle => 'Middle click';
+
+  @override
+  String get mouseBack => 'Mouse back';
+
+  @override
+  String get mouseForward => 'Mouse forward';
+
+  @override
+  String mouseButtonN(String index) {
+    return 'Mouse button $index';
+  }
+
+  @override
+  String get languagesTitle => 'Languages';
+
+  @override
+  String get outputSpelling => 'Output spelling';
+
+  @override
+  String get followSystem => 'Follow system';
+
+  @override
+  String get chooseManually => 'Choose';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageChinese => 'Chinese';
+
+  @override
+  String variantFromLocale(String locale, String variant) {
+    return 'System locale $locale → $variant';
+  }
+
+  @override
+  String spokenLanguagesTitle(int count) {
+    return 'Languages I speak ($count)';
+  }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get interfaceLanguage => 'Interface language';
+
+  @override
+  String get dictationMode => 'Dictation mode';
+
+  @override
+  String get modePolish => 'AI polish';
+
+  @override
+  String get modePolishDesc =>
+      'Cleans up filler words and formatting (formatLevel 1)';
+
+  @override
+  String get modeFaithful => 'Faithful';
+
+  @override
+  String get modeFaithfulDesc => 'Inserts what you said (formatLevel 0)';
+
+  @override
+  String get showLiveTranscript => 'Show live transcript while dictating';
+
+  @override
+  String get dictationEnabled => 'Dictation enabled';
+
+  @override
+  String get agentModeSetting => 'Double-press opens Ask Genspark';
+
+  @override
+  String get audioCodec => 'Audio codec';
+
+  @override
+  String get connectionSection => 'Connection (developer)';
+
+  @override
+  String get voiceServer => 'Voice server (wss://…)';
+
+  @override
+  String get sessionCookie => 'session_id cookie';
+
+  @override
+  String get sessionCookieHelp => 'Stored locally in plain text; never logged.';
+
+  @override
+  String connectionState(String state) {
+    return 'Connection: $state';
+  }
+
+  @override
+  String get connIdle => 'idle';
+
+  @override
+  String get connConnecting => 'connecting';
+
+  @override
+  String get connReady => 'ready';
+
+  @override
+  String get connBackoff => 'reconnecting';
+
+  @override
+  String get connClosed => 'closed';
+
+  @override
+  String get errNoAudio =>
+      'Voice too quiet. Please speak louder and try again.';
+
+  @override
+  String get errCancelledByUser => 'Cancelled by user';
+
+  @override
+  String get errCancelledBySystem => 'Cancelled by system';
+
+  @override
+  String get errRecognitionFailed => 'Voice recognition failed';
+
+  @override
+  String get errAuthFailed => 'Authentication failed. Please log in again.';
+
+  @override
+  String get errConnectionFailed => 'Connection failed';
+
+  @override
+  String get errConnectionTimeout => 'Network error, please try again';
+
+  @override
+  String get errNetwork => 'Network error';
+
+  @override
+  String get errQuotaExceeded =>
+      'Usage quota exceeded. Please upgrade your plan or wait for quota reset.';
+
+  @override
+  String get errInternal => 'Internal error, please try again';
+}
