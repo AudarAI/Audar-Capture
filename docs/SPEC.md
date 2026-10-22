@@ -1,0 +1,135 @@
+# Speakly (Flutter): functional specification
+
+This spec was written from the behaviour analysis in [ANALYSIS.md](ANALYSIS.md) and [evidence/](evidence/). The Flutter code is a clean-room reimplementation, written from this spec rather than translated from the original source. Every requirement has an ID. Tests refer to these IDs, and requirements marked **(D)** are checked differentially against the original JS modules (see §9).
+
+## 0. Scope
+
+| In scope (implemented) | Out of scope (interface only / not implemented) |
+|---|---|
+| Wire protocol (TLV, flow framing, messages) | Native global key hook (CGEventTap / LL hook) |
+| Flow multiplex WebSocket client and STT session state machine | Native Opus capture and encoding (an interface is provided, PCM is used in the demo) |
+| Ogg/Opus container, WAV | Text insertion into other apps (AX / paste) |
+| Hotkey binding model, display, blacklist, validation | Screenshots, ScreenCaptureKit, system-audio tap |
+| Language variants, locale normalization, translation targets | Login UI flows, telemetry, Sentry, auto-update download |
+| Settings store with user-config string semantics | Meetings, clipboard manager, local ASR |
+| Error-code model, request signing (key injected, never bundled) | |
+| Pure helpers: transcripts, context formatter, masking, deep links, update feed, release notes, etc. | |
+| Flutter UI: dictation status / FloatBar, shortcuts, languages, settings | |
+
+Unlike the original, the port **does not** ship any signing secret, does not collect post-insert telemetry, and does not log session ids.
+
+## 1. Protocol (`lib/core/protocol/`)
+
+- **P-1 (D)** `BinaryType`: AUDIO=1, JSON=2, JSON_GZIP=3, DIAG_BLOB=4. `tlvHeaderSize`=8, `defaultMaxTlvFrameLen`=16 MiB.
+- **P-2 (D)** `buildTlvFrame(type,payload)` produces `u32le type ‖ u32le len ‖ payload`. A type outside u32 throws `RangeError`.
+- **P-3 (D)** `buildJsonTlvFrame(json, threshold)` encodes the JSON as UTF-8. When `len >= threshold` the bytes are gzipped and the type is 3, otherwise the type is 2.
+- **P-4 (D)** `parseTlvFrame` returns null when the input is shorter than 8 bytes or than 8+len. Trailing bytes are ignored and there is no maximum-length check.
+- **P-5 (D)** `TlvStreamDecoder.feed` returns the frames completed by that call. A frame with `len > max` throws `"TLV frame length L exceeds max M"`. The buffer is kept after a throw, so every later call throws again. `len == max` is allowed. `pendingBytes` reports the bytes currently buffered.
+- **P-6 (D)** Flow value layout is `u16le sidLen ‖ sid(utf8) ‖ body`. A sid longer than 64 bytes throws `sid too long: N max:64`. Parsing returns null when the value is shorter than 2 bytes, when sidLen > 64, or when the value is truncated.
+- **P-7 (D)** Flow JSON envelope `{name,payload}` is gzipped when the body is ≥ 4096 bytes. Parsing gunzips and decodes; `name` must be a string, and a payload that is not a truthy object becomes `{}`. A parse failure returns null. AUDIO frames come back as `audio`, and DIAG or unknown types return null.
+- **P-8** Connection-level messages use the empty sid: `welcome{ts,protocol}`, `ping{timestamp}`, `pong{timestamp}`, `error{msg,error_code}`.
+
+## 2. Flow client and STT session (`lib/services/flow/`)
+
+- **S-1** URL: `{wsBase}/api/voice-realtime/ws/flow?t={unix seconds}&gs-request-id={connectionId}`. Headers: `GS-Request-Id`, `GS-Client-Id`, `GS-Version`, `GS-Channel`, `GS-AppId`, `User-Agent`, an optional `GS-Distribution`, an optional `GS-Genspark-Auth` (v2, GET, empty payload), and `Cookie: session_id=…`. Without a session the client refuses to connect and reports `AuthFailed403` (4).
+- **S-2** The client waits up to 12 s for `welcome`. When it arrives the connection is ready and a `ping` is sent at once.
+- **S-3** Ping interval is 3000 ms while any session is active and 5000 ms when idle. Liveness timeout is `max(interval*3+2000, 10000)`. When the timeout passes, every session is marked lost and the client reconnects.
+- **S-4 (D)** Reconnect delay: attempts 1–3 wait 1000 ms. Attempt n > 3 waits `randInt[0, min(1000·2^(n−3), 30000)]`.
+- **S-5** A text frame from the server is a protocol violation and closes the socket. Inbound AUDIO is ignored. An unknown sid is logged as an orphan.
+- **S-6** The STT session sends `init{target:'stt', audio_source, audio_format}`, then `forward{type:'start', context}`, then AUDIO frames, then `forward{type:'commit',data:{}}`. It then waits for `finish`, and on dispose sends `forward{type:'close', reason:'release'}`. Cancel sends `forward{type:'cancel',data:{}}`.
+- **S-7** Server `forward` dispatch:
+  - `transcription_delta` carries the cumulative text and becomes a partial result.
+  - `transcription_complete` sets the ASR text and moves the session to COMPLETED.
+  - `computer` contributes its insert actions.
+  - `finish` is terminal. `hasVoice` is true if any computer action arrived, otherwise it is `has_voice`.
+  - `error` moves the session through ERROR to CANCELLED. Code `'7001'` sets the quota flag, and once quota is exceeded later `computer` messages are ignored.
+- **S-8 (D)** `finalInsertedText(actions)` concatenates the `value` of every `insert` action in order, treating null as `''`. It returns null when there are no insert actions.
+- **S-9** Finish wait fails after 30 s with no partial or transcription activity, or after 120 s in total.
+- **S-10** Recognition states: idle → preparing → connecting → ready → recognizing → completed. The terminal states are completed, cancelled, error and destroyed. Audio states: idle → initializing → streaming → stopped.
+- **S-11 (D)** `audioFormat(codec)` is `{encoding, sample_rate:24000, channels:1, frame_duration_ms:60}`, plus `opus_frame_duration_ms:60` and `opus_pre_skip_48k:312` when the codec is opus.
+
+## 3. Dictation controller (`lib/services/dictation/`)
+
+- **D-1** Hold-to-talk: recording starts once the key has been held for 10 ms. A second press within 300 ms emits Ask Genspark, but only when agent mode is enabled. On release, stop after a 200 ms delay. A press while processing is ignored.
+- **D-2 (D)** `isAccidentalKeyPress(pressedAt, releasedAt, sessionLifeMs)`: with `kp = released − pressed` (0 when either is 0), the press is accidental when `(0 < kp < 700) || life < 700`.
+- **D-3 (D)** `shouldShowDictationMiddleResult` and `wantsPartialResultsWireValue` follow 01 §4.1.
+- **D-4** After a session ends, the hands-free, custom-instruction and no-wake modes revert to dictation.
+- **D-5 (D)** `isFieldResetCapture`, `isBlankSelection` (01 §4.6).
+
+## 4. Audio containers (`lib/core/audio/`)
+
+- **A-1 (D)** Ogg CRC-32: polynomial 0x04C11DB7, initial value 0, no reflection, no final xor.
+- **A-2 (D)** `buildOggOpusFile(packets, {channels, preSkip, inputRate, frameDurationMs=120, serial})`: one packet per page, BOS on OpusHead, EOS on the last page. The granule starts at preSkip and grows by `round(48·ms)` per packet. OpusTags vendor is `genspark-flow` with 0 comments.
+- **A-3 (D)** `parseOggOpus` returns the OpusHead info, the frames, and `frameDurationMs` computed from the first two granules greater than 0. `isOggFile` and `isWavFile` check magic bytes.
+- **A-4 (D)** `encodeWav(int16 samples, rate, channels)` writes a 44-byte RIFF header followed by the samples.
+
+## 5. Hotkeys (`lib/core/hotkeys/`)
+
+- **H-1 (D)** Binding helpers from 02 §2.2: `mouseButtonToCode`, `bindingCodes`, `codeSetsEqual` (the raw-length quirk is kept), `normalizeBindings`, `parseBindings`, `serializeBindings`, `primaryKeyCodes`, `allMouseButtons`, `hotkeyIdPrefix`, `hotkeyIdIndex` (JS `Number()` semantics).
+- **H-2 (D)** Key display-name tables for mac and Windows. `shortcutDisplayName(codes, isMac)` joins names with `' + '`, and an unknown code shows as `Key N`.
+- **H-3 (D)** Blacklists for mac and Windows (Linux has none). `checkHotkeyBlacklist` is an exact sorted match. `blacklistEntryForBinding` forgives a single-key hit when a mouse button is present.
+- **H-4** Feature registry with 10 features in a fixed order, at most 3 bindings each, and platform defaults: dictation is mac [63], win [165], other [162]. Clipboard defaults are listed in 02 §2.3.
+- **H-5** `validateHotkey(keyCodes, excludeId, mouseButtons)` applies the checks in the order empty → blacklist → Fn reservation → feature conflicts → custom-instruction conflicts. It returns `{valid, error, conflictWith}`.
+- **H-6** `setFeatureBindings` normalizes, slices to 3, rejects the whole set on any blacklist hit or on Fn in screenQuery, then persists `*Bindings` and the legacy scalar.
+
+## 6. Languages (`lib/core/i18n/`)
+
+- **L-1 (D)** `getDefaultVariantForBase`, `buildDefaultOutputLanguageMap`, `mergeOutputLanguageMap`, `getSystemLocaleVariantLabelKey`, `normalizeOsLocale`, `sanitizeSpokenLanguages`, `applyVariantsToSpokenLanguages`. There are 60 spoken languages.
+- **L-2 (D)** `uiLocaleToTargetLang` covers 15 translation targets and defaults to `en`.
+- **L-3 (D)** UI-locale normalization covers 19 locales, and HK/MO map to zh-TW.
+
+## 7. Settings (`lib/core/config/`)
+
+- **C-1** Every value is stored as a string. `getBool`: an empty string returns the default, otherwise `'true'` or `'1'` mean true. `getInt` uses parseInt with base 10 and falls back to the default.
+- **C-2** Defaults are listed in 02 §3.2. `voiceInputMode` reads as `'faithful'` only on an exact match and otherwise as `polish`. `audioCodec` reads as `'opus'` only on an exact match and otherwise as `pcm`.
+- **C-3 (D)** `TextOperationConfig`: local defaults, `validateOptions`, and the remote merge. Remote uses `rules.default` while local uses `defaults`. A remote config applies only when its version is strictly greater.
+- **C-4 (D)** `resolveMainWindowSize`, the layout helpers (`floatBarSlot` floors toward −∞), and `clampPopupAutoHideSec`.
+
+## 8. Misc pure helpers
+
+Every helper below is checked differentially **(D)**:
+- **M-1** `maskForLog`
+- **M-2** `buildTranscriptTxt` / `buildTranscriptSrt` / `hasExportableTranscript` / `resolveSegmentSpeaker`
+- **M-3** `formatContextForDisplay`
+- **M-4** `mapErrorToCode` / `createErrorResponse` / `createErrorFromCode` / range predicates
+- **M-5** `generateSignature` / `generateHeader` (injected test key)
+- **M-6** PKCE challenge from a given verifier
+- **M-7** `parseUpdateFeedManifest` / `pickInstallerUrl`
+- **M-8** `normalizeReleaseNotes`
+- **M-9** distribution resolver
+- **M-10** `hasPromoBlockingLaunchArgs`
+- **M-11** `interpretIsLoginResponse`
+- **M-12** selection translate request, response and error helpers
+- **M-13** deep link `normalizePath`
+- **M-14** `parseSseFrames`
+- **M-15** `parseProxyResult`
+- **M-16** IM-style helpers
+- **M-17** `flowConnTimeoutMs`
+
+## 8a. Native helper model (`lib/core/native/`, `lib/core/hotkeys/chord_matcher.dart`)
+
+Decompiled from `libNativeHelper.dylib` with REA + Ghidra (evidence
+[`04-native-helper.md`](evidence/04-native-helper.md)). These are a pure Dart model
+of the native algorithm — the same role `TextOperationConfig` plays — usable by a
+future macOS plugin and exercised by `test/core/native_helper_test.dart`.
+
+- **N-1** `resolveTextOperation` / `textOperationLookupKeys` / `isBrowserBundleId`:
+  level keys `darwin[:bundle[:role[:url]]]`, most specific wins, non-empty fields
+  overlay the defaults, no cascade; the `configured` flag flips the built-in
+  `selectMethod` fallback from `none` to `clipboard`; `isBrowserBundleId` is a
+  lower-cased prefix match.
+- **N-2** `insertion.dart`: `keyboardChunks` (250 UTF-16 units, surrogate-agnostic),
+  `clipboardPastePlan` (save → set → Cmd+V with a 10 ms lead → 200 ms → restore),
+  `chooseInsertPath`, `shouldVerifyInsertion`, `verifyInsertion` (including the
+  `"failure"` vs `"fail"` quirk).
+- **N-3** `cursor_text.dart`: `beforeCaretText` / `afterCaretText` (2048-unit cap,
+  orphan-surrogate trimming), `safeTruncate`, the `getCursorState` field list.
+- **N-4** `chord_matcher.dart`: exact-set chord match with press/release edges,
+  mouse-button encoding (`0x10000 + button`), `shouldSwallow`, and `suppressesFnKey`
+  (Fn 63 / globe 179).
+
+## 9. Verification strategy
+
+1. **Differential oracle.** `tool/oracle/oracle.js` loads only the dependency-free original modules (the list is in the script) from the extracted bundle path given as an argument. It runs under Node's permission model, with read access limited to that bundle, no child processes and no network. It runs a fixed set of hand-written edge cases plus seeded random vectors, then writes `test/fixtures/oracle.json` with `{inputs, outputs}`. The Dart tests replay the same inputs and require identical outputs. Gzip output is compared after decompression, because zlib byte streams can legitimately differ.
+2. **Behavioural tests** cover the stateful parts the oracle cannot run in Node, because they depend on Electron: the flow client and STT session against an in-process fake server, the dictation controller with a fake clock, and the settings store.
+3. **Widget tests** cover the UI.

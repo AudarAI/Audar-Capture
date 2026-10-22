@@ -1,0 +1,22 @@
+name: speakly
+description: "Clean-room Flutter reimplementation of the Genspark Speakly voice-dictation client (see docs/SPEC.md)."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  fake_async: any
+
+flutter:
+  uses-material-design: true
