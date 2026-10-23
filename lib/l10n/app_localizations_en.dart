@@ -561,4 +561,382 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordHint => 'Press the keys together, then release';
+
+  @override
+  String get navMeetingNotes => 'Meeting Notes';
+
+  @override
+  String get mnSubtitle => 'Record, transcribe and summarize your audio';
+
+  @override
+  String get mnNewNote => 'New Note';
+
+  @override
+  String get mnNewNoteDesc => 'Record your meeting';
+
+  @override
+  String get mnImport => 'Import File';
+
+  @override
+  String get mnImportDesc => 'Audio or video files';
+
+  @override
+  String get mnNotes => 'Notes';
+
+  @override
+  String get mnSearchPlaceholder => 'Search Notes...';
+
+  @override
+  String get mnNoMatchingNotes => 'No notes match your search';
+
+  @override
+  String get mnNoNotesYet => 'No notes yet';
+
+  @override
+  String get mnUploadFailed => 'Upload failed';
+
+  @override
+  String get mnEmptyRecording => 'Empty recording';
+
+  @override
+  String mnApproxDuration(int minutes) {
+    return '≈ $minutes min';
+  }
+
+  @override
+  String get mnUnfinished => 'Unfinished recording';
+
+  @override
+  String get mnRetry => 'Retry';
+
+  @override
+  String get mnCloudFetchFailed =>
+      'Couldn\'t reach the server. Showing local items only — we\'ll keep trying.';
+
+  @override
+  String get mnRecordingStatus => 'Recording...';
+
+  @override
+  String get mnUploadingStatus => 'Uploading...';
+
+  @override
+  String get mnGeneratingNotes => 'Generating notes...';
+
+  @override
+  String get mnProcessingFailed => 'Processing failed';
+
+  @override
+  String get mnDelete => 'Delete';
+
+  @override
+  String get mnDeleteConfirmTitle => 'Delete Confirmation';
+
+  @override
+  String get mnDeleteConfirmMessage =>
+      'Are you sure you want to delete this note? This action cannot be undone.';
+
+  @override
+  String get mnDiscardRecordingMessage =>
+      'Delete this recording from this device? This action cannot be undone.';
+
+  @override
+  String get mnRetryError =>
+      'Upload failed again. Your recording is still saved — tap Retry to try again.';
+
+  @override
+  String get mnSignInRequired =>
+      'Sign in to Audar to record and summarize meetings.';
+
+  @override
+  String mnToday(String time) {
+    return 'Today $time';
+  }
+
+  @override
+  String mnYesterday(String time) {
+    return 'Yesterday $time';
+  }
+
+  @override
+  String get mnLoadMore => 'Load more';
+
+  @override
+  String get mnFinishing => 'Processing your recording...';
+
+  @override
+  String get mnFinishingSubtitle =>
+      'This usually takes 3–5 minutes.\nCheck back in Meeting Notes anytime.';
+
+  @override
+  String get mnTranscribing => 'Transcribing…';
+
+  @override
+  String get mnListening => 'Listening…';
+
+  @override
+  String get mnNotesPlaceholder => 'Feel free to write notes here';
+
+  @override
+  String get mnPause => 'Pause';
+
+  @override
+  String get mnResume => 'Resume';
+
+  @override
+  String get mnEnd => 'End';
+
+  @override
+  String get mnTranscript => 'Transcript';
+
+  @override
+  String get mnTranscriptEmpty => 'Transcript will appear here...';
+
+  @override
+  String get mnBackToLive => 'Back to live';
+
+  @override
+  String get mnLiveNetwork =>
+      'Network interrupted. Audio is still being recorded on this device — your meeting notes will not be lost. Live transcription will resume automatically when the network recovers.';
+
+  @override
+  String get mnLiveCredits =>
+      'Insufficient credits — transcription has stopped. Meeting audio is saved locally and will upload when you end the session.';
+
+  @override
+  String get mnLiveAuth =>
+      'Authentication failed — transcription has stopped. Meeting audio is saved locally and will upload when you end the session.';
+
+  @override
+  String get mnLiveGeneric =>
+      'Transcription was interrupted by an error. We will keep trying in the background. Meeting audio is saved locally and will not be lost.';
+
+  @override
+  String get mnHardStopTitle => 'Recording will stop automatically';
+
+  @override
+  String get mnHardStopSubtitle =>
+      'Idle for too long — your notes will be saved.';
+
+  @override
+  String get mnStopNow => 'Stop now';
+
+  @override
+  String get mnKeepRecording => 'Keep recording';
+
+  @override
+  String mnAutoStopIn(int seconds) {
+    return 'Stopping in ${seconds}s';
+  }
+
+  @override
+  String get mnFailMicrophone =>
+      'Audio capture failed. Check your microphone and audio settings.';
+
+  @override
+  String get mnFailNoAudio => 'Nothing was recorded.';
+
+  @override
+  String get mnFailTooLarge => 'The recording is too large to upload.';
+
+  @override
+  String get mnFailUpload =>
+      'Upload failed. Your recording is still saved — tap Retry to try again.';
+
+  @override
+  String get mnFailNetwork =>
+      'Couldn\'t reach the server. Your recording is still saved — tap Retry to try again.';
+
+  @override
+  String get mnFailAuth =>
+      'Authentication failed. Sign in to Audar again, then retry — your recording is still saved.';
+
+  @override
+  String get mnFailQuota =>
+      'Insufficient credits. Your recording is still saved and can be uploaded later.';
+
+  @override
+  String get mnBackToList => 'Back to list';
+
+  @override
+  String mnImportUploading(int percent) {
+    return 'Uploading... $percent%';
+  }
+
+  @override
+  String get mnImportCreating => 'Creating note...';
+
+  @override
+  String get mnImportTooLarge => 'Maximum file size: 1 GB';
+
+  @override
+  String get mnDismiss => 'Dismiss';
+
+  @override
+  String get mnNotesTab => 'Notes';
+
+  @override
+  String get mnTranscriptTab => 'Transcript';
+
+  @override
+  String get mnSaving => 'Saving...';
+
+  @override
+  String get mnSaved => 'Saved';
+
+  @override
+  String get mnSaveFailed => 'Couldn\'t save';
+
+  @override
+  String get mnUntitled => 'Untitled';
+
+  @override
+  String get mnFailedToLoad => 'Failed to load note';
+
+  @override
+  String get mnSummaryPlaceholder => 'No summary yet...';
+
+  @override
+  String get mnSummarizing => 'Summarizing...';
+
+  @override
+  String get mnSummarizingSubtitle =>
+      'This usually takes about 30 seconds.\nYour notes will appear here shortly.';
+
+  @override
+  String get mnTranscriptGenerating => 'Transcript is being generated...';
+
+  @override
+  String get mnNoTranscript => 'No transcript available';
+
+  @override
+  String get mnTranscriptOnlyHint =>
+      'Your transcript is saved. Generate notes to distill key points, action items and decisions.';
+
+  @override
+  String get mnGenerateNotes => 'Generate AI notes';
+
+  @override
+  String get mnNotesWillBeIn => 'Notes will be in';
+
+  @override
+  String get mnGenerating => 'Generating…';
+
+  @override
+  String get mnApproxSeconds => '~30 seconds';
+
+  @override
+  String get mnRegenerateNotes => 'Regenerate notes';
+
+  @override
+  String get mnRegenerateFailed =>
+      'Failed to regenerate. The original note is unchanged.';
+
+  @override
+  String get mnEditNotes => 'Edit';
+
+  @override
+  String get mnDoneEditing => 'Done';
+
+  @override
+  String get mnMyNotes => 'My notes';
+
+  @override
+  String mnSpeaker(int n) {
+    return 'Speaker $n';
+  }
+
+  @override
+  String get mnMore => 'More';
+
+  @override
+  String get mnSpeakerEditTitle => 'Edit Speaker Name';
+
+  @override
+  String get mnSpeakerUpdated => 'Speaker name updated successfully';
+
+  @override
+  String get mnSpeakerUpdateFailed => 'Failed to update speaker name';
+
+  @override
+  String get mnSpeakerNameRequired => 'Speaker name is required';
+
+  @override
+  String get mnEditSpeaker => 'Edit speaker name';
+
+  @override
+  String get mnExport => 'Export';
+
+  @override
+  String get mnExportNotesRowSubtitle => 'Export the notes as TXT or Markdown';
+
+  @override
+  String get mnExportTranscriptRowSubtitle =>
+      'Export the transcript as TXT or SRT';
+
+  @override
+  String get mnExportNotesDescription => 'Choose a format for the notes.';
+
+  @override
+  String get mnExportTranscriptDescription =>
+      'Choose a format for the transcript.';
+
+  @override
+  String get mnTxtFormatDesc => 'Plain text (.txt)';
+
+  @override
+  String get mnMarkdownFormatDesc => 'Markdown (.md)';
+
+  @override
+  String get mnSrtFormatDesc => 'Subtitle file with timecodes (.srt)';
+
+  @override
+  String get mnInclude => 'Include';
+
+  @override
+  String get mnTimestamps => 'Timestamps';
+
+  @override
+  String get mnSrtHint => 'SRT always includes timecodes';
+
+  @override
+  String get mnExportNoTranscript =>
+      'There\'s no transcript to export for this recording.';
+
+  @override
+  String get mnExportDialogTitle => 'Save meeting notes as';
+
+  @override
+  String get mnExportNotesSuccess => 'Meeting notes exported';
+
+  @override
+  String get mnExportSuccess => 'Export successful';
+
+  @override
+  String get mnExportEmpty => 'Nothing to export — the notes are empty.';
+
+  @override
+  String get mnExportServerError => 'Export failed. Please try again.';
+
+  @override
+  String get mnExportSaveError => 'Could not save the file.';
+
+  @override
+  String get mnShowInFolder => 'Show';
+
+  @override
+  String get mnSettingsNotesLanguage => 'Notes language';
+
+  @override
+  String get mnSettingsNotesLanguageHint =>
+      'Language the AI meeting notes are written in.';
+
+  @override
+  String get mnNotesLanguageAuto => 'Same as the meeting';
+
+  @override
+  String get mnSettingsAutoEnd => 'End idle meetings automatically';
+
+  @override
+  String get mnSettingsAutoEndHint =>
+      'After a minute without speech, a 60-second countdown ends the recording.';
 }

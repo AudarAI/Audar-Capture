@@ -1,0 +1,267 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:speakly/app/app_services.dart';
+import 'package:speakly/core/config/user_config.dart';
+import 'package:speakly/core/hotkeys/blacklist.dart';
+import 'package:speakly/platform/file_dialogs.dart';
+import 'package:speakly/services/meetings/meeting_drafts.dart';
+import 'package:speakly/ui/speakly_app.dart';
+
+import '../support/fake_audar_server.dart';
+import '../support/fake_meetings.dart';
+
+class _Dialogs implements FileDialogs {
+  String? savePath;
+  String? suggested;
+  @override
+  Future<String?> openFile({required String label, required List<String> extensions}) async => null;
+  @override
+  Future<String?> saveLocation({required String suggestedName, String? title}) async {
+    suggested = suggestedName;
+    return savePath;
+  }
+}
+
+void main() {
+  late Directory dir;
+  late FakeAudarHttp http;
+  late _Dialogs dialogs;
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('speakly-mn-ui-');
+    dialogs = _Dialogs();
+    http = meetingsHttp(list: [
+      meetingJson('mtg-1')..remove('segments'),
+      meetingJson('mtg-2', title: 'Design review', status: 'transcribing')..remove('segments'),
+    ]);
+    http.on('GET /v1/speech/meetings/mtg-1', (_, _) => FakeAudarHttp.ok(meetingJson('mtg-1',
+        note: noteJson(), personalNotes: 'Remember the budget', speakers: [
+          {'speaker_label': 'SPEAKER_00', 'display_name': 'Grace'},
+        ])));
+  });
+
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  Future<AppServices> pumpApp(WidgetTester tester,
+      {bool signedIn = true, FakeAudarServer? server, FakeCapture? meetingCapture, FakeUploader? uploader}) async {
+    final services = AppServices.create(
+      backend: MemoryConfigBackend({if (signedIn) ...signedInAudarConfig()}),
+      audarHttp: http.request,
+      audarConnector: (server ?? FakeAudarServer()).connect,
+      capture: FakeCapture(),
+      meetingCapture: meetingCapture ?? FakeCapture(),
+      meetingUploader: (uploader ?? FakeUploader()).call,
+      meetingsDir: dir,
+      fileDialogs: dialogs,
+      platform: HotkeyPlatform.mac,
+      systemLocale: 'en_US',
+      clock: () => tester.binding.clock.now(),
+    );
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(SpeaklyApp(services: services));
+    return services;
+  }
+
+  /// Unmounts (cancels the page's polling) and flushes settings writes.
+  Future<void> finish(WidgetTester tester, AppServices s) async {
+    await tester.pumpWidget(const SizedBox());
+    s.settings.store.flush();
+    await tester.pump(const Duration(seconds: 2));
+  }
+
+  Future<void> openMeetings(WidgetTester tester) async {
+    await tester.tap(find.text('Meeting Notes').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  testWidgets('the list shows server notes with their processing state', (tester) async {
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    expect(find.text('Record, transcribe and summarize your audio'), findsOneWidget);
+    expect(find.text('Weekly sync'), findsOneWidget);
+    expect(find.text('Design review'), findsOneWidget);
+    expect(find.textContaining('Generating notes...'), findsOneWidget);
+    expect(find.textContaining('12:34'), findsNWidgets(2), reason: 'duration of 754 s');
+    expect(http.calls.firstWhere((c) => c.url.path == '/v1/speech/meetings').url.queryParameters['limit'], '30');
+
+    // A processing note is polled every 5 s.
+    final before = http.routesCalled.where((r) => r == 'GET /v1/speech/meetings').length;
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(http.routesCalled.where((r) => r == 'GET /v1/speech/meetings').length, before + 1);
+    await finish(tester, s);
+  });
+
+  testWidgets('signed out, the page asks to sign in to Audar', (tester) async {
+    final s = await pumpApp(tester, signedIn: false);
+    await openMeetings(tester);
+    expect(find.byKey(const Key('meetings-signed-out')), findsOneWidget);
+    expect(http.routesCalled.where((r) => r.contains('/meetings')), isEmpty);
+    await finish(tester, s);
+  });
+
+  testWidgets('detail: notes, personal notes, transcript with speaker names, rename', (tester) async {
+    http.on('PUT /v1/speech/meetings/mtg-1/speakers/SPEAKER_01',
+        (_, _) => FakeAudarHttp.ok({'speaker_label': 'SPEAKER_01', 'display_name': 'Sara'}));
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    await tester.tap(find.text('Weekly sync'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byKey(const Key('meeting-summary')), findsOneWidget);
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.textContaining('Ship on'), findsOneWidget);
+    expect(find.text('Remember the budget'), findsOneWidget);
+
+    await tester.tap(find.text('Transcript'));
+    await tester.pump();
+    expect(find.text('Grace'), findsOneWidget);
+    expect(find.text('Speaker 2'), findsOneWidget);
+    expect(find.text('Let us ship on Friday.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit speaker name').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('speaker-name')), 'Sara');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('speaker-save')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(http.routesCalled, contains('PUT /v1/speech/meetings/mtg-1/speakers/SPEAKER_01'));
+    expect(find.text('Sara'), findsOneWidget);
+    expect(find.text('Speaker name updated successfully'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await finish(tester, s);
+  });
+
+  testWidgets('detail: the title saves after a second; transcript exports as SRT', (tester) async {
+    http.on('PATCH /v1/speech/meetings/mtg-1', (_, _) => FakeAudarHttp.ok(meetingJson('mtg-1', title: 'Q4 sync')));
+    dialogs.savePath = '${dir.path}/out.srt';
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    await tester.tap(find.text('Weekly sync'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.enterText(find.byKey(const Key('meeting-detail-title')), 'Q4 sync');
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(http.routesCalled.where((r) => r.startsWith('PATCH')), isEmpty);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(http.calls.lastWhere((c) => c.method == 'PATCH').body, {'title': 'Q4 sync'});
+    await tester.pump();
+    expect(find.text('Saved'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('meeting-export')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('export-transcript')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('export-transcript-srt')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('export-go')));
+    final out = File(dialogs.savePath!);
+    // The file write is real I/O: give it real time.
+    for (var i = 0; i < 50 && !(out.existsSync() && out.lengthSync() > 0); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    expect(dialogs.suggested, 'Q4 sync-transcript.srt');
+    expect(File(dialogs.savePath!).readAsStringSync(),
+        '1\n00:00:00,000 --> 00:00:02,500\nGrace: Morning everyone.\n\n2\n00:00:02,600 --> 00:00:06,100\nSpeaker 2: Let us ship on Friday.');
+    await tester.pump(const Duration(seconds: 5));
+    await finish(tester, s);
+  });
+
+  testWidgets('deleting a note asks first and removes the row', (tester) async {
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    // A processing row's spinner never settles: pump fixed steps.
+    Future<void> step() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+    await tester.tap(find.descendant(of: find.byKey(const Key('meeting-row-mtg-1')), matching: find.byTooltip('More')));
+    await step();
+    await tester.tap(find.text('Delete').last);
+    await step();
+    await step();
+    expect(find.text('Delete Confirmation'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-delete')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(http.routesCalled, contains('DELETE /v1/speech/meetings/mtg-1'));
+    expect(find.text('Weekly sync'), findsNothing);
+    await finish(tester, s);
+  });
+
+  testWidgets('a draft whose upload failed is listed with Retry', (tester) async {
+    final f = File('${dir.path}/m9.wav')..writeAsBytesSync(wavHeader(dataBytes: 0, sampleRate: 16000));
+    MeetingDraftStore(dir).put(MeetingDraft(
+      id: 'm9',
+      path: f.path,
+      createdAt: DateTime(2026, 10, 1, 10),
+      title: 'Offsite',
+      durationMs: 5 * 60000,
+      error: 'upload failed',
+    ));
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    expect(find.text('Offsite'), findsOneWidget);
+    expect(find.textContaining('Upload failed'), findsOneWidget);
+    expect(find.textContaining('≈ 5 min'), findsOneWidget);
+    expect(find.byKey(const Key('meeting-draft-retry-m9')), findsOneWidget);
+    await finish(tester, s);
+  });
+
+  testWidgets('recording: live transcript, pause, end, upload, back to the list', (tester) async {
+    final server = FakeAudarServer();
+    scriptLiveServer(server);
+    final mic = FakeCapture();
+    final uploader = FakeUploader();
+    final s = await pumpApp(tester, server: server, meetingCapture: mic, uploader: uploader);
+    await openMeetings(tester);
+
+    /// Real time for the file I/O, fake time for the widgets.
+    Future<void> until(bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(done(), isTrue);
+    }
+
+    await tester.tap(find.byKey(const Key('meeting-new')));
+    await until(() => find.byKey(const Key('meeting-timer')).evaluate().isNotEmpty && mic.ctl != null);
+    expect(find.text('Transcript will appear here...'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('meeting-title')), 'Kickoff');
+    mic.feed(2000);
+    server.last.segment(0, 'Welcome to the kickoff.');
+    server.last.partial('Agenda first', segment: 1);
+    await tester.pump();
+    expect(find.text('Welcome to the kickoff.'), findsOneWidget);
+    expect(find.byKey(const Key('live-partial')), findsOneWidget);
+    expect(find.byKey(const Key('nav-recording')), findsOneWidget, reason: 'sidebar shows the recording');
+
+    await tester.tap(find.byKey(const Key('meeting-pause')));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('meeting-pause')));
+    await tester.pump();
+    mic.feed(500);
+
+    await tester.tap(find.byKey(const Key('meeting-end')));
+    await until(() => uploader.uploads.isNotEmpty && find.byKey(const Key('meeting-new')).evaluate().isNotEmpty);
+    final create = http.calls.firstWhere((c) => c.method == 'POST' && c.url.path == '/v1/speech/meetings').body as Map;
+    expect(create['title'], 'Kickoff');
+    expect(uploader.uploads.single.bytes.length, 44 + 2500 * 32);
+    expect(http.routesCalled, contains('POST /v1/speech/meetings/mtg-1/start'));
+    expect(find.byKey(const Key('nav-recording')), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await finish(tester, s);
+  });
+}

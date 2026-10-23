@@ -9,6 +9,7 @@ import '../../platform/permission_helper_panel.dart';
 import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
 import '../../services/permissions/drag_helper.dart';
+import '../meetings/meeting_format.dart';
 import '../permissions_ui.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
@@ -115,6 +116,36 @@ class SettingsPage extends StatelessWidget {
                 l.agentModeSetting,
                 settings.agentModeEnabled,
                 (v) => settings.agentModeEnabled = v,
+              ),
+            ],
+          ),
+          GroupLabel(l.navMeetingNotes),
+          SettingsCard(
+            children: [
+              SettingsRow(
+                title: l.mnSettingsNotesLanguage,
+                description: l.mnSettingsNotesLanguageHint,
+                control: SpeaklyDropdown<String>(
+                  dropdownKey: const Key('meeting-notes-language'),
+                  value: notesLanguages.any((e) => e.$1 == settings.meetingNotesLanguage)
+                      ? settings.meetingNotesLanguage
+                      : 'auto',
+                  onChanged: (v) => settings.meetingNotesLanguage = v ?? 'auto',
+                  items: [
+                    for (final (code, _) in notesLanguages)
+                      DropdownMenuItem(value: code, child: Text(notesLanguageLabel(l, code))),
+                  ],
+                ),
+              ),
+              SettingsRow(
+                key: const Key('meeting-auto-end'),
+                title: l.mnSettingsAutoEnd,
+                description: l.mnSettingsAutoEndHint,
+                onTap: () => settings.meetingAutoEndEnabled = !settings.meetingAutoEndEnabled,
+                control: SpeaklySwitch(
+                  value: settings.meetingAutoEndEnabled,
+                  onChanged: (v) => settings.meetingAutoEndEnabled = v,
+                ),
               ),
             ],
           ),
