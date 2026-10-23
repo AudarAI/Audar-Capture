@@ -90,11 +90,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEmpty => 'Nothing dictated yet.';
 
   @override
-  String nativeHotkeyPrefix(String id) {
-    return 'Native hotkey prefix: $id';
-  }
-
-  @override
   String get shortcutsTitle => 'Shortcuts';
 
   @override

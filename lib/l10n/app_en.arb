@@ -30,8 +30,6 @@
   "resultCardSubtitle": "Could not type into the focused app; the text is on your clipboard.",
   "history": "History",
   "historyEmpty": "Nothing dictated yet.",
-  "nativeHotkeyPrefix": "Native hotkey prefix: {id}",
-  "@nativeHotkeyPrefix": {"placeholders": {"id": {"type": "String"}}},
 
   "shortcutsTitle": "Shortcuts",
   "fnSuppressed": "Fn is used for dictation: the system Fn action (emoji/dictation) is suppressed.",

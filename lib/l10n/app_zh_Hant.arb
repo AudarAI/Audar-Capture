@@ -28,7 +28,6 @@
   "resultCardSubtitle": "無法輸入到目前的應用程式，文字已複製到剪貼簿。",
   "history": "歷史紀錄",
   "historyEmpty": "還沒有聽寫紀錄。",
-  "nativeHotkeyPrefix": "原生熱鍵前綴：{id}",
 
   "shortcutsTitle": "快捷鍵",
   "fnSuppressed": "Fn 鍵已用於聽寫，系統的 Fn 功能（表情符號/聽寫）將被停用。",

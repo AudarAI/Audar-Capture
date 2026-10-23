@@ -28,7 +28,6 @@
   "resultCardSubtitle": "无法输入到当前应用，文字已复制到剪贴板。",
   "history": "历史记录",
   "historyEmpty": "还没有听写记录。",
-  "nativeHotkeyPrefix": "原生热键前缀：{id}",
 
   "shortcutsTitle": "快捷键",
   "fnSuppressed": "Fn 键已用于听写，系统的 Fn 功能（表情/听写）将被屏蔽。",

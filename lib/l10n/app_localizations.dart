@@ -249,12 +249,6 @@ abstract class AppLocalizations {
   /// **'Nothing dictated yet.'**
   String get historyEmpty;
 
-  /// No description provided for @nativeHotkeyPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Native hotkey prefix: {id}'**
-  String nativeHotkeyPrefix(String id);
-
   /// No description provided for @shortcutsTitle.
   ///
   /// In en, this message translates to:

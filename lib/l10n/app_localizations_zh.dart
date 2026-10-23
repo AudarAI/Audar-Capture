@@ -89,11 +89,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyEmpty => '还没有听写记录。';
 
   @override
-  String nativeHotkeyPrefix(String id) {
-    return '原生热键前缀：$id';
-  }
-
-  @override
   String get shortcutsTitle => '快捷键';
 
   @override
@@ -630,11 +625,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get historyEmpty => '還沒有聽寫紀錄。';
-
-  @override
-  String nativeHotkeyPrefix(String id) {
-    return '原生熱鍵前綴：$id';
-  }
 
   @override
   String get shortcutsTitle => '快捷鍵';

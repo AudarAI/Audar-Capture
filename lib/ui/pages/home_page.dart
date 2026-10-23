@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../../app/app_services.dart';
 import '../../core/dictation/middle_result_gate.dart';
 import '../../core/hotkeys/hotkey_binding.dart';
-import '../../core/hotkeys/hotkey_features.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/dictation/dictation_controller.dart';
 import '../float_bar.dart';
@@ -67,11 +66,6 @@ class HomePage extends StatelessWidget {
                 ),
               for (final (i, h) in dictation.history.take(20).indexed)
                 _EntryRow(text: h.text, at: h.at, last: i == math.min(dictation.history.length, 20) - 1),
-              const SizedBox(height: 28),
-              Text(
-                l.nativeHotkeyPrefix('${hotkeyFeature('dictation')!.nativeIdPrefix}#0'),
-                style: monoCaps(c, color: c.muted2).copyWith(letterSpacing: 0),
-              ),
             ],
           );
         },
