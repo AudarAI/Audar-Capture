@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart' show Locale;
 
@@ -8,7 +7,6 @@ import '../core/config/user_config.dart';
 import '../core/hotkeys/blacklist.dart';
 import '../core/hotkeys/hotkey_config.dart';
 import '../core/i18n/language_variants.dart';
-import '../core/log/logger.dart';
 import '../platform/app_tray.dart';
 import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
@@ -17,14 +15,11 @@ import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
 import '../platform/system_permissions.dart';
 import '../services/dictation/dictation_controller.dart';
-import '../services/flow/flow_client.dart';
 import '../services/hotkeys/global_hotkey_service.dart';
 import '../services/permissions/drag_helper.dart';
 import '../services/stats/record_stats.dart';
 import '../services/auth/audar_auth.dart';
-import '../services/flow/flow_socket.dart';
 import '../services/stt/audar_stt_session.dart';
-import '../services/stt/stt_session.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/strings.dart';
 import 'app_locale.dart';
@@ -44,7 +39,6 @@ class AppServices {
   AppServices({
     required this.settings,
     required this.hotkeys,
-    required this.flow,
     required this.dictation,
     required this.systemLocale,
     required this.audarAuth,
@@ -60,7 +54,6 @@ class AppServices {
 
   final SettingsRepository settings;
   final HotkeyConfigService hotkeys;
-  final FlowClient flow;
   final DictationController dictation;
 
   /// Audar SSO session; its tokens authenticate [AudarSttSession].
@@ -103,7 +96,6 @@ class AppServices {
 
   factory AppServices.create({
     ConfigBackend? backend,
-    FlowSocketConnector? connector,
     AudarHttp? audarHttp,
     AudarSocketConnector? audarConnector,
     UrlOpener? urlOpener,
@@ -127,21 +119,6 @@ class AppServices {
     // Validation messages, tray texts etc. use the currently selected UI language.
     AppLocalizations l10n() => lookupAppLocalizations(resolveAppLocale(settings.language, locale));
     final hotkeys = HotkeyConfigService(store, platform: hp, translate: (key) => trKey(l10n(), key));
-    final clientId = store.get('device', 'cuid').isNotEmpty ? store.get('device', 'cuid') : _newCuid(store);
-    final flow = FlowClient(
-      config: FlowClientConfig(
-        wsBase: settings.serverBase,
-        clientId: clientId,
-        appVersion: appVersion,
-        channel: switch (hp) { HotkeyPlatform.mac => 'macos', HotkeyPlatform.windows => 'windows', _ => 'linux' },
-        appId: 'speakly-flutter',
-        userAgent: 'SpeaklyFlutter/$appVersion ${Platform.operatingSystem}/${Platform.operatingSystemVersion}',
-      ),
-      connector: connector ?? IoFlowSocket.connect,
-      sessionCookie: () => settings.sessionId.isEmpty ? null : settings.sessionId,
-      clock: clock,
-      log: const Logger('flow').info,
-    );
     final audarAuth = AudarAuth(
       apiBase: () => Uri.parse(settings.audarApiBase),
       store: store,
@@ -160,16 +137,14 @@ class AppServices {
     final dictation = DictationController(
       capture: capture ?? RecordMicCapture(),
       inserter: inserter ?? FallbackInserter.forCurrentPlatform(),
-      // Read per utterance, so switching backends needs no restart.
-      createSession: (sid, codec) => settings.sttBackend == 'audar'
-          ? AudarSttSession(
-              tokens: audarTokens,
-              connector: audarConnector ?? IoAudarSocket.connect,
-              wsBase: settings.audarWsBase,
-              codec: codec,
-              language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
-            )
-          : SttSession(client: flow, sessionId: sid, codec: codec),
+      // Settings are read per utterance, so changes need no restart.
+      createSession: (sid, codec) => AudarSttSession(
+            tokens: audarTokens,
+            connector: audarConnector ?? IoAudarSocket.connect,
+            wsBase: settings.audarWsBase,
+            codec: codec,
+            language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+          ),
       clock: clock,
       settings: () => DictationSettings(
         dictationEnabled: settings.dictationEnabled,
@@ -206,7 +181,6 @@ class AppServices {
     return AppServices(
         settings: settings,
         hotkeys: hotkeys,
-        flow: flow,
         dictation: dictation,
         systemLocale: locale,
         audarAuth: audarAuth,
@@ -220,13 +194,6 @@ class AppServices {
         floatBarPresenter: floatBar);
   }
 
-  static String _newCuid(UserConfigStore store) {
-    final r = math.Random.secure();
-    final cuid = List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    store.set('device', 'cuid', cuid);
-    return cuid;
-  }
-
   Future<void> dispose() async {
     await dragHelper?.dispose();
     await globalHotkeys?.dispose();
@@ -235,7 +202,6 @@ class AppServices {
     stats.dispose();
     dictation.dispose();
     audarAuth.dispose();
-    await flow.close();
     await hotkeys.dispose();
     await settings.store.dispose();
   }

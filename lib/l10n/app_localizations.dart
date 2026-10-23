@@ -513,83 +513,11 @@ abstract class AppLocalizations {
   /// **'Double-press opens Ask Genspark'**
   String get agentModeSetting;
 
-  /// No description provided for @audioCodec.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio codec'**
-  String get audioCodec;
-
-  /// No description provided for @connectionSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection (developer)'**
-  String get connectionSection;
-
-  /// No description provided for @voiceServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice server (wss://…)'**
-  String get voiceServer;
-
-  /// No description provided for @sessionCookie.
-  ///
-  /// In en, this message translates to:
-  /// **'session_id cookie'**
-  String get sessionCookie;
-
-  /// No description provided for @sessionCookieHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Stored locally in plain text; never logged.'**
-  String get sessionCookieHelp;
-
-  /// No description provided for @connectionState.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection: {state}'**
-  String connectionState(String state);
-
-  /// No description provided for @connIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'idle'**
-  String get connIdle;
-
-  /// No description provided for @connConnecting.
-  ///
-  /// In en, this message translates to:
-  /// **'connecting'**
-  String get connConnecting;
-
-  /// No description provided for @connReady.
-  ///
-  /// In en, this message translates to:
-  /// **'ready'**
-  String get connReady;
-
-  /// No description provided for @connBackoff.
-  ///
-  /// In en, this message translates to:
-  /// **'reconnecting'**
-  String get connBackoff;
-
-  /// No description provided for @connClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'closed'**
-  String get connClosed;
-
   /// No description provided for @audarSection.
   ///
   /// In en, this message translates to:
   /// **'Audar speech service'**
   String get audarSection;
-
-  /// No description provided for @sttBackend.
-  ///
-  /// In en, this message translates to:
-  /// **'Speech backend'**
-  String get sttBackend;
 
   /// No description provided for @audarApiBase.
   ///

@@ -36,14 +36,6 @@ class SettingsRepository extends ChangeNotifier {
   bool get muteAudioWhenDictating => store.getBool('preferences', 'muteAudioWhenDictating', true);
   set muteAudioWhenDictating(bool v) => _set('preferences', 'muteAudioWhenDictating', v);
 
-  /// Reads `'opus'` only on an exact match (default opus); otherwise `pcm`.
-  String get audioCodec {
-    final v = store.get('preferences', 'audioCodec');
-    return v.isEmpty || v == 'opus' ? 'opus' : 'pcm';
-  }
-
-  set audioCodec(String v) => _set('preferences', 'audioCodec', v);
-
   /// UI language: `''` follows the system; otherwise `en`, `zh-CN` or `zh-TW`.
   String get language {
     final v = store.get('preferences', 'language');
@@ -117,16 +109,6 @@ class SettingsRepository extends ChangeNotifier {
         'auto_detect_languages': false,
         'output_language_map': outputLanguageMap(systemLocale),
       };
-
-  // connection (developer settings; not part of the original UI)
-  String get serverBase => store.get('connection', 'wsBase', 'wss://www.genspark.ai');
-  set serverBase(String v) => _set('connection', 'wsBase', v);
-  String get sessionId => store.get('connection', 'sessionId');
-  set sessionId(String v) => _set('connection', 'sessionId', v);
-
-  /// Speech backend: `audar` only on an exact match, otherwise `genspark`.
-  String get sttBackend => store.get('connection', 'sttBackend') == 'audar' ? 'audar' : 'genspark';
-  set sttBackend(String v) => _set('connection', 'sttBackend', v == 'audar' ? 'audar' : 'genspark');
 
   /// Audar API origin (relay, account, speech). Blank resets to the default.
   String get audarApiBase {

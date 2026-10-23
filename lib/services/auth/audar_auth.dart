@@ -8,7 +8,7 @@ import '../../core/config/user_config.dart';
 import '../../core/errors/error_code.dart';
 import '../../platform/platform_services.dart';
 import '../stt/audar_stt_session.dart' show AudarApiException, AudarHttp, AudarHttpResponse, ioHttp, unwrapAudarData;
-import '../stt/stt_session.dart' show SttError;
+import '../stt/recognition_session.dart' show SttError;
 
 /// Where the Keycloak relay sends the browser back after login. Must match the
 /// relay's `return_to` allow-list exactly (query parameters are allowed).

@@ -11,14 +11,14 @@ This is a Flutter port of the observable behaviour of **Genspark Speakly 1.5.480
 ```
 lib/core/        pure logic: protocol (TLV/flow), audio containers, hotkeys, languages,
                  errors, auth helpers, settings store, text-op config, misc helpers
-lib/services/    flow multiplex WebSocket client, STT session, dictation controller,
+lib/services/    Audar sign-in and realtime STT session, dictation controller,
                  permission panel/banner models
 lib/platform/    interfaces for mic / text insertion / global hotkeys / OS permissions (+ fallbacks)
 lib/ui/          Material 3 app: Home (FloatBar, hold-to-talk), Shortcuts, Languages, Settings
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
 test/differential/  replays oracle inputs against the Dart port (2,246 cases, 73 suites)
-test/services/   flow client / STT session / dictation controller vs. an in-process fake server
+test/services/   Audar auth / STT session / dictation controller vs. in-process fakes
 test/core/, test/ui/  unit and widget tests
 ```
 
@@ -30,7 +30,7 @@ flutter test          # 159 tests
 flutter run -d macos  # or linux / windows
 ```
 
-To dictate against a real backend, enter a `session_id` cookie in Settings → Connection. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
+Speech recognition runs on Audar only: sign in under Settings → Audar to dictate. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
 
 ## Localization
 
@@ -62,7 +62,7 @@ To add a language, add `lib/l10n/app_<locale>.arb` with the same keys, run
   - gzip payloads are compared after decompression;
   - JS `undefined` and `NaN` are preserved in the recorded inputs.
 - **Harness self-check.** `harness_selfcheck_test.dart` corrupts expected outputs in memory and asserts that every suite detects the change, so the differential test cannot pass vacuously.
-- **Behavioural tests.** Some logic is coupled to Electron in the original: the multiplex client, the STT session state machine and the hold-to-talk timing. These are tested against the spec with `fake_async` and a fake flow server.
+- **Behavioural tests.** The Audar STT session state machine and the hold-to-talk timing are tested with `fake_async` against a fake Audar server.
 
 Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. Examples: `codeSetsEqual([1,1],[1]) == false`, the `'ca-ES' → en-CA` variant mapping, and "unmatched error → code 0".
 

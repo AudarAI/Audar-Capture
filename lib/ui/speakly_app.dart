@@ -7,7 +7,7 @@ import '../app/app_services.dart';
 import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
-import '../services/stt/stt_session.dart' show SttError;
+import '../services/stt/recognition_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
 import 'pages/logs_page.dart';
@@ -98,7 +98,6 @@ class _HomeShellState extends State<HomeShell> {
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
       SettingsPage(
         settings: s.settings,
-        flow: s.flow,
         audarAuth: s.audarAuth,
         permissions: s.permissions,
         dragHelper: s.dragHelper,

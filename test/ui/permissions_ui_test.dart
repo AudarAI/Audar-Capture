@@ -9,7 +9,6 @@ import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/platform/system_permissions.dart';
 import 'package:speakly/ui/speakly_app.dart';
 
-import '../support/fake_flow_server.dart';
 import '../support/fake_permissions.dart';
 
 void main() {
@@ -19,7 +18,6 @@ void main() {
       backend: MemoryConfigBackend({
         'preferences': {'language': language},
       }),
-      connector: FakeFlowServer().connect,
       capture: SyntheticPcmCapture(),
       permissions: permissions,
       dragHelperPanel: helper,

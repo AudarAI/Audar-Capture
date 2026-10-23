@@ -231,45 +231,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentModeSetting => '双击打开 Ask Genspark';
 
   @override
-  String get audioCodec => '音频编码';
-
-  @override
-  String get connectionSection => '连接（开发者）';
-
-  @override
-  String get voiceServer => '语音服务器（wss://…）';
-
-  @override
-  String get sessionCookie => 'session_id Cookie';
-
-  @override
-  String get sessionCookieHelp => '以明文保存在本地，不会写入日志。';
-
-  @override
-  String connectionState(String state) {
-    return '连接状态：$state';
-  }
-
-  @override
-  String get connIdle => '空闲';
-
-  @override
-  String get connConnecting => '连接中';
-
-  @override
-  String get connReady => '已连接';
-
-  @override
-  String get connBackoff => '重连中';
-
-  @override
-  String get connClosed => '已关闭';
-
-  @override
   String get audarSection => 'Audar 语音服务';
-
-  @override
-  String get sttBackend => '语音后端';
 
   @override
   String get audarApiBase => 'Audar API 地址（https://…）';
@@ -770,45 +732,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get agentModeSetting => '按兩下開啟 Ask Genspark';
 
   @override
-  String get audioCodec => '音訊編碼';
-
-  @override
-  String get connectionSection => '連線（開發者）';
-
-  @override
-  String get voiceServer => '語音伺服器（wss://…）';
-
-  @override
-  String get sessionCookie => 'session_id Cookie';
-
-  @override
-  String get sessionCookieHelp => '以明文儲存在本機，不會寫入記錄檔。';
-
-  @override
-  String connectionState(String state) {
-    return '連線狀態：$state';
-  }
-
-  @override
-  String get connIdle => '閒置';
-
-  @override
-  String get connConnecting => '連線中';
-
-  @override
-  String get connReady => '已連線';
-
-  @override
-  String get connBackoff => '重新連線中';
-
-  @override
-  String get connClosed => '已關閉';
-
-  @override
   String get audarSection => 'Audar 語音服務';
-
-  @override
-  String get sttBackend => '語音後端';
 
   @override
   String get audarApiBase => 'Audar API 位址（https://…）';

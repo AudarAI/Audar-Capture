@@ -8,7 +8,6 @@ import '../../core/errors/error_code.dart';
 import '../../core/log/logger.dart';
 import '../../platform/platform_services.dart';
 import '../stt/recognition_session.dart';
-import '../stt/stt_session.dart';
 
 const _log = Logger('dictation');
 
@@ -42,7 +41,7 @@ class DictationStatus {
       );
 }
 
-/// Creates the recognition session for one utterance (Genspark flow or Audar).
+/// Creates the (Audar) recognition session for one utterance.
 typedef SessionFactory = RecognitionSession Function(String sessionId, String codec);
 
 class DictationSettings {

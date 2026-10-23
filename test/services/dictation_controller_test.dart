@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
@@ -9,10 +8,7 @@ import 'package:speakly/core/dictation/session_rules.dart';
 import 'package:speakly/core/errors/error_code.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/services/dictation/dictation_controller.dart';
-import 'package:speakly/services/flow/flow_client.dart';
-import 'package:speakly/services/stt/stt_session.dart';
-
-import '../support/fake_flow_server.dart';
+import 'package:speakly/services/stt/recognition_session.dart';
 
 class FakeCapture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
@@ -47,24 +43,58 @@ class FakeInserter implements TextInserter {
   }
 }
 
+/// Scripted recogniser: records what the controller sends and answers
+/// [commitAndWait] with [text] (null = nothing recognised).
+class FakeSession implements RecognitionSession {
+  FakeSession(this.sid, {this.text = 'hello world', this.partialOnStart});
+  final String sid;
+  final String? text;
+  final String? partialOnStart;
+  final _partials = StreamController<String>.broadcast();
+  Map<String, Object?>? context;
+  int frames = 0;
+  bool cancelled = false;
+
+  @override
+  Stream<String> get partials => _partials.stream;
+
+  @override
+  Future<void> start(Map<String, Object?> context) async {
+    this.context = context;
+    if (partialOnStart != null) _partials.add(partialOnStart!);
+  }
+
+  @override
+  void sendAudio(List<int> frame) => frames++;
+
+  @override
+  Future<RecognitionResult> commitAndWait() async =>
+      RecognitionResult(text: text, asr: text, hasVoice: text != null, language: 'en');
+
+  @override
+  Future<void> cancel() async => cancelled = true;
+
+  @override
+  Future<void> dispose() => _partials.close();
+}
+
 void main() {
-  late FakeFlowServer server;
   late FakeCapture capture;
   late FakeInserter inserter;
+  late List<FakeSession> sessions;
+  String? text;
+  String? partialOnStart;
 
   DictationController make(FakeAsync async, {DictationSettings settings = const DictationSettings()}) {
-    final client = FlowClient(
-      config: const FlowClientConfig(clientId: 'c', appVersion: '0', channel: 'macos', appId: 'a', userAgent: 'u'),
-      connector: server.connect,
-      sessionCookie: () => 'sess',
-      random: math.Random(1),
-      clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
-    );
     var n = 0;
     return DictationController(
       capture: capture,
       inserter: inserter,
-      createSession: (sid, codec) => SttSession(client: client, sessionId: sid, codec: codec),
+      createSession: (sid, codec) {
+        final session = FakeSession(sid, text: text, partialOnStart: partialOnStart);
+        sessions.add(session);
+        return session;
+      },
       settings: () => settings,
       contextProvider: () async => {'appName': 'Notes'},
       clock: () => DateTime.fromMillisecondsSinceEpoch(1000000).add(async.elapsed),
@@ -73,9 +103,11 @@ void main() {
   }
 
   setUp(() {
-    server = FakeFlowServer();
     capture = FakeCapture();
     inserter = FakeInserter();
+    sessions = [];
+    text = 'hello world';
+    partialOnStart = null;
   });
 
   test('microphone failure surfaces as an error instead of silently recording', () {
@@ -94,7 +126,7 @@ void main() {
 
   test('D-1: hold ≥10 ms records; release + 200 ms stops; text inserted', () {
     fakeAsync((async) {
-      scriptRecognizer(server, text: 'ship it');
+      text = 'ship it';
       final c = make(async);
       c.dictationPressed();
       async.elapse(const Duration(milliseconds: 9));
@@ -114,11 +146,12 @@ void main() {
       expect(c.value.phase, DictationPhase.done);
       expect(c.history.first.text, 'ship it');
       expect(capture.stops, 1);
-      final start = server.forSid('sid0').firstWhere((f) => f.forwardType == 'start').body['context'] as Map;
+      final start = sessions.single.context!;
+      expect(sessions.single.sid, 'sid0');
       expect(start['formatLevel'], 1);
       expect(start['wants_partial_results'], 1);
       expect(start['appName'], 'Notes');
-      expect(server.sequence('sid0').where((s) => s == 'audio').length, 15);
+      expect(sessions.single.frames, 15);
     });
   });
 
@@ -175,13 +208,13 @@ void main() {
       expect(c.value.phase, DictationPhase.cancelled);
       expect(c.value.error!.errorCode, ErrorCode.voiceCancelledBySystem);
       expect(inserter.inserted, isEmpty);
-      expect(server.sequence('sid0'), contains('forward:cancel'));
+      expect(sessions.single.cancelled, isTrue);
     });
   });
 
   test('insert failure shows the result popup (like focus-changed 1001)', () {
     fakeAsync((async) {
-      scriptRecognizer(server, text: 'keep me');
+      text = 'keep me';
       inserter.result = const InsertResult.failed(1001, 'focus changed');
       final c = make(async);
       c.togglePressed(VoiceMode.handsFree);
@@ -198,9 +231,7 @@ void main() {
 
   test('D-3: partial results shown only when the setting allows', () {
     fakeAsync((async) {
-      server.onClientFrame = (s, f) {
-        if (f.forwardType == 'start') s.pushForward(f.sid, 'transcription_delta', {'text': 'live text'});
-      };
+      partialOnStart = 'live text';
       final on = make(async);
       on.togglePressed(VoiceMode.handsFree);
       async.elapse(const Duration(milliseconds: 50));
@@ -212,14 +243,13 @@ void main() {
       off.togglePressed(VoiceMode.handsFree);
       async.elapse(const Duration(milliseconds: 50));
       expect(off.value.partial, '');
-      final start = server.received.lastWhere((f) => f.forwardType == 'start').body['context'] as Map;
-      expect(start['wants_partial_results'], 0);
+      expect(sessions.last.context!['wants_partial_results'], 0);
     });
   });
 
   test('no recognised text → "no audio" error, nothing inserted', () {
     fakeAsync((async) {
-      scriptRecognizer(server, insert: false);
+      text = null;
       final c = make(async);
       c.togglePressed(VoiceMode.handsFree);
       async.elapse(const Duration(seconds: 1));

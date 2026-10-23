@@ -17,7 +17,6 @@ import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/ui/speakly_app.dart';
 import 'package:speakly/ui/strings.dart';
 
-import '../support/fake_flow_server.dart';
 
 class _Capture implements AudioCapture {
   @override
@@ -125,10 +124,8 @@ void main() {
     Future<AppServices> pump(WidgetTester tester, {String systemLocale = 'zh_CN', String language = ''}) async {
       final services = AppServices.create(
         backend: MemoryConfigBackend({
-          'connection': {'sessionId': 's'},
           if (language.isNotEmpty) 'preferences': {'language': language},
         }),
-        connector: FakeFlowServer().connect,
         capture: _Capture(),
         inserter: _Inserter(),
         platform: HotkeyPlatform.mac,

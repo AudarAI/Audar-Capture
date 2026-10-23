@@ -235,45 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentModeSetting => 'Double-press opens Ask Genspark';
 
   @override
-  String get audioCodec => 'Audio codec';
-
-  @override
-  String get connectionSection => 'Connection (developer)';
-
-  @override
-  String get voiceServer => 'Voice server (wss://…)';
-
-  @override
-  String get sessionCookie => 'session_id cookie';
-
-  @override
-  String get sessionCookieHelp => 'Stored locally in plain text; never logged.';
-
-  @override
-  String connectionState(String state) {
-    return 'Connection: $state';
-  }
-
-  @override
-  String get connIdle => 'idle';
-
-  @override
-  String get connConnecting => 'connecting';
-
-  @override
-  String get connReady => 'ready';
-
-  @override
-  String get connBackoff => 'reconnecting';
-
-  @override
-  String get connClosed => 'closed';
-
-  @override
   String get audarSection => 'Audar speech service';
-
-  @override
-  String get sttBackend => 'Speech backend';
 
   @override
   String get audarApiBase => 'Audar API (https://…)';

@@ -13,13 +13,13 @@ import 'package:speakly/platform/global_hotkeys.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/ui/speakly_app.dart';
 
-import '../support/fake_flow_server.dart';
+import '../support/fake_audar_server.dart';
 
 class _Capture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
   final devices = <String?>[];
   @override
-  String get codec => 'opus';
+  String get codec => 'pcm';
   @override
   Stream<AudioFrame> start({String? deviceId}) {
     devices.add(deviceId);
@@ -89,7 +89,8 @@ class _Tap implements GlobalHotkeys {
 }
 
 void main() {
-  late FakeFlowServer server;
+  late FakeAudarServer server;
+  late FakeAudarHttp http;
   late _Inserter inserter;
   late _Capture capture;
   late _Tray tray;
@@ -97,7 +98,8 @@ void main() {
   late _FloatBar floatBar;
 
   setUp(() {
-    server = FakeFlowServer();
+    server = FakeAudarServer();
+    http = signedInAudarHttp();
     inserter = _Inserter();
     capture = _Capture();
     tray = _Tray();
@@ -108,10 +110,11 @@ void main() {
   Future<AppServices> pumpApp(WidgetTester tester, {String language = ''}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
-        'connection': {'sessionId': 'test-session'},
+        ...signedInAudarConfig(),
         if (language.isNotEmpty) 'preferences': {'language': language},
       }),
-      connector: server.connect,
+      audarHttp: http.request,
+      audarConnector: server.connect,
       capture: capture,
       inserter: inserter,
       nativeHotkeys: tap,
@@ -129,13 +132,12 @@ void main() {
   }
 
   Future<void> finish(AppServices s) async {
-    await s.flow.close();
     await s.globalHotkeys?.dispose();
     s.settings.store.flush();
   }
 
   testWidgets('holding Fn dictates and inserts; the tray icon follows', (tester) async {
-    scriptRecognizer(server, text: 'typed by fn');
+    scriptAudarRecognizer(server, text: 'typed by fn');
     final services = await pumpApp(tester);
     await tester.pump();
     expect(find.byKey(const Key('hotkey-inactive')), findsNothing);

@@ -12,7 +12,6 @@ import '../../core/errors/error_code.dart';
 import '../../core/log/logger.dart';
 import '../../core/text/segment_join.dart';
 import 'recognition_session.dart';
-import 'stt_session.dart' show RecognitionResult, SttError;
 
 /// Audar realtime transcription over WebSocket, with the AI-polish extension
 /// (docs/AUDAR_WS_POLISH.md). Layout:

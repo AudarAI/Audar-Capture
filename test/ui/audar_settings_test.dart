@@ -8,11 +8,9 @@ import 'package:speakly/core/hotkeys/blacklist.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/services/auth/audar_auth.dart';
 import 'package:speakly/services/stt/audar_stt_session.dart';
-import 'package:speakly/services/stt/stt_session.dart';
 import 'package:speakly/ui/speakly_app.dart';
 
 import '../support/fake_audar_server.dart';
-import '../support/fake_flow_server.dart';
 
 class _Opener implements UrlOpener {
   final opened = <Uri>[];
@@ -45,7 +43,6 @@ void main() {
   Future<AppServices> pumpApp(WidgetTester tester, {Map<String, Map<String, String>> config = const {}}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({...config}),
-      connector: FakeFlowServer().connect,
       audarHttp: http.request,
       audarConnector: FakeAudarServer().connect,
       urlOpener: opener,
@@ -68,21 +65,20 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('backend switch is persisted and picks the session per utterance', (tester) async {
+  testWidgets('every utterance uses an Audar session; settings apply without restart', (tester) async {
     final s = await pumpApp(tester);
-    expect(s.dictation.createSession('sid', 'pcm'), isA<SttSession>());
-
-    await reveal(tester, find.byKey(const Key('stt-backend')));
-    await tester.tap(find.byKey(const Key('stt-backend')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Audar').last);
-    await tester.pumpAndSettle();
-
-    expect(s.settings.sttBackend, 'audar');
-    expect(s.settings.store.get('connection', 'sttBackend'), 'audar');
+    expect(find.byKey(const Key('stt-backend')), findsNothing);
     final session = s.dictation.createSession('sid', 'pcm');
     expect(session, isA<AudarSttSession>());
     expect((session as AudarSttSession).wsBase.toString(), 'wss://api.staging.audarai.com');
+    expect(session.language, isNull);
+
+    s.settings
+      ..audarApiBase = 'http://localhost:8080'
+      ..audarLanguage = 'zh';
+    final next = s.dictation.createSession('sid', 'pcm') as AudarSttSession;
+    expect(next.wsBase.toString(), 'ws://localhost:8080');
+    expect(next.language, 'zh');
     s.settings.store.flush();
   });
 

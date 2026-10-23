@@ -7,7 +7,7 @@ import 'package:speakly/core/config/user_config.dart';
 import 'package:speakly/core/errors/error_code.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/services/auth/audar_auth.dart';
-import 'package:speakly/services/stt/stt_session.dart';
+import 'package:speakly/services/stt/recognition_session.dart';
 
 import '../support/fake_audar_server.dart';
 

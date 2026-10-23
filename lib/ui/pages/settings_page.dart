@@ -8,7 +8,6 @@ import '../../l10n/app_localizations.dart';
 import '../../platform/permission_helper_panel.dart';
 import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
-import '../../services/flow/flow_client.dart';
 import '../../services/permissions/drag_helper.dart';
 import '../permissions_ui.dart';
 
@@ -16,7 +15,6 @@ class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
     required this.settings,
-    required this.flow,
     required this.audarAuth,
     this.permissions = const UngatedPermissions(),
     this.dragHelper,
@@ -24,7 +22,6 @@ class SettingsPage extends StatelessWidget {
     this.hasTray = false,
   });
   final SettingsRepository settings;
-  final FlowClient flow;
   final AudarAuth audarAuth;
   final SystemPermissions permissions;
   final PermissionDragHelper? dragHelper;
@@ -40,14 +37,6 @@ class SettingsPage extends StatelessWidget {
         'zh-CN' => '简体中文',
         'zh-TW' => '繁體中文',
         _ => l.followSystem,
-      };
-
-  static String _connState(AppLocalizations l, FlowConnState? s) => switch (s) {
-        FlowConnState.connecting => l.connConnecting,
-        FlowConnState.ready => l.connReady,
-        FlowConnState.backoff => l.connBackoff,
-        FlowConnState.closed => l.connClosed,
-        _ => l.connIdle,
       };
 
   @override
@@ -113,33 +102,10 @@ class SettingsPage extends StatelessWidget {
               value: settings.agentModeEnabled,
               onChanged: (v) => settings.agentModeEnabled = v,
             ),
-            ListTile(
-              title: Text(l.audioCodec),
-              trailing: DropdownButton<String>(
-                value: settings.audioCodec,
-                onChanged: (v) => settings.audioCodec = v!,
-                items: const [
-                  DropdownMenuItem(value: 'opus', child: Text('Opus')),
-                  DropdownMenuItem(value: 'pcm', child: Text('PCM16')),
-                ],
-              ),
-            ),
             PermissionsPanel(
                 permissions: permissions, dragHelper: dragHelper, launchDiagnostics: launchDiagnostics),
             const Divider(height: 32),
             Text(l.audarSection, style: Theme.of(context).textTheme.titleMedium),
-            ListTile(
-              title: Text(l.sttBackend),
-              trailing: DropdownButton<String>(
-                key: const Key('stt-backend'),
-                value: settings.sttBackend,
-                onChanged: (v) => settings.sttBackend = v!,
-                items: const [
-                  DropdownMenuItem(value: 'genspark', child: Text('Genspark')),
-                  DropdownMenuItem(value: 'audar', child: Text('Audar')),
-                ],
-              ),
-            ),
             _AudarAccountTile(auth: audarAuth),
             const SizedBox(height: 8),
             TextFormField(
@@ -154,27 +120,6 @@ class SettingsPage extends StatelessWidget {
               initialValue: settings.audarLanguage,
               decoration: InputDecoration(labelText: l.audarLanguage),
               onFieldSubmitted: (v) => settings.audarLanguage = v,
-            ),
-            const Divider(height: 32),
-            Text(l.connectionSection, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            TextFormField(
-              initialValue: settings.serverBase,
-              decoration: InputDecoration(labelText: l.voiceServer),
-              onFieldSubmitted: (v) => settings.serverBase = v.trim(),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              initialValue: settings.sessionId,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l.sessionCookie, helperText: l.sessionCookieHelp),
-              onFieldSubmitted: (v) => settings.sessionId = v.trim(),
-            ),
-            const SizedBox(height: 8),
-            StreamBuilder<FlowConnState>(
-              stream: flow.states,
-              initialData: flow.state,
-              builder: (context, s) => Text(l.connectionState(_connState(l, s.data))),
             ),
           ]);
         },

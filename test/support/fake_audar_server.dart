@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:speakly/services/auth/audar_auth.dart';
 import 'package:speakly/services/stt/audar_stt_session.dart';
 
 /// One connection to the fake Audar WS endpoint.
@@ -166,4 +167,28 @@ class FakeAudarHttp {
     if (handler == null) return fail(404, 'no route');
     return handler(headers, decoded);
   }
+}
+
+/// Config sections that make `AudarAuth` start signed in.
+Map<String, Map<String, String>> signedInAudarConfig() => {
+      'audarAuth': {'credentials': AudarCredentials(accessToken: 'at-1', expiresAt: DateTime(2100)).toJson()},
+    };
+
+/// Account and session-token routes a signed-in app needs.
+FakeAudarHttp signedInAudarHttp() => FakeAudarHttp()
+  ..on('GET /v1/account/me', (_, _) => FakeAudarHttp.ok({'email': 'ada@audar.ai', 'display_name': 'Ada'}))
+  ..on('GET /v1/account/balance', (_, _) => FakeAudarHttp.ok({'currency': 'USD', 'balance': 12.5}))
+  ..on('POST /v1/speech/session-tokens', (_, _) => FakeAudarHttp.ok({'token': 'stk_1', 'expires_in': 300}));
+
+/// Simple scripted recogniser: on `stop`, sends [text] as segment + final
+/// (+ polished when the session asked for polish).
+void scriptAudarRecognizer(FakeAudarServer server, {String text = 'hello world'}) {
+  server.onConnect = (s) => s.ready();
+  server.onText = (s, m) {
+    if (m['type'] != 'stop') return;
+    s.segment(0, text);
+    s.finalText(text, language: 'en');
+    final polish = s.texts.first['polish'] as Map?;
+    if (polish?['enabled'] == true) s.polished(text);
+  };
 }

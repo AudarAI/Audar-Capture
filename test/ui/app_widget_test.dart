@@ -10,12 +10,12 @@ import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/ui/key_mapping.dart';
 import 'package:speakly/ui/speakly_app.dart';
 
-import '../support/fake_flow_server.dart';
+import '../support/fake_audar_server.dart';
 
 class _Capture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
   @override
-  String get codec => 'opus';
+  String get codec => 'pcm';
   @override
   Stream<AudioFrame> start({String? deviceId}) => (ctl = StreamController<AudioFrame>()).stream;
   @override
@@ -32,12 +32,14 @@ class _Inserter implements TextInserter {
 }
 
 void main() {
-  late FakeFlowServer server;
+  late FakeAudarServer server;
+  late FakeAudarHttp http;
   late _Inserter inserter;
   late _Capture capture;
 
   setUp(() {
-    server = FakeFlowServer();
+    server = FakeAudarServer();
+    http = signedInAudarHttp();
     inserter = _Inserter();
     capture = _Capture();
   });
@@ -46,9 +48,10 @@ void main() {
   Future<AppServices> pumpApp(WidgetTester tester) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
-        'connection': {'sessionId': 'test-session'},
+        ...signedInAudarConfig(),
       }),
-      connector: server.connect,
+      audarHttp: http.request,
+      audarConnector: server.connect,
       capture: capture,
       inserter: inserter,
       platform: HotkeyPlatform.mac,
@@ -66,7 +69,7 @@ void main() {
   void finish(AppServices s) => s.settings.store.flush();
 
   testWidgets('home: hold-to-talk records, release inserts recognised text', (tester) async {
-    scriptRecognizer(server, text: 'hello from flutter');
+    scriptAudarRecognizer(server, text: 'hello from flutter');
     final services = await pumpApp(tester);
     expect(find.text('Ready'), findsOneWidget);
     expect(find.textContaining('Hold Fn'), findsOneWidget);
@@ -87,13 +90,15 @@ void main() {
     expect(inserter.inserted, ['hello from flutter']);
     expect(find.text('Inserted'), findsOneWidget);
     expect(find.text('hello from flutter'), findsOneWidget); // history row
-    final start = server.received.firstWhere((f) => f.forwardType == 'start').body['context'] as Map;
-    expect(start['language'], 'en-GB');
-    expect((start['language_settings'] as Map)['output_language_map'], {'en': 'en-GB', 'zh': 'zh-CN'});
-    expect(start['formatLevel'], 1);
-    expect(server.received.where((f) => f.isAudio).length, 15);
+    final socket = server.last;
+    expect(socket.url.queryParameters['token'], 'stk_1');
+    expect(http.calls.last.headers['Authorization'], 'Bearer at-1');
+    expect(socket.texts.first, {
+      'type': 'start',
+      'polish': {'enabled': true, 'mode': 'dictation'},
+    });
+    expect(socket.audioBytes, greaterThan(0));
     await tester.pump(const Duration(milliseconds: 1500)); // floating bar lingers, then hides
-    await services.flow.close();
     finish(services);
   });
 
