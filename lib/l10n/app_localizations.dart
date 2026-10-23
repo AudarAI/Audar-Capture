@@ -1029,12 +1029,6 @@ abstract class AppLocalizations {
   /// **'Clipboard'**
   String get shortcutsGroupClipboard;
 
-  /// No description provided for @shortcutsGroupTranslation.
-  ///
-  /// In en, this message translates to:
-  /// **'Translation'**
-  String get shortcutsGroupTranslation;
-
   /// No description provided for @languagesSubtitle.
   ///
   /// In en, this message translates to:
@@ -2462,6 +2456,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not set'**
   String get cbPanelShortcutOff;
+
+  /// No description provided for @cbCaptureSelectScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to select the area to scroll-capture · Esc to cancel'**
+  String get cbCaptureSelectScroll;
+
+  /// No description provided for @cbCaptureScrollHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll the area, then click Done'**
+  String get cbCaptureScrollHint;
+
+  /// No description provided for @cbCaptureSelectRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to select an area to record, or click to record the whole screen · Esc to cancel'**
+  String get cbCaptureSelectRecording;
+
+  /// No description provided for @cbCaptureDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cbCaptureDone;
+
+  /// No description provided for @cbCaptureCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cbCaptureCancel;
+
+  /// No description provided for @cbCaptureStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get cbCaptureStop;
 
   /// No description provided for @cbSettings.
   ///

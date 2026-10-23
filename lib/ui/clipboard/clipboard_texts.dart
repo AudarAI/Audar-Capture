@@ -2,6 +2,7 @@ import '../../core/clipboard/clip_list.dart';
 import '../../core/clipboard/monitor_logic.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/clipboard_native.dart';
+import '../../platform/screen_capture_native.dart';
 import '../../services/clipboard/clipboard_manager.dart';
 
 String clipTypeLabel(AppLocalizations l, ClipMeta c) => switch (c.contentType) {
@@ -85,4 +86,21 @@ class L10nClipboardTexts implements ClipboardTexts {
   String get copyFailed => l10n().cbCopyFailed;
   @override
   String get pinFailed => l10n().cbPinFailed;
+
+  @override
+  CaptureTexts get scrollCapture {
+    final l = l10n();
+    return {
+      'selectHint': l.cbCaptureSelectScroll,
+      'hint': l.cbCaptureScrollHint,
+      'done': l.cbCaptureDone,
+      'cancel': l.cbCaptureCancel,
+    };
+  }
+
+  @override
+  CaptureTexts get recording {
+    final l = l10n();
+    return {'selectHint': l.cbCaptureSelectRecording, 'stop': l.cbCaptureStop};
+  }
 }

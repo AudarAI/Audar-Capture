@@ -516,9 +516,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutsGroupClipboard => '剪贴板';
 
   @override
-  String get shortcutsGroupTranslation => '翻译';
-
-  @override
   String get languagesSubtitle => '你说哪些语言，以及输出文字的拼写方式。';
 
   @override
@@ -1265,6 +1262,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cbPanelShortcutOff => '未设置';
 
   @override
+  String get cbCaptureSelectScroll => '拖动选择要滚动截图的区域 · Esc 取消';
+
+  @override
+  String get cbCaptureScrollHint => '滚动该区域，完成后点击「完成」';
+
+  @override
+  String get cbCaptureSelectRecording => '拖动选择录制区域，单击录制整个屏幕 · Esc 取消';
+
+  @override
+  String get cbCaptureDone => '完成';
+
+  @override
+  String get cbCaptureCancel => '取消';
+
+  @override
+  String get cbCaptureStop => '停止';
+
+  @override
   String get cbSettings => '设置';
 
   @override
@@ -1844,9 +1859,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shortcutsGroupClipboard => '剪貼簿';
-
-  @override
-  String get shortcutsGroupTranslation => '翻譯';
 
   @override
   String get languagesSubtitle => '你說哪些語言，以及輸出文字的拼寫方式。';
@@ -2593,6 +2605,24 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cbPanelShortcutOff => '未設定';
+
+  @override
+  String get cbCaptureSelectScroll => '拖曳選擇要捲動截圖的區域 · Esc 取消';
+
+  @override
+  String get cbCaptureScrollHint => '捲動該區域，完成後點擊「完成」';
+
+  @override
+  String get cbCaptureSelectRecording => '拖曳選擇錄製區域，按一下錄製整個螢幕 · Esc 取消';
+
+  @override
+  String get cbCaptureDone => '完成';
+
+  @override
+  String get cbCaptureCancel => '取消';
+
+  @override
+  String get cbCaptureStop => '停止';
 
   @override
   String get cbSettings => '設定';

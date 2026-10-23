@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:speakly/core/clipboard/clip_list.dart';
 import 'package:speakly/core/clipboard/monitor_logic.dart';
 import 'package:speakly/platform/clipboard_native.dart';
+import 'package:speakly/platform/screen_capture_native.dart';
 import 'package:speakly/services/clipboard/clipboard_manager.dart';
 
 /// A pasteboard: [copy] is the user copying in [app]; writes from the
@@ -181,4 +182,33 @@ class PlainClipboardTexts implements ClipboardTexts {
   String get copyFailed => 'Copy failed';
   @override
   String get pinFailed => 'Pin failed';
+  @override
+  CaptureTexts get scrollCapture => {'done': 'Done'};
+  @override
+  CaptureTexts get recording => {'stop': 'Stop'};
+}
+
+/// Each capture puts [nextImage] on [board] (as the native side writes the
+/// clipboard) and answers [status].
+class FakeScreenCapture implements ScreenCapture {
+  FakeScreenCapture(this.board);
+  final FakeClipboard board;
+  CaptureStatus status = CaptureStatus.done;
+  final calls = <(String, CaptureTexts?)>[];
+
+  @override
+  bool get supported => true;
+
+  Future<CaptureStatus> _run(String method, [CaptureTexts? texts]) async {
+    calls.add((method, texts));
+    if (status == CaptureStatus.done) board.copy('image', png: Uint8List.fromList([137, 80, 78, 71, calls.length]));
+    return status;
+  }
+
+  @override
+  Future<CaptureStatus> screenshot() => _run('screenshot');
+  @override
+  Future<CaptureStatus> scrollCapture(CaptureTexts texts) => _run('scrollCapture', texts);
+  @override
+  Future<CaptureStatus> recording(CaptureTexts texts) => _run('recording', texts);
 }

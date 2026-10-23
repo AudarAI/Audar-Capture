@@ -6,6 +6,7 @@ import '../../core/clipboard/clip_list.dart';
 import '../../core/clipboard/monitor_logic.dart';
 import '../../core/log/logger.dart';
 import '../../platform/clipboard_native.dart';
+import '../../platform/screen_capture_native.dart';
 import 'clip_store.dart';
 
 const _log = Logger('clipboard');
@@ -32,12 +33,18 @@ abstract interface class ClipboardTexts {
   String get copied;
   String get copyFailed;
   String get pinFailed;
+
+  /// The scroll capture's and screen recording's overlay strings.
+  CaptureTexts get scrollCapture;
+  CaptureTexts get recording;
 }
 
 /// Clipboard Manager (original `ClipboardManagerService` + `ClipboardMonitor`
 /// + `ClipboardPaster`): while `clipboardManager.enabled`, every copy is
 /// recorded in a [ClipStore], and the panel hotkey (⇧⌘V) opens the floating
-/// history panel, which pastes a clip into the app it opened over.
+/// history panel, which pastes a clip into the app it opened over. The
+/// screenshot, scroll capture and screen recording hotkeys (⇧⌘A/S/R) put
+/// their result on the clipboard, so it is recorded like a copy.
 ///
 /// The monitor polls every 500 ms: a cheap change count first, then the full
 /// read; [ClipboardMonitorLogic] decides. A copy that is already in the
@@ -50,6 +57,7 @@ class ClipboardManager extends ChangeNotifier {
     required this.settings,
     required this.texts,
     this.panel = const NoClipboardPanel(),
+    this.capture = const NoScreenCapture(),
     this.setHotkeyAction,
     this.hotkeyLabel,
     this.pollInterval = const Duration(milliseconds: 500),
@@ -72,9 +80,10 @@ class ClipboardManager extends ChangeNotifier {
   final ClipboardSettings settings;
   final ClipboardTexts texts;
   final ClipboardPanel panel;
+  final ScreenCapture capture;
 
-  /// Registers (or with null, removes) the panel hotkey's handler.
-  final void Function(void Function()? onPressed)? setHotkeyAction;
+  /// Registers (or with null, removes) a hotkey feature's handler.
+  final void Function(String featureId, void Function()? onPressed)? setHotkeyAction;
 
   /// The panel hotkey as shown to the user ("⇧⌘V").
   final String Function()? hotkeyLabel;
@@ -120,7 +129,7 @@ class ClipboardManager extends ChangeNotifier {
     store.load();
     store.enforceLimit(settings.clipboardMaxClips);
     _poll = Timer.periodic(pollInterval, (_) => unawaited(pollOnce()));
-    setHotkeyAction?.call(togglePanel);
+    _setHotkeys(on: true);
     _log.info('started (${store.length} clips)');
     notifyListeners();
   }
@@ -129,11 +138,21 @@ class ClipboardManager extends ChangeNotifier {
     _running = false;
     _poll?.cancel();
     _poll = null;
-    setHotkeyAction?.call(null);
+    _setHotkeys(on: false);
     unawaited(hidePanel());
     store.flush();
     _log.info('stopped');
     notifyListeners();
+  }
+
+  void _setHotkeys({required bool on}) {
+    final set = setHotkeyAction;
+    if (set == null) return;
+    set('clipboardPanel', on ? togglePanel : null);
+    if (!capture.supported) return;
+    set('clipboardScreenshot', on ? () => unawaited(screenshot()) : null);
+    set('clipboardScrollCapture', on ? () => unawaited(scrollCapture()) : null);
+    set('clipboardScreenRecording', on ? () => unawaited(toggleRecording()) : null);
   }
 
   /// Runs [body] without recording the clipboard changes it makes —
@@ -341,6 +360,32 @@ class ClipboardManager extends ChangeNotifier {
     if (!_running) return 0;
     final unpinned = store.counts().total - store.counts().pinned;
     return unpinned > maxClips ? unpinned - maxClips : 0;
+  }
+
+  // ---- captures ----
+
+  /// The screenshot hotkey.
+  Future<CaptureStatus> screenshot() => _capture('screenshot', capture.screenshot);
+
+  /// The scroll capture hotkey; pressed again while capturing, it finishes.
+  Future<CaptureStatus> scrollCapture() => _capture('scroll capture', () => capture.scrollCapture(texts.scrollCapture));
+
+  /// The screen recording hotkey; pressed again while recording, it stops.
+  Future<CaptureStatus> toggleRecording() => _capture('recording', () => capture.recording(texts.recording));
+
+  /// Runs a capture; once its result is on the clipboard the panel shows
+  /// briefly (as on copy), where the new clip appears.
+  Future<CaptureStatus> _capture(String what, Future<CaptureStatus> Function() run) async {
+    if (!_running) return CaptureStatus.unsupported;
+    if (_panelVisible) await hidePanel();
+    final status = await run();
+    _log.info('$what: ${status.name}');
+    if (status == CaptureStatus.done && _running && !_panelVisible) {
+      // Takes the capture in now rather than at the next poll.
+      await pollOnce();
+      await showPanel(focus: false);
+    }
+    return status;
   }
 
   // ---- panel ----

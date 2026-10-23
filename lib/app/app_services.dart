@@ -17,6 +17,7 @@ import '../platform/meeting_detect_native.dart';
 import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
+import '../platform/screen_capture_native.dart';
 import '../platform/system_permissions.dart';
 import '../services/dictation/dictation_controller.dart';
 import '../services/hotkeys/global_hotkey_service.dart';
@@ -172,6 +173,7 @@ class AppServices {
     SubtitlePanel? subtitlePanel,
     ClipboardSource? clipboardSource,
     ClipboardPanel? clipboardPanel,
+    ScreenCapture? screenCapture,
     Directory? clipboardDir,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
@@ -251,7 +253,8 @@ class AppServices {
       panel: clipboardPanel ?? NativeClipboardPanel.forCurrentPlatform(),
       settings: settings,
       texts: L10nClipboardTexts(l10n),
-      setHotkeyAction: globalHotkeys == null ? null : (onPressed) => globalHotkeys.setAction('clipboardPanel', onPressed),
+      capture: screenCapture ?? NativeScreenCapture.forCurrentPlatform(),
+      setHotkeyAction: globalHotkeys?.setAction,
       hotkeyLabel: () {
         final b = hotkeys.getFeatureBindings('clipboardPanel');
         return b.isEmpty ? '' : hotkeys.displayLabel(b.first);

@@ -50,10 +50,12 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
     setState(() {});
   }
 
-  static String _group(HotkeyFeature f) => f.id.startsWith('clipboard')
+  /// The page's group for [f]; null for features not offered here
+  /// (selection translation is not ported, so its hotkeys would do nothing).
+  static String? _group(HotkeyFeature f) => f.id.startsWith('clipboard')
       ? 'clipboard'
       : f.id.startsWith('selectionTranslate')
-      ? 'translation'
+      ? null
       : 'voice';
 
   @override
@@ -62,7 +64,6 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
     final groups = [
       ('voice', l.shortcutsGroupVoice),
       ('clipboard', l.shortcutsGroupClipboard),
-      ('translation', l.shortcutsGroupTranslation),
     ];
     return SpeaklyPage(
       title: l.shortcutsTitle,

@@ -11,6 +11,7 @@ class MainFlutterWindow: NSWindow {
   private var subtitles: SubtitleChannel?
   private var clipboard: ClipboardChannel?
   private var clipboardPanel: ClipboardPanelChannel?
+  private var screenCapture: ScreenCaptureChannel?
   private(set) var tray: TrayController?
 
   override func awakeFromNib() {
@@ -60,6 +61,7 @@ class MainFlutterWindow: NSWindow {
       })
 
     clipboard = ClipboardChannel(messenger: messenger)
+    screenCapture = ScreenCaptureChannel(messenger: messenger)
     clipboardPanel = ClipboardPanelChannel(messenger: messenger) { [weak self] in
       guard let self else { return }
       if let tray = self.tray {

@@ -534,9 +534,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutsGroupClipboard => 'Clipboard';
 
   @override
-  String get shortcutsGroupTranslation => 'Translation';
-
-  @override
   String get languagesSubtitle =>
       'Which languages you speak, and how the output is spelled.';
 
@@ -1323,6 +1320,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cbPanelShortcutOff => 'Not set';
+
+  @override
+  String get cbCaptureSelectScroll =>
+      'Drag to select the area to scroll-capture · Esc to cancel';
+
+  @override
+  String get cbCaptureScrollHint => 'Scroll the area, then click Done';
+
+  @override
+  String get cbCaptureSelectRecording =>
+      'Drag to select an area to record, or click to record the whole screen · Esc to cancel';
+
+  @override
+  String get cbCaptureDone => 'Done';
+
+  @override
+  String get cbCaptureCancel => 'Cancel';
+
+  @override
+  String get cbCaptureStop => 'Stop';
 
   @override
   String get cbSettings => 'Settings';

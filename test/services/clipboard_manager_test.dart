@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:speakly/core/clipboard/clip_list.dart';
 import 'package:speakly/core/clipboard/monitor_logic.dart';
 import 'package:speakly/platform/clipboard_native.dart';
+import 'package:speakly/platform/screen_capture_native.dart';
 import 'package:speakly/services/clipboard/clip_store.dart';
 import 'package:speakly/services/clipboard/clipboard_manager.dart';
 
@@ -110,20 +111,28 @@ void main() {
     late FakeClipboard board;
     late FakeClipboardPanel panel;
     late FakeClipboardSettings settings;
+    late FakeScreenCapture capture;
     void Function()? hotkey;
+    final actions = <String, void Function()>{};
 
     ClipboardManager make({bool enabled = true}) {
       board = FakeClipboard();
       panel = FakeClipboardPanel();
       settings = FakeClipboardSettings()..clipboardEnabled = enabled;
+      capture = FakeScreenCapture(board);
       hotkey = null;
+      actions.clear();
       final m = ClipboardManager(
         store: ClipStore(dir, clock: clock),
         source: board,
         panel: panel,
         settings: settings,
         texts: PlainClipboardTexts(),
-        setHotkeyAction: (f) => hotkey = f,
+        capture: capture,
+        setHotkeyAction: (id, f) {
+          f == null ? actions.remove(id) : actions[id] = f;
+          if (id == 'clipboardPanel') hotkey = f;
+        },
         hotkeyLabel: () => '⇧⌘V',
         pollInterval: const Duration(hours: 1),
         clock: clock,
@@ -261,6 +270,64 @@ void main() {
       expect(m.evictionCount(5), 4);
       settings.clipboardMaxClips = 5;
       expect(m.clips, hasLength(6), reason: 'the pinned clip does not count');
+    });
+
+    group('captures', () {
+      test('their hotkeys come and go with the manager', () {
+        final m = make(enabled: false);
+        expect(actions, isEmpty);
+        settings.clipboardEnabled = true;
+        expect(actions.keys, {'clipboardPanel', 'clipboardScreenshot', 'clipboardScrollCapture', 'clipboardScreenRecording'});
+        settings.clipboardEnabled = false;
+        expect(actions, isEmpty);
+        expect(m.isRunning, isFalse);
+      });
+
+      test('a capture is recorded at once and the panel shows it briefly', () async {
+        final m = make();
+        await copy(m, 'before');
+        actions['clipboardScreenshot']!();
+        await pumpEventQueue();
+        expect(capture.calls.single.$1, 'screenshot');
+        expect(m.clips.first.contentType, ClipContentType.image);
+        expect(panel.calls, ['show']);
+        expect(panel.lastFocus, isFalse);
+        expect(panel.state.clips.first.type, 'image');
+      });
+
+      test('scroll capture and recording get their overlay texts', () async {
+        final m = make();
+        expect(await m.scrollCapture(), CaptureStatus.done);
+        expect(await m.toggleRecording(), CaptureStatus.done);
+        expect(capture.calls.map((c) => c.$2), [
+          {'done': 'Done'},
+          {'stop': 'Stop'},
+        ]);
+        expect(m.clips, hasLength(2));
+      });
+
+      test('a cancelled or refused capture records nothing and shows no panel', () async {
+        final m = make();
+        for (final s in [CaptureStatus.cancelled, CaptureStatus.permission, CaptureStatus.finishing]) {
+          capture.status = s;
+          expect(await m.screenshot(), s);
+        }
+        expect(m.clips, isEmpty);
+        expect(panel.calls, isEmpty);
+      });
+
+      test('an open panel hides first so it is not in the shot', () async {
+        final m = make();
+        await m.showPanel();
+        await m.screenshot();
+        expect(panel.calls, ['show', 'hide', 'show']);
+      });
+
+      test('nothing happens while the manager is off', () async {
+        final m = make(enabled: false);
+        expect(await m.screenshot(), CaptureStatus.unsupported);
+        expect(capture.calls, isEmpty);
+      });
     });
 
     group('panel', () {
