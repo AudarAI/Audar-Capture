@@ -18,7 +18,7 @@ final class SubtitleChannel {
   private let channel: FlutterMethodChannel
   private let showMainWindow: () -> Void
   private let hideMainWindow: () -> Void
-  private lazy var panel = SubtitlePanel { [weak self] action in
+  private lazy var panel: SubtitlePanel = SubtitlePanel { [weak self] action in
     guard let self else { return }
     if action != "pause" {
       self.panel.orderOut(nil)
