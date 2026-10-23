@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:speakly/platform/meeting_detect_native.dart';
 import 'package:speakly/platform/platform_services.dart';
 
 import 'fake_audar_server.dart';
@@ -141,4 +142,52 @@ Future<void> settle([int rounds = 20]) async {
   for (var i = 0; i < rounds; i++) {
     await Future<void>.delayed(Duration.zero);
   }
+}
+
+/// Meeting detection without CoreAudio: the test reports mic users.
+class FakeDetectPlatform implements MeetingDetectPlatform {
+  final apps = StreamController<List<MicApp>>.broadcast(sync: true);
+  final start_ = StreamController<void>.broadcast(sync: true);
+  final dismissed = StreamController<void>.broadcast(sync: true);
+  final shown = <String>[];
+  bool supported = true, running = false;
+  int hides = 0;
+
+  void report(List<MicApp> list) => apps.add(list);
+
+  @override
+  Future<bool> start() async {
+    running = true;
+    return supported;
+  }
+
+  @override
+  Future<void> stop() async => running = false;
+  @override
+  Stream<List<MicApp>> get micApps => apps.stream;
+  @override
+  Future<void> showPopup({required String appName, required String bundleId, required MeetingDetectTexts texts}) async =>
+      shown.add('$appName|$bundleId|${texts.title}');
+  @override
+  Future<void> hidePopup() async => hides++;
+  @override
+  Stream<void> get popupStart => start_.stream;
+  @override
+  Stream<void> get popupDismissed => dismissed.stream;
+
+  /// End reminder: the seconds shown on each update; null after a hide.
+  final endShown = <int?>[];
+  final end = StreamController<MeetingEndChoice>.broadcast(sync: true);
+  int mainWindowShown = 0;
+
+  @override
+  bool get hasNativePopups => true;
+  @override
+  Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds}) async => endShown.add(seconds);
+  @override
+  Future<void> hideEndReminder() async => endShown.add(null);
+  @override
+  Stream<MeetingEndChoice> get endChoices => end.stream;
+  @override
+  Future<void> showMainWindow() async => mainWindowShown++;
 }

@@ -42,8 +42,6 @@ void main() {
       microphoneId: () => 'mic-2',
       notesLanguage: () => 'zh',
       autoEndEnabled: () => autoEnd,
-      noContentIdle: const Duration(seconds: 60),
-      endCountdown: const Duration(seconds: 60),
       tickEvery: tick,
       clock: () => now,
     );
@@ -202,6 +200,75 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     await settle();
     expect(created, ['mtg-1']);
+  });
+
+  test('auto-end: the meeting app letting go of the mic reminds, and running out stops', () async {
+    recorder.dispose();
+    recorder = make(tick: const Duration(milliseconds: 5));
+    autoEnd = true;
+    DateTime? snoozed;
+    final stopped = <void>[];
+    recorder.meetingAppsChanged(true); // Zoom already on the mic
+    await recorder.start();
+    await settle();
+    recorder.autoStopped.listen(stopped.add);
+    capture.feed(1200);
+
+    recorder.meetingAppsChanged(false);
+    now = now.add(const Duration(seconds: 6));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(recorder.end.reason?.name, 'appRelease');
+    // The app takes the mic again: the reminder goes away.
+    recorder.meetingAppsChanged(true);
+    expect(recorder.autoEndRemaining, isNull);
+
+    // Released again → reminds again; the countdown runs out → stop + upload.
+    recorder.meetingAppsChanged(false);
+    now = now.add(const Duration(seconds: 6));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(recorder.autoEndRemaining, const Duration(seconds: 60));
+    now = now.add(const Duration(seconds: 60));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await settle();
+    expect(stopped, hasLength(1));
+    expect(uploader.uploads, hasLength(1));
+    expect(snoozed, isNull);
+  });
+
+  test('snooze mutes end reminders until the time is up', () async {
+    recorder.dispose();
+    DateTime? until;
+    recorder = MeetingRecorder(
+      capture: capture,
+      api: MeetingsApi(apiBase: () => Uri.parse('https://x'), authHeaders: () async => {}, http: http.request),
+      drafts: drafts,
+      liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
+        tokens: AudarTokenProvider.apiKey(apiBase: Uri.parse('https://x'), apiKey: 'k', http: http.request),
+        connector: server.connect,
+        wsBase: Uri.parse('wss://x'),
+        elapsedMs: elapsedMs,
+      ),
+      autoEndEnabled: () => true,
+      snoozedUntil: () => until,
+      setSnoozedUntil: (t) => until = t,
+      tickEvery: const Duration(milliseconds: 5),
+      clock: () => now,
+    );
+    await recorder.start();
+    await settle();
+    now = now.add(const Duration(seconds: 61));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(recorder.autoEndRemaining, isNotNull);
+    recorder.snoozeEndReminders(15);
+    expect(until, now.add(const Duration(minutes: 15)));
+    expect(recorder.autoEndRemaining, isNull);
+    now = now.add(const Duration(minutes: 5));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(recorder.autoEndRemaining, isNull, reason: 'snoozed');
+    now = now.add(const Duration(minutes: 11));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(recorder.autoEndRemaining, isNotNull);
+    await recorder.discard();
   });
 
   test('an interrupted recording is recovered as a draft with a repaired header', () async {

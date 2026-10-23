@@ -291,6 +291,13 @@
   "mnSettingsNotesLanguage": "笔记语言",
   "mnSettingsNotesLanguageHint": "AI 会议笔记使用的语言。",
   "mnNotesLanguageAuto": "与会议相同",
-  "mnSettingsAutoEnd": "自动结束无人发言的会议",
-  "mnSettingsAutoEndHint": "一分钟无人发言后，开始 60 秒倒计时并结束录制。"
+  "mnSettingsAutoEnd": "会议自动结束检测",
+  "mnSettingsAutoEndHint": "当会议似乎已结束时，提醒你停止录制。",
+  "mnDetectTitle": "检测到会议",
+  "mnDetectStart": "开始录制",
+  "mnDetectOpen": "并打开 Speakly",
+  "mnSnoozeTitle": "会议结束提醒静音",
+  "mnSnoozeMinutes": "{minutes} 分钟",
+  "mnSnoozeHour": "1 小时",
+  "mnSnoozeDay": "1 天"
 }

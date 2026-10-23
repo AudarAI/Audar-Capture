@@ -28,6 +28,7 @@
 		33CC10F62044A3C60003C045 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 33CC10F42044A3C60003C045 /* MainMenu.xib */; };
 		5E7A11042F00A0010000C045 /* PermissionDragHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11032F00A0010000C045 /* PermissionDragHelper.swift */; };
 		5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */; };
+		5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */; };
 		5E7A110A2F00A0010000C045 /* TextInsertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11092F00A0010000C045 /* TextInsertion.swift */; };
 		5E7A11082F00A0010000C045 /* TrayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11072F00A0010000C045 /* TrayController.swift */; };
 		5E7A11062F00A0010000C045 /* HotkeyChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11052F00A0010000C045 /* HotkeyChannel.swift */; };
@@ -78,6 +79,7 @@
 		33CC10F72044A3C60003C045 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Runner/Info.plist; sourceTree = "<group>"; };
 		5E7A11032F00A0010000C045 /* PermissionDragHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionDragHelper.swift; sourceTree = "<group>"; };
 		5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatBarPanel.swift; sourceTree = "<group>"; };
+		5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetectChannel.swift; sourceTree = "<group>"; };
 		5E7A11092F00A0010000C045 /* TextInsertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextInsertion.swift; sourceTree = "<group>"; };
 		5E7A11072F00A0010000C045 /* TrayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayController.swift; sourceTree = "<group>"; };
 		5E7A11052F00A0010000C045 /* HotkeyChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyChannel.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 				5E7A11012F00A0010000C045 /* PermissionsChannel.swift */,
 				5E7A11032F00A0010000C045 /* PermissionDragHelper.swift */,
 				5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */,
+				5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */,
 				5E7A11092F00A0010000C045 /* TextInsertion.swift */,
 				5E7A11072F00A0010000C045 /* TrayController.swift */,
 				5E7A11052F00A0010000C045 /* HotkeyChannel.swift */,
@@ -376,6 +379,7 @@
 				5E7A11022F00A0010000C045 /* PermissionsChannel.swift in Sources */,
 				5E7A11042F00A0010000C045 /* PermissionDragHelper.swift in Sources */,
 				5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */,
+				5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */,
 				5E7A110A2F00A0010000C045 /* TextInsertion.swift in Sources */,
 				5E7A11082F00A0010000C045 /* TrayController.swift in Sources */,
 				5E7A11062F00A0010000C045 /* HotkeyChannel.swift in Sources */,

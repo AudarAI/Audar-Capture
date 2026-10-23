@@ -67,6 +67,7 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
+  StreamSubscription<Object?>? _meetingStart;
 
   @override
   void initState() {
@@ -87,12 +88,17 @@ class _HomeShellState extends State<HomeShell> {
     _traySettings = widget.services.tray.settingsRequests.listen((_) {
       if (mounted) setState(() => _index = _settingsIndex);
     });
+    // "Start Recording" on the meeting-detected popup.
+    _meetingStart = widget.services.meetingDetector.startRequests.listen((_) {
+      if (mounted) setState(() => _index = _meetingsIndex);
+    });
   }
 
   @override
   void dispose() {
     unawaited(_authFailures?.cancel());
     unawaited(_traySettings?.cancel());
+    unawaited(_meetingStart?.cancel());
     super.dispose();
   }
 

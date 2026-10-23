@@ -11,6 +11,7 @@ import '../platform/app_tray.dart';
 import '../platform/file_dialogs.dart';
 import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
+import '../platform/meeting_detect_native.dart';
 import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
@@ -21,6 +22,8 @@ import '../services/permissions/drag_helper.dart';
 import '../services/stats/record_stats.dart';
 import '../services/auth/audar_auth.dart';
 import '../services/meetings/live_transcriber.dart';
+import '../services/meetings/meeting_detector.dart';
+import '../services/meetings/meeting_end_presenter.dart';
 import '../services/meetings/meeting_drafts.dart';
 import '../services/meetings/meeting_recorder.dart';
 import '../services/meetings/meetings_api.dart';
@@ -51,6 +54,8 @@ class AppServices {
     required this.meetingsApi,
     required this.meetingDrafts,
     required this.meetingRecorder,
+    required this.meetingDetector,
+    required this.meetingEndPresenter,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -99,6 +104,12 @@ class AppServices {
   final MeetingDraftStore meetingDrafts;
   final MeetingRecorder meetingRecorder;
 
+  /// Offers to record when Zoom, Teams, a browser… starts using the mic.
+  final MeetingDetector meetingDetector;
+
+  /// The floating end-of-meeting card.
+  final MeetingEndPresenter meetingEndPresenter;
+
   /// Import / export panels.
   final FileDialogs fileDialogs;
 
@@ -125,6 +136,7 @@ class AppServices {
     MeetingUploader? meetingUploader,
     Directory? meetingsDir,
     FileDialogs? fileDialogs,
+    MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
     SystemPermissions? permissions,
     DragHelperPanel? dragHelperPanel,
@@ -224,8 +236,49 @@ class AppServices {
       microphoneId: () => settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
       notesLanguage: () => settings.meetingNotesLanguage,
       autoEndEnabled: () => settings.meetingAutoEndEnabled,
+      snoozedUntil: () => settings.meetingAutoEndSnoozeUntil,
+      setSnoozedUntil: (until) => settings.meetingAutoEndSnoozeUntil = until,
       clock: clock,
     );
+    final meetingPopups = meetingDetect ?? NativeMeetingDetect.forCurrentPlatform();
+    final meetingDetector = MeetingDetector(
+      platform: meetingPopups,
+      // Recording needs Audar, so only offer it when signed in.
+      enabled: () => audarAuth.status == AudarAuthStatus.signedIn,
+      micBusy: () => meetingRecorder.isBusy || dictation.isRecording || dictation.isProcessing,
+      texts: () {
+        final l = l10n();
+        return (title: l.mnDetectTitle, startLabel: l.mnDetectStart, subtitle: l.mnDetectOpen, closeLabel: l.mnDismiss);
+      },
+      clock: clock,
+    );
+    audarAuth.addListener(() => unawaited(meetingDetector.sync()));
+    meetingRecorder.addListener(() {
+      if (meetingRecorder.isActive) unawaited(meetingDetector.hidePopup());
+    });
+    meetingDetector.startRequests.listen((_) => unawaited(meetingRecorder.start()));
+    meetingDetector.meetingAppPresence.listen(meetingRecorder.meetingAppsChanged);
+    final meetingEndPresenter = MeetingEndPresenter(
+      platform: meetingPopups,
+      recorder: meetingRecorder,
+      texts: () {
+        final l = l10n();
+        return (
+          title: l.mnHardStopTitle,
+          subtitle: l.mnHardStopSubtitle,
+          stopLabel: l.mnStopNow,
+          keepLabel: l.mnKeepRecording,
+          snoozeTitle: l.mnSnoozeTitle,
+          snoozeOptions: [
+            (label: l.mnSnoozeMinutes(15), minutes: 15),
+            (label: l.mnSnoozeMinutes(30), minutes: 30),
+            (label: l.mnSnoozeHour, minutes: 60),
+            (label: l.mnSnoozeDay, minutes: 24 * 60),
+          ],
+        );
+      },
+    );
+    unawaited(meetingDetector.sync());
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
         settings: settings,
@@ -242,6 +295,8 @@ class AppServices {
         meetingsApi: meetingsApi,
         meetingDrafts: meetingDrafts,
         meetingRecorder: meetingRecorder,
+        meetingDetector: meetingDetector,
+        meetingEndPresenter: meetingEndPresenter,
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
@@ -250,6 +305,8 @@ class AppServices {
   Future<void> dispose() async {
     await dragHelper?.dispose();
     await globalHotkeys?.dispose();
+    meetingEndPresenter.dispose();
+    await meetingDetector.dispose();
     meetingRecorder.dispose();
     meetingDrafts.dispose();
     trayPresenter?.dispose();

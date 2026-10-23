@@ -891,10 +891,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mnNotesLanguageAuto => '与会议相同';
 
   @override
-  String get mnSettingsAutoEnd => '自动结束无人发言的会议';
+  String get mnSettingsAutoEnd => '会议自动结束检测';
 
   @override
-  String get mnSettingsAutoEndHint => '一分钟无人发言后，开始 60 秒倒计时并结束录制。';
+  String get mnSettingsAutoEndHint => '当会议似乎已结束时，提醒你停止录制。';
+
+  @override
+  String get mnDetectTitle => '检测到会议';
+
+  @override
+  String get mnDetectStart => '开始录制';
+
+  @override
+  String get mnDetectOpen => '并打开 Speakly';
+
+  @override
+  String get mnSnoozeTitle => '会议结束提醒静音';
+
+  @override
+  String mnSnoozeMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String get mnSnoozeHour => '1 小时';
+
+  @override
+  String get mnSnoozeDay => '1 天';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1783,8 +1806,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mnNotesLanguageAuto => '與會議相同';
 
   @override
-  String get mnSettingsAutoEnd => '自動結束無人發言的會議';
+  String get mnSettingsAutoEnd => '會議自動結束偵測';
 
   @override
-  String get mnSettingsAutoEndHint => '一分鐘無人發言後，開始 60 秒倒數並結束錄製。';
+  String get mnSettingsAutoEndHint => '當會議似乎已結束時，提醒你停止錄製。';
+
+  @override
+  String get mnDetectTitle => '偵測到會議';
+
+  @override
+  String get mnDetectStart => '開始錄製';
+
+  @override
+  String get mnDetectOpen => '並開啟 Speakly';
+
+  @override
+  String get mnSnoozeTitle => '會議結束提醒靜音';
+
+  @override
+  String mnSnoozeMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get mnSnoozeHour => '1 小時';
+
+  @override
+  String get mnSnoozeDay => '1 天';
 }

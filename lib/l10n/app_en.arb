@@ -314,6 +314,14 @@
   "mnSettingsNotesLanguage": "Notes language",
   "mnSettingsNotesLanguageHint": "Language the AI meeting notes are written in.",
   "mnNotesLanguageAuto": "Same as the meeting",
-  "mnSettingsAutoEnd": "End idle meetings automatically",
-  "mnSettingsAutoEndHint": "After a minute without speech, a 60-second countdown ends the recording."
+  "mnSettingsAutoEnd": "Meeting auto-end detection",
+  "mnSettingsAutoEndHint": "Remind you to stop recording when the meeting appears to have ended.",
+  "mnDetectTitle": "Meeting Detected",
+  "mnDetectStart": "Start Recording",
+  "mnDetectOpen": "& open Speakly",
+  "mnSnoozeTitle": "Mute meeting-end reminders for",
+  "mnSnoozeMinutes": "{minutes} minutes",
+  "@mnSnoozeMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "mnSnoozeHour": "1 hour",
+  "mnSnoozeDay": "1 day"
 }

@@ -1758,14 +1758,56 @@ abstract class AppLocalizations {
   /// No description provided for @mnSettingsAutoEnd.
   ///
   /// In en, this message translates to:
-  /// **'End idle meetings automatically'**
+  /// **'Meeting auto-end detection'**
   String get mnSettingsAutoEnd;
 
   /// No description provided for @mnSettingsAutoEndHint.
   ///
   /// In en, this message translates to:
-  /// **'After a minute without speech, a 60-second countdown ends the recording.'**
+  /// **'Remind you to stop recording when the meeting appears to have ended.'**
   String get mnSettingsAutoEndHint;
+
+  /// No description provided for @mnDetectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting Detected'**
+  String get mnDetectTitle;
+
+  /// No description provided for @mnDetectStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Recording'**
+  String get mnDetectStart;
+
+  /// No description provided for @mnDetectOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'& open Speakly'**
+  String get mnDetectOpen;
+
+  /// No description provided for @mnSnoozeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute meeting-end reminders for'**
+  String get mnSnoozeTitle;
+
+  /// No description provided for @mnSnoozeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes'**
+  String mnSnoozeMinutes(int minutes);
+
+  /// No description provided for @mnSnoozeHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get mnSnoozeHour;
+
+  /// No description provided for @mnSnoozeDay.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get mnSnoozeDay;
 }
 
 class _AppLocalizationsDelegate

@@ -46,10 +46,18 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     super.initState();
     if (_auth.status == AudarAuthStatus.signedIn) unawaited(_list.refresh());
     _auth.addListener(_onAuth);
+    _recorder.addListener(_onRecorder);
     // A finished upload goes back to the list, where the note shows as processing.
     _created = _recorder.created.listen((_) {
       if (mounted && _view == _View.recording) setState(() => _view = _View.list);
     });
+  }
+
+  /// A recording started elsewhere (the meeting-detected popup) takes over the page.
+  void _onRecorder() {
+    if (_recorder.phase == MeetingRecPhase.starting && _view != _View.recording && mounted) {
+      setState(() => _view = _View.recording);
+    }
   }
 
   void _onAuth() {
@@ -59,6 +67,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
   @override
   void dispose() {
     _auth.removeListener(_onAuth);
+    _recorder.removeListener(_onRecorder);
     unawaited(_created?.cancel());
     _list.dispose();
     super.dispose();
@@ -117,6 +126,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
           return switch (_view) {
             _View.recording => MeetingRecordingView(
                 recorder: _recorder,
+                // On macOS the end reminder floats over the meeting app instead.
+                showEndCard: !widget.services.meetingDetector.platform.hasNativePopups,
                 onExit: () {
                   setState(() => _view = _View.list);
                   unawaited(_list.refresh(silent: true));

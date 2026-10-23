@@ -934,9 +934,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mnNotesLanguageAuto => 'Same as the meeting';
 
   @override
-  String get mnSettingsAutoEnd => 'End idle meetings automatically';
+  String get mnSettingsAutoEnd => 'Meeting auto-end detection';
 
   @override
   String get mnSettingsAutoEndHint =>
-      'After a minute without speech, a 60-second countdown ends the recording.';
+      'Remind you to stop recording when the meeting appears to have ended.';
+
+  @override
+  String get mnDetectTitle => 'Meeting Detected';
+
+  @override
+  String get mnDetectStart => 'Start Recording';
+
+  @override
+  String get mnDetectOpen => '& open Speakly';
+
+  @override
+  String get mnSnoozeTitle => 'Mute meeting-end reminders for';
+
+  @override
+  String mnSnoozeMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get mnSnoozeHour => '1 hour';
+
+  @override
+  String get mnSnoozeDay => '1 day';
 }

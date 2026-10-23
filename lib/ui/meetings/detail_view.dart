@@ -411,13 +411,6 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                         icon: Icon(Icons.edit_outlined, color: c.muted),
                         onPressed: () => unawaited(_editSpeaker(s.speaker, d)),
                       ),
-                      const Spacer(),
-                      Text(formatRecordingTime(Duration(milliseconds: s.startMs)),
-                          style: TextStyle(
-                            fontSize: SpeaklyTokens.fsXs,
-                            color: c.muted2,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          )),
                     ],
                   ),
                 Text(s.text, style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.6, color: c.ink2)),

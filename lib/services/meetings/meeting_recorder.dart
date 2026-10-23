@@ -9,6 +9,7 @@ import '../../platform/platform_services.dart';
 import '../stt/audar_stt_session.dart' show AudarApiException, audarSampleRate;
 import '../stt/recognition_session.dart' show SttError;
 import 'live_transcriber.dart';
+import 'meeting_end.dart';
 import 'meeting_drafts.dart';
 import 'meetings_api.dart';
 
@@ -41,13 +42,14 @@ class MeetingRecorder extends ChangeNotifier {
     this.microphoneId,
     this.notesLanguage,
     this.inputSampleRate = 24000,
-    this.maxDuration = const Duration(hours: 4),
     this.autoEndEnabled,
-    this.noContentIdle = const Duration(seconds: 60),
-    this.endCountdown = const Duration(seconds: 60),
+    this.snoozedUntil,
+    this.setSnoozedUntil,
+    MeetingEndWatcher? endWatcher,
     this.tickEvery = const Duration(seconds: 1),
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now {
+  })  : _clock = clock ?? DateTime.now,
+        end = endWatcher ?? MeetingEndWatcher() {
     _recoverInterrupted();
   }
 
@@ -61,15 +63,16 @@ class MeetingRecorder extends ChangeNotifier {
   final String Function()? notesLanguage;
   final int inputSampleRate;
 
-  /// Recording stops by itself after this long.
-  final Duration maxDuration;
-
-  /// `preferences.meetingAutoEndEnabled`: offer to end a meeting nobody
-  /// speaks in. After [noContentIdle] without live transcript a reminder
-  /// counts down [endCountdown], then the recording stops and uploads.
+  /// `preferences.meetingAutoEndEnabled` (meeting auto-end detection), read
+  /// when a recording starts.
   final bool Function()? autoEndEnabled;
-  final Duration noContentIdle;
-  final Duration endCountdown;
+
+  /// `preferences.meetingAutoEndSnoozeUntilSec`: end reminders are muted until then.
+  final DateTime? Function()? snoozedUntil;
+  final void Function(DateTime until)? setSnoozedUntil;
+
+  /// When to offer to end the meeting (see [MeetingEndWatcher]).
+  final MeetingEndWatcher end;
 
   /// Timer / auto-end / max-duration check interval.
   final Duration tickEvery;
@@ -79,6 +82,13 @@ class MeetingRecorder extends ChangeNotifier {
   static const minRecoverableBytes = 45 * 1024;
 
   final _created = StreamController<String>.broadcast();
+  final _autoStopped = StreamController<void>.broadcast();
+
+  /// The end reminder ran out and stopped the recording.
+  Stream<void> get autoStopped => _autoStopped.stream;
+
+  /// Whether a meeting app holds the microphone (from the meeting detector).
+  bool _meetingAppPresent = false;
 
   /// Meeting ids handed to the server (navigate to their detail page).
   Stream<String> get created => _created.stream;
@@ -108,17 +118,9 @@ class MeetingRecorder extends ChangeNotifier {
   Duration _accumulated = Duration.zero;
   DateTime? _runningSince;
 
-  DateTime? _lastActivity;
-  DateTime? _endDeadline;
-
-  /// Time left before the auto-end stops the recording; null when no
+  /// Time left before the end reminder stops the recording; null when no
   /// reminder is showing.
-  Duration? get autoEndRemaining {
-    final d = _endDeadline;
-    if (d == null) return null;
-    final left = d.difference(_clock());
-    return left.isNegative ? Duration.zero : left;
-  }
+  Duration? get autoEndRemaining => end.remaining(_clock());
 
   Duration get elapsed {
     final since = _runningSince;
@@ -181,38 +183,55 @@ class MeetingRecorder extends ChangeNotifier {
       ..start();
     _openCapture();
     _runningSince = _clock();
-    _lastActivity = _clock();
-    _endDeadline = null;
+    end.start(_clock(), enabled: autoEndEnabled?.call() ?? false, hasMeetingApp: _meetingAppPresent);
     _ticker = Timer.periodic(tickEvery, (_) => _tick());
     _log.info('meeting recording $id started');
     _set(MeetingRecPhase.recording);
   }
 
   void _tick() {
-    if (_phase != MeetingRecPhase.recording) {
+    if (_phase != MeetingRecPhase.recording && _phase != MeetingRecPhase.paused) {
       notifyListeners();
       return;
     }
     final now = _clock();
-    if (elapsed >= maxDuration) {
-      _log.info('maximum duration reached, stopping');
-      unawaited(stop());
-      return;
-    }
-    if (_endDeadline case final d? when !now.isBefore(d)) {
-      _log.info('no speech for a while, auto-ending the meeting');
-      unawaited(stop());
-      return;
-    }
-    // Only judge silence while the live transcript can actually hear speech.
-    final listening = live?.value.status == LiveStatus.live;
-    if (_endDeadline == null &&
-        listening &&
-        (autoEndEnabled?.call() ?? false) &&
-        now.difference(_lastActivity ?? now) >= noContentIdle) {
-      _endDeadline = now.add(endCountdown);
+    final action = end.tick(
+      now,
+      recording: _phase == MeetingRecPhase.recording,
+      // Only judge silence while the live transcript can actually hear speech.
+      listening: live?.value.status == LiveStatus.live,
+      snoozed: snoozedUntil?.call()?.isAfter(now) ?? false,
+    );
+    switch (action) {
+      case MeetingEndAction.remind:
+        _log.info('end reminder (${end.reason?.name})');
+      case MeetingEndAction.stop:
+        _log.info('end reminder ran out, stopping the meeting');
+        _autoStopped.add(null);
+        unawaited(stop());
+        return;
+      case MeetingEndAction.none:
+        break;
     }
     notifyListeners();
+  }
+
+  /// Fed by the meeting detector: does a meeting app (held ≥ 5 s) have the mic?
+  void meetingAppsChanged(bool present) {
+    _meetingAppPresent = present;
+    if (!isActive) return;
+    final was = end.showing;
+    end.meetingApps(_clock(), present);
+    if (was != end.showing) notifyListeners();
+  }
+
+  /// The pointer is over the end reminder: its countdown waits.
+  void endReminderHovered(bool on) => end.hovered(_clock(), on);
+
+  /// "Mute meeting-end reminders for" [minutes], then keep recording.
+  void snoozeEndReminders(int minutes) {
+    setSnoozedUntil?.call(_clock().add(Duration(minutes: minutes)));
+    keepRecording();
   }
 
   String _lastLiveText = '';
@@ -223,17 +242,14 @@ class MeetingRecorder extends ChangeNotifier {
     final text = '${v.segments.length}:${v.partial}';
     if (text == _lastLiveText) return;
     _lastLiveText = text;
-    _lastActivity = _clock();
-    if (_endDeadline != null) {
-      _endDeadline = null;
-      notifyListeners();
-    }
+    final was = end.showing;
+    end.activity(_clock());
+    if (was) notifyListeners();
   }
 
-  /// "Keep recording" on the auto-end reminder: ask again after another idle period.
+  /// "Keep recording" on the end reminder: ask again after another idle period.
   void keepRecording() {
-    _endDeadline = null;
-    _lastActivity = _clock();
+    end.keepRecording(_clock());
     notifyListeners();
   }
 
@@ -265,7 +281,7 @@ class MeetingRecorder extends ChangeNotifier {
     _closeCapture();
     _accumulated = elapsed;
     _runningSince = null;
-    _endDeadline = null;
+    end.paused(_clock());
     live?.pause();
     _set(MeetingRecPhase.paused);
   }
@@ -273,7 +289,7 @@ class MeetingRecorder extends ChangeNotifier {
   void resume() {
     if (_phase != MeetingRecPhase.paused) return;
     _runningSince = _clock();
-    _lastActivity = _clock();
+    end.resumed(_clock());
     live?.resume();
     _openCapture();
     _set(MeetingRecPhase.recording);
@@ -283,7 +299,7 @@ class MeetingRecorder extends ChangeNotifier {
   Future<void> stop({Object? captureError}) async {
     if (_phase != MeetingRecPhase.recording && _phase != MeetingRecPhase.paused) return;
     _ticker?.cancel();
-    _endDeadline = null;
+    end.stop();
     _closeCapture();
     _accumulated = elapsed;
     _runningSince = null;
@@ -315,7 +331,7 @@ class MeetingRecorder extends ChangeNotifier {
   Future<void> discard() async {
     if (!isActive) return;
     _ticker?.cancel();
-    _endDeadline = null;
+    end.stop();
     _closeCapture();
     _runningSince = null;
     live?.dispose();
@@ -429,6 +445,7 @@ class MeetingRecorder extends ChangeNotifier {
     unawaited(_writer?.close());
     live?.dispose();
     unawaited(_created.close());
+    unawaited(_autoStopped.close());
     super.dispose();
   }
 }

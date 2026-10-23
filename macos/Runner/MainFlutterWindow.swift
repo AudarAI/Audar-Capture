@@ -7,6 +7,7 @@ class MainFlutterWindow: NSWindow {
   private var hotkeys: HotkeyChannel?
   private var insertion: TextInsertionChannel?
   private var floatBar: FloatBarChannel?
+  private var meetingDetect: MeetingDetectChannel?
   private(set) var tray: TrayController?
 
   override func awakeFromNib() {
@@ -23,6 +24,15 @@ class MainFlutterWindow: NSWindow {
     insertion = TextInsertionChannel(messenger: messenger)
     floatBar = FloatBarChannel(messenger: messenger, mainWindow: self)
     tray = TrayController(window: self, messenger: messenger)
+    meetingDetect = MeetingDetectChannel(messenger: messenger) { [weak self] in
+      guard let self else { return }
+      if let tray = self.tray {
+        tray.showWindow()
+      } else {
+        self.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+      }
+    }
 
     super.awakeFromNib()
   }

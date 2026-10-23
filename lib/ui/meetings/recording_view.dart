@@ -14,8 +14,11 @@ import 'meeting_format.dart';
 /// and the recording toolbar at the bottom, then the processing overlay
 /// while the recording uploads.
 class MeetingRecordingView extends StatefulWidget {
-  const MeetingRecordingView({super.key, required this.recorder, required this.onExit});
+  const MeetingRecordingView({super.key, required this.recorder, required this.onExit, this.showEndCard = true});
   final MeetingRecorder recorder;
+
+  /// Show the end reminder here (when there is no floating card for it).
+  final bool showEndCard;
 
   /// Back to the list (the upload, if any, carries on).
   final VoidCallback onExit;
@@ -122,11 +125,12 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (r.autoEndRemaining case final left?) ...[
+                    if (r.autoEndRemaining case final left? when widget.showEndCard) ...[
                       _AutoEndCard(
-                        seconds: left.inSeconds,
+                        seconds: (left.inMilliseconds / 1000).ceil(),
                         onStop: () => unawaited(r.stop()),
                         onKeep: r.keepRecording,
+                        onSnooze: r.snoozeEndReminders,
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -481,10 +485,11 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
 
 /// No speech for a while: count down, then stop (original "hard stop" card).
 class _AutoEndCard extends StatelessWidget {
-  const _AutoEndCard({required this.seconds, required this.onStop, required this.onKeep});
+  const _AutoEndCard({required this.seconds, required this.onStop, required this.onKeep, required this.onSnooze});
   final int seconds;
   final VoidCallback onStop;
   final VoidCallback onKeep;
+  final ValueChanged<int> onSnooze;
 
   @override
   Widget build(BuildContext context) {
@@ -527,6 +532,20 @@ class _AutoEndCard extends StatelessWidget {
               TextButton(onPressed: onStop, child: Text(l.mnStopNow)),
               const SizedBox(width: 8),
               FilledButton(key: const Key('meeting-keep-recording'), onPressed: onKeep, child: Text(l.mnKeepRecording)),
+              PopupMenuButton<int>(
+                key: const Key('meeting-snooze'),
+                tooltip: l.mnSnoozeTitle,
+                icon: const Icon(Icons.expand_more_rounded, size: 18),
+                onSelected: onSnooze,
+                itemBuilder: (context) => [
+                  PopupMenuItem(enabled: false, child: Text(l.mnSnoozeTitle)),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(value: 15, child: Text(l.mnSnoozeMinutes(15))),
+                  PopupMenuItem(value: 30, child: Text(l.mnSnoozeMinutes(30))),
+                  PopupMenuItem(value: 60, child: Text(l.mnSnoozeHour)),
+                  PopupMenuItem(value: 24 * 60, child: Text(l.mnSnoozeDay)),
+                ],
+              ),
             ],
           ),
         ],

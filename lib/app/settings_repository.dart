@@ -133,9 +133,19 @@ class SettingsRepository extends ChangeNotifier {
 
   set meetingNotesLanguage(String v) => _set('recordingPreferences', 'notesLanguage', v.trim().isEmpty ? 'auto' : v.trim());
 
-  /// Offer to end a meeting recording nobody has spoken in for a minute.
+  /// Meeting auto-end detection: remind to stop recording when the meeting
+  /// appears to have ended.
   bool get meetingAutoEndEnabled => store.getBool('preferences', 'meetingAutoEndEnabled', true);
   set meetingAutoEndEnabled(bool v) => _set('preferences', 'meetingAutoEndEnabled', v);
+
+  /// End reminders are muted until then (`meetingAutoEndSnoozeUntilSec`, 0 = not muted).
+  DateTime? get meetingAutoEndSnoozeUntil {
+    final sec = store.getInt('preferences', 'meetingAutoEndSnoozeUntilSec', 0);
+    return sec <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(sec * 1000);
+  }
+
+  set meetingAutoEndSnoozeUntil(DateTime? v) =>
+      _set('preferences', 'meetingAutoEndSnoozeUntilSec', v == null ? 0 : v.millisecondsSinceEpoch ~/ 1000);
 
   /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
   String get audarLanguage => store.get('connection', 'audarLanguage').trim();

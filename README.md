@@ -30,13 +30,13 @@ test/core/, test/ui/  unit and widget tests
 
 ```bash
 flutter pub get
-flutter test          # 332 tests
+flutter test          # 338 tests
 flutter run -d macos  # or linux / windows
 ```
 
 Speech recognition runs on Audar only: sign in under Settings → Audar to dictate.
 
-**Meeting Notes** (sidebar, SPEC §8d) records a meeting with a live transcript, then uploads the recording to the Audar Meetings API (`/v1/speech/meetings`), which transcribes it with speakers and writes the notes. Recordings stay in `~/.speakly/meetings` until the upload succeeds, so a failed upload or a crash can be retried from the list. Notes and transcripts can be edited, speakers renamed, and both exported (TXT / Markdown / SRT). Audio or video files can be imported too. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
+**Meeting Notes** (sidebar, SPEC §8d) records a meeting with a live transcript, then uploads the recording to the Audar Meetings API (`/v1/speech/meetings`), which transcribes it with speakers and writes the notes. Recordings stay in `~/.speakly/meetings` until the upload succeeds, so a failed upload or a crash can be retried from the list. Notes and transcripts can be edited, speakers renamed, and both exported (TXT / Markdown / SRT). Audio or video files can be imported too. On macOS 14.2+, when Zoom, Teams, a browser or another meeting app keeps the microphone for 5 s, a "Meeting Detected" card offers to start recording; during a recording, a floating card offers to stop once nobody has spoken for a minute or the meeting app has let go of the microphone. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
 
 ## Localization
 
@@ -77,7 +77,7 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 - **Native layers.** The Opus mic encoder, keystroke/AX text insertion and screen capture are not ported. Each is behind an interface in `lib/platform/`; the fallbacks are `SyntheticPcmCapture` and `ClipboardInserter`.
 - **Global hotkeys, insertion, tray (macOS).** `macos/Runner/HotkeyChannel.swift` is a CGEventTap with the original's exact-set chord matching, so holding **Fn** dictates from any app; `TextInsertion.swift` pastes the result into the frontmost app like the original (clipboard saved and restored). Both need Accessibility. `FloatBarPanel.swift` shows the recording capsule over other apps. `TrayController.swift` adds the menu bar item (microphone choice, time saved / word count); closing or minimising the window hides it there (SPEC §8c).
 - **Permissions** are the exception. `macos/Runner/PermissionsChannel.swift` implements the checks, prompts and System Settings links behind Settings → Permissions and the missing-permission banner. `PermissionDragHelper.swift` implements the original's "drag the app into the list" panel (SPEC §8b). Like the original, the Runner is **not sandboxed**: sandboxed apps are not added to the Accessibility list and cannot type into other apps.
-- **Other subsystems.** Login flows, clipboard manager, translation popup windows, local ASR, telemetry and auto-update are not ported. Meeting Notes is ported without calendar sync, system-audio capture, live translation, the AI chat panel, sharing, DOCX/PDF export and meeting-app detection.
+- **Other subsystems.** Login flows, clipboard manager, translation popup windows, local ASR, telemetry and auto-update are not ported. Meeting Notes is ported without calendar sync, system-audio capture, live translation, the AI chat panel, sharing and DOCX/PDF export.
 - **Deliberate deviations from the original:**
   - no signing secret is bundled (`ApiSigner` takes an injected key);
   - no post-insert text telemetry;

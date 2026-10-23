@@ -45,7 +45,11 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   Future<AppServices> pumpApp(WidgetTester tester,
-      {bool signedIn = true, FakeAudarServer? server, FakeCapture? meetingCapture, FakeUploader? uploader}) async {
+      {bool signedIn = true,
+      FakeAudarServer? server,
+      FakeCapture? meetingCapture,
+      FakeUploader? uploader,
+      FakeDetectPlatform? detect}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({if (signedIn) ...signedInAudarConfig()}),
       audarHttp: http.request,
@@ -54,6 +58,7 @@ void main() {
       meetingCapture: meetingCapture ?? FakeCapture(),
       meetingUploader: (uploader ?? FakeUploader()).call,
       meetingsDir: dir,
+      meetingDetect: detect,
       fileDialogs: dialogs,
       platform: HotkeyPlatform.mac,
       systemLocale: 'en_US',
@@ -261,6 +266,33 @@ void main() {
     expect(uploader.uploads.single.bytes.length, 44 + 2500 * 32);
     expect(http.routesCalled, contains('POST /v1/speech/meetings/mtg-1/start'));
     expect(find.byKey(const Key('nav-recording')), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await finish(tester, s);
+  });
+
+  testWidgets('a detected meeting pops up; Start Recording opens Meeting Notes and records', (tester) async {
+    final detect = FakeDetectPlatform();
+    final mic = FakeCapture();
+    final server = FakeAudarServer();
+    scriptLiveServer(server);
+    final s = await pumpApp(tester, detect: detect, meetingCapture: mic, server: server);
+    await tester.pump();
+    expect(detect.running, isTrue);
+    expect(find.text('Record, transcribe and summarize your audio'), findsNothing, reason: 'on Home');
+
+    detect.report([(bundleId: 'us.zoom.xos', name: 'zoom.us', pid: 42)]);
+    await tester.pump(const Duration(seconds: 5));
+    expect(detect.shown, ['zoom.us|us.zoom.xos|Meeting Detected']);
+
+    detect.start_.add(null);
+    for (var i = 0; i < 100 && (mic.ctl == null || find.byKey(const Key('meeting-timer')).evaluate().isEmpty); i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.byKey(const Key('meeting-timer')), findsOneWidget);
+    expect(s.meetingRecorder.isActive, isTrue);
+
+    await tester.runAsync(() => s.meetingRecorder.discard());
     await tester.pump(const Duration(seconds: 1));
     await finish(tester, s);
   });
