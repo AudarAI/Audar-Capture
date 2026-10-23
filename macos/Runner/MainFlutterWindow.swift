@@ -8,6 +8,7 @@ class MainFlutterWindow: NSWindow {
   private var insertion: TextInsertionChannel?
   private var floatBar: FloatBarChannel?
   private var meetingDetect: MeetingDetectChannel?
+  private var subtitles: SubtitleChannel?
   private(set) var tray: TrayController?
 
   override func awakeFromNib() {
@@ -33,6 +34,25 @@ class MainFlutterWindow: NSWindow {
         NSApp.activate(ignoringOtherApps: true)
       }
     }
+    subtitles = SubtitleChannel(
+      messenger: messenger,
+      showMainWindow: { [weak self] in
+        guard let self else { return }
+        if let tray = self.tray {
+          tray.showWindow()
+        } else {
+          self.makeKeyAndOrderFront(nil)
+          NSApp.activate(ignoringOtherApps: true)
+        }
+      },
+      hideMainWindow: { [weak self] in
+        guard let self else { return }
+        if let tray = self.tray {
+          tray.hideToTray()
+        } else {
+          self.orderOut(nil)
+        }
+      })
 
     super.awakeFromNib()
   }

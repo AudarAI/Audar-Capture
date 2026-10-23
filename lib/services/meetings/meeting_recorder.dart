@@ -345,20 +345,22 @@ class MeetingRecorder extends ChangeNotifier {
 
   // ---------------------------------------------------------------- upload
 
-  /// Uploads a draft left by a failed upload or an interrupted recording.
-  Future<void> retry(String id) async {
-    if (isBusy) return;
+  /// Uploads a draft left by a failed upload or an interrupted recording (or
+  /// handed over by Live Translation); completes with the meeting id, or null
+  /// when it did not go through.
+  Future<String?> retry(String id) async {
+    if (isBusy) return null;
     final d = drafts.byId(id);
-    if (d == null) return;
+    if (d == null) return null;
     failure = null;
     failureDetail = null;
     draftId = id;
     title = d.title;
     _accumulated = Duration(milliseconds: d.durationMs);
-    await _upload(d);
+    return _upload(d);
   }
 
-  Future<void> _upload(MeetingDraft draft) async {
+  Future<String?> _upload(MeetingDraft draft) async {
     uploadProgress = 0;
     _set(MeetingRecPhase.uploading);
     var meetingId = draft.meetingId;
@@ -376,7 +378,7 @@ class MeetingRecorder extends ChangeNotifier {
           unawaited(api.delete(ticket.meetingId).catchError((_) {}));
           drafts.put(draft.copyWith(error: 'too_large'));
           _fail(MeetingFailure.tooLarge, '$size > ${ticket.maxBytes}');
-          return;
+          return null;
         }
         try {
           await api.upload(ticket, draft.file, contentType: 'audio/wav', onProgress: (sent, total) {
@@ -399,10 +401,12 @@ class MeetingRecorder extends ChangeNotifier {
       live = null;
       _set(MeetingRecPhase.idle);
       _created.add(meetingId);
+      return meetingId;
     } catch (e, st) {
       _log.error('upload of ${draft.id} failed', e, st);
       drafts.put(draft.copyWith(error: '$e'));
       _fail(_failureOf(e), '$e');
+      return null;
     }
   }
 

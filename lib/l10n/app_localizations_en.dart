@@ -962,4 +962,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnSnoozeDay => '1 day';
+
+  @override
+  String get navLiveTranslation => 'Live Translation';
+
+  @override
+  String get ltSubtitle =>
+      'Real-time speech, transcribed and translated as you talk.';
+
+  @override
+  String get ltModeHeading => 'MODE';
+
+  @override
+  String get ltTranscriptTitle => 'Transcript';
+
+  @override
+  String get ltTranscriptDesc =>
+      'Read inside Speakly. Best for in-person meetings.';
+
+  @override
+  String get ltSubtitleTitle => 'Subtitle';
+
+  @override
+  String get ltSubtitleDesc => 'Floats above any app, best for Zoom or videos.';
+
+  @override
+  String get ltSubtitleUnsupported =>
+      'Floating subtitles are only available on macOS.';
+
+  @override
+  String get ltSessionHeading => 'SESSION';
+
+  @override
+  String get ltSourceLabel => 'Source';
+
+  @override
+  String get ltTranslateTo => 'Translate to';
+
+  @override
+  String get ltStartSession => 'Start session';
+
+  @override
+  String get ltHistory => 'History';
+
+  @override
+  String get ltHistoryEmpty => 'No live translation sessions yet';
+
+  @override
+  String get ltMicrophone => 'Microphone';
+
+  @override
+  String get ltLanguageOff => 'Off';
+
+  @override
+  String get ltAuto => 'Auto';
+
+  @override
+  String get ltLive => 'Live';
+
+  @override
+  String get ltEmptyHint =>
+      'Start speaking — the translation will appear here…';
+
+  @override
+  String get ltRecognizingHint => 'Recognizing…';
+
+  @override
+  String get ltBackToLive => 'Back to live';
+
+  @override
+  String get ltTranslating => 'Translating…';
+
+  @override
+  String get ltListening => 'Listening…';
+
+  @override
+  String get ltReconnecting => 'Connection lost — reconnecting…';
+
+  @override
+  String get ltUnavailableAuth =>
+      'Authentication failed — translation has stopped. Sign in to Audar again.';
+
+  @override
+  String get ltUnavailableQuota =>
+      'Insufficient credits — translation has stopped.';
+
+  @override
+  String get ltFloatingWindow => 'Collapse into subtitles';
+
+  @override
+  String get ltSettings => 'Settings';
+
+  @override
+  String get ltShowOriginal => 'Show Original';
+
+  @override
+  String get ltShowOriginalText => 'Show original text';
+
+  @override
+  String get ltShowTranslation => 'Show Translation';
+
+  @override
+  String get ltShowTranslationText => 'Show AI translated content';
+
+  @override
+  String get ltFontSize => 'Font size';
+
+  @override
+  String get ltFontXsmall => 'Extra small';
+
+  @override
+  String get ltFontSmall => 'Small';
+
+  @override
+  String get ltFontStandard => 'Standard';
+
+  @override
+  String get ltFontLarge => 'Large';
+
+  @override
+  String get ltFontXlarge => 'Extra large';
+
+  @override
+  String get ltEndTitle => 'End this session?';
+
+  @override
+  String get ltEndSavedHint => 'Your transcript will be saved to History.';
+
+  @override
+  String get ltGenerateNotes => 'Generate AI notes';
+
+  @override
+  String get ltNotesLanguage => 'Notes language';
+
+  @override
+  String get ltNotesLanguageTarget => 'Notes language (target)';
+
+  @override
+  String get ltEndSession => 'End Session';
+
+  @override
+  String get ltEmptyEndMessage =>
+      'No speech was captured. Nothing will be saved and no summary will be generated.';
+
+  @override
+  String get ltEmptySessionToast => 'No speech captured — nothing was saved.';
+
+  @override
+  String get ltHardStopTitle => 'Live Translation will stop automatically';
+
+  @override
+  String get ltHardStopSubtitle =>
+      'No speech for a while — your transcript will be saved.';
+
+  @override
+  String get ltKeepTranslating => 'Keep translating';
+
+  @override
+  String get ltOpenApp => 'Open the app';
+
+  @override
+  String get ltNotesUploading => 'Uploading the recording for AI notes…';
+
+  @override
+  String get ltNotesInMeetingNotes =>
+      'AI notes are generated in Meeting Notes.';
+
+  @override
+  String get ltOpenNotes => 'Open notes';
+
+  @override
+  String get ltDeleteConfirm =>
+      'Delete this session from History? This action cannot be undone.';
+
+  @override
+  String get ltCopied => 'Copied';
+
+  @override
+  String get ltBlockedByMeeting =>
+      'A meeting is being recorded. End it before starting Live Translation.';
+
+  @override
+  String get mnBlockedByLiveTranslation =>
+      'Live Translation is running. End it before recording a meeting.';
+
+  @override
+  String get ltSignInRequired => 'Sign in to Audar to use Live Translation.';
 }

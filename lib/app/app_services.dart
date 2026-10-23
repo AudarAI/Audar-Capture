@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/widgets.dart' show Locale;
 
 import '../core/config/user_config.dart';
@@ -21,6 +22,11 @@ import '../services/hotkeys/global_hotkey_service.dart';
 import '../services/permissions/drag_helper.dart';
 import '../services/stats/record_stats.dart';
 import '../services/auth/audar_auth.dart';
+import '../platform/subtitle_panel.dart';
+import '../services/live_translate/live_translate_session.dart';
+import '../services/live_translate/live_translator.dart';
+import '../services/live_translate/lt_models.dart';
+import '../services/live_translate/lt_presenters.dart';
 import '../services/meetings/live_transcriber.dart';
 import '../services/meetings/meeting_detector.dart';
 import '../services/meetings/meeting_end_presenter.dart';
@@ -56,6 +62,10 @@ class AppServices {
     required this.meetingRecorder,
     required this.meetingDetector,
     required this.meetingEndPresenter,
+    required this.liveTranslate,
+    required this.liveTranslateHistory,
+    required this.liveTranslateEndPresenter,
+    required this.subtitlePresenter,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -110,6 +120,16 @@ class AppServices {
   /// The floating end-of-meeting card.
   final MeetingEndPresenter meetingEndPresenter;
 
+  /// Live Translation: the running session, saved sessions, its idle end
+  /// card and the floating subtitles.
+  final LiveTranslateSession liveTranslate;
+  final LtHistoryStore liveTranslateHistory;
+  final LtEndPresenter liveTranslateEndPresenter;
+  final LtSubtitlePresenter subtitlePresenter;
+
+  /// Meeting to open in Meeting Notes (set by Live Translation's AI notes).
+  final ValueNotifier<String?> meetingToOpen = ValueNotifier(null);
+
   /// Import / export panels.
   final FileDialogs fileDialogs;
 
@@ -125,6 +145,8 @@ class AppServices {
 
   static Directory defaultMeetingsDir() => Directory('${_home()}/.speakly/meetings');
 
+  static Directory defaultLiveTranslateDir() => Directory('${_home()}/.speakly/live-translate');
+
   factory AppServices.create({
     ConfigBackend? backend,
     AudarHttp? audarHttp,
@@ -135,6 +157,8 @@ class AppServices {
     AudioCapture? meetingCapture,
     MeetingUploader? meetingUploader,
     Directory? meetingsDir,
+    Directory? liveTranslateDir,
+    SubtitlePanel? subtitlePanel,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
@@ -221,9 +245,11 @@ class AppServices {
       uploader: meetingUploader,
     );
     final meetingDrafts = MeetingDraftStore(meetingsDir ?? defaultMeetingsDir());
+    // Its own recorder instance: a meeting and a dictation can overlap. Live
+    // Translation shares it (it never runs alongside a meeting).
+    final meetingMic = meetingCapture ?? RecordMicCapture();
     final meetingRecorder = MeetingRecorder(
-      // Its own recorder instance: a meeting and a dictation can overlap.
-      capture: meetingCapture ?? RecordMicCapture(),
+      capture: meetingMic,
       api: meetingsApi,
       drafts: meetingDrafts,
       liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
@@ -240,12 +266,49 @@ class AppServices {
       setSnoozedUntil: (until) => settings.meetingAutoEndSnoozeUntil = until,
       clock: clock,
     );
+    final ltDir = liveTranslateDir ?? defaultLiveTranslateDir();
+    final ltHistory = LtHistoryStore(Directory('${ltDir.path}/history'));
+    final liveTranslate = LiveTranslateSession(
+      capture: meetingMic,
+      history: ltHistory,
+      audioDir: Directory('${ltDir.path}/audio'),
+      translator: (target, elapsedMs) => LiveTranslator(
+        tokens: audarTokens,
+        connector: audarConnector ?? IoAudarSocket.connect,
+        wsBase: settings.audarWsBase,
+        sourceLanguage: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+        targetLanguage: target,
+        elapsedMs: elapsedMs,
+      ),
+      // AI notes: the recording becomes a Meeting Notes draft and is uploaded
+      // like one (it stays in the list for a retry if that fails).
+      requestNotes: (draft) async {
+        final file = meetingDrafts.fileFor(draft.id);
+        await file.parent.create(recursive: true);
+        final moved = await draft.file.rename(file.path);
+        meetingDrafts.put(MeetingDraft(
+          id: draft.id,
+          path: moved.path,
+          createdAt: draft.createdAt,
+          notesLanguage: draft.notesLanguage,
+          durationMs: draft.durationMs,
+          liveTranscript: draft.liveTranscript,
+          error: draft.error,
+        ));
+        return meetingRecorder.isBusy ? null : meetingRecorder.retry(draft.id);
+      },
+      microphoneId: () => settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
+      snoozedUntil: () => settings.meetingAutoEndSnoozeUntil,
+      setSnoozedUntil: (until) => settings.meetingAutoEndSnoozeUntil = until,
+      clock: clock,
+    );
     final meetingPopups = meetingDetect ?? NativeMeetingDetect.forCurrentPlatform();
     final meetingDetector = MeetingDetector(
       platform: meetingPopups,
       // Recording needs Audar, so only offer it when signed in.
       enabled: () => audarAuth.status == AudarAuthStatus.signedIn,
-      micBusy: () => meetingRecorder.isBusy || dictation.isRecording || dictation.isProcessing,
+      micBusy: () =>
+          meetingRecorder.isBusy || liveTranslate.isActive || dictation.isRecording || dictation.isProcessing,
       texts: () {
         final l = l10n();
         return (title: l.mnDetectTitle, startLabel: l.mnDetectStart, subtitle: l.mnDetectOpen, closeLabel: l.mnDismiss);
@@ -256,7 +319,9 @@ class AppServices {
     meetingRecorder.addListener(() {
       if (meetingRecorder.isActive) unawaited(meetingDetector.hidePopup());
     });
-    meetingDetector.startRequests.listen((_) => unawaited(meetingRecorder.start()));
+    meetingDetector.startRequests.listen((_) {
+      if (!liveTranslate.isActive) unawaited(meetingRecorder.start());
+    });
     meetingDetector.meetingAppPresence.listen(meetingRecorder.meetingAppsChanged);
     final meetingEndPresenter = MeetingEndPresenter(
       platform: meetingPopups,
@@ -278,6 +343,33 @@ class AppServices {
         );
       },
     );
+    MeetingEndTexts ltEndTexts() {
+      final l = l10n();
+      return (
+        title: l.ltHardStopTitle,
+        subtitle: l.ltHardStopSubtitle,
+        stopLabel: l.mnStopNow,
+        keepLabel: l.ltKeepTranslating,
+        snoozeTitle: l.mnSnoozeTitle,
+        snoozeOptions: [
+          (label: l.mnSnoozeMinutes(15), minutes: 15),
+          (label: l.mnSnoozeMinutes(30), minutes: 30),
+          (label: l.mnSnoozeHour, minutes: 60),
+          (label: l.mnSnoozeDay, minutes: 24 * 60),
+        ],
+      );
+    }
+
+    final ltEndPresenter = LtEndPresenter(platform: meetingPopups, session: liveTranslate, texts: ltEndTexts);
+    final subtitlePresenter = LtSubtitlePresenter(
+      panel: subtitlePanel ?? NativeSubtitlePanel.forCurrentPlatform(),
+      session: liveTranslate,
+      fontScale: () => LtFontSize.parse(settings.transcriptFontSize).px / LtFontSize.standard.px,
+      texts: () {
+        final l = l10n();
+        return (emptyHint: l.ltEmptyHint, pause: l.mnPause, resume: l.mnResume, end: l.ltEndSession, openApp: l.ltOpenApp);
+      },
+    );
     unawaited(meetingDetector.sync());
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
@@ -297,6 +389,10 @@ class AppServices {
         meetingRecorder: meetingRecorder,
         meetingDetector: meetingDetector,
         meetingEndPresenter: meetingEndPresenter,
+        liveTranslate: liveTranslate,
+        liveTranslateHistory: ltHistory,
+        liveTranslateEndPresenter: ltEndPresenter,
+        subtitlePresenter: subtitlePresenter,
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
@@ -306,6 +402,11 @@ class AppServices {
     await dragHelper?.dispose();
     await globalHotkeys?.dispose();
     meetingEndPresenter.dispose();
+    liveTranslateEndPresenter.dispose();
+    subtitlePresenter.dispose();
+    liveTranslate.dispose();
+    liveTranslateHistory.dispose();
+    meetingToOpen.dispose();
     await meetingDetector.dispose();
     meetingRecorder.dispose();
     meetingDrafts.dispose();

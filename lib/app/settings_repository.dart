@@ -147,6 +147,16 @@ class SettingsRepository extends ChangeNotifier {
   set meetingAutoEndSnoozeUntil(DateTime? v) =>
       _set('preferences', 'meetingAutoEndSnoozeUntilSec', v == null ? 0 : v.millisecondsSinceEpoch ~/ 1000);
 
+  // live translation
+  /// Translation target (`recordingPreferences.targetLanguage`, e.g. `zh-CN`);
+  /// `''` = off, the original's default.
+  String get liveTranslateTarget => store.get('recordingPreferences', 'targetLanguage').trim();
+  set liveTranslateTarget(String v) => _set('recordingPreferences', 'targetLanguage', v.trim());
+
+  /// Transcript font step (`recordingPreferences.transcriptFontSize`).
+  String get transcriptFontSize => store.get('recordingPreferences', 'transcriptFontSize', 'standard');
+  set transcriptFontSize(String v) => _set('recordingPreferences', 'transcriptFontSize', v);
+
   /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
   String get audarLanguage => store.get('connection', 'audarLanguage').trim();
   set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());

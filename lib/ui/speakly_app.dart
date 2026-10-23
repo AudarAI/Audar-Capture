@@ -11,7 +11,9 @@ import '../services/auth/audar_auth.dart';
 import '../services/meetings/meeting_recorder.dart';
 import 'meetings/meeting_format.dart';
 import '../services/stt/recognition_session.dart' show SttError;
+import '../services/live_translate/live_translate_session.dart';
 import 'pages/home_page.dart';
+import 'pages/live_translation_page.dart';
 import 'pages/languages_page.dart';
 import 'pages/logs_page.dart';
 import 'pages/meeting_notes_page.dart';
@@ -62,12 +64,14 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   static const _meetingsIndex = 1;
-  static const _settingsIndex = 4;
-  static const _logsIndex = 5;
+  static const _liveTranslationIndex = 2;
+  static const _settingsIndex = 5;
+  static const _logsIndex = 6;
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
   StreamSubscription<Object?>? _meetingStart;
+  StreamSubscription<void>? _subtitleFocus;
 
   @override
   void initState() {
@@ -92,6 +96,15 @@ class _HomeShellState extends State<HomeShell> {
     _meetingStart = widget.services.meetingDetector.startRequests.listen((_) {
       if (mounted) setState(() => _index = _meetingsIndex);
     });
+    // The floating subtitles handed back to the window.
+    _subtitleFocus = widget.services.subtitlePresenter.focusRequests.listen((_) {
+      if (mounted) setState(() => _index = _liveTranslationIndex);
+    });
+  }
+
+  void _openMeeting(String id) {
+    widget.services.meetingToOpen.value = id;
+    setState(() => _index = _meetingsIndex);
   }
 
   @override
@@ -99,6 +112,7 @@ class _HomeShellState extends State<HomeShell> {
     unawaited(_authFailures?.cancel());
     unawaited(_traySettings?.cancel());
     unawaited(_meetingStart?.cancel());
+    unawaited(_subtitleFocus?.cancel());
     super.dispose();
   }
 
@@ -109,6 +123,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       HomePage(services: s),
       MeetingNotesPage(services: s),
+      LiveTranslationPage(services: s, onOpenMeeting: _openMeeting),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
       SettingsPage(
@@ -124,6 +139,7 @@ class _HomeShellState extends State<HomeShell> {
     final nav = [
       (Icons.home_outlined, Icons.home_rounded, l.navHome),
       (Icons.sticky_note_2_outlined, Icons.sticky_note_2_rounded, l.navMeetingNotes),
+      (Icons.g_translate_outlined, Icons.g_translate_rounded, l.navLiveTranslation),
       (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
       (Icons.translate_outlined, Icons.translate_rounded, l.navLanguages),
       (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
@@ -172,7 +188,11 @@ class _HomeShellState extends State<HomeShell> {
                     label: label,
                     selected: _index == i,
                     onTap: () => setState(() => _index = i),
-                    trailing: i == _meetingsIndex ? _RecordingBadge(recorder: s.meetingRecorder) : null,
+                    trailing: switch (i) {
+                      _meetingsIndex => _RecordingBadge(recorder: s.meetingRecorder),
+                      _liveTranslationIndex => _LiveTranslateBadge(session: s.liveTranslate),
+                      _ => null,
+                    },
                   ),
                 ],
                 const Spacer(),
@@ -279,6 +299,43 @@ class _RecordingBadge extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               formatRecordingTime(recorder.elapsed),
+              style: TextStyle(
+                fontSize: SpeaklyTokens.fsXs,
+                color: c.muted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Green dot and timer next to "Live Translation" while a session runs.
+class _LiveTranslateBadge extends StatelessWidget {
+  const _LiveTranslateBadge({required this.session});
+  final LiveTranslateSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        if (!session.isActive) return const SizedBox.shrink();
+        return Row(
+          key: const Key('nav-live-translate'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(color: session.isPaused ? c.muted2 : c.ok, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              formatRecordingTime(session.elapsed),
               style: TextStyle(
                 fontSize: SpeaklyTokens.fsXs,
                 color: c.muted,

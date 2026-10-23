@@ -37,6 +37,8 @@ class MeetingEndPresenter {
   }
 
   void _onChoice(MeetingEndChoice c) {
+    // The card is shared with Live Translation: only answer our own.
+    if (_shownSeconds == null) return;
     switch (c) {
       case EndStopNow():
         unawaited(platform.showMainWindow());

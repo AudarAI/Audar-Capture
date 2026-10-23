@@ -918,6 +918,180 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnSnoozeDay => '1 天';
+
+  @override
+  String get navLiveTranslation => '实时翻译';
+
+  @override
+  String get ltSubtitle => '实时语音转写与翻译，边说边译。';
+
+  @override
+  String get ltModeHeading => '模式';
+
+  @override
+  String get ltTranscriptTitle => '文稿';
+
+  @override
+  String get ltTranscriptDesc => '在 Speakly 内阅读。适合面对面会议。';
+
+  @override
+  String get ltSubtitleTitle => '字幕';
+
+  @override
+  String get ltSubtitleDesc => '悬浮于任意应用上方，适合 Zoom 或视频。';
+
+  @override
+  String get ltSubtitleUnsupported => '悬浮字幕仅支持 macOS。';
+
+  @override
+  String get ltSessionHeading => '会话';
+
+  @override
+  String get ltSourceLabel => '音频来源';
+
+  @override
+  String get ltTranslateTo => '翻译为';
+
+  @override
+  String get ltStartSession => '开始会话';
+
+  @override
+  String get ltHistory => '历史记录';
+
+  @override
+  String get ltHistoryEmpty => '暂无实时翻译记录';
+
+  @override
+  String get ltMicrophone => '麦克风';
+
+  @override
+  String get ltLanguageOff => '关闭';
+
+  @override
+  String get ltAuto => '自动';
+
+  @override
+  String get ltLive => '实时';
+
+  @override
+  String get ltEmptyHint => '开始说话，翻译将实时显示在这里…';
+
+  @override
+  String get ltRecognizingHint => '识别中…';
+
+  @override
+  String get ltBackToLive => '回到最新';
+
+  @override
+  String get ltTranslating => '翻译中…';
+
+  @override
+  String get ltListening => '正在聆听…';
+
+  @override
+  String get ltReconnecting => '连接中断，正在重连…';
+
+  @override
+  String get ltUnavailableAuth => '认证失败，翻译已停止。请重新登录 Audar。';
+
+  @override
+  String get ltUnavailableQuota => '额度不足，翻译已停止。';
+
+  @override
+  String get ltFloatingWindow => '收起为字幕';
+
+  @override
+  String get ltSettings => '设置';
+
+  @override
+  String get ltShowOriginal => '显示原文';
+
+  @override
+  String get ltShowOriginalText => '显示原文';
+
+  @override
+  String get ltShowTranslation => '显示译文';
+
+  @override
+  String get ltShowTranslationText => '显示 AI 翻译内容';
+
+  @override
+  String get ltFontSize => '字号';
+
+  @override
+  String get ltFontXsmall => '特小';
+
+  @override
+  String get ltFontSmall => '小';
+
+  @override
+  String get ltFontStandard => '标准';
+
+  @override
+  String get ltFontLarge => '大';
+
+  @override
+  String get ltFontXlarge => '特大';
+
+  @override
+  String get ltEndTitle => '结束本次会话？';
+
+  @override
+  String get ltEndSavedHint => '转录将保存到历史记录。';
+
+  @override
+  String get ltGenerateNotes => '生成 AI 笔记';
+
+  @override
+  String get ltNotesLanguage => '笔记语言';
+
+  @override
+  String get ltNotesLanguageTarget => '笔记语言（目标语言）';
+
+  @override
+  String get ltEndSession => '结束会话';
+
+  @override
+  String get ltEmptyEndMessage => '未识别到任何内容，本次会话不会保存，也不会生成总结。';
+
+  @override
+  String get ltEmptySessionToast => '未识别到任何内容，本次会话未保存';
+
+  @override
+  String get ltHardStopTitle => '实时翻译即将自动停止';
+
+  @override
+  String get ltHardStopSubtitle => '长时间未检测到语音，转写内容将会保存。';
+
+  @override
+  String get ltKeepTranslating => '继续翻译';
+
+  @override
+  String get ltOpenApp => '打开应用';
+
+  @override
+  String get ltNotesUploading => '正在上传录音以生成 AI 笔记…';
+
+  @override
+  String get ltNotesInMeetingNotes => 'AI 笔记在“会议笔记”中生成。';
+
+  @override
+  String get ltOpenNotes => '查看笔记';
+
+  @override
+  String get ltDeleteConfirm => '从历史记录中删除此会话？此操作无法撤销。';
+
+  @override
+  String get ltCopied => '已复制';
+
+  @override
+  String get ltBlockedByMeeting => '正在录制会议，请先结束录制再开始实时翻译。';
+
+  @override
+  String get mnBlockedByLiveTranslation => '实时翻译正在进行，请先结束再录制会议。';
+
+  @override
+  String get ltSignInRequired => '登录 Audar 后即可使用实时翻译。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1833,4 +2007,178 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnSnoozeDay => '1 天';
+
+  @override
+  String get navLiveTranslation => '即時翻譯';
+
+  @override
+  String get ltSubtitle => '即時語音轉寫與翻譯，邊說邊譯。';
+
+  @override
+  String get ltModeHeading => '模式';
+
+  @override
+  String get ltTranscriptTitle => '文稿';
+
+  @override
+  String get ltTranscriptDesc => '在 Speakly 內閱讀。適合面對面會議。';
+
+  @override
+  String get ltSubtitleTitle => '字幕';
+
+  @override
+  String get ltSubtitleDesc => '懸浮於任意應用上方，適合 Zoom 或影片。';
+
+  @override
+  String get ltSubtitleUnsupported => '懸浮字幕僅支援 macOS。';
+
+  @override
+  String get ltSessionHeading => '會話';
+
+  @override
+  String get ltSourceLabel => '音訊來源';
+
+  @override
+  String get ltTranslateTo => '翻譯為';
+
+  @override
+  String get ltStartSession => '開始會話';
+
+  @override
+  String get ltHistory => '歷史紀錄';
+
+  @override
+  String get ltHistoryEmpty => '尚無即時翻譯紀錄';
+
+  @override
+  String get ltMicrophone => '麥克風';
+
+  @override
+  String get ltLanguageOff => '關閉';
+
+  @override
+  String get ltAuto => '自動';
+
+  @override
+  String get ltLive => '即時';
+
+  @override
+  String get ltEmptyHint => '開始說話，翻譯將即時顯示在這裡…';
+
+  @override
+  String get ltRecognizingHint => '辨識中…';
+
+  @override
+  String get ltBackToLive => '回到最新';
+
+  @override
+  String get ltTranslating => '翻譯中…';
+
+  @override
+  String get ltListening => '正在聆聽…';
+
+  @override
+  String get ltReconnecting => '連線中斷，正在重新連線…';
+
+  @override
+  String get ltUnavailableAuth => '驗證失敗，翻譯已停止。請重新登入 Audar。';
+
+  @override
+  String get ltUnavailableQuota => '額度不足，翻譯已停止。';
+
+  @override
+  String get ltFloatingWindow => '收合為字幕';
+
+  @override
+  String get ltSettings => '設定';
+
+  @override
+  String get ltShowOriginal => '顯示原文';
+
+  @override
+  String get ltShowOriginalText => '顯示原文';
+
+  @override
+  String get ltShowTranslation => '顯示譯文';
+
+  @override
+  String get ltShowTranslationText => '顯示 AI 翻譯內容';
+
+  @override
+  String get ltFontSize => '文字大小';
+
+  @override
+  String get ltFontXsmall => '特小';
+
+  @override
+  String get ltFontSmall => '小';
+
+  @override
+  String get ltFontStandard => '標準';
+
+  @override
+  String get ltFontLarge => '大';
+
+  @override
+  String get ltFontXlarge => '特大';
+
+  @override
+  String get ltEndTitle => '結束本次會話？';
+
+  @override
+  String get ltEndSavedHint => '轉錄將儲存到歷史紀錄。';
+
+  @override
+  String get ltGenerateNotes => '產生 AI 筆記';
+
+  @override
+  String get ltNotesLanguage => '筆記語言';
+
+  @override
+  String get ltNotesLanguageTarget => '筆記語言（目標語言）';
+
+  @override
+  String get ltEndSession => '結束會話';
+
+  @override
+  String get ltEmptyEndMessage => '未辨識到任何內容，本次工作階段不會儲存，也不會產生總結。';
+
+  @override
+  String get ltEmptySessionToast => '未辨識到任何內容，本次工作階段未儲存';
+
+  @override
+  String get ltHardStopTitle => '即時翻譯即將自動停止';
+
+  @override
+  String get ltHardStopSubtitle => '長時間未偵測到語音，轉寫內容將會儲存。';
+
+  @override
+  String get ltKeepTranslating => '繼續翻譯';
+
+  @override
+  String get ltOpenApp => '開啟應用程式';
+
+  @override
+  String get ltNotesUploading => '正在上傳錄音以產生 AI 筆記…';
+
+  @override
+  String get ltNotesInMeetingNotes => 'AI 筆記在「會議筆記」中產生。';
+
+  @override
+  String get ltOpenNotes => '查看筆記';
+
+  @override
+  String get ltDeleteConfirm => '從歷史紀錄中刪除此會話？此操作無法復原。';
+
+  @override
+  String get ltCopied => '已複製';
+
+  @override
+  String get ltBlockedByMeeting => '正在錄製會議，請先結束錄製再開始即時翻譯。';
+
+  @override
+  String get mnBlockedByLiveTranslation => '即時翻譯正在進行，請先結束再錄製會議。';
+
+  @override
+  String get ltSignInRequired => '登入 Audar 後即可使用即時翻譯。';
 }

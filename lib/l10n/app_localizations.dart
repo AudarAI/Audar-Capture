@@ -1808,6 +1808,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 day'**
   String get mnSnoozeDay;
+
+  /// No description provided for @navLiveTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Translation'**
+  String get navLiveTranslation;
+
+  /// No description provided for @ltSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Real-time speech, transcribed and translated as you talk.'**
+  String get ltSubtitle;
+
+  /// No description provided for @ltModeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'MODE'**
+  String get ltModeHeading;
+
+  /// No description provided for @ltTranscriptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get ltTranscriptTitle;
+
+  /// No description provided for @ltTranscriptDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Read inside Speakly. Best for in-person meetings.'**
+  String get ltTranscriptDesc;
+
+  /// No description provided for @ltSubtitleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle'**
+  String get ltSubtitleTitle;
+
+  /// No description provided for @ltSubtitleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Floats above any app, best for Zoom or videos.'**
+  String get ltSubtitleDesc;
+
+  /// No description provided for @ltSubtitleUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating subtitles are only available on macOS.'**
+  String get ltSubtitleUnsupported;
+
+  /// No description provided for @ltSessionHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SESSION'**
+  String get ltSessionHeading;
+
+  /// No description provided for @ltSourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ltSourceLabel;
+
+  /// No description provided for @ltTranslateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate to'**
+  String get ltTranslateTo;
+
+  /// No description provided for @ltStartSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Start session'**
+  String get ltStartSession;
+
+  /// No description provided for @ltHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get ltHistory;
+
+  /// No description provided for @ltHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No live translation sessions yet'**
+  String get ltHistoryEmpty;
+
+  /// No description provided for @ltMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get ltMicrophone;
+
+  /// No description provided for @ltLanguageOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get ltLanguageOff;
+
+  /// No description provided for @ltAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get ltAuto;
+
+  /// No description provided for @ltLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get ltLive;
+
+  /// No description provided for @ltEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start speaking — the translation will appear here…'**
+  String get ltEmptyHint;
+
+  /// No description provided for @ltRecognizingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognizing…'**
+  String get ltRecognizingHint;
+
+  /// No description provided for @ltBackToLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to live'**
+  String get ltBackToLive;
+
+  /// No description provided for @ltTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating…'**
+  String get ltTranslating;
+
+  /// No description provided for @ltListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get ltListening;
+
+  /// No description provided for @ltReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost — reconnecting…'**
+  String get ltReconnecting;
+
+  /// No description provided for @ltUnavailableAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed — translation has stopped. Sign in to Audar again.'**
+  String get ltUnavailableAuth;
+
+  /// No description provided for @ltUnavailableQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient credits — translation has stopped.'**
+  String get ltUnavailableQuota;
+
+  /// No description provided for @ltFloatingWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse into subtitles'**
+  String get ltFloatingWindow;
+
+  /// No description provided for @ltSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get ltSettings;
+
+  /// No description provided for @ltShowOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Original'**
+  String get ltShowOriginal;
+
+  /// No description provided for @ltShowOriginalText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show original text'**
+  String get ltShowOriginalText;
+
+  /// No description provided for @ltShowTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Translation'**
+  String get ltShowTranslation;
+
+  /// No description provided for @ltShowTranslationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Show AI translated content'**
+  String get ltShowTranslationText;
+
+  /// No description provided for @ltFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get ltFontSize;
+
+  /// No description provided for @ltFontXsmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra small'**
+  String get ltFontXsmall;
+
+  /// No description provided for @ltFontSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get ltFontSmall;
+
+  /// No description provided for @ltFontStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get ltFontStandard;
+
+  /// No description provided for @ltFontLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get ltFontLarge;
+
+  /// No description provided for @ltFontXlarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get ltFontXlarge;
+
+  /// No description provided for @ltEndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End this session?'**
+  String get ltEndTitle;
+
+  /// No description provided for @ltEndSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transcript will be saved to History.'**
+  String get ltEndSavedHint;
+
+  /// No description provided for @ltGenerateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate AI notes'**
+  String get ltGenerateNotes;
+
+  /// No description provided for @ltNotesLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes language'**
+  String get ltNotesLanguage;
+
+  /// No description provided for @ltNotesLanguageTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes language (target)'**
+  String get ltNotesLanguageTarget;
+
+  /// No description provided for @ltEndSession.
+  ///
+  /// In en, this message translates to:
+  /// **'End Session'**
+  String get ltEndSession;
+
+  /// No description provided for @ltEmptyEndMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was captured. Nothing will be saved and no summary will be generated.'**
+  String get ltEmptyEndMessage;
+
+  /// No description provided for @ltEmptySessionToast.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech captured — nothing was saved.'**
+  String get ltEmptySessionToast;
+
+  /// No description provided for @ltHardStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Translation will stop automatically'**
+  String get ltHardStopTitle;
+
+  /// No description provided for @ltHardStopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech for a while — your transcript will be saved.'**
+  String get ltHardStopSubtitle;
+
+  /// No description provided for @ltKeepTranslating.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep translating'**
+  String get ltKeepTranslating;
+
+  /// No description provided for @ltOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app'**
+  String get ltOpenApp;
+
+  /// No description provided for @ltNotesUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading the recording for AI notes…'**
+  String get ltNotesUploading;
+
+  /// No description provided for @ltNotesInMeetingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'AI notes are generated in Meeting Notes.'**
+  String get ltNotesInMeetingNotes;
+
+  /// No description provided for @ltOpenNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Open notes'**
+  String get ltOpenNotes;
+
+  /// No description provided for @ltDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this session from History? This action cannot be undone.'**
+  String get ltDeleteConfirm;
+
+  /// No description provided for @ltCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get ltCopied;
+
+  /// No description provided for @ltBlockedByMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'A meeting is being recorded. End it before starting Live Translation.'**
+  String get ltBlockedByMeeting;
+
+  /// No description provided for @mnBlockedByLiveTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Translation is running. End it before recording a meeting.'**
+  String get mnBlockedByLiveTranslation;
+
+  /// No description provided for @ltSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Audar to use Live Translation.'**
+  String get ltSignInRequired;
 }
 
 class _AppLocalizationsDelegate

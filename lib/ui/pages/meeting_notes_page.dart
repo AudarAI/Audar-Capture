@@ -51,6 +51,25 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     _created = _recorder.created.listen((_) {
       if (mounted && _view == _View.recording) setState(() => _view = _View.list);
     });
+    widget.services.meetingToOpen.addListener(_openRequested);
+    _openRequested();
+  }
+
+  /// Live Translation asked to show a meeting (a session's AI notes).
+  void _openRequested() {
+    final id = widget.services.meetingToOpen.value;
+    if (id == null || _recorder.isActive) return;
+    widget.services.meetingToOpen.value = null;
+    void open() => setState(() {
+          _detailId = id;
+          _view = _View.detail;
+        });
+    if (mounted) {
+      // Called from initState too, before the first build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) open();
+      });
+    }
   }
 
   /// A recording started elsewhere (the meeting-detected popup) takes over the page.
@@ -68,12 +87,18 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
   void dispose() {
     _auth.removeListener(_onAuth);
     _recorder.removeListener(_onRecorder);
+    widget.services.meetingToOpen.removeListener(_openRequested);
     unawaited(_created?.cancel());
     _list.dispose();
     super.dispose();
   }
 
   void _newNote() {
+    if (widget.services.liveTranslate.isActive) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).mnBlockedByLiveTranslation)));
+      return;
+    }
     if (!_recorder.isBusy) unawaited(_recorder.start());
     setState(() => _view = _View.recording);
   }
