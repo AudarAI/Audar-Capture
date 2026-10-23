@@ -404,6 +404,8 @@
   "cbCopySample": "Try copying this text",
   "cbSampleText": "Hello from Speakly — your clipboard history starts here.",
   "cbSelectHint": "Select a clip to see it here",
+  "cbViewList": "List view",
+  "cbViewGrid": "Grid view",
   "cbCopy": "Copy",
   "cbCopyPlain": "Copy as plain text",
   "cbPaste": "Paste",

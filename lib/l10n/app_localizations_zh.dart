@@ -1160,6 +1160,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cbSelectHint => '选择一条记录后在此查看';
 
   @override
+  String get cbViewList => '列表视图';
+
+  @override
+  String get cbViewGrid => '网格视图';
+
+  @override
   String get cbCopy => '复制';
 
   @override
@@ -2497,6 +2503,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cbSelectHint => '選取一筆紀錄後在此檢視';
+
+  @override
+  String get cbViewList => '清單檢視';
+
+  @override
+  String get cbViewGrid => '格狀檢視';
 
   @override
   String get cbCopy => '複製';

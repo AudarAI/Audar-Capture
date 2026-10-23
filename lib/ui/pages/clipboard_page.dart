@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,8 +17,9 @@ import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
 /// The Clipboard page (original `ClipboardPage`): search and type filters
-/// over the history, grouped Pinned / Today / Yesterday / Earlier, with the
-/// selected clip shown on the right (Copy, Copy as plain text, Pin, Delete).
+/// over the history in one of two views, kept across launches: a list grouped
+/// Pinned / Today / Yesterday / Earlier with the selected clip shown on the
+/// right (Copy, Copy as plain text, Pin, Delete), or a grid of thumbnail cards.
 /// ↑/↓ select, ⌘C copies, ⌫ deletes, / searches.
 class ClipboardPage extends StatefulWidget {
   const ClipboardPage({super.key, required this.manager, required this.settings, required this.hotkeys, this.clock});
@@ -189,6 +191,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
     final now = _now();
     if (all.isEmpty && !_narrowed) return _EmptyState(onCopySample: (t) => unawaited(_copySample(t)));
     final counts = (total: visible.length, pinned: visible.where((x) => x.isPinned).length);
+    final grid = widget.settings.clipboardGridView;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -220,6 +223,8 @@ class _ClipboardPageState extends State<ClipboardPage> {
                 ),
               ),
             ),
+            const SizedBox(width: 12),
+            _ViewToggle(grid: grid, onChanged: (v) => widget.settings.clipboardGridView = v),
           ],
         ),
         const SizedBox(height: 10),
@@ -251,42 +256,67 @@ class _ClipboardPageState extends State<ClipboardPage> {
               borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: 340,
-                  child: Focus(
+            child: grid
+                ? Focus(
                     focusNode: _listFocus,
                     onKeyEvent: (node, e) => _onKey(node, e, visible),
                     child: visible.isEmpty
                         ? Center(child: Text(l.cbEmptySearch, style: TextStyle(color: c.muted)))
-                        : _ClipList(
+                        : _ClipGrid(
                             clips: visible,
                             selectedId: selected?.id,
                             now: now,
+                            thumbFile: m.store.thumbFile,
+                            imageFile: m.store.imageFile,
                             onSelect: (id) {
                               _listFocus.requestFocus();
                               setState(() => _selected = id);
                             },
+                            onCopy: (clip) => unawaited(_copy(clip)),
+                            onPin: (clip) => m.togglePin(clip.id),
+                            onDelete: (clip) => _delete(clip, visible),
+                          ),
+                  )
+                : LayoutBuilder(
+              // At most 45% of the module, as in the original, so a narrow
+              // window still leaves the detail room for its actions.
+              builder: (context, split) => Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: min(280, split.maxWidth * 0.45),
+                    child: Focus(
+                      focusNode: _listFocus,
+                      onKeyEvent: (node, e) => _onKey(node, e, visible),
+                      child: visible.isEmpty
+                          ? Center(child: Text(l.cbEmptySearch, style: TextStyle(color: c.muted)))
+                          : _ClipList(
+                              clips: visible,
+                              selectedId: selected?.id,
+                              now: now,
+                              onSelect: (id) {
+                                _listFocus.requestFocus();
+                                setState(() => _selected = id);
+                              },
+                            ),
+                    ),
+                  ),
+                  VerticalDivider(width: 1, color: c.hairline),
+                  Expanded(
+                    child: selected == null
+                        ? Center(child: Text(l.cbSelectHint, style: TextStyle(color: c.muted)))
+                        : _ClipDetail(
+                            key: ValueKey(selected.id),
+                            clip: selected,
+                            image: m.store.imageFile(selected.id),
+                            now: now,
+                            onCopy: (plain) => unawaited(_copy(selected, plain: plain)),
+                            onPin: () => m.togglePin(selected.id),
+                            onDelete: () => _delete(selected, visible),
                           ),
                   ),
-                ),
-                VerticalDivider(width: 1, color: c.hairline),
-                Expanded(
-                  child: selected == null
-                      ? Center(child: Text(l.cbSelectHint, style: TextStyle(color: c.muted)))
-                      : _ClipDetail(
-                          key: ValueKey(selected.id),
-                          clip: selected,
-                          image: m.store.imageFile(selected.id),
-                          now: now,
-                          onCopy: (plain) => unawaited(_copy(selected, plain: plain)),
-                          onPin: () => m.togglePin(selected.id),
-                          onDelete: () => _delete(selected, visible),
-                        ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -542,6 +572,309 @@ class _ClipList extends StatelessWidget {
   }
 }
 
+/// List / grid switch at the end of the search row (original
+/// `clipboard-page-view-*`): two icon buttons in a tinted track.
+class _ViewToggle extends StatelessWidget {
+  const _ViewToggle({required this.grid, required this.onChanged});
+  final bool grid;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = SpeaklyColors.of(context);
+    Widget button(bool isGrid, IconData icon, String label) {
+      final on = grid == isGrid;
+      return Tooltip(
+        message: label,
+        child: Semantics(
+          label: label,
+          selected: on,
+          button: true,
+          child: InkWell(
+            key: Key(isGrid ? 'cb-view-grid' : 'cb-view-list'),
+            onTap: () => onChanged(isGrid),
+            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+            child: Container(
+              width: 30,
+              height: 26,
+              decoration: BoxDecoration(
+                color: on ? c.bg : Colors.transparent,
+                border: Border.all(color: on ? c.hairline : Colors.transparent),
+                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+              ),
+              child: Icon(icon, size: 15, color: on ? c.ink : c.muted),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button(false, Icons.view_headline_rounded, l.cbViewList),
+          const SizedBox(width: 2),
+          button(true, Icons.grid_view_rounded, l.cbViewGrid),
+        ],
+      ),
+    );
+  }
+}
+
+/// Grid view (original `ClipboardGrid`): large-thumbnail cards, as many
+/// columns of at least 168 px as fit; hovering a card shows Copy / Pin /
+/// Delete. There is no detail pane in this view.
+class _ClipGrid extends StatelessWidget {
+  const _ClipGrid({
+    required this.clips,
+    required this.selectedId,
+    required this.now,
+    required this.thumbFile,
+    required this.imageFile,
+    required this.onSelect,
+    required this.onCopy,
+    required this.onPin,
+    required this.onDelete,
+  });
+  final List<ClipMeta> clips;
+  final int? selectedId;
+  final DateTime now;
+  final File Function(int id) thumbFile;
+  final File Function(int id) imageFile;
+  final ValueChanged<int> onSelect;
+  final ValueChanged<ClipMeta> onCopy;
+  final ValueChanged<ClipMeta> onPin;
+  final ValueChanged<ClipMeta> onDelete;
+
+  static const minCardWidth = 168.0;
+  static const gap = 10.0;
+  static const padding = 14.0;
+  static const thumbHeight = 96.0;
+  static const cardHeight = thumbHeight + 36;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final inner = box.maxWidth - padding * 2;
+        final columns = max(1, ((inner + gap) / (minCardWidth + gap)).floor());
+        return GridView.builder(
+          padding: const EdgeInsets.all(padding),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: gap,
+            crossAxisSpacing: gap,
+            mainAxisExtent: cardHeight,
+          ),
+          itemCount: clips.length,
+          itemBuilder: (context, i) {
+            final clip = clips[i];
+            return _GridCard(
+              clip: clip,
+              selected: clip.id == selectedId,
+              now: now,
+              thumbFile: thumbFile,
+              imageFile: imageFile,
+              onSelect: () => onSelect(clip.id),
+              onCopy: () => onCopy(clip),
+              onPin: () => onPin(clip),
+              onDelete: () => onDelete(clip),
+            );
+          },
+        );
+      });
+}
+
+class _GridCard extends StatefulWidget {
+  const _GridCard({
+    required this.clip,
+    required this.selected,
+    required this.now,
+    required this.thumbFile,
+    required this.imageFile,
+    required this.onSelect,
+    required this.onCopy,
+    required this.onPin,
+    required this.onDelete,
+  });
+  final ClipMeta clip;
+  final bool selected;
+  final DateTime now;
+  final File Function(int id) thumbFile;
+  final File Function(int id) imageFile;
+  final VoidCallback onSelect, onCopy, onPin, onDelete;
+
+  @override
+  State<_GridCard> createState() => _GridCardState();
+}
+
+class _GridCardState extends State<_GridCard> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = SpeaklyColors.of(context);
+    final clip = widget.clip;
+    final textual = clip.contentType == ClipContentType.text || clip.contentType == ClipContentType.html;
+    final placeholder = Container(
+      color: c.panel,
+      alignment: Alignment.center,
+      child: Icon(_typeIcon(clip), size: 28, color: c.muted2),
+    );
+    final Widget thumb;
+    if (textual) {
+      final text = clip.textContent ?? '';
+      thumb = Container(
+        color: c.panel,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+        alignment: Alignment.topLeft,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (r) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0.62, 1],
+            colors: [Colors.black, Colors.transparent],
+          ).createShader(r),
+          child: Text(
+            text.length > 400 ? text.substring(0, 400) : text,
+            overflow: TextOverflow.clip,
+            style: TextStyle(fontSize: 12, height: 1.55, color: c.ink2),
+          ),
+        ),
+      );
+    } else if (clip.hasImage) {
+      // The small thumbnail is made in the background; until then (or if it
+      // was never made) the original stands in.
+      thumb = Image.file(
+        widget.thumbFile(clip.id),
+        fit: BoxFit.cover,
+        errorBuilder: (context, _, _) => Image.file(
+          widget.imageFile(clip.id),
+          fit: BoxFit.cover,
+          errorBuilder: (context, _, _) => placeholder,
+        ),
+      );
+    } else {
+      thumb = placeholder;
+    }
+    final subtitle = [
+      if (clip.sourceApp?.trim().isNotEmpty ?? false) clip.sourceApp!.trim(),
+      clipAgeLabel(l, clip.createdAt, widget.now),
+    ].join(' · ');
+    Widget action(String key, IconData icon, String label, VoidCallback onTap, {Color? hover}) => Tooltip(
+          message: label,
+          child: InkWell(
+            key: Key('$key-${clip.id}'),
+            onTap: onTap,
+            hoverColor: hover ?? c.panel2,
+            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+            child: SizedBox(width: 24, height: 24, child: Icon(icon, size: 14, color: c.muted)),
+          ),
+        );
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        key: Key('cb-card-${clip.id}'),
+        onTap: widget.onSelect,
+        child: Container(
+          decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton)),
+          // In front, or the thumbnail would paint over it.
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(
+              color: widget.selected
+                  ? c.brandBlue
+                  : _hover
+                      ? c.hairlineStrong
+                      : c.hairline,
+            ),
+            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: _ClipGrid.thumbHeight, child: thumb),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: c.panel2,
+                              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                            ),
+                            child: Text(
+                              clipTypeLabel(l, clip).toUpperCase(),
+                              style: monoCaps(c).copyWith(fontSize: 9),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11, color: c.muted),
+                            ),
+                          ),
+                          if (clip.isPinned) ...[
+                            const SizedBox(width: 6),
+                            Icon(Icons.push_pin_rounded, size: 11, color: c.muted),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_hover)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: c.bg,
+                      border: Border.all(color: c.hairline),
+                      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          action('cb-card-copy', Icons.copy_rounded, l.cbCopy, widget.onCopy),
+                          action(
+                            'cb-card-pin',
+                            clip.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                            clip.isPinned ? l.cbUnpin : l.cbPin,
+                            widget.onPin,
+                          ),
+                          action('cb-card-delete', Icons.delete_outline_rounded, l.cbDelete, widget.onDelete,
+                              hover: c.dangerBg),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 IconData _typeIcon(ClipMeta clip) => switch (clip.contentType) {
       ClipContentType.text => isUrlText(clip.textContent)
           ? Icons.link_rounded
@@ -569,6 +902,9 @@ class _ClipDetail extends StatelessWidget {
   final ValueChanged<bool> onCopy;
   final VoidCallback onPin;
   final VoidCallback onDelete;
+
+  static const _compactBelow = 360.0;
+  static const _compactBodyHeight = 140.0;
 
   @override
   Widget build(BuildContext context) {
@@ -614,9 +950,11 @@ class _ClipDetail extends StatelessWidget {
         ),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.all(18),
-      child: Column(
+    return LayoutBuilder(builder: (context, box) {
+      // Too short to give the body a usable share: scroll the whole pane with
+      // the body at a fixed height rather than overflow the actions.
+      final compact = box.maxHeight < _compactBelow;
+      final column = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -639,7 +977,7 @@ class _ClipDetail extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Expanded(child: body),
+          if (compact) SizedBox(height: _compactBodyHeight, child: body) else Expanded(child: body),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -674,7 +1012,11 @@ class _ClipDetail extends StatelessWidget {
             style: TextStyle(fontSize: SpeaklyTokens.fsXs, color: c.muted2),
           ),
         ],
-      ),
-    );
+      );
+      const padding = EdgeInsets.all(18);
+      return compact
+          ? SingleChildScrollView(padding: padding, child: column)
+          : Padding(padding: padding, child: column);
+    });
   }
 }

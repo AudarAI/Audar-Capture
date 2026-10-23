@@ -185,4 +185,9 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   @override
   bool get clipboardShowOnCopy => store.getBool('clipboardManager', 'showOnCopy', false);
   set clipboardShowOnCopy(bool v) => _set('clipboardManager', 'showOnCopy', v);
+
+  /// The Clipboard page shows its history as cards rather than list + detail
+  /// (the original keeps this in `localStorage['clipboard-page-view']`).
+  bool get clipboardGridView => store.get('clipboardManager', 'pageView') == 'grid';
+  set clipboardGridView(bool v) => _set('clipboardManager', 'pageView', v ? 'grid' : 'list');
 }

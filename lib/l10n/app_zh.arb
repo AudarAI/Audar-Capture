@@ -380,6 +380,8 @@
   "cbCopySample": "试试复制这段文字",
   "cbSampleText": "来自 Speakly 的问候——你的剪贴板历史从这里开始。",
   "cbSelectHint": "选择一条记录后在此查看",
+  "cbViewList": "列表视图",
+  "cbViewGrid": "网格视图",
   "cbCopy": "复制",
   "cbCopyPlain": "以纯文本复制",
   "cbPaste": "粘贴",

@@ -18,6 +18,9 @@ class MainFlutterWindow: NSWindow {
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
+    // Below this the sidebar plus the clipboard page's list/detail split no
+    // longer fit (the detail's actions overflowed at the old 800x600).
+    self.contentMinSize = NSSize(width: 960, height: 640)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     let messenger = flutterViewController.engine.binaryMessenger

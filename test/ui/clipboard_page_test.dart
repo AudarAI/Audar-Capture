@@ -1,7 +1,8 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:speakly/app/app_services.dart';
 import 'package:speakly/core/config/user_config.dart';
@@ -24,7 +25,7 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Future<AppServices> pumpApp(WidgetTester tester, {bool enabled = false}) async {
+  Future<AppServices> pumpApp(WidgetTester tester, {bool enabled = false, Size size = const Size(1400, 1000)}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
@@ -39,7 +40,7 @@ void main() {
       systemLocale: 'en_US',
       clock: () => tester.binding.clock.now(),
     );
-    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(SpeaklyApp(services: services));
@@ -145,6 +146,96 @@ void main() {
     await tester.pumpAndSettle();
     expect(s.clipboard.clips.map((c) => c.textContent), ['alpha'], reason: 'pinned clips are kept');
     await finish(tester, s);
+  });
+
+  testWidgets('the page fits the window at its minimum size', (tester) async {
+    // MainFlutterWindow.contentMinSize; at the old 800x600 initial size the
+    // detail's actions overflowed.
+    final s = await pumpApp(tester, size: const Size(960, 640));
+    await tester.tap(find.text('Clipboard'));
+    await tester.pump();
+    expect(find.text('Clipboard manager is off'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cb-enable')));
+    await tester.pump();
+    expect(find.byKey(const Key('cb-empty')), findsOneWidget);
+    board.copyText('a clip with some text in it', from: 'Safari');
+    await poll(tester);
+    expect(find.byKey(const Key('cb-detail-text')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('cb-delete')));
+    expect(find.byKey(const Key('cb-delete')).hitTestable(), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cb-view-grid')));
+    await tester.pump();
+    expect(find.byKey(Key('cb-card-${s.clipboard.clips.single.id}')), findsOneWidget);
+    await finish(tester, s);
+  });
+
+  testWidgets('grid view: cards, hover actions; the choice is saved', (tester) async {
+    final s = await pumpApp(tester, enabled: true);
+    for (final t in ['alpha', 'beta']) {
+      board.copyText(t, from: 'Notes');
+      await poll(tester);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    board.copy('image', png: Uint8List.fromList([1, 2, 3]), from: 'Preview');
+    await poll(tester);
+    final ids = s.clipboard.clips.map((c) => c.id).toList(); // newest first
+    await tester.tap(find.text('Clipboard'));
+    await tester.pump();
+    expect(find.byKey(const Key('cb-detail-image')), findsOneWidget, reason: 'list view by default');
+
+    await tester.tap(find.byKey(const Key('cb-view-grid')));
+    await tester.pump();
+    expect(s.settings.clipboardGridView, isTrue);
+    for (final id in ids) {
+      expect(find.byKey(Key('cb-card-$id')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('cb-detail-image')), findsNothing, reason: 'no detail pane in the grid');
+    expect(find.text('beta'), findsOneWidget);
+
+    // Select by tap, then ↓ moves on; ⌘C copies the selection.
+    await tester.tap(find.byKey(Key('cb-card-${ids[1]}')));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.pump();
+    expect(board.writes.last, 'text:alpha');
+    await tester.pump(const Duration(seconds: 3));
+
+    // Copy / Pin / Delete show on hover.
+    expect(find.byKey(Key('cb-card-copy-${ids[1]}')), findsNothing);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.byKey(Key('cb-card-${ids[1]}'))));
+    await tester.pump();
+    await tester.tap(find.byKey(Key('cb-card-copy-${ids[1]}')));
+    await tester.pump();
+    expect(board.writes.last, 'text:beta');
+    // Copying moves the clip to the front, out from under the mouse.
+    await mouse.moveTo(tester.getCenter(find.byKey(Key('cb-card-${ids[1]}'))));
+    await tester.pump();
+    await tester.tap(find.byKey(Key('cb-card-pin-${ids[1]}')));
+    await tester.pump();
+    expect(s.clipboard.clips.firstWhere((c) => c.id == ids[1]).isPinned, isTrue);
+    await mouse.moveTo(tester.getCenter(find.byKey(Key('cb-card-${ids[2]}'))));
+    await tester.pump();
+    await tester.tap(find.byKey(Key('cb-card-delete-${ids[2]}')));
+    await tester.pump();
+    expect(s.clipboard.clips.map((c) => c.id), isNot(contains(ids[2])));
+
+    // Narrowed to nothing.
+    await tester.enterText(find.byKey(const Key('cb-search')), 'zzz');
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('No matching clips'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('cb-search')), '');
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final store = s.settings.store;
+    await finish(tester, s);
+    expect(store.get('clipboardManager', 'pageView'), 'grid');
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('settings: lowering the history size asks first; clear all data', (tester) async {

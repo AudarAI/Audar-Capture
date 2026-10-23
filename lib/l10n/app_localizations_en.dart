@@ -1219,6 +1219,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cbSelectHint => 'Select a clip to see it here';
 
   @override
+  String get cbViewList => 'List view';
+
+  @override
+  String get cbViewGrid => 'Grid view';
+
+  @override
   String get cbCopy => 'Copy';
 
   @override

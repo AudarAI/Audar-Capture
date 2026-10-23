@@ -2289,6 +2289,18 @@ abstract class AppLocalizations {
   /// **'Select a clip to see it here'**
   String get cbSelectHint;
 
+  /// No description provided for @cbViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get cbViewList;
+
+  /// No description provided for @cbViewGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid view'**
+  String get cbViewGrid;
+
   /// No description provided for @cbCopy.
   ///
   /// In en, this message translates to:
