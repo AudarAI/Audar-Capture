@@ -515,21 +515,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeTryItHint => '按住按钮说话，松开后文字会插入到光标所在位置。';
 
   @override
-  String get statTimeSaved => '节省时间';
-
-  @override
-  String get statWordCount => '字数统计';
-
-  @override
-  String get statSessions => '听写次数';
-
-  @override
-  String get statUnitMin => '分钟';
-
-  @override
-  String get statUnitWords => '字';
-
-  @override
   String get copy => '复制';
 
   @override
@@ -1071,21 +1056,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeTryItHint => '按住按鈕說話，放開後文字會插入到游標所在位置。';
-
-  @override
-  String get statTimeSaved => '節省時間';
-
-  @override
-  String get statWordCount => '字數統計';
-
-  @override
-  String get statSessions => '聽寫次數';
-
-  @override
-  String get statUnitMin => '分鐘';
-
-  @override
-  String get statUnitWords => '字';
 
   @override
   String get copy => '複製';

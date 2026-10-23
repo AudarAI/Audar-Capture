@@ -532,21 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hold the button, speak, then let go. The text is inserted where your cursor is.';
 
   @override
-  String get statTimeSaved => 'Time saved';
-
-  @override
-  String get statWordCount => 'Word count';
-
-  @override
-  String get statSessions => 'Sessions';
-
-  @override
-  String get statUnitMin => 'min';
-
-  @override
-  String get statUnitWords => 'words';
-
-  @override
   String get copy => 'Copy';
 
   @override

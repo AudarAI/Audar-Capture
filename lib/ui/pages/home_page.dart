@@ -46,19 +46,6 @@ class HomePage extends StatelessWidget {
                           child: _Notice(text: l.homeHotkeyInactive, textKey: const Key('hotkey-inactive')),
                         ),
                 ),
-              const SizedBox(height: 28),
-              ListenableBuilder(
-                listenable: services.stats,
-                builder: (context, _) => Wrap(
-                  spacing: 56,
-                  runSpacing: 20,
-                  children: [
-                    _Stat(label: l.statTimeSaved, value: '${services.stats.timeSaved}', unit: l.statUnitMin),
-                    _Stat(label: l.statWordCount, value: '${services.stats.totalWords}', unit: l.statUnitWords),
-                    _Stat(label: l.statSessions, value: '${services.stats.sessionCount}'),
-                  ],
-                ),
-              ),
               const SizedBox(height: 36),
               _TryItCard(controller: dictation, status: status),
               if (status.text != null && status.phase == DictationPhase.popup) ...[
@@ -133,50 +120,6 @@ class _Hero extends StatelessWidget {
         Text(
           l.homeHint(keyLabel),
           style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.6, color: c.muted, letterSpacing: -0.07),
-        ),
-      ],
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.unit});
-  final String label;
-  final String value;
-  final String? unit;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label.toUpperCase(), style: monoCaps(c)),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w600,
-                height: 1,
-                letterSpacing: 34 * -0.02,
-                color: c.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            if (unit != null) ...[
-              const SizedBox(width: 6),
-              Text(
-                unit!,
-                style: TextStyle(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w500, color: c.muted),
-              ),
-            ],
-          ],
         ),
       ],
     );

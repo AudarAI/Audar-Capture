@@ -1023,36 +1023,6 @@ abstract class AppLocalizations {
   /// **'Hold the button, speak, then let go. The text is inserted where your cursor is.'**
   String get homeTryItHint;
 
-  /// No description provided for @statTimeSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Time saved'**
-  String get statTimeSaved;
-
-  /// No description provided for @statWordCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Word count'**
-  String get statWordCount;
-
-  /// No description provided for @statSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Sessions'**
-  String get statSessions;
-
-  /// No description provided for @statUnitMin.
-  ///
-  /// In en, this message translates to:
-  /// **'min'**
-  String get statUnitMin;
-
-  /// No description provided for @statUnitWords.
-  ///
-  /// In en, this message translates to:
-  /// **'words'**
-  String get statUnitWords;
-
   /// No description provided for @copy.
   ///
   /// In en, this message translates to:
