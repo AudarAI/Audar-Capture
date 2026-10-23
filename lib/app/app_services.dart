@@ -226,7 +226,6 @@ class AppServices {
         dictationEnabled: settings.dictationEnabled,
         agentModeEnabled: settings.agentModeEnabled,
         showMiddleResult: settings.showDictationMiddleResult,
-        voiceInputMode: settings.voiceInputMode,
         microphoneId: settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
       ),
       contextProvider: () async => {
@@ -236,7 +235,6 @@ class AppServices {
           'spoken_languages': applyVariantsToSpokenLanguages(settings.spokenLanguages, settings.outputLanguageMap(locale)),
         'os': {'type': Platform.operatingSystem, 'version': Platform.operatingSystemVersion},
         'app': {'version': appVersion},
-        'enableAIPolish': true,
       },
     );
     final perms = permissions ?? NativeSystemPermissions.forCurrentPlatform(opener: urlOpener);

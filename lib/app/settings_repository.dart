@@ -28,10 +28,6 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   bool get noWakeModeEnabled => store.getBool('voiceModes', 'noWakeModeEnabled', false);
   set noWakeModeEnabled(bool v) => _set('voiceModes', 'noWakeModeEnabled', v);
 
-  /// Reads `'faithful'` only on an exact match; anything else is `polish`.
-  String get voiceInputMode => store.get('voiceModes', 'voiceInputMode') == 'faithful' ? 'faithful' : 'polish';
-  set voiceInputMode(String v) => _set('voiceModes', 'voiceInputMode', v == 'faithful' ? 'faithful' : 'polish');
-
   // preferences
   bool get showDictationMiddleResult => store.getBool('preferences', 'showDictationMiddleResult', true);
   set showDictationMiddleResult(bool v) => _set('preferences', 'showDictationMiddleResult', v);

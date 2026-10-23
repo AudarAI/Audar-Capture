@@ -79,29 +79,7 @@ class SettingsPage extends StatelessWidget {
                 ),
             ],
           ),
-          GroupLabel(l.dictationMode),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              spacing: 12,
-              children: [
-                for (final (key, value, title, desc) in [
-                  (const Key('mode-polish'), 'polish', l.modePolish, l.modePolishDesc),
-                  (const Key('mode-faithful'), 'faithful', l.modeFaithful, l.modeFaithfulDesc),
-                ])
-                  Expanded(
-                    child: _ModeCard(
-                      key: key,
-                      title: title,
-                      description: desc,
-                      icon: value == 'polish' ? Icons.auto_awesome_outlined : Icons.short_text_rounded,
-                      selected: settings.voiceInputMode == value,
-                      onTap: () => settings.voiceInputMode = value,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          GroupLabel(l.featureDictation),
           SettingsCard(
             children: [
               _switchRow(
@@ -195,82 +173,6 @@ class SettingsPage extends StatelessWidget {
     onTap: () => onChanged(!value),
     control: SpeaklySwitch(value: value, onChanged: onChanged),
   );
-}
-
-/// Selectable card for one dictation mode (`--sc-tile-active` when chosen).
-class _ModeCard extends StatelessWidget {
-  const _ModeCard({
-    super.key,
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-  final String title;
-  final String description;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Material(
-        color: selected ? c.panel : c.bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
-          side: BorderSide(color: selected ? c.ink : c.hairline, width: selected ? 1.5 : 1),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          hoverColor: c.panelHover,
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconTile(icon, size: 34),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        description,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, height: 1.45),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                AnimatedContainer(
-                  duration: SpeaklyTokens.state,
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: selected ? c.ink : Colors.transparent,
-                    border: Border.all(color: selected ? c.ink : c.hairlineStrong, width: 1.5),
-                  ),
-                  child: selected ? Icon(Icons.check_rounded, size: 12, color: c.bg) : null,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Sign-in state of the Audar account, with the matching action.

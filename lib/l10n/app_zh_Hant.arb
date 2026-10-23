@@ -68,11 +68,6 @@
 
   "settingsTitle": "設定",
   "interfaceLanguage": "介面語言",
-  "dictationMode": "聽寫模式",
-  "modePolish": "AI 潤飾",
-  "modePolishDesc": "去除贅詞並整理格式（formatLevel 1）",
-  "modeFaithful": "原樣輸出",
-  "modeFaithfulDesc": "照你說的原話插入（formatLevel 0）",
   "showLiveTranscript": "聽寫時顯示即時轉寫",
   "dictationEnabled": "啟用聽寫",
   "agentModeSetting": "按兩下開啟 Ask Genspark",

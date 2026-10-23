@@ -173,7 +173,7 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
           if (code == 1008) tokens.invalidate();
           _giveUp(mapAudarErrorCode(code));
         }
-      case AudarPolished() || AudarPolishError() || AudarIgnored():
+      case AudarIgnored():
         break;
     }
   }

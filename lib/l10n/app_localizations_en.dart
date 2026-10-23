@@ -205,22 +205,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interfaceLanguage => 'Interface language';
 
   @override
-  String get dictationMode => 'Dictation mode';
-
-  @override
-  String get modePolish => 'AI polish';
-
-  @override
-  String get modePolishDesc =>
-      'Cleans up filler words and formatting (formatLevel 1)';
-
-  @override
-  String get modeFaithful => 'Faithful';
-
-  @override
-  String get modeFaithfulDesc => 'Inserts what you said (formatLevel 0)';
-
-  @override
   String get showLiveTranscript => 'Show live transcript while dictating';
 
   @override

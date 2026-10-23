@@ -7,15 +7,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show immutable;
 
 import '../../core/audio/pcm_resampler.dart';
-import '../../core/dictation/middle_result_gate.dart';
 import '../../core/errors/error_code.dart';
 import '../../core/log/logger.dart';
 import '../../core/text/segment_join.dart';
 import 'recognition_session.dart';
 
-/// Audar realtime transcription over WebSocket, with the AI-polish extension
-/// (docs/AUDAR_WS_POLISH.md). Layout:
-///  1. message parsing (pure)        — [parseAudarMessage], [buildAudarStartFrame]
+/// Audar realtime transcription over WebSocket. The `final` transcript is
+/// inserted as recognised. Layout:
+///  1. message parsing (pure)        — [parseAudarMessage], [buildAudarWsUrl]
 ///  2. session state reduction (pure) — [reduceAudar]
 ///  3. session tokens                 — [AudarTokenProvider]
 ///  4. WebSocket adapter              — [AudarSocket]
@@ -24,7 +23,6 @@ import 'recognition_session.dart';
 /// The only audio format the server accepts: 16 kHz s16le mono.
 const audarSampleRate = 16000;
 const audarBytesPerSecond = audarSampleRate * 2;
-const audarPolishTimeout = Duration(seconds: 10);
 const audarFinishTimeout = Duration(seconds: 30);
 
 // ============================================================== 1. parsing
@@ -65,27 +63,13 @@ final class AudarFinal extends AudarEvent {
   final double? duration;
 }
 
-final class AudarPolished extends AudarEvent {
-  const AudarPolished(this.text, {this.model, this.latencyMs});
-  final String text;
-  final String? model;
-  final int? latencyMs;
-}
-
-final class AudarPolishError extends AudarEvent {
-  const AudarPolishError({this.code, this.message = ''});
-  final int? code;
-  final String message;
-}
-
 final class AudarServerError extends AudarEvent {
   const AudarServerError({this.code, this.message = ''});
   final int? code;
   final String message;
 }
 
-/// Frames the client does not act on: `polished_delta`, `refined`,
-/// `speaker_turn`, unknown types, and malformed JSON (`type == 'malformed'`).
+/// Frames the client does not act on: `refined`, `speaker_turn`, unknown types, and malformed JSON (`type == 'malformed'`).
 final class AudarIgnored extends AudarEvent {
   const AudarIgnored(this.type);
   final String type;
@@ -111,95 +95,11 @@ AudarEvent parseAudarMessage(String frame) {
     'partial' => AudarPartial(text('text'), segment: integer('segment'), language: str('language')),
     'segment' => AudarSegment(text('text'), index: integer('segment_index'), language: str('language')),
     'final' => AudarFinal(text('text'), language: str('language'), duration: real('duration')),
-    'polished' => AudarPolished(text('text'), model: str('model'), latencyMs: integer('latency_ms')),
-    'polish_error' => AudarPolishError(code: integer('code'), message: text('message')),
     'error' => AudarServerError(code: integer('code'), message: text('message')),
     final String t => AudarIgnored(t),
     _ => const AudarIgnored('malformed'),
   };
 }
-
-/// The `polish` object of the `start` frame. Only fields we have are sent.
-@immutable
-class AudarPolishConfig {
-  const AudarPolishConfig({
-    required this.enabled,
-    this.mode,
-    this.language,
-    this.appName,
-    this.appBundleId,
-    this.cursorBefore,
-    this.cursorAfter,
-    this.selectedText,
-    this.dictionary = const [],
-    this.instruction,
-  });
-
-  static const maxCursorChars = 2048;
-  static const maxDictionaryEntries = 200;
-  static const maxInstructionChars = 2000;
-
-  /// From the dictation context: polish iff `formatLevel == 1`. [language] is
-  /// the desired output language (the context's `language` is the OS locale,
-  /// not an output preference, so it is not used).
-  factory AudarPolishConfig.fromContext(Map<String, Object?> context, {String? language}) {
-    final dict = context['dictionary'];
-    final instruction = context['instruction'];
-    return AudarPolishConfig(
-      enabled: context['formatLevel'] == 1,
-      mode: switch (context['mode']) {
-        VoiceMode.dictation => 'dictation',
-        VoiceMode.handsFree || VoiceMode.handsFreeNoWake => 'hands-free',
-        VoiceMode.customInstruction => 'custom-instruction',
-        _ => null,
-      },
-      language: language,
-      dictionary: dict is List ? dict.whereType<String>().toList(growable: false) : const [],
-      instruction: instruction is String && instruction.isNotEmpty ? instruction : null,
-    );
-  }
-
-  final bool enabled;
-  final String? mode;
-  final String? language;
-  final String? appName;
-  final String? appBundleId;
-  final String? cursorBefore;
-  final String? cursorAfter;
-  final String? selectedText;
-  final List<String> dictionary;
-  final String? instruction;
-
-  Map<String, Object?> toJson() {
-    String head(String s, int n) => s.length <= n ? s : s.substring(0, n);
-    String tail(String s, int n) => s.length <= n ? s : s.substring(s.length - n);
-    final cursor = {
-      // Keep the text nearest the cursor.
-      if (cursorBefore case final s? when s.isNotEmpty) 'before_text': tail(s, maxCursorChars),
-      if (cursorAfter case final s? when s.isNotEmpty) 'after_text': head(s, maxCursorChars),
-      if (selectedText case final s? when s.isNotEmpty) 'selected_text': head(s, maxCursorChars),
-    };
-    final app = {
-      if (appName case final s? when s.isNotEmpty) 'name': s,
-      if (appBundleId case final s? when s.isNotEmpty) 'bundle_id': s,
-    };
-    return {
-      'enabled': enabled,
-      if (mode != null) 'mode': mode,
-      if (language case final s? when s.isNotEmpty) 'language': s,
-      if (app.isNotEmpty) 'app': app,
-      if (cursor.isNotEmpty) 'cursor': cursor,
-      if (dictionary.isNotEmpty) 'dictionary': dictionary.take(maxDictionaryEntries).toList(),
-      if (instruction != null) 'instruction': head(instruction!, maxInstructionChars),
-    };
-  }
-}
-
-/// `start` frame; `polish` is omitted unless enabled (server default: no polish).
-Map<String, Object?> buildAudarStartFrame(AudarPolishConfig? polish) => {
-      'type': 'start',
-      if (polish != null && polish.enabled) 'polish': polish.toJson(),
-    };
 
 /// `wss://<host>/v1/speech/audio/transcriptions/ws?token=…`
 Uri buildAudarWsUrl(
@@ -230,9 +130,9 @@ int mapAudarErrorCode(int? code) => switch (code) {
 
 // ============================================================ 2. reducer
 
-enum AudarPhase { connecting, streaming, stopping, awaitingPolish, done, failed, cancelled }
+enum AudarPhase { connecting, streaming, stopping, done, failed, cancelled }
 
-enum AudarTimer { finish, polish }
+enum AudarTimer { finish }
 
 sealed class AudarSignal {
   const AudarSignal();
@@ -307,17 +207,6 @@ final class ArmTimer extends AudarAction {
   String toString() => 'ArmTimer(${kind.name})';
 }
 
-final class CancelTimer extends AudarAction {
-  const CancelTimer(this.kind);
-  final AudarTimer kind;
-  @override
-  bool operator ==(Object other) => other is CancelTimer && other.kind == kind;
-  @override
-  int get hashCode => Object.hash(CancelTimer, kind);
-  @override
-  String toString() => 'CancelTimer(${kind.name})';
-}
-
 /// Resolve with [text] to insert; [asr] is the raw (joined) transcript.
 final class Complete extends AudarAction {
   const Complete(this.text, {required this.asr, this.language});
@@ -360,16 +249,13 @@ final class CloseSocket extends AudarAction {
 class AudarSessionState {
   const AudarSessionState({
     this.phase = AudarPhase.connecting,
-    this.polishEnabled = false,
     this.commitPending = false,
     this.segments = const {},
     this.currentPartial = '',
-    this.rawText,
     this.language,
   });
 
   final AudarPhase phase;
-  final bool polishEnabled;
 
   /// Commit requested before `ready`; `stop` goes out right after `start`.
   final bool commitPending;
@@ -378,8 +264,6 @@ class AudarSessionState {
   final Map<int, String> segments;
   final String currentPartial;
 
-  /// Raw transcript, fixed when `final` arrives.
-  final String? rawText;
   final String? language;
 
   bool get isTerminal => phase.index >= AudarPhase.done.index;
@@ -391,20 +275,16 @@ class AudarSessionState {
 
   AudarSessionState copyWith({
     AudarPhase? phase,
-    bool? polishEnabled,
     bool? commitPending,
     Map<int, String>? segments,
     String? currentPartial,
-    String? rawText,
     String? language,
   }) =>
       AudarSessionState(
         phase: phase ?? this.phase,
-        polishEnabled: polishEnabled ?? this.polishEnabled,
         commitPending: commitPending ?? this.commitPending,
         segments: segments ?? this.segments,
         currentPartial: currentPartial ?? this.currentPartial,
-        rawText: rawText ?? this.rawText,
         language: language ?? this.language,
       );
 }
@@ -416,18 +296,14 @@ AudarStep reduceAudar(AudarSessionState s, AudarSignal signal) {
   if (s.isTerminal) return (state: s, actions: const []);
   return switch (signal) {
     ServerMessage(:final event) => _onEvent(s, event),
-    SocketClosed(:final code) => s.phase == AudarPhase.awaitingPolish
-        ? _complete(s, s.rawText!)
-        : _fail(s, mapAudarErrorCode(code), 'connection closed before final (${code ?? 'no code'})'),
+    SocketClosed(:final code) =>
+      _fail(s, mapAudarErrorCode(code), 'connection closed before final (${code ?? 'no code'})'),
     CommitRequested() => _onCommit(s),
     CancelRequested() => (
         state: s.copyWith(phase: AudarPhase.cancelled),
         actions: const [Fail(ErrorCode.voiceCancelledByUser), CloseSocket()],
       ),
-    TimerFired(kind: AudarTimer.finish) =>
-      s.phase == AudarPhase.awaitingPolish ? _noop(s) : _fail(s, ErrorCode.connectionTimeout, 'no final from server'),
-    // Polish took too long: insert the original and hang up.
-    TimerFired(kind: AudarTimer.polish) => s.phase == AudarPhase.awaitingPolish ? _complete(s, s.rawText!) : _noop(s),
+    TimerFired(kind: AudarTimer.finish) => _fail(s, ErrorCode.connectionTimeout, 'no final from server'),
     LocalFailure(:final code, :final message) => _fail(s, code, message),
   };
 }
@@ -439,7 +315,7 @@ AudarStep _fail(AudarSessionState s, int code, String message) =>
 
 AudarStep _complete(AudarSessionState s, String text) => (
       state: s.copyWith(phase: AudarPhase.done),
-      actions: [Complete(text, asr: s.rawText ?? text, language: s.language), const CloseSocket()],
+      actions: [Complete(text, asr: text, language: s.language), const CloseSocket()],
     );
 
 AudarStep _onCommit(AudarSessionState s) => switch (s.phase) {
@@ -453,7 +329,6 @@ AudarStep _onCommit(AudarSessionState s) => switch (s.phase) {
     };
 
 AudarStep _onEvent(AudarSessionState s, AudarEvent e) {
-  final polishing = s.phase == AudarPhase.awaitingPolish;
   switch (e) {
     case AudarReady(:final language):
       if (s.phase != AudarPhase.connecting) return _noop(s);
@@ -464,32 +339,18 @@ AudarStep _onEvent(AudarSessionState s, AudarEvent e) {
         actions: [const SendStart(), const FlushBufferedAudio(), if (s.commitPending) const SendStop()],
       );
     case AudarPartial(:final text, :final language):
-      if (polishing) return _noop(s);
       final next = s.copyWith(currentPartial: text, language: language);
       return (state: next, actions: [EmitPartial(next.display)]);
     case AudarSegment(:final text, :final index, :final language):
-      if (polishing) return _noop(s);
       final i = index ?? (s.segments.isEmpty ? 0 : s.segments.keys.reduce((a, b) => a > b ? a : b) + 1);
       final next = s.copyWith(segments: Map.unmodifiable({...s.segments, i: text}), currentPartial: '', language: language);
       return (state: next, actions: [EmitPartial(next.display)]);
     case AudarFinal(:final text, :final language):
-      if (polishing) return _noop(s);
       // Our own CJK-aware join beats `final.text` (space-joined everywhere).
       final raw = s.segments.isNotEmpty ? joinSegments(s.orderedSegments) : text.trim();
-      final next = s.copyWith(rawText: raw, language: language);
-      if (!s.polishEnabled || raw.isEmpty) return _complete(next, raw);
-      return (
-        state: next.copyWith(phase: AudarPhase.awaitingPolish),
-        actions: const [CancelTimer(AudarTimer.finish), ArmTimer(AudarTimer.polish)],
-      );
-    case AudarPolished(:final text):
-      if (!polishing) return _noop(s);
-      return _complete(s, text.trim().isEmpty ? s.rawText! : text);
-    case AudarPolishError():
-      return polishing ? _complete(s, s.rawText!) : _noop(s);
+      return _complete(s.copyWith(language: language), raw);
     case AudarServerError(:final code, :final message):
-      // Recognition already succeeded once `final` is in; keep the original.
-      return polishing ? _complete(s, s.rawText!) : _fail(s, mapAudarErrorCode(code), message);
+      return _fail(s, mapAudarErrorCode(code), message);
     case AudarIgnored():
       return _noop(s);
   }
@@ -701,7 +562,6 @@ class AudarSttSession implements RecognitionSession {
     this.language,
     this.provider,
     this.hotwords = const [],
-    this.polishTimeout = audarPolishTimeout,
     this.finishTimeout = audarFinishTimeout,
   }) : _resampler = PcmResampler(inputSampleRate, audarSampleRate);
 
@@ -717,7 +577,6 @@ class AudarSttSession implements RecognitionSession {
   final String? language;
   final String? provider;
   final List<String> hotwords;
-  final Duration polishTimeout;
   final Duration finishTimeout;
 
   /// Audio kept while waiting for `ready`: 45 s, like the flow session.
@@ -728,7 +587,6 @@ class AudarSttSession implements RecognitionSession {
   final Queue<Uint8List> _buffer = Queue();
   final Map<AudarTimer, Timer> _timers = {};
   AudarSessionState _state = const AudarSessionState();
-  AudarPolishConfig? _polish;
   AudarSocket? _socket;
   StreamSubscription<Object>? _sub;
   int _bufferedBytes = 0;
@@ -748,8 +606,6 @@ class AudarSttSession implements RecognitionSession {
     _started = true;
     // Audar accepts raw 16-bit PCM only.
     if (codec != 'pcm') throw _failLocally(SttError(ErrorCode.voiceInvalidFormat, 'Audar needs PCM, got $codec'));
-    _polish = AudarPolishConfig.fromContext(context, language: language);
-    _state = _state.copyWith(polishEnabled: _polish!.enabled);
     final String token;
     try {
       token = await tokens.token();
@@ -761,7 +617,7 @@ class AudarSttSession implements RecognitionSession {
     if (_state.isTerminal) return;
     final AudarSocket socket;
     try {
-      _log.info('connecting to $wsBase (language=${language ?? 'auto'}, polish=${_polish!.enabled})');
+      _log.info('connecting to $wsBase (language=${language ?? 'auto'})');
       socket = await connector(
           buildAudarWsUrl(wsBase, token: token, language: language, provider: provider, hotwords: hotwords));
     } catch (e, st) {
@@ -814,7 +670,7 @@ class AudarSttSession implements RecognitionSession {
     }
   }
 
-  /// Sends `stop` and resolves after `final` (and `polished`, when enabled).
+  /// Sends `stop` and resolves after `final`.
   @override
   Future<RecognitionResult> commitAndWait() {
     if (_result case final r?) return Future.value(r);
@@ -853,7 +709,7 @@ class AudarSttSession implements RecognitionSession {
     switch (a) {
       case SendStart():
         _log.debug('-> start (flushing ${_buffer.length} buffered chunks, $_bufferedBytes bytes)');
-        _socket?.sendText(jsonEncode(buildAudarStartFrame(_polish)));
+        _socket?.sendText(jsonEncode({'type': 'start'}));
         _startSent = true;
       case FlushBufferedAudio():
         while (_buffer.isNotEmpty) {
@@ -867,12 +723,10 @@ class AudarSttSession implements RecognitionSession {
         if (!_partialCtl.isClosed) _partialCtl.add(text);
       case ArmTimer(:final kind):
         _timers.remove(kind)?.cancel();
-        _timers[kind] = Timer(kind == AudarTimer.polish ? polishTimeout : finishTimeout, () {
+        _timers[kind] = Timer(finishTimeout, () {
           _timers.remove(kind);
           _dispatch(TimerFired(kind));
         });
-      case CancelTimer(:final kind):
-        _timers.remove(kind)?.cancel();
       case Complete(:final text, :final asr, :final language):
         _settle(result: RecognitionResult(text: text, asr: asr, hasVoice: asr.isNotEmpty, language: language));
       case Fail(:final code, :final message):

@@ -202,21 +202,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interfaceLanguage => '界面语言';
 
   @override
-  String get dictationMode => '听写模式';
-
-  @override
-  String get modePolish => 'AI 润色';
-
-  @override
-  String get modePolishDesc => '去除口头禅并整理格式（formatLevel 1）';
-
-  @override
-  String get modeFaithful => '原样输出';
-
-  @override
-  String get modeFaithfulDesc => '按你说的原话插入（formatLevel 0）';
-
-  @override
   String get showLiveTranscript => '听写时显示实时转写';
 
   @override
@@ -1545,21 +1530,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interfaceLanguage => '介面語言';
-
-  @override
-  String get dictationMode => '聽寫模式';
-
-  @override
-  String get modePolish => 'AI 潤飾';
-
-  @override
-  String get modePolishDesc => '去除贅詞並整理格式（formatLevel 1）';
-
-  @override
-  String get modeFaithful => '原樣輸出';
-
-  @override
-  String get modeFaithfulDesc => '照你說的原話插入（formatLevel 0）';
 
   @override
   String get showLiveTranscript => '聽寫時顯示即時轉寫';

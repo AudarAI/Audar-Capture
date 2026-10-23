@@ -93,10 +93,7 @@ void main() {
     final socket = server.last;
     expect(socket.url.queryParameters['token'], 'stk_1');
     expect(http.calls.last.headers['Authorization'], 'Bearer at-1');
-    expect(socket.texts.first, {
-      'type': 'start',
-      'polish': {'enabled': true, 'mode': 'dictation'},
-    });
+    expect(socket.texts.first, {'type': 'start'});
     expect(socket.audioBytes, greaterThan(0));
     await tester.pump(const Duration(milliseconds: 1500)); // floating bar lingers, then hides
     finish(services);
@@ -138,14 +135,10 @@ void main() {
     finish(services);
   });
 
-  testWidgets('settings: dictation mode and live transcript switches persist', (tester) async {
+  testWidgets('settings: dictation switches persist', (tester) async {
     final services = await pumpApp(tester);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('mode-faithful')));
-    await tester.pump();
-    expect(services.settings.voiceInputMode, 'faithful');
-    expect(services.settings.store.get('voiceModes', 'voiceInputMode'), 'faithful');
     await tester.tap(find.byKey(const Key('middle-result')));
     await tester.pump();
     expect(services.settings.showDictationMiddleResult, isFalse);

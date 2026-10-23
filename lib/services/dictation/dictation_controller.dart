@@ -49,13 +49,11 @@ class DictationSettings {
     this.dictationEnabled = true,
     this.agentModeEnabled = true,
     this.showMiddleResult = true,
-    this.voiceInputMode = 'polish',
     this.microphoneId,
   });
   final bool dictationEnabled;
   final bool agentModeEnabled;
   final bool showMiddleResult;
-  final String voiceInputMode;
 
   /// Input device to record from (`record` device id); null = system default.
   final String? microphoneId;
@@ -210,7 +208,6 @@ class DictationController extends ValueNotifier<DictationStatus> {
         ...ctx,
         'sessionId': sid,
         'mode': mode,
-        'formatLevel': s.voiceInputMode == 'polish' ? 1 : 0,
         'wants_partial_results':
             wantsPartialResultsWireValue(mode: mode, screenQueryActive: false, settingEnabled: s.showMiddleResult),
       });

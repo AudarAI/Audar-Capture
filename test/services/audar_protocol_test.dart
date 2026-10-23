@@ -32,17 +32,6 @@ void main() {
               .having((e) => e.text, 'text', 'a b')
               .having((e) => e.language, 'language', 'en')
               .having((e) => e.duration, 'duration', 2.5));
-      expect(
-          parseAudarMessage('{"type":"polished","text":"A, b.","model":"audar-polish-1","latency_ms":640}'),
-          isA<AudarPolished>()
-              .having((e) => e.text, 'text', 'A, b.')
-              .having((e) => e.model, 'model', 'audar-polish-1')
-              .having((e) => e.latencyMs, 'latencyMs', 640));
-      expect(
-          parseAudarMessage('{"type":"polish_error","code":503,"message":"LLM unavailable"}'),
-          isA<AudarPolishError>()
-              .having((e) => e.code, 'code', 503)
-              .having((e) => e.message, 'message', 'LLM unavailable'));
       expect(parseAudarMessage('{"type":"error","code":1008,"message":"bad token"}'),
           isA<AudarServerError>().having((e) => e.code, 'code', 1008));
     });
@@ -53,12 +42,10 @@ void main() {
       expect(parseAudarMessage('{"type":"partial"}'), isA<AudarPartial>().having((e) => e.text, 'text', ''));
       expect(parseAudarMessage('{"type":"error","code":"402"}'),
           isA<AudarServerError>().having((e) => e.code, 'code', 402).having((e) => e.message, 'message', ''));
-      expect(parseAudarMessage('{"type":"polished","text":"x","latency_ms":12.7}'),
-          isA<AudarPolished>().having((e) => e.latencyMs, 'latencyMs', 12));
     });
 
     test('ignored, unknown and malformed frames', () {
-      for (final t in ['polished_delta', 'refined', 'speaker_turn', 'whatever']) {
+      for (final t in ['polished', 'polish_error', 'polished_delta', 'refined', 'speaker_turn', 'whatever']) {
         expect(parseAudarMessage('{"type":"$t","text":"x"}'), isA<AudarIgnored>().having((e) => e.type, 'type', t));
       }
       for (final bad in ['not json', '[1,2]', '{"no":"type"}', '{"type":5}', '']) {
@@ -67,51 +54,8 @@ void main() {
     });
   });
 
-  group('start frame', () {
-    test('no polish field unless enabled', () {
-      expect(buildAudarStartFrame(null), {'type': 'start'});
-      expect(buildAudarStartFrame(const AudarPolishConfig(enabled: false)), {'type': 'start'});
-    });
-
-    test('only known fields, clamped', () {
-      final frame = buildAudarStartFrame(AudarPolishConfig(
-        enabled: true,
-        mode: 'dictation',
-        language: 'zh',
-        appName: 'Slack',
-        appBundleId: 'com.tinyspeck.slackmacgap',
-        cursorBefore: '${'a' * 10}${'b' * 2048}',
-        cursorAfter: '${'c' * 2048}${'d' * 10}',
-        dictionary: List.generate(250, (i) => 'w$i'),
-        instruction: 'x' * 2500,
-      ));
-      final p = frame['polish'] as Map;
-      expect(p['enabled'], true);
-      expect(p['mode'], 'dictation');
-      expect(p['language'], 'zh');
-      expect(p['app'], {'name': 'Slack', 'bundle_id': 'com.tinyspeck.slackmacgap'});
-      expect((p['cursor'] as Map)['before_text'], 'b' * 2048); // keeps the text next to the cursor
-      expect((p['cursor'] as Map)['after_text'], 'c' * 2048);
-      expect((p['cursor'] as Map).containsKey('selected_text'), isFalse);
-      expect((p['dictionary'] as List).length, 200);
-      expect((p['instruction'] as String).length, 2000);
-    });
-
-    test('fromContext', () {
-      final c = AudarPolishConfig.fromContext(
-          {'formatLevel': 1, 'mode': 'hands-free-no-wake', 'dictionary': ['Audar', 3, 'Speakly'], 'app': {'version': '1'}},
-          language: 'zh-TW');
-      expect(c.toJson(), {
-        'enabled': true,
-        'mode': 'hands-free',
-        'language': 'zh-TW',
-        'dictionary': ['Audar', 'Speakly'],
-      });
-      expect(AudarPolishConfig.fromContext({'formatLevel': 0, 'mode': 'dictation'}).enabled, isFalse);
-      expect(AudarPolishConfig.fromContext({'formatLevel': 1, 'mode': 'screen-query'}).mode, isNull);
-    });
-
-    test('ws url', () {
+  group('ws url', () {
+    test('path and query', () {
       final u = buildAudarWsUrl(Uri.parse('wss://api.staging.audarai.com/'),
           token: 'stk_1', language: 'zh', hotwords: ['Audar', 'Speakly']);
       expect(u.path, '/v1/speech/audio/transcriptions/ws');
@@ -122,7 +66,6 @@ void main() {
 
   group('reduceAudar', () {
     const start = AudarSessionState();
-    const polishOn = AudarSessionState(polishEnabled: true);
 
     test('ready → start + flush', () {
       final s = run(start, [msg(const AudarReady(language: 'zh'))]);
@@ -157,7 +100,7 @@ void main() {
       expect(s.actions, [const EmitPartial('今天天气不错。我们')]);
     });
 
-    test('final without polish completes with joined segments and closes', () {
+    test('final completes with joined segments and closes', () {
       final s = run(start, [
         msg(const AudarReady()),
         msg(const AudarSegment('Hello there.', index: 0)),
@@ -186,57 +129,10 @@ void main() {
       expect(s.state.orderedSegments, ['b']);
     });
 
-    group('polish', () {
-      final afterFinal = run(polishOn, [
-        msg(const AudarReady()),
-        msg(const AudarSegment('今天天气不错', index: 0)),
-        const CommitRequested(),
-        msg(const AudarFinal('今天 天气不错')),
-      ]);
-
-      test('final → wait for polished', () {
-        expect(afterFinal.state.phase, AudarPhase.awaitingPolish);
-        expect(afterFinal.state.rawText, '今天天气不错');
-        expect(afterFinal.actions, [const CancelTimer(AudarTimer.finish), const ArmTimer(AudarTimer.polish)]);
-      });
-
-      test('polished replaces the original', () {
-        final s = reduceAudar(afterFinal.state, msg(const AudarPolished('今天天气不错。')));
-        expect(s.state.phase, AudarPhase.done);
-        expect(s.actions, [const Complete('今天天气不错。', asr: '今天天气不错'), const CloseSocket()]);
-      });
-
-      test('polish_error, late error, close, timeout, empty polished → original', () {
-        for (final sig in <AudarSignal>[
-          msg(const AudarPolishError(code: 503)),
-          msg(const AudarServerError(code: 1011)),
-          const SocketClosed(1000),
-          const TimerFired(AudarTimer.polish),
-          msg(const AudarPolished('  ')),
-        ]) {
-          final s = reduceAudar(afterFinal.state, sig);
-          expect(s.state.phase, AudarPhase.done, reason: '$sig');
-          expect(s.actions.first, const Complete('今天天气不错', asr: '今天天气不错'), reason: '$sig');
-        }
-      });
-
-      test('late partials/segments, finish timer and polished_delta are ignored', () {
-        for (final sig in <AudarSignal>[
-          msg(const AudarPartial('x')),
-          msg(const AudarSegment('x')),
-          msg(const AudarFinal('x')),
-          msg(const AudarIgnored('polished_delta')),
-          const TimerFired(AudarTimer.finish),
-        ]) {
-          expect(reduceAudar(afterFinal.state, sig).actions, isEmpty, reason: '$sig');
-        }
-      });
-
-      test('empty final skips polish', () {
-        final s = run(polishOn, [msg(const AudarReady()), const CommitRequested(), msg(const AudarFinal(''))]);
-        expect(s.state.phase, AudarPhase.done);
-        expect(s.actions.first, const Complete('', asr: ''));
-      });
+    test('empty final completes with nothing', () {
+      final s = run(start, [msg(const AudarReady()), const CommitRequested(), msg(const AudarFinal(''))]);
+      expect(s.state.phase, AudarPhase.done);
+      expect(s.actions.first, const Complete('', asr: ''));
     });
 
     test('server error codes before final', () {
@@ -278,7 +174,7 @@ void main() {
       const done = AudarSessionState(phase: AudarPhase.done);
       for (final sig in <AudarSignal>[
         msg(const AudarReady()),
-        msg(const AudarPolished('x')),
+        msg(const AudarFinal('x')),
         const SocketClosed(1011),
         const CancelRequested(),
         const LocalFailure(1),

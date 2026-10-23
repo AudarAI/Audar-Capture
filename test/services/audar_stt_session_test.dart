@@ -46,7 +46,7 @@ void main() {
     tokenEndpoint = FakeTokenEndpoint();
   });
 
-  test('no polish: segments joined CJK-aware, partials streamed, socket closed', () {
+  test('segments joined CJK-aware, partials streamed, socket closed', () {
     fakeAsync((async) {
       tokens = makeTokens(async);
       onStop((s) {
@@ -61,7 +61,7 @@ void main() {
       final st = makeSession(language: 'zh', hotwords: ['Audar']);
       final partials = <String>[];
       st.partials.listen(partials.add);
-      st.start({'formatLevel': 0, 'mode': 'dictation'});
+      st.start({'mode': 'dictation'});
       async.flushMicrotasks();
       RecognitionResult? r;
       st.commitAndWait().then((v) => r = v);
@@ -83,7 +83,7 @@ void main() {
     });
   });
 
-  test('polish: start carries polish config, polished text is inserted', () {
+  test('the raw transcript is inserted as-is; a stray polished frame is ignored', () {
     fakeAsync((async) {
       tokens = makeTokens(async);
       onStop((s) {
@@ -92,64 +92,15 @@ void main() {
         s.polished('今天天气不错，我们出去走走吧。');
       });
       final st = makeSession(language: 'zh');
-      st.start({'formatLevel': 1, 'mode': 'dictation', 'dictionary': ['Speakly']});
+      st.start({'mode': 'dictation', 'dictionary': ['Speakly']});
       async.flushMicrotasks();
       RecognitionResult? r;
       st.commitAndWait().then((v) => r = v);
       async.flushMicrotasks();
 
-      expect(server.last.texts.first, {
-        'type': 'start',
-        'polish': {
-          'enabled': true,
-          'mode': 'dictation',
-          'language': 'zh',
-          'dictionary': ['Speakly'],
-        },
-      });
-      expect(r!.text, '今天天气不错，我们出去走走吧。');
+      expect(server.last.texts.first, {'type': 'start'});
+      expect(r!.text, '今天天气不错我们出去走走吧');
       expect(r!.asr, '今天天气不错我们出去走走吧');
-    });
-  });
-
-  for (final (name, script) in <(String, void Function(FakeAudarSocket))>[
-    ('polish_error', (s) => s.polishError(503)),
-    ('close after final (server without the extension)', (s) => s.closeWith(1000)),
-  ]) {
-    test('polish fallback to original: $name', () {
-      fakeAsync((async) {
-        tokens = makeTokens(async);
-        onStop((s) {
-          s.segment(0, 'hello world');
-          s.finalText('hello world');
-          script(s);
-        });
-        final st = makeSession();
-        st.start({'formatLevel': 1});
-        async.flushMicrotasks();
-        RecognitionResult? r;
-        st.commitAndWait().then((v) => r = v);
-        async.flushMicrotasks();
-        expect(r!.text, 'hello world');
-      });
-    });
-  }
-
-  test('polish timeout: original after 10 s, client hangs up', () {
-    fakeAsync((async) {
-      tokens = makeTokens(async);
-      onStop((s) => s.finalText('hello'));
-      final st = makeSession();
-      st.start({'formatLevel': 1});
-      async.flushMicrotasks();
-      RecognitionResult? r;
-      st.commitAndWait().then((v) => r = v);
-      async.elapse(const Duration(seconds: 9));
-      expect(r, isNull);
-      expect(server.last.closed, isFalse);
-      async.elapse(const Duration(seconds: 1));
-      expect(r!.text, 'hello');
-      expect(server.last.closedByClientWith, 1000);
     });
   });
 

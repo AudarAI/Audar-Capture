@@ -67,8 +67,6 @@ class FakeAudarSocket implements AudarSocket {
   void finalText(String text, {String? language}) =>
       push({'type': 'final', 'text': text, 'language': language, 'duration': 2.5});
   void polished(String text) => push({'type': 'polished', 'text': text, 'model': 'audar-polish-1', 'latency_ms': 640});
-  void polishError(int code, [String message = 'LLM unavailable']) =>
-      push({'type': 'polish_error', 'code': code, 'message': message});
   void error(int code, [String message = '']) => push({'type': 'error', 'code': code, 'message': message});
 
   /// Server-initiated close.
@@ -180,15 +178,12 @@ FakeAudarHttp signedInAudarHttp() => FakeAudarHttp()
   ..on('GET /v1/account/balance', (_, _) => FakeAudarHttp.ok({'currency': 'USD', 'balance': 12.5}))
   ..on('POST /v1/speech/session-tokens', (_, _) => FakeAudarHttp.ok({'token': 'stk_1', 'expires_in': 300}));
 
-/// Simple scripted recogniser: on `stop`, sends [text] as segment + final
-/// (+ polished when the session asked for polish).
+/// Simple scripted recogniser: on `stop`, sends [text] as segment + final.
 void scriptAudarRecognizer(FakeAudarServer server, {String text = 'hello world'}) {
   server.onConnect = (s) => s.ready();
   server.onText = (s, m) {
     if (m['type'] != 'stop') return;
     s.segment(0, text);
     s.finalText(text, language: 'en');
-    final polish = s.texts.first['polish'] as Map?;
-    if (polish?['enabled'] == true) s.polished(text);
   };
 }

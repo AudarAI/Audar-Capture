@@ -166,12 +166,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(s.settings.language, 'zh-CN');
       expect(find.text('设置'), findsWidgets);
-      expect(find.text('听写模式'), findsOneWidget);
+      expect(find.text('听写时显示实时转写'), findsOneWidget);
       await tester.tap(find.byKey(const Key('ui-language')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('繁體中文').last);
       await tester.pumpAndSettle();
-      expect(find.text('聽寫模式'), findsOneWidget);
+      expect(find.text('聽寫時顯示即時轉寫'), findsOneWidget);
       s.settings.store.flush();
     });
 

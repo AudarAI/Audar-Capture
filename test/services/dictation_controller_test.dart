@@ -148,7 +148,7 @@ void main() {
       expect(capture.stops, 1);
       final start = sessions.single.context!;
       expect(sessions.single.sid, 'sid0');
-      expect(start['formatLevel'], 1);
+      expect(start.containsKey('formatLevel'), isFalse);
       expect(start['wants_partial_results'], 1);
       expect(start['appName'], 'Notes');
       expect(sessions.single.frames, 15);

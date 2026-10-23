@@ -459,36 +459,6 @@ abstract class AppLocalizations {
   /// **'Interface language'**
   String get interfaceLanguage;
 
-  /// No description provided for @dictationMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Dictation mode'**
-  String get dictationMode;
-
-  /// No description provided for @modePolish.
-  ///
-  /// In en, this message translates to:
-  /// **'AI polish'**
-  String get modePolish;
-
-  /// No description provided for @modePolishDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Cleans up filler words and formatting (formatLevel 1)'**
-  String get modePolishDesc;
-
-  /// No description provided for @modeFaithful.
-  ///
-  /// In en, this message translates to:
-  /// **'Faithful'**
-  String get modeFaithful;
-
-  /// No description provided for @modeFaithfulDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Inserts what you said (formatLevel 0)'**
-  String get modeFaithfulDesc;
-
   /// No description provided for @showLiveTranscript.
   ///
   /// In en, this message translates to:

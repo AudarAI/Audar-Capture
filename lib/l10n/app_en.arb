@@ -74,11 +74,6 @@
 
   "settingsTitle": "Settings",
   "interfaceLanguage": "Interface language",
-  "dictationMode": "Dictation mode",
-  "modePolish": "AI polish",
-  "modePolishDesc": "Cleans up filler words and formatting (formatLevel 1)",
-  "modeFaithful": "Faithful",
-  "modeFaithfulDesc": "Inserts what you said (formatLevel 0)",
   "showLiveTranscript": "Show live transcript while dictating",
   "dictationEnabled": "Dictation enabled",
   "agentModeSetting": "Double-press opens Ask Genspark",
