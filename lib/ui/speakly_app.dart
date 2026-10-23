@@ -12,6 +12,7 @@ import '../services/meetings/meeting_recorder.dart';
 import 'meetings/meeting_format.dart';
 import '../services/stt/recognition_session.dart' show SttError;
 import '../services/live_translate/live_translate_session.dart';
+import 'pages/clipboard_page.dart';
 import 'pages/home_page.dart';
 import 'pages/live_translation_page.dart';
 import 'pages/languages_page.dart';
@@ -65,13 +66,15 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   static const _meetingsIndex = 1;
   static const _liveTranslationIndex = 2;
-  static const _settingsIndex = 5;
-  static const _logsIndex = 6;
+  static const _clipboardIndex = 3;
+  static const _settingsIndex = 6;
+  static const _logsIndex = 7;
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
   StreamSubscription<Object?>? _meetingStart;
   StreamSubscription<void>? _subtitleFocus;
+  StreamSubscription<void>? _clipboardOpen;
 
   @override
   void initState() {
@@ -100,6 +103,10 @@ class _HomeShellState extends State<HomeShell> {
     _subtitleFocus = widget.services.subtitlePresenter.focusRequests.listen((_) {
       if (mounted) setState(() => _index = _liveTranslationIndex);
     });
+    // "Open app" on the clipboard panel.
+    _clipboardOpen = widget.services.clipboard.openRequests.listen((_) {
+      if (mounted) setState(() => _index = _clipboardIndex);
+    });
   }
 
   void _openMeeting(String id) {
@@ -113,6 +120,7 @@ class _HomeShellState extends State<HomeShell> {
     unawaited(_traySettings?.cancel());
     unawaited(_meetingStart?.cancel());
     unawaited(_subtitleFocus?.cancel());
+    unawaited(_clipboardOpen?.cancel());
     super.dispose();
   }
 
@@ -124,6 +132,7 @@ class _HomeShellState extends State<HomeShell> {
       HomePage(services: s),
       MeetingNotesPage(services: s),
       LiveTranslationPage(services: s, onOpenMeeting: _openMeeting),
+      ClipboardPage(manager: s.clipboard, settings: s.settings, hotkeys: s.hotkeys),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
       SettingsPage(
@@ -140,6 +149,7 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.home_outlined, Icons.home_rounded, l.navHome),
       (Icons.sticky_note_2_outlined, Icons.sticky_note_2_rounded, l.navMeetingNotes),
       (Icons.g_translate_outlined, Icons.g_translate_rounded, l.navLiveTranslation),
+      (Icons.content_paste_outlined, Icons.content_paste_rounded, l.navClipboard),
       (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
       (Icons.translate_outlined, Icons.translate_rounded, l.navLanguages),
       (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),

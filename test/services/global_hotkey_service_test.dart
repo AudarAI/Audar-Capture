@@ -202,4 +202,31 @@ void main() {
       expect(await NativeGlobalHotkeys(channel: const MethodChannel('speakly/hotkeys/none')).start(), isFalse);
     });
   });
+
+  test('owners can add a feature: the clipboard panel registers ⇧⌘V and fires on press', () async {
+    final svc = make();
+    await svc.start();
+    var pressed = 0;
+    svc.setAction('clipboardPanel', () => pressed++);
+    await pumpEventQueue();
+    expect(tap.updates.last.map((h) => h.id), contains('clipboardManager:togglePanel#0'));
+    final panel = tap.updates.last.firstWhere((h) => h.id == 'clipboardManager:togglePanel#0');
+    expect(panel.keyCodes, [MacKey.leftShift, MacKey.leftCommand, MacKey.v]);
+    tap.fire('clipboardManager:togglePanel#0', HotkeyEdge.pressed);
+    tap.fire('clipboardManager:togglePanel#0', HotkeyEdge.released);
+    expect(pressed, 1);
+    expect(dictation.calls, isEmpty);
+
+    // Rebinding re-registers; removing the action unregisters.
+    hotkeys.setFeatureBindings('clipboardPanel', [HotkeyBinding([MacKey.leftOption, MacKey.v])]);
+    await pumpEventQueue();
+    expect(tap.updates.last.firstWhere((h) => h.id == 'clipboardManager:togglePanel#0').keyCodes,
+        [MacKey.leftOption, MacKey.v]);
+    svc.setAction('clipboardPanel', null);
+    await pumpEventQueue();
+    expect(tap.updates.last.map((h) => h.id), isNot(contains('clipboardManager:togglePanel#0')));
+    tap.fire('clipboardManager:togglePanel#0', HotkeyEdge.pressed);
+    expect(pressed, 1);
+    await svc.dispose();
+  });
 }

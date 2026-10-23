@@ -42,6 +42,10 @@ class GlobalHotkeyService {
   /// Whether the tap is running.
   final ValueNotifier<bool> active = ValueNotifier(false);
 
+  /// Other features registered by their owners (e.g. the clipboard panel),
+  /// fired on press.
+  final _actions = <String, void Function()>{};
+
   StreamSubscription<HotkeyTrigger>? _triggers;
   StreamSubscription<String>? _changes;
   Timer? _retry;
@@ -49,7 +53,7 @@ class GlobalHotkeyService {
 
   /// The chords to register right now.
   List<NativeHotkey> registrations() => [
-        for (final id in _voiceFeatures.keys)
+        for (final id in [..._voiceFeatures.keys, ..._actions.keys])
           for (final (i, b) in hotkeys.getFeatureBindings(id).indexed)
             if (bindingCodes(b).isNotEmpty)
               NativeHotkey('${hotkeyFeature(id)!.nativeIdPrefix}#$i', b.keyCodes, b.mouseButtons),
@@ -60,15 +64,23 @@ class GlobalHotkeyService {
     _started = true;
     _triggers = native.triggers.listen(_onTrigger);
     _changes = hotkeys.changes.listen((id) {
-      if (_voiceFeatures.containsKey(id)) unawaited(_push());
+      if (_voiceFeatures.containsKey(id) || _actions.containsKey(id)) unawaited(_push());
     });
     await _push();
     await _tryStart();
   }
 
+  /// Registers [featureId]'s bindings and calls [onPressed] on each press;
+  /// null removes them.
+  void setAction(String featureId, void Function()? onPressed) {
+    if (onPressed == null ? _actions.remove(featureId) == null : _actions[featureId] == onPressed) return;
+    if (onPressed != null) _actions[featureId] = onPressed;
+    if (_started && !_disposed) unawaited(_push());
+  }
+
   Future<void> _push() async {
     final list = registrations();
-    _log.info('registering ${list.length} voice hotkeys: ${list.join(', ')}');
+    _log.info('registering ${list.length} hotkeys: ${list.join(', ')}');
     await native.update(list);
   }
 
@@ -90,7 +102,13 @@ class GlobalHotkeyService {
 
   void _onTrigger(HotkeyTrigger t) {
     final feature = featureByNativePrefix(hotkeyIdPrefix(t.hotkeyId));
-    if (feature == null || !_voiceFeatures.containsKey(feature.id)) return;
+    if (feature == null) return;
+    final action = _actions[feature.id];
+    if (action != null) {
+      if (t.edge == HotkeyEdge.pressed) action();
+      return;
+    }
+    if (!_voiceFeatures.containsKey(feature.id)) return;
     _log.debug('${t.hotkeyId} ${t.edge.name}');
     final toggleMode = _voiceFeatures[feature.id];
     if (toggleMode == null) {

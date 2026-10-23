@@ -14,16 +14,17 @@ lib/core/        pure logic: protocol (TLV/flow), audio containers, hotkeys, lan
 lib/services/    Audar sign-in and realtime STT session, dictation controller,
                  permission panel/banner models, meeting notes (recorder, live
                  transcript, Audar Meetings API client, list/detail controllers),
-                 live translation (translation WS client, session, idle end, history)
+                 live translation (translation WS client, session, idle end, history),
+                 clipboard manager (monitor, history store, paste, panel presenter)
 lib/platform/    interfaces for mic / text insertion / global hotkeys / OS permissions /
                  open-save panels (+ fallbacks)
 lib/ui/          Flutter UI in the original's monochrome design tokens (theme/, widgets/):
                  Home (FloatBar, hold-to-talk, stats, history), Meeting Notes,
-                 Live Translation, Shortcuts,
+                 Live Translation, Clipboard, Shortcuts,
                  Languages, Settings, Logs
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
-test/differential/  replays oracle inputs against the Dart port (2,246 cases, 73 suites)
+test/differential/  replays oracle inputs against the Dart port (3,303 cases, 91 suites)
 test/services/   Audar auth / STT session / dictation controller vs. in-process fakes
 test/core/, test/ui/  unit and widget tests
 ```
@@ -41,6 +42,8 @@ Speech recognition runs on Audar only: sign in under Settings → Audar to dicta
 **Meeting Notes** (sidebar, SPEC §8d) records a meeting with a live transcript, then uploads the recording to the Audar Meetings API (`/v1/speech/meetings`), which transcribes it with speakers and writes the notes. Recordings stay in `~/.speakly/meetings` until the upload succeeds, so a failed upload or a crash can be retried from the list. Notes and transcripts can be edited, speakers renamed, and both exported (TXT / Markdown / SRT). Audio or video files can be imported too. On macOS 14.2+, when Zoom, Teams, a browser or another meeting app keeps the microphone for 5 s, a "Meeting Detected" card offers to start recording; during a recording, a floating card offers to stop once nobody has spoken for a minute or the meeting app has let go of the microphone. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
 
 **Live Translation** (sidebar, SPEC §8e) transcribes the microphone and translates each sentence as you talk, on Audar's realtime translation WebSocket (`/v1/speech/audio/translations/ws`; with translation Off, the transcription WebSocket). The original is shown small and gray above its translation; the target language can change mid-session. Sessions are saved to History (`~/.speakly/live-translate`); "Generate AI notes" hands the session's recording to Meeting Notes. After 30 s without speech a countdown offers to end the session. On macOS, **Subtitle** mode floats the latest sentences over every app (`macos/Runner/SubtitleChannel.swift`).
+
+**Clipboard** (sidebar, SPEC §8f; off until turned on) keeps a searchable history of everything you copy — text, rich text, images and files — under `~/.speakly/clipboard`, skipping password managers and concealed copies. The page lists it by Pinned / Today / Yesterday / Earlier with copy, pin and delete. On macOS, ⇧⌘V opens a floating panel at the bottom of the screen over any app: type to search, ←/→ or 1–9 to pick, Return to paste into the app you were in (`macos/Runner/ClipboardPanel.swift`, `ClipboardChannel.swift`; pasting needs Accessibility). Elsewhere only plain text is recorded.
 
 ## Localization
 
@@ -81,7 +84,7 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 - **Native layers.** The Opus mic encoder, keystroke/AX text insertion and screen capture are not ported. Each is behind an interface in `lib/platform/`; the fallbacks are `SyntheticPcmCapture` and `ClipboardInserter`.
 - **Global hotkeys, insertion, tray (macOS).** `macos/Runner/HotkeyChannel.swift` is a CGEventTap with the original's exact-set chord matching, so holding **Fn** dictates from any app; `TextInsertion.swift` pastes the result into the frontmost app like the original (clipboard saved and restored). Both need Accessibility. `FloatBarPanel.swift` shows the recording capsule over other apps. `TrayController.swift` adds the menu bar item (microphone choice, time saved / word count); closing or minimising the window hides it there (SPEC §8c).
 - **Permissions** are the exception. `macos/Runner/PermissionsChannel.swift` implements the checks, prompts and System Settings links behind Settings → Permissions and the missing-permission banner. `PermissionDragHelper.swift` implements the original's "drag the app into the list" panel (SPEC §8b). Like the original, the Runner is **not sandboxed**: sandboxed apps are not added to the Accessibility list and cannot type into other apps.
-- **Other subsystems.** Login flows, clipboard manager, selection-translation popup windows, local ASR, telemetry and auto-update are not ported. Meeting Notes is ported without calendar sync, system-audio capture, the AI chat panel, sharing and DOCX/PDF export; Live Translation without system-audio sources, the video mode and notes generated from the transcript text (Audar has no such endpoint, so AI notes come from the recording).
+- **Other subsystems.** Login flows, selection-translation popup windows, local ASR, telemetry and auto-update are not ported. Meeting Notes is ported without calendar sync, system-audio capture, the AI chat panel, sharing and DOCX/PDF export; Live Translation without system-audio sources, the video mode and notes generated from the transcript text (Audar has no such endpoint, so AI notes come from the recording); the clipboard manager without screenshots, scroll capture, screen recording, OCR, the image editor, temporary share links, multi-select paste and JSON import/export.
 - **Deliberate deviations from the original:**
   - no signing secret is bundled (`ApiSigner` takes an injected key);
   - no post-insert text telemetry;

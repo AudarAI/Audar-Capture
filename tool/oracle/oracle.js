@@ -39,10 +39,14 @@ const cryptoStub = new Proxy(realCrypto, {
     return t[k];
   },
 });
+// i18n lookups echo the key and params, so outputs stay language-neutral.
+const i18nStub = { __esModule: true, default: { t: (key, params) => (params ? `${key}|${JSON.stringify(params)}` : key) } };
 const STUBS = {
   '../config/EnvProvider': {
     envProvider: { servicesAK: TEST_AK, servicesSK: TEST_SK, hasServiceCredentials: true },
   },
+  '../../services/I18nService': i18nStub,
+  '../../../services/I18nService': i18nStub,
 };
 const origLoad = Module._load;
 Module._load = function (request, parent, isMain) {
@@ -89,6 +93,9 @@ const LOAD = {
   nbs: 'services/nativeBridgeStatus.js',
   sqp: 'services/screenQueryPermission.js',
   dragSlot: 'main/permissionDragHelperPlacement.js',
+  clipLogic: 'services/ClipboardManager/ClipboardMonitorLogic.js',
+  clipUtils: 'renderer/clipboard-panel/utils.js',
+  clipModel: 'renderer/components/clipboardPage/clipboardPageModel.js',
 };
 const M = {};
 for (const [k, rel] of Object.entries(LOAD)) M[k] = require(path.resolve(distSrc, rel));
@@ -459,6 +466,108 @@ suite('text.countWords', [
   ['写了3个test'], ['😀 ok'], ['𠀀𠀁'], ['ok﻿ok'], ['\u00a0x\u00a0y'],
   ...times(80, () => [rstr(24, WORD_POOL)]),
 ], (t) => { const c = new M.words.XWordsCount({ ignorePunctuation: true }); c.append(t); return c.wordCount; });
+
+// ---------------------------------------------------------------- clipboard manager
+const CLIP_TYPES = ['text', 'html', 'image', 'file_path'];
+suite('clip.hash', [
+  ['text', 'hello'], ['html', '<b>x</b>'], ['file_path', '/a/b\n/c'], ['text', ''], ['text', 'é你😀'],
+  ...times(20, () => [pick(CLIP_TYPES), rstr(16)]),
+], (type, content) => M.clipLogic.computeContentHash(type, content));
+suite('clip.hashBytes', [['image', ''], ['image', '89504e47'], ...times(10, () => ['image', hex(rbytes(30))])],
+  (type, h) => M.clipLogic.computeContentHash(type, unhex(h)));
+const HTML_POOL = [...'ab <>/=" ', '<b>', '</b>', '<script>x</script>', '<STYLE a=1>p{}</style>', '&amp;', '&lt;', '&nbsp;', '&#39;', '&apos;', '&quot;', '&gt;', '&copy;', '\n', '\t', '你'];
+suite('clip.htmlText', [
+  ['<p>Hello <b>world</b></p>'], ['<script>alert(1)</script>ok'], ['a &amp; b &lt;c&gt; &nbsp;d &copy;'], [''], ['<style>x{}</style>\n\n  y  '],
+  ['<SCRIPT type="x">a</SCRIPT>b'], ['<img src="a.png">'], ...times(40, () => [rstr(14, HTML_POOL)]),
+], (h) => M.clipLogic.htmlToDisplayText(h));
+const APPS = ['1Password 7', '1password', 'Keychain Access', 'Safari', 'Bitwarden', 'pw', 'KeePassXC', '', null, 'Pass', 'Google Chrome'];
+const IGN = ['1Password,Keychain Access,KeePassXC,Bitwarden,Dashlane,LastPass,Enpass', '', ' pw , ab', 'chrome', ',,  ,', 'pass', 'SAFARI'];
+suite('clip.ignored', [...APPS.flatMap((a) => IGN.map((i) => [a, i]))], (a, i) => M.clipLogic.isIgnoredApp(a, i));
+
+// The monitor state machine, driven by scripted operations.
+const KINDS = ['text', 'html', 'image', 'file_path', 'concealed', 'oversize', 'unreadable'];
+function randomRead() {
+  const r = { changeCount: ri(0, 6), kind: pick(KINDS) };
+  if (R() < 0.7) r.text = pick(['', 'a', 'hello', 'é你']);
+  if (R() < 0.4) r.html = pick(['', '<b>x</b>', '<p>a &amp; b</p>']);
+  if (R() < 0.3) r.filePaths = pick([[], ['/a'], ['/a', '/b c']]);
+  if (R() < 0.4) r.imagePng = pick(['', '89504e47', '00ff']);
+  if (R() < 0.3) r.formats = [{ format: 'public.utf8-plain-text', data: '6869' }];
+  if (R() < 0.1) r.transientFailure = true;
+  return r;
+}
+function randomOps() {
+  return times(ri(3, 14), () => {
+    const x = R();
+    if (x < 0.3) return ['observe', ri(0, 6)];
+    if (x < 0.75) return ['decide', randomRead(), pick(APPS), pick(IGN)];
+    if (x < 0.85) return ['mark'];
+    if (x < 0.95) return ['watermark', ri(0, 6)];
+    return ['clear'];
+  });
+}
+const rd = (o) => Object.assign({ changeCount: 1, kind: 'text' }, o);
+suite('clip.monitor', [
+  [[['observe', 1], ['decide', rd({ text: 'a' }), 'Safari', '']]],
+  [[['observe', 1], ['decide', rd({ text: 'a' }), null, ''], ['observe', 1], ['observe', 2]]],
+  [[['observe', 1], ['decide', rd({ text: '' }), null, ''], ['decide', rd({ text: '' }), null, ''], ['decide', rd({ text: '' }), null, ''], ['decide', rd({ text: '' }), null, '']]],
+  [[['mark'], ['observe', 3], ['decide', rd({ changeCount: 3, text: 'mine' }), null, '']]],
+  [[['mark'], ['watermark', 3], ['observe', 4], ['decide', rd({ changeCount: 4, text: 'user' }), null, '']]],
+  [[['mark'], ['observe', 3], ['decide', rd({ changeCount: 3, transientFailure: true }), null, ''], ['decide', rd({ changeCount: 3, text: 'x' }), null, '']]],
+  [[['observe', 5], ['decide', rd({ changeCount: 5, kind: 'concealed' }), null, ''], ['observe', 5]]],
+  [[['observe', 2], ['decide', rd({ changeCount: 2, kind: 'html', html: '<b>hi</b>' }), '1Password', IGN[0]]]],
+  [[['observe', 2], ['decide', rd({ changeCount: 2, kind: 'file_path', filePaths: ['/a', '/b'] }), 'Finder', '']]],
+  [[['observe', 2], ['decide', rd({ changeCount: 2, kind: 'image', imagePng: '89504e47' }), 'Preview', '']]],
+  [[['mark'], ['clear'], ['observe', 1], ['decide', rd({ text: 'z' }), null, '']]],
+  ...times(60, () => [randomOps()]),
+], (ops) => {
+  const logic = new M.clipLogic.ClipboardMonitorLogic(() => 0);
+  return ops.map((op) => {
+    switch (op[0]) {
+      case 'observe': return logic.observeChangeCount(op[1]);
+      case 'mark': logic.markSelfTriggered(); return null;
+      case 'watermark': logic.setSelfTriggerWatermark(op[1]); return null;
+      case 'clear': logic.clearSelfTrigger(); return null;
+      case 'decide': {
+        const r = { ...op[1] };
+        if (r.imagePng !== undefined) r.imagePng = unhex(r.imagePng);
+        if (r.formats) r.formats = r.formats.map((f) => ({ format: f.format, data: unhex(f.data) }));
+        const d = logic.decide(r, op[2], op[3]);
+        if (d.action === 'skip') return { action: 'skip', reason: d.reason, committed: d.committed };
+        return {
+          action: 'ingest', sourceApp: d.sourceApp, contentType: d.clip.contentType, textContent: d.clip.textContent,
+          imagePng: d.clip.imagePng, contentHash: d.clip.contentHash, reps: d.clip.representations.length,
+        };
+      }
+    }
+    return null;
+  });
+});
+
+const T0 = Date.UTC(2026, 9, 23, 12, 0, 0);
+const randomClip = (id) => ({
+  id, contentType: pick(CLIP_TYPES), textContent: R() < 0.15 ? null : pick(['', 'x', '{"a":1}', '[1]', '[]', 'https://a.b/c', 'http://x y', ' {} ', '/a/b.txt\n/c d.png\n', 'C:\\x\\y.doc']),
+  hasImage: R() < 0.5, isPinned: R() < 0.3, useCount: ri(1, 3),
+  createdAt: new Date(T0 - ri(0, 5) * 3600e3).toISOString(), lastUsedAt: new Date(T0 - ri(0, 3) * 3600e3).toISOString(),
+});
+const clipLists = times(30, () => times(ri(0, 8), (i) => randomClip(i + 1)));
+suite('clip.sort', clipLists.map((l) => [l]), (l) => M.clipUtils.sortClips(l).map((c) => c.id));
+suite('clip.filter', clipLists.flatMap((l) => [null, 'pinned', ...CLIP_TYPES].map((f) => [l, f])),
+  (l, f) => M.clipUtils.filterClips(l, f).map((c) => c.id));
+const LOOKS = ['', ' ', '{}', '{ }', '[1]', '[]', ' [x', '{"a":1}', 'https://a.b', 'http://a', 'https://a b', 'ftp://x', 'https://a\nb', ' https://x.y/z?q=1 ', 'https://', null];
+suite('clip.isJson', LOOKS.map((t) => [t]), (t) => M.clipUtils.isJson(t));
+suite('clip.isUrl', LOOKS.map((t) => [t]), (t) => M.clipUtils.isUrl(t));
+suite('clip.filePaths', clipLists.flat().map((c) => [c]), (c) => M.clipModel.clipFilePaths(c));
+suite('clip.afterDelete', clipLists.flatMap((l) => [[l, 1], [l, l.length], [l, 99]]),
+  (l, id) => M.clipModel.selectionAfterDelete(l, id));
+suite('clip.move', clipLists.flatMap((l) => [[l, null, 1], [l, null, -1], [l, 2, 1], [l, 2, -1], [l, 1, -5], [l, 99, 1]]),
+  (l, id, d) => M.clipModel.moveSelection(l, id, d));
+const AGES = [-5e3, 0, 59e3, 60e3, 3599e3, 3600e3, 86399e3, 86400e3, 29 * 86400e3, 30 * 86400e3, 400 * 86400e3, ...times(10, () => ri(0, 90 * 86400) * 1000)];
+suite('clip.relativeTime', AGES.map((a) => [a]), (age) => {
+  const real = Date.now;
+  Date.now = () => T0;
+  try { return M.clipUtils.formatRelativeTime(new Date(T0 - age).toISOString()); } finally { Date.now = real; }
+});
 
 // ---------------------------------------------------------------- async suites, then write
 (async () => {

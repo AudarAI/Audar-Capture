@@ -30,6 +30,8 @@
 		5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */; };
 		5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */; };
 		5E7A11F42F00A0010000C045 /* SubtitleChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */; };
+		5E7A11F82F00A0010000C045 /* ClipboardPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */; };
+		5E7A11F62F00A0010000C045 /* ClipboardChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */; };
 		5E7A110A2F00A0010000C045 /* TextInsertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11092F00A0010000C045 /* TextInsertion.swift */; };
 		5E7A11082F00A0010000C045 /* TrayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11072F00A0010000C045 /* TrayController.swift */; };
 		5E7A11062F00A0010000C045 /* HotkeyChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11052F00A0010000C045 /* HotkeyChannel.swift */; };
@@ -82,6 +84,8 @@
 		5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatBarPanel.swift; sourceTree = "<group>"; };
 		5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetectChannel.swift; sourceTree = "<group>"; };
 		5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleChannel.swift; sourceTree = "<group>"; };
+		5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardPanel.swift; sourceTree = "<group>"; };
+		5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardChannel.swift; sourceTree = "<group>"; };
 		5E7A11092F00A0010000C045 /* TextInsertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextInsertion.swift; sourceTree = "<group>"; };
 		5E7A11072F00A0010000C045 /* TrayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrayController.swift; sourceTree = "<group>"; };
 		5E7A11052F00A0010000C045 /* HotkeyChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyChannel.swift; sourceTree = "<group>"; };
@@ -189,6 +193,8 @@
 				5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */,
 				5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */,
 				5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */,
+				5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */,
+				5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */,
 				5E7A11092F00A0010000C045 /* TextInsertion.swift */,
 				5E7A11072F00A0010000C045 /* TrayController.swift */,
 				5E7A11052F00A0010000C045 /* HotkeyChannel.swift */,
@@ -384,6 +390,8 @@
 				5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */,
 				5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */,
 				5E7A11F42F00A0010000C045 /* SubtitleChannel.swift in Sources */,
+				5E7A11F82F00A0010000C045 /* ClipboardPanel.swift in Sources */,
+				5E7A11F62F00A0010000C045 /* ClipboardChannel.swift in Sources */,
 				5E7A110A2F00A0010000C045 /* TextInsertion.swift in Sources */,
 				5E7A11082F00A0010000C045 /* TrayController.swift in Sources */,
 				5E7A11062F00A0010000C045 /* HotkeyChannel.swift in Sources */,

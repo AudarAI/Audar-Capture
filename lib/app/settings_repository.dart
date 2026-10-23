@@ -2,14 +2,16 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/clipboard/clip_list.dart';
 import '../core/config/user_config.dart';
 import '../core/i18n/language_variants.dart';
+import '../services/clipboard/clipboard_manager.dart' show ClipboardSettings;
 import 'app_locale.dart';
 
 const defaultAudarApiBase = 'https://api.staging.audarai.com';
 
 /// Typed view over the `user-config` sections the app uses (SPEC C-2).
-class SettingsRepository extends ChangeNotifier {
+class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   SettingsRepository(this.store);
   final UserConfigStore store;
 
@@ -160,4 +162,27 @@ class SettingsRepository extends ChangeNotifier {
   /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
   String get audarLanguage => store.get('connection', 'audarLanguage').trim();
   set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());
+
+  // clipboard manager
+  /// Clipboard history on/off (`clipboardManager.enabled`, off by default).
+  @override
+  bool get clipboardEnabled => store.getBool('clipboardManager', 'enabled', false);
+  set clipboardEnabled(bool v) => _set('clipboardManager', 'enabled', v);
+
+  /// Clips kept, clamped to 10–10,000 (default 500); pinned clips don't count.
+  @override
+  int get clipboardMaxClips =>
+      store.getInt('clipboardManager', 'maxClips', defaultMaxClips).clamp(minMaxClips, maxMaxClips);
+  set clipboardMaxClips(int v) => _set('clipboardManager', 'maxClips', v.clamp(minMaxClips, maxMaxClips));
+
+  /// Comma-separated app names whose copies are never recorded.
+  @override
+  String get clipboardIgnoredApps =>
+      store.has('clipboardManager', 'ignoredApps') ? store.get('clipboardManager', 'ignoredApps') : defaultIgnoredApps;
+  set clipboardIgnoredApps(String v) => _set('clipboardManager', 'ignoredApps', v);
+
+  /// Briefly show the panel whenever something new is copied.
+  @override
+  bool get clipboardShowOnCopy => store.getBool('clipboardManager', 'showOnCopy', false);
+  set clipboardShowOnCopy(bool v) => _set('clipboardManager', 'showOnCopy', v);
 }

@@ -2156,6 +2156,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to Audar to use Live Translation.'**
   String get ltSignInRequired;
+
+  /// No description provided for @navClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get navClipboard;
+
+  /// No description provided for @cbSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you copy, in one place.'**
+  String get cbSubtitle;
+
+  /// No description provided for @cbOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard manager is off'**
+  String get cbOffTitle;
+
+  /// No description provided for @cbOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a searchable history of everything you copy — text, rich content, images and files — and paste it back anywhere.'**
+  String get cbOffHint;
+
+  /// No description provided for @cbTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get cbTurnOn;
+
+  /// No description provided for @cbSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search clipboard history…'**
+  String get cbSearchPlaceholder;
+
+  /// No description provided for @cbFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cbFilterAll;
+
+  /// No description provided for @cbFilterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get cbFilterText;
+
+  /// No description provided for @cbFilterRich.
+  ///
+  /// In en, this message translates to:
+  /// **'Rich'**
+  String get cbFilterRich;
+
+  /// No description provided for @cbFilterImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get cbFilterImage;
+
+  /// No description provided for @cbFilterFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get cbFilterFile;
+
+  /// No description provided for @cbFilterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get cbFilterPinned;
+
+  /// No description provided for @cbGroupPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get cbGroupPinned;
+
+  /// No description provided for @cbGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get cbGroupToday;
+
+  /// No description provided for @cbGroupYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get cbGroupYesterday;
+
+  /// No description provided for @cbGroupEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get cbGroupEarlier;
+
+  /// No description provided for @cbEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your clipboard is empty'**
+  String get cbEmptyTitle;
+
+  /// No description provided for @cbEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you copy — text, images or files — shows up here automatically.'**
+  String get cbEmptyHint;
+
+  /// No description provided for @cbEmptySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching clips'**
+  String get cbEmptySearch;
+
+  /// No description provided for @cbCopySample.
+  ///
+  /// In en, this message translates to:
+  /// **'Try copying this text'**
+  String get cbCopySample;
+
+  /// No description provided for @cbSampleText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello from Speakly — your clipboard history starts here.'**
+  String get cbSampleText;
+
+  /// No description provided for @cbSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a clip to see it here'**
+  String get cbSelectHint;
+
+  /// No description provided for @cbCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get cbCopy;
+
+  /// No description provided for @cbCopyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as plain text'**
+  String get cbCopyPlain;
+
+  /// No description provided for @cbPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get cbPaste;
+
+  /// No description provided for @cbPastePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste as Plain Text'**
+  String get cbPastePlain;
+
+  /// No description provided for @cbPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get cbPin;
+
+  /// No description provided for @cbUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get cbUnpin;
+
+  /// No description provided for @cbDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get cbDelete;
+
+  /// No description provided for @cbCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get cbCopied;
+
+  /// No description provided for @cbCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy failed'**
+  String get cbCopyFailed;
+
+  /// No description provided for @cbPasteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste failed'**
+  String get cbPasteFailed;
+
+  /// No description provided for @cbPinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin failed'**
+  String get cbPinFailed;
+
+  /// No description provided for @cbFooterCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String cbFooterCount(int count);
+
+  /// No description provided for @cbFooterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pinned'**
+  String cbFooterPinned(int count);
+
+  /// No description provided for @cbClearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get cbClearHistory;
+
+  /// No description provided for @cbClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear clipboard history?'**
+  String get cbClearConfirmTitle;
+
+  /// No description provided for @cbClearConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes all unpinned clips. Pinned clips are kept. This cannot be undone.'**
+  String get cbClearConfirmMessage;
+
+  /// No description provided for @cbClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get cbClearAll;
+
+  /// No description provided for @cbConfirmClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Click again to confirm'**
+  String get cbConfirmClear;
+
+  /// No description provided for @cbJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get cbJustNow;
+
+  /// No description provided for @cbMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String cbMinutesAgo(int count);
+
+  /// No description provided for @cbHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String cbHoursAgo(int count);
+
+  /// No description provided for @cbDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d ago'**
+  String cbDaysAgo(int count);
+
+  /// No description provided for @cbMonthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}mo ago'**
+  String cbMonthsAgo(int count);
+
+  /// No description provided for @cbNoClips.
+  ///
+  /// In en, this message translates to:
+  /// **'No clips yet'**
+  String get cbNoClips;
+
+  /// No description provided for @cbOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy something, then press {hotkey} to open this panel'**
+  String cbOpenHint(String hotkey);
+
+  /// No description provided for @cbClipCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} clips'**
+  String cbClipCount(int count);
+
+  /// No description provided for @cbPinnedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'· {count} pinned'**
+  String cbPinnedCount(int count);
+
+  /// No description provided for @cbOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Speakly Clipboard'**
+  String get cbOpenApp;
+
+  /// No description provided for @cbOpenPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open panel'**
+  String get cbOpenPanel;
+
+  /// No description provided for @cbPanelShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Open clipboard panel'**
+  String get cbPanelShortcut;
+
+  /// No description provided for @cbPanelShortcutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring up your clipboard history anywhere, then press Return or 1–9 to paste.'**
+  String get cbPanelShortcutHint;
+
+  /// No description provided for @cbPanelShortcutOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get cbPanelShortcutOff;
+
+  /// No description provided for @cbSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get cbSettings;
+
+  /// No description provided for @cbEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard Manager'**
+  String get cbEnabled;
+
+  /// No description provided for @cbMaxClips.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum History Size'**
+  String get cbMaxClips;
+
+  /// No description provided for @cbMaxClipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of clips to keep (10–10,000). Oldest unpinned clips are removed first.'**
+  String get cbMaxClipsHint;
+
+  /// No description provided for @cbMaxClipsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce history size?'**
+  String get cbMaxClipsConfirmTitle;
+
+  /// No description provided for @cbMaxClipsConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowering the limit to {count} will immediately delete the oldest unpinned clips beyond the new limit. This cannot be undone.'**
+  String cbMaxClipsConfirmMessage(int count);
+
+  /// No description provided for @cbIgnoredApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored Applications'**
+  String get cbIgnoredApps;
+
+  /// No description provided for @cbIgnoredAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies from these apps are never recorded (comma-separated, case-insensitive match)'**
+  String get cbIgnoredAppsHint;
+
+  /// No description provided for @cbShowOnCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Panel on Copy'**
+  String get cbShowOnCopy;
+
+  /// No description provided for @cbShowOnCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly open the panel whenever something new is copied'**
+  String get cbShowOnCopyHint;
+
+  /// No description provided for @cbClearAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All Data'**
+  String get cbClearAllData;
+
+  /// No description provided for @cbClearAllDataConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all clipboard data?'**
+  String get cbClearAllDataConfirmTitle;
+
+  /// No description provided for @cbClearAllDataConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the entire clipboard history, including pinned clips. This cannot be undone.'**
+  String get cbClearAllDataConfirmMessage;
+
+  /// No description provided for @cbClearAllDataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All clipboard data cleared'**
+  String get cbClearAllDataDone;
+
+  /// No description provided for @cbTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'On this system only text copies are recorded.'**
+  String get cbTextOnly;
+
+  /// No description provided for @cbKbdSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get cbKbdSelect;
+
+  /// No description provided for @cbKbdCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get cbKbdCopy;
+
+  /// No description provided for @cbKbdDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get cbKbdDelete;
+
+  /// No description provided for @cbKbdSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get cbKbdSearch;
+
+  /// No description provided for @cbFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String cbFiles(int count);
+
+  /// No description provided for @cbReduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce'**
+  String get cbReduce;
+
+  /// No description provided for @cbDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get cbDone;
 }
 
 class _AppLocalizationsDelegate
