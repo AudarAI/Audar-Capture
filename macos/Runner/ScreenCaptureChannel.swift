@@ -107,9 +107,7 @@ final class ScreenCaptureChannel {
       guard let self else { return }
       self.selecting = false
       guard let rect, let screen else { return result(Self.reply("cancelled")) }
-      if #available(macOS 12.3, *) {
-        self.startSession(kind, rect: rect, screen: screen, texts: texts, result: result)
-      }
+      self.startSession(kind, rect: rect, screen: screen, texts: texts, result: result)
     }
   }
 
