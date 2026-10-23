@@ -8,6 +8,7 @@ import '../core/hotkeys/blacklist.dart';
 import '../core/hotkeys/hotkey_config.dart';
 import '../core/i18n/language_variants.dart';
 import '../platform/app_tray.dart';
+import '../platform/file_dialogs.dart';
 import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
 import '../platform/mic_capture.dart';
@@ -19,6 +20,10 @@ import '../services/hotkeys/global_hotkey_service.dart';
 import '../services/permissions/drag_helper.dart';
 import '../services/stats/record_stats.dart';
 import '../services/auth/audar_auth.dart';
+import '../services/meetings/live_transcriber.dart';
+import '../services/meetings/meeting_drafts.dart';
+import '../services/meetings/meeting_recorder.dart';
+import '../services/meetings/meetings_api.dart';
 import '../services/stt/audar_stt_session.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/strings.dart';
@@ -43,6 +48,10 @@ class AppServices {
     required this.systemLocale,
     required this.audarAuth,
     required this.stats,
+    required this.meetingsApi,
+    required this.meetingDrafts,
+    required this.meetingRecorder,
+    this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
     this.dragHelper,
@@ -84,6 +93,15 @@ class AppServices {
   final FloatBarPresenter? floatBarPresenter;
   final String systemLocale;
 
+  /// Audar Meeting Notes: server API, local recordings awaiting upload, and
+  /// the recorder itself.
+  final MeetingsApi meetingsApi;
+  final MeetingDraftStore meetingDrafts;
+  final MeetingRecorder meetingRecorder;
+
+  /// Import / export panels.
+  final FileDialogs fileDialogs;
+
   /// Locale the UI should render in right now.
   Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
 
@@ -94,6 +112,8 @@ class AppServices {
 
   static Directory defaultLogDir() => Directory('${_home()}/.speakly/logs');
 
+  static Directory defaultMeetingsDir() => Directory('${_home()}/.speakly/meetings');
+
   factory AppServices.create({
     ConfigBackend? backend,
     AudarHttp? audarHttp,
@@ -101,6 +121,10 @@ class AppServices {
     UrlOpener? urlOpener,
     DeepLinks? deepLinks,
     AudioCapture? capture,
+    AudioCapture? meetingCapture,
+    MeetingUploader? meetingUploader,
+    Directory? meetingsDir,
+    FileDialogs? fileDialogs,
     TextInserter? inserter,
     SystemPermissions? permissions,
     DragHelperPanel? dragHelperPanel,
@@ -177,6 +201,31 @@ class AppServices {
         tray: appTray, settings: settings, stats: stats, dictation: dictation, l10n: l10n, version: appVersion);
     final floatBar = FloatBarPresenter(
         panel: floatBarPanel ?? NativeFloatBarPanel.forCurrentPlatform(), dictation: dictation, l10n: l10n);
+    final meetingsApi = MeetingsApi(
+      apiBase: () => Uri.parse(settings.audarApiBase),
+      authHeaders: () async => {'Authorization': 'Bearer ${await audarAuth.accessToken()}'},
+      onUnauthorized: audarAuth.forceRefresh,
+      http: audarHttp,
+      uploader: meetingUploader,
+    );
+    final meetingDrafts = MeetingDraftStore(meetingsDir ?? defaultMeetingsDir());
+    final meetingRecorder = MeetingRecorder(
+      // Its own recorder instance: a meeting and a dictation can overlap.
+      capture: meetingCapture ?? RecordMicCapture(),
+      api: meetingsApi,
+      drafts: meetingDrafts,
+      liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
+        tokens: audarTokens,
+        connector: audarConnector ?? IoAudarSocket.connect,
+        wsBase: settings.audarWsBase,
+        language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+        elapsedMs: elapsedMs,
+      ),
+      microphoneId: () => settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
+      notesLanguage: () => settings.meetingNotesLanguage,
+      autoEndEnabled: () => settings.meetingAutoEndEnabled,
+      clock: clock,
+    );
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
         settings: settings,
@@ -190,6 +239,10 @@ class AppServices {
         globalHotkeys: globalHotkeys,
         tray: appTray,
         stats: stats,
+        meetingsApi: meetingsApi,
+        meetingDrafts: meetingDrafts,
+        meetingRecorder: meetingRecorder,
+        fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
   }
@@ -197,6 +250,8 @@ class AppServices {
   Future<void> dispose() async {
     await dragHelper?.dispose();
     await globalHotkeys?.dispose();
+    meetingRecorder.dispose();
+    meetingDrafts.dispose();
     trayPresenter?.dispose();
     floatBarPresenter?.dispose();
     stats.dispose();

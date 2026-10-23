@@ -8,10 +8,13 @@ import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
 import '../services/auth/audar_auth.dart';
+import '../services/meetings/meeting_recorder.dart';
+import 'meetings/meeting_format.dart';
 import '../services/stt/recognition_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
 import 'pages/logs_page.dart';
+import 'pages/meeting_notes_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/shortcuts_page.dart';
 import 'permissions_ui.dart';
@@ -58,8 +61,9 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  static const _settingsIndex = 3;
-  static const _logsIndex = 4;
+  static const _meetingsIndex = 1;
+  static const _settingsIndex = 4;
+  static const _logsIndex = 5;
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
@@ -98,6 +102,7 @@ class _HomeShellState extends State<HomeShell> {
     final l = AppLocalizations.of(context);
     final pages = [
       HomePage(services: s),
+      MeetingNotesPage(services: s),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
       SettingsPage(
@@ -112,6 +117,7 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final nav = [
       (Icons.home_outlined, Icons.home_rounded, l.navHome),
+      (Icons.sticky_note_2_outlined, Icons.sticky_note_2_rounded, l.navMeetingNotes),
       (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
       (Icons.translate_outlined, Icons.translate_rounded, l.navLanguages),
       (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
@@ -160,6 +166,7 @@ class _HomeShellState extends State<HomeShell> {
                     label: label,
                     selected: _index == i,
                     onTap: () => setState(() => _index = i),
+                    trailing: i == _meetingsIndex ? _RecordingBadge(recorder: s.meetingRecorder) : null,
                   ),
                 ],
                 const Spacer(),
@@ -192,12 +199,14 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.trailing,
   });
   final IconData icon;
   final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -229,11 +238,50 @@ class _NavItem extends StatelessWidget {
                     ),
                   ),
                 ),
+                ?trailing,
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Red dot and timer next to "Meeting Notes" while a meeting records.
+class _RecordingBadge extends StatelessWidget {
+  const _RecordingBadge({required this.recorder});
+  final MeetingRecorder recorder;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return ListenableBuilder(
+      listenable: recorder,
+      builder: (context, _) {
+        if (!recorder.isActive) return const SizedBox.shrink();
+        final paused = recorder.phase == MeetingRecPhase.paused;
+        return Row(
+          key: const Key('nav-recording'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(color: paused ? c.muted2 : c.rec, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              formatRecordingTime(recorder.elapsed),
+              style: TextStyle(
+                fontSize: SpeaklyTokens.fsXs,
+                color: c.muted,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

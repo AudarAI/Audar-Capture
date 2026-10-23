@@ -124,6 +124,19 @@ class SettingsRepository extends ChangeNotifier {
     return api.replace(scheme: api.scheme == 'http' ? 'ws' : 'wss');
   }
 
+  // meeting notes
+  /// Language the AI meeting notes are written in: `auto` follows the speech.
+  String get meetingNotesLanguage {
+    final v = store.get('recordingPreferences', 'notesLanguage').trim();
+    return v.isEmpty ? 'auto' : v;
+  }
+
+  set meetingNotesLanguage(String v) => _set('recordingPreferences', 'notesLanguage', v.trim().isEmpty ? 'auto' : v.trim());
+
+  /// Offer to end a meeting recording nobody has spoken in for a minute.
+  bool get meetingAutoEndEnabled => store.getBool('preferences', 'meetingAutoEndEnabled', true);
+  set meetingAutoEndEnabled(bool v) => _set('preferences', 'meetingAutoEndEnabled', v);
+
   /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
   String get audarLanguage => store.get('connection', 'audarLanguage').trim();
   set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());

@@ -541,6 +541,360 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordHint => '同时按下按键，然后松开';
+
+  @override
+  String get navMeetingNotes => '会议笔记';
+
+  @override
+  String get mnSubtitle => '录制、转录并总结您的音频';
+
+  @override
+  String get mnNewNote => '新笔记';
+
+  @override
+  String get mnNewNoteDesc => '录制您的会议';
+
+  @override
+  String get mnImport => '导入文件';
+
+  @override
+  String get mnImportDesc => '音频或视频文件';
+
+  @override
+  String get mnNotes => '笔记';
+
+  @override
+  String get mnSearchPlaceholder => '搜索笔记...';
+
+  @override
+  String get mnNoMatchingNotes => '没有匹配的笔记';
+
+  @override
+  String get mnNoNotesYet => '暂无笔记';
+
+  @override
+  String get mnUploadFailed => '上传失败';
+
+  @override
+  String get mnEmptyRecording => '空录音';
+
+  @override
+  String mnApproxDuration(int minutes) {
+    return '约 $minutes 分钟';
+  }
+
+  @override
+  String get mnUnfinished => '未完成的录音';
+
+  @override
+  String get mnRetry => '重试';
+
+  @override
+  String get mnCloudFetchFailed => '无法连接服务器，仅显示本地项目，我们会持续重试。';
+
+  @override
+  String get mnRecordingStatus => '录音中...';
+
+  @override
+  String get mnUploadingStatus => '上传中...';
+
+  @override
+  String get mnGeneratingNotes => '正在生成笔记...';
+
+  @override
+  String get mnProcessingFailed => '处理失败';
+
+  @override
+  String get mnDelete => '删除';
+
+  @override
+  String get mnDeleteConfirmTitle => '删除确认';
+
+  @override
+  String get mnDeleteConfirmMessage => '确定要删除这条笔记吗？此操作无法撤销。';
+
+  @override
+  String get mnDiscardRecordingMessage => '确定要从本机删除这段录音吗？此操作无法撤销。';
+
+  @override
+  String get mnRetryError => '上传失败，录音仍保存在本地，可点击重试。';
+
+  @override
+  String get mnSignInRequired => '登录 Audar 后即可录制并总结会议。';
+
+  @override
+  String mnToday(String time) {
+    return '今天 $time';
+  }
+
+  @override
+  String mnYesterday(String time) {
+    return '昨天 $time';
+  }
+
+  @override
+  String get mnLoadMore => '加载更多';
+
+  @override
+  String get mnFinishing => '正在处理您的录音...';
+
+  @override
+  String get mnFinishingSubtitle => '通常需要 3-5 分钟。\n您可以随时在会议笔记中查看。';
+
+  @override
+  String get mnTranscribing => '转写中…';
+
+  @override
+  String get mnListening => '正在聆听…';
+
+  @override
+  String get mnNotesPlaceholder => '在此随意记录笔记';
+
+  @override
+  String get mnPause => '暂停';
+
+  @override
+  String get mnResume => '继续';
+
+  @override
+  String get mnEnd => '结束';
+
+  @override
+  String get mnTranscript => '转录';
+
+  @override
+  String get mnTranscriptEmpty => '转录内容将显示在这里...';
+
+  @override
+  String get mnBackToLive => '回到最新';
+
+  @override
+  String get mnLiveNetwork => '网络中断。音频仍在本地持续录制，会议纪要不会丢失。网络恢复后，当前转录会自动继续。';
+
+  @override
+  String get mnLiveCredits => '余额不足 —— 转录已停止。会议音频已在本地保存，结束时会统一上传。';
+
+  @override
+  String get mnLiveAuth => '认证失败 —— 转录已停止。会议音频已在本地保存，结束时会统一上传。';
+
+  @override
+  String get mnLiveGeneric => '转录因错误中断 —— 我们会在后台继续尝试。会议音频已在本地保存，不会丢失。';
+
+  @override
+  String get mnHardStopTitle => '录制即将自动停止';
+
+  @override
+  String get mnHardStopSubtitle => '长时间无活动，笔记将会保存。';
+
+  @override
+  String get mnStopNow => '立即停止';
+
+  @override
+  String get mnKeepRecording => '继续录制';
+
+  @override
+  String mnAutoStopIn(int seconds) {
+    return '$seconds 秒后停止';
+  }
+
+  @override
+  String get mnFailMicrophone => '音频采集失败，请检查麦克风和音频设置。';
+
+  @override
+  String get mnFailNoAudio => '没有录到任何声音。';
+
+  @override
+  String get mnFailTooLarge => '录音过大，无法上传。';
+
+  @override
+  String get mnFailUpload => '上传失败，录音仍保存在本地，可点击重试。';
+
+  @override
+  String get mnFailNetwork => '无法连接服务器，录音仍保存在本地，可点击重试。';
+
+  @override
+  String get mnFailAuth => '认证失败。请重新登录 Audar 后重试，录音仍保存在本地。';
+
+  @override
+  String get mnFailQuota => '余额不足。录音仍保存在本地，可稍后上传。';
+
+  @override
+  String get mnBackToList => '返回列表';
+
+  @override
+  String mnImportUploading(int percent) {
+    return '上传中... $percent%';
+  }
+
+  @override
+  String get mnImportCreating => '创建笔记中...';
+
+  @override
+  String get mnImportTooLarge => '最大文件大小：1 GB';
+
+  @override
+  String get mnDismiss => '关闭';
+
+  @override
+  String get mnNotesTab => '笔记';
+
+  @override
+  String get mnTranscriptTab => '转录';
+
+  @override
+  String get mnSaving => '保存中...';
+
+  @override
+  String get mnSaved => '已保存';
+
+  @override
+  String get mnSaveFailed => '保存失败';
+
+  @override
+  String get mnUntitled => '无标题';
+
+  @override
+  String get mnFailedToLoad => '加载笔记失败';
+
+  @override
+  String get mnSummaryPlaceholder => '暂无摘要...';
+
+  @override
+  String get mnSummarizing => '总结中...';
+
+  @override
+  String get mnSummarizingSubtitle => '通常需要约 30 秒。\n您的笔记很快就会出现在这里。';
+
+  @override
+  String get mnTranscriptGenerating => '转录正在生成中...';
+
+  @override
+  String get mnNoTranscript => '暂无转录内容';
+
+  @override
+  String get mnTranscriptOnlyHint => '转写已保存。生成笔记，提炼要点、行动项与决策。';
+
+  @override
+  String get mnGenerateNotes => '生成 AI 笔记';
+
+  @override
+  String get mnNotesWillBeIn => 'AI 笔记语言：';
+
+  @override
+  String get mnGenerating => '生成中…';
+
+  @override
+  String get mnApproxSeconds => '约 30 秒';
+
+  @override
+  String get mnRegenerateNotes => '重新生成笔记';
+
+  @override
+  String get mnRegenerateFailed => '重新生成失败，原笔记未变更。';
+
+  @override
+  String get mnEditNotes => '编辑';
+
+  @override
+  String get mnDoneEditing => '完成';
+
+  @override
+  String get mnMyNotes => '我的笔记';
+
+  @override
+  String mnSpeaker(int n) {
+    return '发言人 $n';
+  }
+
+  @override
+  String get mnMore => '更多';
+
+  @override
+  String get mnSpeakerEditTitle => '编辑发言人姓名';
+
+  @override
+  String get mnSpeakerUpdated => '发言人姓名更新成功';
+
+  @override
+  String get mnSpeakerUpdateFailed => '重命名说话人失败';
+
+  @override
+  String get mnSpeakerNameRequired => '发言人姓名为必填项';
+
+  @override
+  String get mnEditSpeaker => '编辑发言人姓名';
+
+  @override
+  String get mnExport => '导出';
+
+  @override
+  String get mnExportNotesRowSubtitle => '将笔记导出为 TXT 或 Markdown';
+
+  @override
+  String get mnExportTranscriptRowSubtitle => '将转录导出为 TXT 或 SRT';
+
+  @override
+  String get mnExportNotesDescription => '选择笔记的导出格式。';
+
+  @override
+  String get mnExportTranscriptDescription => '选择转录的导出格式。';
+
+  @override
+  String get mnTxtFormatDesc => '纯文本 (.txt)';
+
+  @override
+  String get mnMarkdownFormatDesc => 'Markdown 文档 (.md)';
+
+  @override
+  String get mnSrtFormatDesc => '带时间码的字幕文件 (.srt)';
+
+  @override
+  String get mnInclude => '包含';
+
+  @override
+  String get mnTimestamps => '时间戳';
+
+  @override
+  String get mnSrtHint => 'SRT 格式始终包含时间码';
+
+  @override
+  String get mnExportNoTranscript => '此录音没有可导出的转录内容。';
+
+  @override
+  String get mnExportDialogTitle => '保存会议纪要为';
+
+  @override
+  String get mnExportNotesSuccess => '会议纪要已导出';
+
+  @override
+  String get mnExportSuccess => '导出成功';
+
+  @override
+  String get mnExportEmpty => '笔记为空，无内容可导出';
+
+  @override
+  String get mnExportServerError => '导出失败，请稍后重试';
+
+  @override
+  String get mnExportSaveError => '无法保存文件';
+
+  @override
+  String get mnShowInFolder => '显示';
+
+  @override
+  String get mnSettingsNotesLanguage => '笔记语言';
+
+  @override
+  String get mnSettingsNotesLanguageHint => 'AI 会议笔记使用的语言。';
+
+  @override
+  String get mnNotesLanguageAuto => '与会议相同';
+
+  @override
+  String get mnSettingsAutoEnd => '自动结束无人发言的会议';
+
+  @override
+  String get mnSettingsAutoEndHint => '一分钟无人发言后，开始 60 秒倒计时并结束录制。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1079,4 +1433,358 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recordHint => '同時按下按鍵，然後放開';
+
+  @override
+  String get navMeetingNotes => '會議筆記';
+
+  @override
+  String get mnSubtitle => '錄製、轉錄並總結您的音訊';
+
+  @override
+  String get mnNewNote => '新筆記';
+
+  @override
+  String get mnNewNoteDesc => '錄製您的會議';
+
+  @override
+  String get mnImport => '匯入檔案';
+
+  @override
+  String get mnImportDesc => '音訊或影片檔案';
+
+  @override
+  String get mnNotes => '筆記';
+
+  @override
+  String get mnSearchPlaceholder => '搜尋筆記...';
+
+  @override
+  String get mnNoMatchingNotes => '沒有符合的筆記';
+
+  @override
+  String get mnNoNotesYet => '尚無筆記';
+
+  @override
+  String get mnUploadFailed => '上傳失敗';
+
+  @override
+  String get mnEmptyRecording => '空錄音';
+
+  @override
+  String mnApproxDuration(int minutes) {
+    return '約 $minutes 分鐘';
+  }
+
+  @override
+  String get mnUnfinished => '未完成的錄音';
+
+  @override
+  String get mnRetry => '重試';
+
+  @override
+  String get mnCloudFetchFailed => '無法連接伺服器，目前僅顯示本機項目，我們會持續嘗試。';
+
+  @override
+  String get mnRecordingStatus => '錄音中...';
+
+  @override
+  String get mnUploadingStatus => '上傳中...';
+
+  @override
+  String get mnGeneratingNotes => '正在產生筆記...';
+
+  @override
+  String get mnProcessingFailed => '處理失敗';
+
+  @override
+  String get mnDelete => '刪除';
+
+  @override
+  String get mnDeleteConfirmTitle => '刪除確認';
+
+  @override
+  String get mnDeleteConfirmMessage => '確定要刪除這條筆記嗎？此操作無法復原。';
+
+  @override
+  String get mnDiscardRecordingMessage => '確定要從本機刪除這段錄音嗎？此操作無法復原。';
+
+  @override
+  String get mnRetryError => '上傳失敗，錄音仍保存在本機，可點擊重試。';
+
+  @override
+  String get mnSignInRequired => '登入 Audar 後即可錄製並總結會議。';
+
+  @override
+  String mnToday(String time) {
+    return '今天 $time';
+  }
+
+  @override
+  String mnYesterday(String time) {
+    return '昨天 $time';
+  }
+
+  @override
+  String get mnLoadMore => '載入更多';
+
+  @override
+  String get mnFinishing => '正在處理您的錄音...';
+
+  @override
+  String get mnFinishingSubtitle => '通常需要 3-5 分鐘。\n您可以隨時在會議筆記中查看。';
+
+  @override
+  String get mnTranscribing => '轉寫中…';
+
+  @override
+  String get mnListening => '正在聆聽…';
+
+  @override
+  String get mnNotesPlaceholder => '在此隨意記錄筆記';
+
+  @override
+  String get mnPause => '暫停';
+
+  @override
+  String get mnResume => '繼續';
+
+  @override
+  String get mnEnd => '結束';
+
+  @override
+  String get mnTranscript => '逐字稿';
+
+  @override
+  String get mnTranscriptEmpty => '逐字稿內容將顯示在這裡...';
+
+  @override
+  String get mnBackToLive => '回到最新';
+
+  @override
+  String get mnLiveNetwork => '網路中斷。音訊仍在本機持續錄製，會議記錄不會遺失。網路恢復後，目前的轉錄會自動繼續。';
+
+  @override
+  String get mnLiveCredits => '餘額不足 —— 轉錄已停止。會議音訊已在本機儲存，結束時會統一上傳。';
+
+  @override
+  String get mnLiveAuth => '認證失敗 —— 轉錄已停止。會議音訊已在本機儲存，結束時會統一上傳。';
+
+  @override
+  String get mnLiveGeneric => '轉錄因錯誤中斷 —— 我們會在背景繼續嘗試。會議音訊已在本機儲存，不會遺失。';
+
+  @override
+  String get mnHardStopTitle => '錄製即將自動停止';
+
+  @override
+  String get mnHardStopSubtitle => '長時間無活動，筆記將會儲存。';
+
+  @override
+  String get mnStopNow => '立即停止';
+
+  @override
+  String get mnKeepRecording => '繼續錄製';
+
+  @override
+  String mnAutoStopIn(int seconds) {
+    return '$seconds 秒後停止';
+  }
+
+  @override
+  String get mnFailMicrophone => '音訊擷取失敗，請檢查麥克風和音訊設定。';
+
+  @override
+  String get mnFailNoAudio => '沒有錄到任何聲音。';
+
+  @override
+  String get mnFailTooLarge => '錄音過大，無法上傳。';
+
+  @override
+  String get mnFailUpload => '上傳失敗，錄音仍保存在本機，可點擊重試。';
+
+  @override
+  String get mnFailNetwork => '無法連接伺服器，錄音仍保存在本機，可點擊重試。';
+
+  @override
+  String get mnFailAuth => '認證失敗。請重新登入 Audar 後重試，錄音仍保存在本機。';
+
+  @override
+  String get mnFailQuota => '餘額不足。錄音仍保存在本機，可稍後上傳。';
+
+  @override
+  String get mnBackToList => '返回列表';
+
+  @override
+  String mnImportUploading(int percent) {
+    return '上傳中... $percent%';
+  }
+
+  @override
+  String get mnImportCreating => '建立筆記中...';
+
+  @override
+  String get mnImportTooLarge => '最大檔案大小：1 GB';
+
+  @override
+  String get mnDismiss => '關閉';
+
+  @override
+  String get mnNotesTab => '筆記';
+
+  @override
+  String get mnTranscriptTab => '逐字稿';
+
+  @override
+  String get mnSaving => '儲存中...';
+
+  @override
+  String get mnSaved => '已儲存';
+
+  @override
+  String get mnSaveFailed => '儲存失敗';
+
+  @override
+  String get mnUntitled => '無標題';
+
+  @override
+  String get mnFailedToLoad => '載入筆記失敗';
+
+  @override
+  String get mnSummaryPlaceholder => '尚無摘要...';
+
+  @override
+  String get mnSummarizing => '摘要中...';
+
+  @override
+  String get mnSummarizingSubtitle => '通常需要約 30 秒。\n您的筆記很快就會出現在這裡。';
+
+  @override
+  String get mnTranscriptGenerating => '逐字稿正在產生中...';
+
+  @override
+  String get mnNoTranscript => '尚無逐字稿';
+
+  @override
+  String get mnTranscriptOnlyHint => '逐字稿已儲存。產生筆記，萃取重點、行動項目與決策。';
+
+  @override
+  String get mnGenerateNotes => '產生 AI 筆記';
+
+  @override
+  String get mnNotesWillBeIn => 'AI 筆記語言：';
+
+  @override
+  String get mnGenerating => '產生中…';
+
+  @override
+  String get mnApproxSeconds => '約 30 秒';
+
+  @override
+  String get mnRegenerateNotes => '重新生成筆記';
+
+  @override
+  String get mnRegenerateFailed => '重新生成失敗。原始筆記未變更。';
+
+  @override
+  String get mnEditNotes => '編輯';
+
+  @override
+  String get mnDoneEditing => '完成';
+
+  @override
+  String get mnMyNotes => '我的筆記';
+
+  @override
+  String mnSpeaker(int n) {
+    return '發言者 $n';
+  }
+
+  @override
+  String get mnMore => '更多';
+
+  @override
+  String get mnSpeakerEditTitle => '編輯發言者名稱';
+
+  @override
+  String get mnSpeakerUpdated => '發言者名稱已成功更新';
+
+  @override
+  String get mnSpeakerUpdateFailed => '重新命名說話人失敗';
+
+  @override
+  String get mnSpeakerNameRequired => '發言者名稱為必填項';
+
+  @override
+  String get mnEditSpeaker => '編輯發言者名稱';
+
+  @override
+  String get mnExport => '匯出';
+
+  @override
+  String get mnExportNotesRowSubtitle => '將筆記匯出為 TXT 或 Markdown';
+
+  @override
+  String get mnExportTranscriptRowSubtitle => '將逐字稿匯出為 TXT 或 SRT';
+
+  @override
+  String get mnExportNotesDescription => '選擇筆記的匯出格式。';
+
+  @override
+  String get mnExportTranscriptDescription => '選擇逐字稿的匯出格式。';
+
+  @override
+  String get mnTxtFormatDesc => '純文字 (.txt)';
+
+  @override
+  String get mnMarkdownFormatDesc => 'Markdown 文件 (.md)';
+
+  @override
+  String get mnSrtFormatDesc => '含時間碼的字幕檔 (.srt)';
+
+  @override
+  String get mnInclude => '包含';
+
+  @override
+  String get mnTimestamps => '時間戳';
+
+  @override
+  String get mnSrtHint => 'SRT 始終包含時間碼';
+
+  @override
+  String get mnExportNoTranscript => '此錄音沒有可匯出的逐字稿。';
+
+  @override
+  String get mnExportDialogTitle => '將會議記錄另存為';
+
+  @override
+  String get mnExportNotesSuccess => '會議記錄已匯出';
+
+  @override
+  String get mnExportSuccess => '匯出成功';
+
+  @override
+  String get mnExportEmpty => '筆記為空，沒有可匯出的內容';
+
+  @override
+  String get mnExportServerError => '匯出失敗，請稍後再試';
+
+  @override
+  String get mnExportSaveError => '無法儲存檔案';
+
+  @override
+  String get mnShowInFolder => '顯示';
+
+  @override
+  String get mnSettingsNotesLanguage => '筆記語言';
+
+  @override
+  String get mnSettingsNotesLanguageHint => 'AI 會議筆記使用的語言。';
+
+  @override
+  String get mnNotesLanguageAuto => '與會議相同';
+
+  @override
+  String get mnSettingsAutoEnd => '自動結束無人發言的會議';
+
+  @override
+  String get mnSettingsAutoEndHint => '一分鐘無人發言後，開始 60 秒倒數並結束錄製。';
 }

@@ -1082,6 +1082,690 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press the keys together, then release'**
   String get recordHint;
+
+  /// No description provided for @navMeetingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting Notes'**
+  String get navMeetingNotes;
+
+  /// No description provided for @mnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record, transcribe and summarize your audio'**
+  String get mnSubtitle;
+
+  /// No description provided for @mnNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get mnNewNote;
+
+  /// No description provided for @mnNewNoteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your meeting'**
+  String get mnNewNoteDesc;
+
+  /// No description provided for @mnImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import File'**
+  String get mnImport;
+
+  /// No description provided for @mnImportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio or video files'**
+  String get mnImportDesc;
+
+  /// No description provided for @mnNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get mnNotes;
+
+  /// No description provided for @mnSearchPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Notes...'**
+  String get mnSearchPlaceholder;
+
+  /// No description provided for @mnNoMatchingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match your search'**
+  String get mnNoMatchingNotes;
+
+  /// No description provided for @mnNoNotesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get mnNoNotesYet;
+
+  /// No description provided for @mnUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get mnUploadFailed;
+
+  /// No description provided for @mnEmptyRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty recording'**
+  String get mnEmptyRecording;
+
+  /// No description provided for @mnApproxDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {minutes} min'**
+  String mnApproxDuration(int minutes);
+
+  /// No description provided for @mnUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished recording'**
+  String get mnUnfinished;
+
+  /// No description provided for @mnRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get mnRetry;
+
+  /// No description provided for @mnCloudFetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Showing local items only — we\'ll keep trying.'**
+  String get mnCloudFetchFailed;
+
+  /// No description provided for @mnRecordingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording...'**
+  String get mnRecordingStatus;
+
+  /// No description provided for @mnUploadingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading...'**
+  String get mnUploadingStatus;
+
+  /// No description provided for @mnGeneratingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating notes...'**
+  String get mnGeneratingNotes;
+
+  /// No description provided for @mnProcessingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing failed'**
+  String get mnProcessingFailed;
+
+  /// No description provided for @mnDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get mnDelete;
+
+  /// No description provided for @mnDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Confirmation'**
+  String get mnDeleteConfirmTitle;
+
+  /// No description provided for @mnDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this note? This action cannot be undone.'**
+  String get mnDeleteConfirmMessage;
+
+  /// No description provided for @mnDiscardRecordingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this recording from this device? This action cannot be undone.'**
+  String get mnDiscardRecordingMessage;
+
+  /// No description provided for @mnRetryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed again. Your recording is still saved — tap Retry to try again.'**
+  String get mnRetryError;
+
+  /// No description provided for @mnSignInRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Audar to record and summarize meetings.'**
+  String get mnSignInRequired;
+
+  /// No description provided for @mnToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today {time}'**
+  String mnToday(String time);
+
+  /// No description provided for @mnYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday {time}'**
+  String mnYesterday(String time);
+
+  /// No description provided for @mnLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get mnLoadMore;
+
+  /// No description provided for @mnFinishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing your recording...'**
+  String get mnFinishing;
+
+  /// No description provided for @mnFinishingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes 3–5 minutes.\nCheck back in Meeting Notes anytime.'**
+  String get mnFinishingSubtitle;
+
+  /// No description provided for @mnTranscribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get mnTranscribing;
+
+  /// No description provided for @mnListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get mnListening;
+
+  /// No description provided for @mnNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Feel free to write notes here'**
+  String get mnNotesPlaceholder;
+
+  /// No description provided for @mnPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get mnPause;
+
+  /// No description provided for @mnResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get mnResume;
+
+  /// No description provided for @mnEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get mnEnd;
+
+  /// No description provided for @mnTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get mnTranscript;
+
+  /// No description provided for @mnTranscriptEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript will appear here...'**
+  String get mnTranscriptEmpty;
+
+  /// No description provided for @mnBackToLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to live'**
+  String get mnBackToLive;
+
+  /// No description provided for @mnLiveNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network interrupted. Audio is still being recorded on this device — your meeting notes will not be lost. Live transcription will resume automatically when the network recovers.'**
+  String get mnLiveNetwork;
+
+  /// No description provided for @mnLiveCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient credits — transcription has stopped. Meeting audio is saved locally and will upload when you end the session.'**
+  String get mnLiveCredits;
+
+  /// No description provided for @mnLiveAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed — transcription has stopped. Meeting audio is saved locally and will upload when you end the session.'**
+  String get mnLiveAuth;
+
+  /// No description provided for @mnLiveGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription was interrupted by an error. We will keep trying in the background. Meeting audio is saved locally and will not be lost.'**
+  String get mnLiveGeneric;
+
+  /// No description provided for @mnHardStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording will stop automatically'**
+  String get mnHardStopTitle;
+
+  /// No description provided for @mnHardStopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle for too long — your notes will be saved.'**
+  String get mnHardStopSubtitle;
+
+  /// No description provided for @mnStopNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop now'**
+  String get mnStopNow;
+
+  /// No description provided for @mnKeepRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep recording'**
+  String get mnKeepRecording;
+
+  /// No description provided for @mnAutoStopIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping in {seconds}s'**
+  String mnAutoStopIn(int seconds);
+
+  /// No description provided for @mnFailMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio capture failed. Check your microphone and audio settings.'**
+  String get mnFailMicrophone;
+
+  /// No description provided for @mnFailNoAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded.'**
+  String get mnFailNoAudio;
+
+  /// No description provided for @mnFailTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is too large to upload.'**
+  String get mnFailTooLarge;
+
+  /// No description provided for @mnFailUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Your recording is still saved — tap Retry to try again.'**
+  String get mnFailUpload;
+
+  /// No description provided for @mnFailNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server. Your recording is still saved — tap Retry to try again.'**
+  String get mnFailNetwork;
+
+  /// No description provided for @mnFailAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Sign in to Audar again, then retry — your recording is still saved.'**
+  String get mnFailAuth;
+
+  /// No description provided for @mnFailQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient credits. Your recording is still saved and can be uploaded later.'**
+  String get mnFailQuota;
+
+  /// No description provided for @mnBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get mnBackToList;
+
+  /// No description provided for @mnImportUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading... {percent}%'**
+  String mnImportUploading(int percent);
+
+  /// No description provided for @mnImportCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating note...'**
+  String get mnImportCreating;
+
+  /// No description provided for @mnImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum file size: 1 GB'**
+  String get mnImportTooLarge;
+
+  /// No description provided for @mnDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get mnDismiss;
+
+  /// No description provided for @mnNotesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get mnNotesTab;
+
+  /// No description provided for @mnTranscriptTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get mnTranscriptTab;
+
+  /// No description provided for @mnSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get mnSaving;
+
+  /// No description provided for @mnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get mnSaved;
+
+  /// No description provided for @mnSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save'**
+  String get mnSaveFailed;
+
+  /// No description provided for @mnUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get mnUntitled;
+
+  /// No description provided for @mnFailedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load note'**
+  String get mnFailedToLoad;
+
+  /// No description provided for @mnSummaryPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'No summary yet...'**
+  String get mnSummaryPlaceholder;
+
+  /// No description provided for @mnSummarizing.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarizing...'**
+  String get mnSummarizing;
+
+  /// No description provided for @mnSummarizingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually takes about 30 seconds.\nYour notes will appear here shortly.'**
+  String get mnSummarizingSubtitle;
+
+  /// No description provided for @mnTranscriptGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript is being generated...'**
+  String get mnTranscriptGenerating;
+
+  /// No description provided for @mnNoTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'No transcript available'**
+  String get mnNoTranscript;
+
+  /// No description provided for @mnTranscriptOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transcript is saved. Generate notes to distill key points, action items and decisions.'**
+  String get mnTranscriptOnlyHint;
+
+  /// No description provided for @mnGenerateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate AI notes'**
+  String get mnGenerateNotes;
+
+  /// No description provided for @mnNotesWillBeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes will be in'**
+  String get mnNotesWillBeIn;
+
+  /// No description provided for @mnGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating…'**
+  String get mnGenerating;
+
+  /// No description provided for @mnApproxSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'~30 seconds'**
+  String get mnApproxSeconds;
+
+  /// No description provided for @mnRegenerateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate notes'**
+  String get mnRegenerateNotes;
+
+  /// No description provided for @mnRegenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to regenerate. The original note is unchanged.'**
+  String get mnRegenerateFailed;
+
+  /// No description provided for @mnEditNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get mnEditNotes;
+
+  /// No description provided for @mnDoneEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mnDoneEditing;
+
+  /// No description provided for @mnMyNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'My notes'**
+  String get mnMyNotes;
+
+  /// No description provided for @mnSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker {n}'**
+  String mnSpeaker(int n);
+
+  /// No description provided for @mnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get mnMore;
+
+  /// No description provided for @mnSpeakerEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Speaker Name'**
+  String get mnSpeakerEditTitle;
+
+  /// No description provided for @mnSpeakerUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker name updated successfully'**
+  String get mnSpeakerUpdated;
+
+  /// No description provided for @mnSpeakerUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update speaker name'**
+  String get mnSpeakerUpdateFailed;
+
+  /// No description provided for @mnSpeakerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker name is required'**
+  String get mnSpeakerNameRequired;
+
+  /// No description provided for @mnEditSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit speaker name'**
+  String get mnEditSpeaker;
+
+  /// No description provided for @mnExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get mnExport;
+
+  /// No description provided for @mnExportNotesRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the notes as TXT or Markdown'**
+  String get mnExportNotesRowSubtitle;
+
+  /// No description provided for @mnExportTranscriptRowSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the transcript as TXT or SRT'**
+  String get mnExportTranscriptRowSubtitle;
+
+  /// No description provided for @mnExportNotesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a format for the notes.'**
+  String get mnExportNotesDescription;
+
+  /// No description provided for @mnExportTranscriptDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a format for the transcript.'**
+  String get mnExportTranscriptDescription;
+
+  /// No description provided for @mnTxtFormatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text (.txt)'**
+  String get mnTxtFormatDesc;
+
+  /// No description provided for @mnMarkdownFormatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown (.md)'**
+  String get mnMarkdownFormatDesc;
+
+  /// No description provided for @mnSrtFormatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle file with timecodes (.srt)'**
+  String get mnSrtFormatDesc;
+
+  /// No description provided for @mnInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get mnInclude;
+
+  /// No description provided for @mnTimestamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamps'**
+  String get mnTimestamps;
+
+  /// No description provided for @mnSrtHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SRT always includes timecodes'**
+  String get mnSrtHint;
+
+  /// No description provided for @mnExportNoTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no transcript to export for this recording.'**
+  String get mnExportNoTranscript;
+
+  /// No description provided for @mnExportDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save meeting notes as'**
+  String get mnExportDialogTitle;
+
+  /// No description provided for @mnExportNotesSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting notes exported'**
+  String get mnExportNotesSuccess;
+
+  /// No description provided for @mnExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Export successful'**
+  String get mnExportSuccess;
+
+  /// No description provided for @mnExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export — the notes are empty.'**
+  String get mnExportEmpty;
+
+  /// No description provided for @mnExportServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed. Please try again.'**
+  String get mnExportServerError;
+
+  /// No description provided for @mnExportSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file.'**
+  String get mnExportSaveError;
+
+  /// No description provided for @mnShowInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get mnShowInFolder;
+
+  /// No description provided for @mnSettingsNotesLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes language'**
+  String get mnSettingsNotesLanguage;
+
+  /// No description provided for @mnSettingsNotesLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Language the AI meeting notes are written in.'**
+  String get mnSettingsNotesLanguageHint;
+
+  /// No description provided for @mnNotesLanguageAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the meeting'**
+  String get mnNotesLanguageAuto;
+
+  /// No description provided for @mnSettingsAutoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End idle meetings automatically'**
+  String get mnSettingsAutoEnd;
+
+  /// No description provided for @mnSettingsAutoEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After a minute without speech, a 60-second countdown ends the recording.'**
+  String get mnSettingsAutoEndHint;
 }
 
 class _AppLocalizationsDelegate
