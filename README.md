@@ -14,7 +14,8 @@ lib/core/        pure logic: protocol (TLV/flow), audio containers, hotkeys, lan
 lib/services/    Audar sign-in and realtime STT session, dictation controller,
                  permission panel/banner models
 lib/platform/    interfaces for mic / text insertion / global hotkeys / OS permissions (+ fallbacks)
-lib/ui/          Material 3 app: Home (FloatBar, hold-to-talk), Shortcuts, Languages, Settings
+lib/ui/          Flutter UI in the original's monochrome design tokens (theme/, widgets/):
+                 Home (FloatBar, hold-to-talk, stats, history), Shortcuts, Languages, Settings, Logs
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
 test/differential/  replays oracle inputs against the Dart port (2,246 cases, 73 suites)

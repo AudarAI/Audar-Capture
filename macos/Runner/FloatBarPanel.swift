@@ -65,7 +65,8 @@ final class FloatBarChannel {
 }
 
 /// Borderless, non-activating, click-through capsule on every Space, centred
-/// at the bottom of the screen under the pointer.
+/// at the bottom of the screen under the pointer. Drawn like the original HUD:
+/// #1A1A1A fill, #606366 hairline, 16 pt corners, white type and waveform.
 final class FloatBarPanel: NSPanel {
   static let height: CGFloat = 36
   /// The original capsule sits 2 pt above the bottom of a 100 pt tip window
@@ -75,7 +76,7 @@ final class FloatBarPanel: NSPanel {
   /// Widest the live transcript gets (original middle result: 255 px).
   static let maxTranscriptWidth: CGFloat = 255
 
-  private let background = NSVisualEffectView()
+  private let background = NSView()
   private let icon = NSImageView()
   private let meter = LevelMeterView()
   private let label = NSTextField(labelWithString: "")
@@ -96,15 +97,16 @@ final class FloatBarPanel: NSPanel {
     hidesOnDeactivate = false
     isReleasedWhenClosed = false
 
-    background.material = .hudWindow
-    background.blendingMode = .behindWindow
-    background.state = .active
+    appearance = NSAppearance(named: .darkAqua)
     background.wantsLayer = true
-    background.layer?.cornerRadius = Self.height / 2
+    background.layer?.backgroundColor = NSColor(srgbRed: 0x1A / 255, green: 0x1A / 255, blue: 0x1A / 255, alpha: 1).cgColor
+    background.layer?.borderColor = NSColor(srgbRed: 0x60 / 255, green: 0x63 / 255, blue: 0x66 / 255, alpha: 1).cgColor
+    background.layer?.borderWidth = 1
+    background.layer?.cornerRadius = 16
     background.layer?.masksToBounds = true
     contentView = background
     label.font = .systemFont(ofSize: 13, weight: .medium)
-    label.textColor = .labelColor
+    label.textColor = NSColor.white.withAlphaComponent(0.92)
     label.lineBreakMode = .byTruncatingTail
     label.maximumNumberOfLines = 1
     icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
@@ -131,12 +133,12 @@ final class FloatBarPanel: NSPanel {
   private static func symbol(for phase: String) -> (String, NSColor) {
     switch phase {
     case "recording": return ("mic.fill", .systemRed)
-    case "thinking": return ("sparkles", .systemPurple)
-    case "done": return ("checkmark.circle.fill", .systemGreen)
-    case "popup": return ("doc.on.clipboard", .labelColor)
-    case "cancelled": return ("xmark.circle", .secondaryLabelColor)
-    case "error": return ("exclamationmark.circle.fill", .systemOrange)
-    default: return ("mic", .labelColor)
+    case "thinking": return ("sparkles", .white)
+    case "done": return ("checkmark", .systemGreen)
+    case "popup": return ("doc.on.clipboard", .white)
+    case "cancelled": return ("xmark", NSColor.white.withAlphaComponent(0.6))
+    case "error": return ("exclamationmark.circle", .systemOrange)
+    default: return ("mic", .white)
     }
   }
 
@@ -174,21 +176,22 @@ final class FloatBarPanel: NSPanel {
   }
 }
 
-/// Five bars whose heights follow the input level, tallest in the middle
-/// (same shape as the in-app FloatBar meter in lib/ui/float_bar.dart).
+/// Nine 3 pt white bars whose heights follow the input level (same shape as
+/// the in-app `Waveform` in lib/ui/float_bar.dart).
 final class LevelMeterView: NSView {
-  static let width: CGFloat = 25
+  private static let shape: [CGFloat] = [0.30, 0.52, 0.78, 0.95, 1.0, 0.86, 0.64, 0.44, 0.26]
+  static let width: CGFloat = CGFloat(shape.count) * 6 - 3
 
   var level: CGFloat = 0 {
     didSet { needsDisplay = true }
   }
 
   override func draw(_ dirtyRect: NSRect) {
-    NSColor.controlAccentColor.setFill()
+    NSColor.white.setFill()
     let clamped = max(0, min(1, level))
-    for i in 0..<5 {
-      let h = 6 + 14 * clamped * (1 - CGFloat(abs(i - 2)) / 3)
-      let rect = NSRect(x: CGFloat(i) * 5 + 1, y: (bounds.height - h) / 2, width: 3, height: h)
+    for (i, s) in Self.shape.enumerated() {
+      let h = 2 + 18 * clamped * s
+      let rect = NSRect(x: CGFloat(i) * 6, y: (bounds.height - h) / 2, width: 3, height: h)
       NSBezierPath(roundedRect: rect, xRadius: 1.5, yRadius: 1.5).fill()
     }
   }

@@ -9,6 +9,8 @@ import '../../core/hotkeys/keyboard.dart';
 import '../../l10n/app_localizations.dart';
 import '../key_mapping.dart';
 import '../strings.dart';
+import '../theme/tokens.dart';
+import '../widgets/components.dart';
 
 class ShortcutsPage extends StatefulWidget {
   const ShortcutsPage({super.key, required this.hotkeys});
@@ -25,7 +27,8 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
     final excludeId = replaceIndex == null ? f.id : bindingHotkeyId(f.id, replaceIndex);
     final binding = await showDialog<HotkeyBinding>(
       context: context,
-      builder: (_) => _RecordDialog(hotkeys: hk, excludeId: excludeId, title: trKey(AppLocalizations.of(context), f.i18nKey)),
+      builder: (_) =>
+          _RecordDialog(hotkeys: hk, excludeId: excludeId, title: trKey(AppLocalizations.of(context), f.i18nKey)),
     );
     if (binding == null || !mounted) return;
     final list = hk.getFeatureBindings(f.id);
@@ -47,42 +50,185 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
     setState(() {});
   }
 
+  static String _group(HotkeyFeature f) => f.id.startsWith('clipboard')
+      ? 'clipboard'
+      : f.id.startsWith('selectionTranslate')
+      ? 'translation'
+      : 'voice';
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(l.shortcutsTitle, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          if (hk.wantsFnSuppression)
-            Text(l.fnSuppressed),
-          const SizedBox(height: 8),
-          for (final f in hotkeyFeatures)
-            Card(
-              child: ListTile(
-                key: Key('feature-${f.id}'),
-                title: Text(trKey(l, f.i18nKey)),
-                subtitle: Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final (i, b) in hk.getFeatureBindings(f.id).indexed)
-                    InputChip(
-                      key: Key('binding-${f.id}-$i'),
-                      label: Text(hk.displayLabel(b, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key))),
-                      onPressed: () => _add(f, replaceIndex: i),
-                      onDeleted: () => _remove(f, i),
-                    ),
-                  if (hk.getFeatureBindings(f.id).length < f.maxBindings)
-                    ActionChip(
-                      key: Key('add-${f.id}'),
-                      avatar: const Icon(Icons.add, size: 16),
-                      label: Text(l.addShortcut),
-                      onPressed: () => _add(f),
-                    ),
-                ]),
-              ),
+    final groups = [
+      ('voice', l.shortcutsGroupVoice),
+      ('clipboard', l.shortcutsGroupClipboard),
+      ('translation', l.shortcutsGroupTranslation),
+    ];
+    return SpeaklyPage(
+      title: l.shortcutsTitle,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text(l.shortcutsSubtitle), if (hk.wantsFnSuppression) Text(l.fnSuppressed)],
+      ),
+      children: [
+        for (final (id, title) in groups) ...[
+          GroupLabel(title),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Column(
+              spacing: 8,
+              children: [for (final f in hotkeyFeatures.where((f) => _group(f) == id)) _featureRow(l, f)],
             ),
+          ),
         ],
-      );
+      ],
+    );
+  }
+
+  Widget _featureRow(AppLocalizations l, HotkeyFeature f) {
+    final bindings = hk.getFeatureBindings(f.id);
+    return _KeyRow(
+      key: Key('feature-${f.id}'),
+      title: trKey(l, f.i18nKey),
+      children: [
+        for (final (i, b) in bindings.indexed)
+          _KbdPill(
+            key: Key('binding-${f.id}-$i'),
+            label: hk.displayLabel(b, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key)),
+            onPressed: () => _add(f, replaceIndex: i),
+            onDeleted: () => _remove(f, i),
+          ),
+        if (bindings.length < f.maxBindings)
+          _AddPill(key: Key('add-${f.id}'), label: l.addShortcut, onPressed: () => _add(f)),
+      ],
+    );
+  }
+}
+
+/// Feature card (`.key-row`): name on the left, its bindings on the right.
+class _KeyRow extends StatelessWidget {
+  const _KeyRow({super.key, required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 58),
+      decoration: BoxDecoration(
+        color: c.panel,
+        border: Border.all(color: c.hairline),
+        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Flexible(
+            flex: 2,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A recorded binding (`.kbd-pill`): click to re-record, × to remove.
+class _KbdPill extends StatelessWidget {
+  const _KbdPill({super.key, required this.label, required this.onPressed, required this.onDeleted});
+  final String label;
+  final VoidCallback onPressed;
+  final VoidCallback onDeleted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return Material(
+      color: c.bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        side: BorderSide(color: c.hairlineStrong),
+      ),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        hoverColor: c.panelHover,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: SpeaklyTokens.mono,
+                  fontFamilyFallback: SpeaklyTokens.monoFallback,
+                  fontSize: SpeaklyTokens.fsSm,
+                  fontWeight: FontWeight.w500,
+                  color: c.ink,
+                ),
+              ),
+              const SizedBox(width: 6),
+              InkWell(
+                onTap: onDeleted,
+                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip - 2),
+                hoverColor: c.panel2,
+                child: SizedBox.square(dimension: 20, child: Icon(Icons.close_rounded, size: 13, color: c.muted2)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dashed "+ Add" affordance next to the bindings.
+class _AddPill extends StatelessWidget {
+  const _AddPill({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+      hoverColor: c.panel2,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          border: Border.all(color: c.hairlineStrong),
+          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_rounded, size: 14, color: c.muted),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -134,24 +280,76 @@ class _RecordDialogState extends State<_RecordDialog> {
     final message = v == null
         ? l.recordPrompt
         : v.valid
-            ? l.shortcutAvailable
-            : trKey(l, v.error!, {'mode': v.conflictWith ?? ''});
+        ? l.shortcutAvailable
+        : trKey(l, v.error!, {'mode': v.conflictWith ?? ''});
+    final c = SpeaklyColors.of(context);
+    final error = v != null && !v.valid;
+    final ok = v != null && v.valid;
     return AlertDialog(
       title: Text(widget.title),
+      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
       content: Focus(
         focusNode: _focus,
         autofocus: true,
         onKeyEvent: _onKey,
         child: SizedBox(
-          width: 360,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(_codes.isEmpty ? '—' : shortcutDisplayName(_codes, isMac: _isMac),
-                key: const Key('recorded-keys'), style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 12),
-            Text(message,
-                key: const Key('validation-message'),
-                style: TextStyle(color: v == null || v.valid ? null : Theme.of(context).colorScheme.error)),
-          ]),
+          width: 380,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnimatedContainer(
+                duration: SpeaklyTokens.state,
+                constraints: const BoxConstraints(minHeight: 120),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c.panel,
+                  border: Border.all(
+                    color: error ? c.danger : (ok ? c.ok : c.hairlineStrong),
+                    width: error || ok ? 1.2 : 1,
+                  ),
+                  borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_codes.isEmpty)
+                      Text(
+                        '—',
+                        key: const Key('recorded-keys'),
+                        style: TextStyle(fontSize: SpeaklyTokens.fsXl, color: c.muted2),
+                      )
+                    else
+                      KeyCap(shortcutDisplayName(_codes, isMac: _isMac), key: const Key('recorded-keys'), large: true),
+                    const SizedBox(height: 12),
+                    Text(l.recordHint.toUpperCase(), style: monoCaps(c, color: c.muted2)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    error
+                        ? Icons.error_outline_rounded
+                        : (ok ? Icons.check_circle_outline_rounded : Icons.keyboard_rounded),
+                    size: 15,
+                    color: error ? c.danger : (ok ? c.ok : c.muted),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      message,
+                      key: const Key('validation-message'),
+                      style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: error ? c.danger : (ok ? c.ok : c.muted)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
       actions: [

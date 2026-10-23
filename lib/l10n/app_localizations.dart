@@ -1004,6 +1004,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.'**
   String get settingsAutoHideDockHint;
+
+  /// No description provided for @homeHeroLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip the keyboard, just'**
+  String get homeHeroLead;
+
+  /// No description provided for @homeTryIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it here'**
+  String get homeTryIt;
+
+  /// No description provided for @homeTryItHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the button, speak, then let go. The text is inserted where your cursor is.'**
+  String get homeTryItHint;
+
+  /// No description provided for @statTimeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Time saved'**
+  String get statTimeSaved;
+
+  /// No description provided for @statWordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Word count'**
+  String get statWordCount;
+
+  /// No description provided for @statSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get statSessions;
+
+  /// No description provided for @statUnitMin.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get statUnitMin;
+
+  /// No description provided for @statUnitWords.
+  ///
+  /// In en, this message translates to:
+  /// **'words'**
+  String get statUnitWords;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface, dictation behaviour, permissions and your speech account.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @shortcutsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Click a shortcut to re-record it. Each action takes up to three.'**
+  String get shortcutsSubtitle;
+
+  /// No description provided for @shortcutsGroupVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input'**
+  String get shortcutsGroupVoice;
+
+  /// No description provided for @shortcutsGroupClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get shortcutsGroupClipboard;
+
+  /// No description provided for @shortcutsGroupTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation'**
+  String get shortcutsGroupTranslation;
+
+  /// No description provided for @languagesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which languages you speak, and how the output is spelled.'**
+  String get languagesSubtitle;
+
+  /// No description provided for @logsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent diagnostic records, newest first.'**
+  String get logsSubtitle;
+
+  /// No description provided for @recordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the keys together, then release'**
+  String get recordHint;
 }
 
 class _AppLocalizationsDelegate

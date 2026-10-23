@@ -504,6 +504,63 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsAutoHideDockHint =>
       '隐藏 Dock 图标后，仅能通过菜单栏图标访问应用。如果菜单栏图标不可见，请在系统设置中手动开启。';
+
+  @override
+  String get homeHeroLead => '放下键盘，只需';
+
+  @override
+  String get homeTryIt => '在这里试试';
+
+  @override
+  String get homeTryItHint => '按住按钮说话，松开后文字会插入到光标所在位置。';
+
+  @override
+  String get statTimeSaved => '节省时间';
+
+  @override
+  String get statWordCount => '字数统计';
+
+  @override
+  String get statSessions => '听写次数';
+
+  @override
+  String get statUnitMin => '分钟';
+
+  @override
+  String get statUnitWords => '字';
+
+  @override
+  String get copy => '复制';
+
+  @override
+  String get copied => '已复制';
+
+  @override
+  String get settingsGeneral => '通用';
+
+  @override
+  String get settingsSubtitle => '界面、听写行为、系统权限与语音账户。';
+
+  @override
+  String get shortcutsSubtitle => '点击快捷键可重新录制，每个功能最多三个。';
+
+  @override
+  String get shortcutsGroupVoice => '语音输入';
+
+  @override
+  String get shortcutsGroupClipboard => '剪贴板';
+
+  @override
+  String get shortcutsGroupTranslation => '翻译';
+
+  @override
+  String get languagesSubtitle => '你说哪些语言，以及输出文字的拼写方式。';
+
+  @override
+  String get logsSubtitle => '最近的诊断记录，最新的在最上面。';
+
+  @override
+  String get recordHint => '同时按下按键，然后松开';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1005,4 +1062,61 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get settingsAutoHideDockHint =>
       '隱藏 Dock 圖示後，僅能透過選單列圖示存取應用程式。如果選單列圖示不可見，請在系統設定中手動開啟。';
+
+  @override
+  String get homeHeroLead => '放下鍵盤，只需';
+
+  @override
+  String get homeTryIt => '在這裡試試';
+
+  @override
+  String get homeTryItHint => '按住按鈕說話，放開後文字會插入到游標所在位置。';
+
+  @override
+  String get statTimeSaved => '節省時間';
+
+  @override
+  String get statWordCount => '字數統計';
+
+  @override
+  String get statSessions => '聽寫次數';
+
+  @override
+  String get statUnitMin => '分鐘';
+
+  @override
+  String get statUnitWords => '字';
+
+  @override
+  String get copy => '複製';
+
+  @override
+  String get copied => '已複製';
+
+  @override
+  String get settingsGeneral => '一般';
+
+  @override
+  String get settingsSubtitle => '介面、聽寫行為、系統權限與語音帳戶。';
+
+  @override
+  String get shortcutsSubtitle => '點擊快捷鍵可重新錄製，每個功能最多三個。';
+
+  @override
+  String get shortcutsGroupVoice => '語音輸入';
+
+  @override
+  String get shortcutsGroupClipboard => '剪貼簿';
+
+  @override
+  String get shortcutsGroupTranslation => '翻譯';
+
+  @override
+  String get languagesSubtitle => '你說哪些語言，以及輸出文字的拼寫方式。';
+
+  @override
+  String get logsSubtitle => '最近的診斷記錄，最新的在最上面。';
+
+  @override
+  String get recordHint => '同時按下按鍵，然後放開';
 }

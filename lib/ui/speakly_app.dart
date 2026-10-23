@@ -7,6 +7,7 @@ import '../app/app_services.dart';
 import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
+import '../services/auth/audar_auth.dart';
 import '../services/stt/recognition_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
@@ -14,6 +15,9 @@ import 'pages/logs_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/shortcuts_page.dart';
 import 'permissions_ui.dart';
+import 'theme/speakly_theme.dart';
+import 'theme/tokens.dart';
+import 'widgets/components.dart';
 
 class SpeaklyApp extends StatelessWidget {
   const SpeaklyApp({super.key, required this.services});
@@ -21,29 +25,28 @@ class SpeaklyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: services.settings,
-        builder: (context, _) => MaterialApp(
-          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-          debugShowCheckedModeBanner: false,
-          locale: services.appLocale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          themeMode: switch (services.settings.theme) {
-            'dark' => ThemeMode.dark,
-            'light' => ThemeMode.light,
-            _ => ThemeMode.system,
-          },
-          theme: ThemeData(colorSchemeSeed: const Color(0xFF3B5BDB), useMaterial3: true),
-          darkTheme: ThemeData(
-              colorSchemeSeed: const Color(0xFF3B5BDB), brightness: Brightness.dark, useMaterial3: true),
-          home: HomeShell(services: services),
-        ),
-      );
+    listenable: services.settings,
+    builder: (context, _) => MaterialApp(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      debugShowCheckedModeBanner: false,
+      locale: services.appLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      themeMode: switch (services.settings.theme) {
+        'dark' => ThemeMode.dark,
+        'light' => ThemeMode.light,
+        _ => ThemeMode.system,
+      },
+      theme: speaklyTheme(Brightness.light),
+      darkTheme: speaklyTheme(Brightness.dark),
+      home: HomeShell(services: services),
+    ),
+  );
 }
 
 class HomeShell extends StatefulWidget {
@@ -56,6 +59,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   static const _settingsIndex = 3;
+  static const _logsIndex = 4;
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
@@ -106,28 +110,216 @@ class _HomeShellState extends State<HomeShell> {
       ),
       const LogsPage(),
     ];
+    final nav = [
+      (Icons.home_outlined, Icons.home_rounded, l.navHome),
+      (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
+      (Icons.translate_outlined, Icons.translate_rounded, l.navLanguages),
+      (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
+      (Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.navLogs),
+    ];
+    final c = SpeaklyColors.of(context);
     return Scaffold(
-      body: Row(children: [
-        NavigationRail(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          labelType: NavigationRailLabelType.all,
-          destinations: [
-            NavigationRailDestination(icon: const Icon(Icons.home_outlined), label: Text(l.navHome)),
-            NavigationRailDestination(icon: const Icon(Icons.keyboard_outlined), label: Text(l.navShortcuts)),
-            NavigationRailDestination(icon: const Icon(Icons.translate), label: Text(l.navLanguages)),
-            NavigationRailDestination(icon: const Icon(Icons.settings_outlined), label: Text(l.navSettings)),
-            NavigationRailDestination(icon: const Icon(Icons.receipt_long_outlined), label: Text(l.navLogs)),
-          ],
+      body: Row(
+        children: [
+          Container(
+            width: SpeaklyTokens.sidebarWidth,
+            decoration: BoxDecoration(
+              color: c.bg,
+              border: Border(right: BorderSide(color: c.hairline)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 22, 16, 18),
+                  child: Row(
+                    children: [
+                      const SpeaklyLogo(size: 26),
+                      const SizedBox(width: 10),
+                      Text(
+                        l.appTitle,
+                        style: TextStyle(
+                          fontSize: SpeaklyTokens.fsLg,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                          color: c.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                for (final (i, (icon, selectedIcon, label)) in nav.indexed) ...[
+                  if (i == _logsIndex)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      child: Divider(height: 1, color: c.hairline),
+                    ),
+                  _NavItem(
+                    icon: icon,
+                    selectedIcon: selectedIcon,
+                    label: label,
+                    selected: _index == i,
+                    onTap: () => setState(() => _index = i),
+                  ),
+                ],
+                const Spacer(),
+                _SidebarAccount(auth: s.audarAuth, onTap: () => setState(() => _index = _settingsIndex)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ColoredBox(
+              color: c.bg,
+              child: Column(
+                children: [
+                  Expanded(child: pages[_index]),
+                  PermissionBanner(permissions: s.permissions),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sidebar entry (34 px, chip radius, `--panel-2` when selected).
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SpeaklyColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
+      child: Material(
+        color: selected ? c.panel2 : Colors.transparent,
+        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+        child: InkWell(
+          onTap: onTap,
+          hoverColor: c.panelHover,
+          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Icon(selected ? selectedIcon : icon, size: 19, color: selected ? c.ink : c.muted),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: SpeaklyTokens.fsBase,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: selected ? c.ink : c.ink2,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: Column(children: [
-            Expanded(child: pages[_index]),
-            PermissionBanner(permissions: s.permissions),
-          ]),
-        ),
-      ]),
+      ),
+    );
+  }
+}
+
+/// Account button at the foot of the sidebar (`.sb-user`): opens Settings.
+class _SidebarAccount extends StatelessWidget {
+  const _SidebarAccount({required this.auth, required this.onTap});
+  final AudarAuth auth;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = SpeaklyColors.of(context);
+    return ListenableBuilder(
+      listenable: auth,
+      builder: (context, _) {
+        final a = auth.account;
+        final signedIn = auth.status == AudarAuthStatus.signedIn;
+        final name = signedIn
+            ? [a?.displayName, a?.email].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => 'Audar')
+            : l.audarSignIn;
+        final balance = a?.balance;
+        final plan = signedIn && balance != null ? '${balance.toStringAsFixed(2)} ${a!.currency}'.trim() : 'Audar';
+        return Container(
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.hairline)),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: const Key('sidebar-account'),
+              onTap: onTap,
+              hoverColor: c.panel2,
+              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: signedIn ? c.ink : c.panel2,
+                        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                      ),
+                      child: signedIn
+                          ? Text(
+                              name.characters.first.toUpperCase(),
+                              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: SpeaklyTokens.fsMd),
+                            )
+                          : Icon(Icons.person_outline_rounded, size: 17, color: c.muted),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            plan,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: SpeaklyTokens.fsXs,
+                              fontWeight: FontWeight.w500,
+                              color: c.muted2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, size: 16, color: c.muted2),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

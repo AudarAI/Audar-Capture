@@ -520,4 +520,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAutoHideDockHint =>
       'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.';
+
+  @override
+  String get homeHeroLead => 'Skip the keyboard, just';
+
+  @override
+  String get homeTryIt => 'Try it here';
+
+  @override
+  String get homeTryItHint =>
+      'Hold the button, speak, then let go. The text is inserted where your cursor is.';
+
+  @override
+  String get statTimeSaved => 'Time saved';
+
+  @override
+  String get statWordCount => 'Word count';
+
+  @override
+  String get statSessions => 'Sessions';
+
+  @override
+  String get statUnitMin => 'min';
+
+  @override
+  String get statUnitWords => 'words';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsSubtitle =>
+      'Interface, dictation behaviour, permissions and your speech account.';
+
+  @override
+  String get shortcutsSubtitle =>
+      'Click a shortcut to re-record it. Each action takes up to three.';
+
+  @override
+  String get shortcutsGroupVoice => 'Voice input';
+
+  @override
+  String get shortcutsGroupClipboard => 'Clipboard';
+
+  @override
+  String get shortcutsGroupTranslation => 'Translation';
+
+  @override
+  String get languagesSubtitle =>
+      'Which languages you speak, and how the output is spelled.';
+
+  @override
+  String get logsSubtitle => 'Recent diagnostic records, newest first.';
+
+  @override
+  String get recordHint => 'Press the keys together, then release';
 }
