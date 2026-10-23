@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:speakly/core/audio/ogg_opus.dart';
 import 'package:speakly/core/audio/wav_encoder.dart';
 import 'package:speakly/core/auth/auth_helpers.dart';
+import 'package:speakly/core/clipboard/clip_list.dart';
+import 'package:speakly/core/clipboard/monitor_logic.dart';
 import 'package:speakly/core/data/tables.g.dart' as tables;
 import 'package:speakly/core/dictation/middle_result_gate.dart';
 import 'package:speakly/core/dictation/session_rules.dart';
@@ -113,6 +115,84 @@ NativeAck ack(Object? v) {
   final data = opt<Map>(r['data']);
   return (success: r['success'] == true, data: data?.cast<String, Object?>(), error: opt<String>(r['error']));
 }
+
+ClipMeta clipOf(Object? v) {
+  final c = m(v);
+  return ClipMeta(
+    id: (c['id'] as num).toInt(),
+    contentType: ClipContentType.parse(c['contentType']),
+    textContent: opt<String>(c['textContent']),
+    hasImage: c['hasImage'] == true,
+    sourceApp: null,
+    createdAt: DateTime.parse(c['createdAt'] as String),
+    lastUsedAt: DateTime.parse(c['lastUsedAt'] as String),
+    useCount: (c['useCount'] as num).toInt(),
+    isPinned: c['isPinned'] == true,
+  );
+}
+
+List<ClipMeta> clipsOf(Object? v) => [for (final c in v as List) clipOf(c)];
+
+ClipboardReadResult readOf(Object? v) {
+  final r = m(v);
+  return ClipboardReadResult(
+    changeCount: (r['changeCount'] as num).toInt(),
+    kind: r['kind'] as String,
+    text: opt<String>(r['text']),
+    html: opt<String>(r['html']),
+    filePaths: (opt<List>(r['filePaths']))?.cast<String>(),
+    imagePng: r['imagePng'] == null ? null : unhex(r['imagePng'] as String),
+    formats: [
+      for (final f in opt<List>(r['formats']) ?? const [])
+        ClipRepresentation(m(f)['format'] as String, unhex(m(f)['data'] as String)),
+    ],
+    transientFailure: r['transientFailure'] == true,
+  );
+}
+
+/// The monitor driven by a recorded op script (see `clip.monitor` in oracle.js).
+List<Object?> runMonitorOps(List ops) {
+  final logic = ClipboardMonitorLogic(now: () => DateTime.fromMillisecondsSinceEpoch(0));
+  return [
+    for (final op in ops.cast<List>())
+      switch (op[0]) {
+        'observe' => logic.observeChangeCount((op[1] as num).toInt()),
+        'mark' => () {
+            logic.markSelfTriggered();
+            return null;
+          }(),
+        'watermark' => () {
+            logic.setSelfTriggerWatermark((op[1] as num).toInt());
+            return null;
+          }(),
+        'clear' => () {
+            logic.clearSelfTrigger();
+            return null;
+          }(),
+        _ => () {
+            final d = logic.decide(readOf(op[1]), opt<String>(op[2]), op[3] as String);
+            if (!d.ingest) return {'action': 'skip', 'reason': d.reason, 'committed': d.committed};
+            final c = d.clip!;
+            return {
+              'action': 'ingest',
+              'sourceApp': d.sourceApp,
+              'contentType': c.contentType.wire,
+              'textContent': c.textContent,
+              'imagePng': c.imagePng == null ? null : hexOut(c.imagePng!),
+              'contentHash': c.contentHash,
+              'reps': c.representations.length,
+            };
+          }(),
+      },
+  ];
+}
+
+const _ageKeys = {
+  AgeUnit.minutes: 'minutesAgo',
+  AgeUnit.hours: 'hoursAgo',
+  AgeUnit.days: 'daysAgo',
+  AgeUnit.months: 'monthsAgo',
+};
 
 const signer = ApiSigner(accessKey: 'a101', secretKey: 'TEST-ONLY-NOT-THE-REAL-SECRET-00');
 
@@ -348,6 +428,35 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
   'perm.micStatus': (a) => microphoneStatusFromAck(ack(a[0])).wire,
   'perm.bridgeUnavailable': (a) => isNativeBridgeUnavailable(ack(a[0])),
   'perm.screenCaptureKey': (a) => screenCaptureFailureMessageKey(PermissionState.parse(a[0])),
+  'clip.hash': (a) => computeContentHash(ClipContentType.parse(a[0]), a[1] as String),
+  'clip.hashBytes': (a) => computeContentHash(ClipContentType.parse(a[0]), unhex(a[1] as String)),
+  'clip.htmlText': (a) => htmlToDisplayText(a[0] as String),
+  'clip.ignored': (a) => isIgnoredApp(opt<String>(a[0]), a[1] as String),
+  'clip.monitor': (a) => runMonitorOps(a[0] as List),
+  'clip.sort': (a) => sortClips(clipsOf(a[0])).map((c) => c.id).toList(),
+  'clip.filter': (a) => filterClips(
+        clipsOf(a[0]),
+        switch (opt<String>(a[1])) {
+          null => null,
+          'pinned' => ClipFilter.pinned,
+          'text' => ClipFilter.text,
+          'html' => ClipFilter.html,
+          'image' => ClipFilter.image,
+          _ => ClipFilter.file,
+        },
+      ).map((c) => c.id).toList(),
+  'clip.isJson': (a) => isJsonText(opt<String>(a[0])),
+  'clip.isUrl': (a) => isUrlText(opt<String>(a[0])),
+  'clip.filePaths': (a) => clipFilePaths(clipOf(a[0])),
+  'clip.afterDelete': (a) => selectionAfterDelete(clipsOf(a[0]), (a[1] as num).toInt()),
+  'clip.move': (a) => moveSelection(clipsOf(a[0]), opt<num>(a[1])?.toInt(), (a[2] as num).toInt()),
+  'clip.relativeTime': (a) {
+    final t0 = DateTime.utc(2026, 10, 23, 12);
+    final (unit, n) = relativeAge(t0.subtract(Duration(milliseconds: (a[0] as num).toInt())), t0);
+    return unit == AgeUnit.justNow
+        ? 'clipboardManager.time.justNow'
+        : 'clipboardManager.time.${_ageKeys[unit]}|${jsonEncode({'count': '$n'})}';
+  },
 };
 
 void main() {

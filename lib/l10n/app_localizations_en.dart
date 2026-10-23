@@ -1148,4 +1148,263 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltSignInRequired => 'Sign in to Audar to use Live Translation.';
+
+  @override
+  String get navClipboard => 'Clipboard';
+
+  @override
+  String get cbSubtitle => 'Everything you copy, in one place.';
+
+  @override
+  String get cbOffTitle => 'Clipboard manager is off';
+
+  @override
+  String get cbOffHint =>
+      'Keep a searchable history of everything you copy — text, rich content, images and files — and paste it back anywhere.';
+
+  @override
+  String get cbTurnOn => 'Turn on';
+
+  @override
+  String get cbSearchPlaceholder => 'Search clipboard history…';
+
+  @override
+  String get cbFilterAll => 'All';
+
+  @override
+  String get cbFilterText => 'Text';
+
+  @override
+  String get cbFilterRich => 'Rich';
+
+  @override
+  String get cbFilterImage => 'Image';
+
+  @override
+  String get cbFilterFile => 'File';
+
+  @override
+  String get cbFilterPinned => 'Pinned';
+
+  @override
+  String get cbGroupPinned => 'Pinned';
+
+  @override
+  String get cbGroupToday => 'Today';
+
+  @override
+  String get cbGroupYesterday => 'Yesterday';
+
+  @override
+  String get cbGroupEarlier => 'Earlier';
+
+  @override
+  String get cbEmptyTitle => 'Your clipboard is empty';
+
+  @override
+  String get cbEmptyHint =>
+      'Anything you copy — text, images or files — shows up here automatically.';
+
+  @override
+  String get cbEmptySearch => 'No matching clips';
+
+  @override
+  String get cbCopySample => 'Try copying this text';
+
+  @override
+  String get cbSampleText =>
+      'Hello from Speakly — your clipboard history starts here.';
+
+  @override
+  String get cbSelectHint => 'Select a clip to see it here';
+
+  @override
+  String get cbCopy => 'Copy';
+
+  @override
+  String get cbCopyPlain => 'Copy as plain text';
+
+  @override
+  String get cbPaste => 'Paste';
+
+  @override
+  String get cbPastePlain => 'Paste as Plain Text';
+
+  @override
+  String get cbPin => 'Pin';
+
+  @override
+  String get cbUnpin => 'Unpin';
+
+  @override
+  String get cbDelete => 'Delete';
+
+  @override
+  String get cbCopied => 'Copied';
+
+  @override
+  String get cbCopyFailed => 'Copy failed';
+
+  @override
+  String get cbPasteFailed => 'Paste failed';
+
+  @override
+  String get cbPinFailed => 'Pin failed';
+
+  @override
+  String cbFooterCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String cbFooterPinned(int count) {
+    return '$count pinned';
+  }
+
+  @override
+  String get cbClearHistory => 'Clear history';
+
+  @override
+  String get cbClearConfirmTitle => 'Clear clipboard history?';
+
+  @override
+  String get cbClearConfirmMessage =>
+      'This removes all unpinned clips. Pinned clips are kept. This cannot be undone.';
+
+  @override
+  String get cbClearAll => 'Clear All';
+
+  @override
+  String get cbConfirmClear => 'Click again to confirm';
+
+  @override
+  String get cbJustNow => 'just now';
+
+  @override
+  String cbMinutesAgo(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String cbHoursAgo(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String cbDaysAgo(int count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String cbMonthsAgo(int count) {
+    return '${count}mo ago';
+  }
+
+  @override
+  String get cbNoClips => 'No clips yet';
+
+  @override
+  String cbOpenHint(String hotkey) {
+    return 'Copy something, then press $hotkey to open this panel';
+  }
+
+  @override
+  String cbClipCount(int count) {
+    return '$count clips';
+  }
+
+  @override
+  String cbPinnedCount(int count) {
+    return '· $count pinned';
+  }
+
+  @override
+  String get cbOpenApp => 'Open Speakly Clipboard';
+
+  @override
+  String get cbOpenPanel => 'Open panel';
+
+  @override
+  String get cbPanelShortcut => 'Open clipboard panel';
+
+  @override
+  String get cbPanelShortcutHint =>
+      'Bring up your clipboard history anywhere, then press Return or 1–9 to paste.';
+
+  @override
+  String get cbPanelShortcutOff => 'Not set';
+
+  @override
+  String get cbSettings => 'Settings';
+
+  @override
+  String get cbEnabled => 'Clipboard Manager';
+
+  @override
+  String get cbMaxClips => 'Maximum History Size';
+
+  @override
+  String get cbMaxClipsHint =>
+      'Number of clips to keep (10–10,000). Oldest unpinned clips are removed first.';
+
+  @override
+  String get cbMaxClipsConfirmTitle => 'Reduce history size?';
+
+  @override
+  String cbMaxClipsConfirmMessage(int count) {
+    return 'Lowering the limit to $count will immediately delete the oldest unpinned clips beyond the new limit. This cannot be undone.';
+  }
+
+  @override
+  String get cbIgnoredApps => 'Ignored Applications';
+
+  @override
+  String get cbIgnoredAppsHint =>
+      'Copies from these apps are never recorded (comma-separated, case-insensitive match)';
+
+  @override
+  String get cbShowOnCopy => 'Show Panel on Copy';
+
+  @override
+  String get cbShowOnCopyHint =>
+      'Briefly open the panel whenever something new is copied';
+
+  @override
+  String get cbClearAllData => 'Clear All Data';
+
+  @override
+  String get cbClearAllDataConfirmTitle => 'Clear all clipboard data?';
+
+  @override
+  String get cbClearAllDataConfirmMessage =>
+      'This deletes the entire clipboard history, including pinned clips. This cannot be undone.';
+
+  @override
+  String get cbClearAllDataDone => 'All clipboard data cleared';
+
+  @override
+  String get cbTextOnly => 'On this system only text copies are recorded.';
+
+  @override
+  String get cbKbdSelect => 'Select';
+
+  @override
+  String get cbKbdCopy => 'Copy';
+
+  @override
+  String get cbKbdDelete => 'Delete';
+
+  @override
+  String get cbKbdSearch => 'Search';
+
+  @override
+  String cbFiles(int count) {
+    return '$count files';
+  }
+
+  @override
+  String get cbReduce => 'Reduce';
+
+  @override
+  String get cbDone => 'Done';
 }

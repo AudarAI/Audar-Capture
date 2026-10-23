@@ -1092,6 +1092,256 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ltSignInRequired => '登录 Audar 后即可使用实时翻译。';
+
+  @override
+  String get navClipboard => '剪贴板';
+
+  @override
+  String get cbSubtitle => '你复制的一切，尽在一处。';
+
+  @override
+  String get cbOffTitle => '剪贴板管理器已关闭';
+
+  @override
+  String get cbOffHint => '为你复制的所有内容 — 文本、富文本、图片和文件 — 保留可搜索的历史记录，随时粘贴到任何地方。';
+
+  @override
+  String get cbTurnOn => '开启';
+
+  @override
+  String get cbSearchPlaceholder => '搜索剪贴板历史…';
+
+  @override
+  String get cbFilterAll => '全部';
+
+  @override
+  String get cbFilterText => '文本';
+
+  @override
+  String get cbFilterRich => '富文本';
+
+  @override
+  String get cbFilterImage => '图片';
+
+  @override
+  String get cbFilterFile => '文件';
+
+  @override
+  String get cbFilterPinned => '已固定';
+
+  @override
+  String get cbGroupPinned => '已固定';
+
+  @override
+  String get cbGroupToday => '今天';
+
+  @override
+  String get cbGroupYesterday => '昨天';
+
+  @override
+  String get cbGroupEarlier => '更早';
+
+  @override
+  String get cbEmptyTitle => '剪贴板还是空的';
+
+  @override
+  String get cbEmptyHint => '复制任何文字、图片或文件都会自动记录在这里。';
+
+  @override
+  String get cbEmptySearch => '没有匹配的记录';
+
+  @override
+  String get cbCopySample => '试试复制这段文字';
+
+  @override
+  String get cbSampleText => '来自 Speakly 的问候——你的剪贴板历史从这里开始。';
+
+  @override
+  String get cbSelectHint => '选择一条记录后在此查看';
+
+  @override
+  String get cbCopy => '复制';
+
+  @override
+  String get cbCopyPlain => '以纯文本复制';
+
+  @override
+  String get cbPaste => '粘贴';
+
+  @override
+  String get cbPastePlain => '以纯文本粘贴';
+
+  @override
+  String get cbPin => '固定';
+
+  @override
+  String get cbUnpin => '取消固定';
+
+  @override
+  String get cbDelete => '删除';
+
+  @override
+  String get cbCopied => '已复制';
+
+  @override
+  String get cbCopyFailed => '复制失败';
+
+  @override
+  String get cbPasteFailed => '粘贴失败';
+
+  @override
+  String get cbPinFailed => '固定失败';
+
+  @override
+  String cbFooterCount(int count) {
+    return '$count 条记录';
+  }
+
+  @override
+  String cbFooterPinned(int count) {
+    return '已固定 $count 条';
+  }
+
+  @override
+  String get cbClearHistory => '清除历史';
+
+  @override
+  String get cbClearConfirmTitle => '清除剪贴板历史？';
+
+  @override
+  String get cbClearConfirmMessage => '将删除所有未固定的条目，已固定的条目会保留。此操作无法撤销。';
+
+  @override
+  String get cbClearAll => '全部清除';
+
+  @override
+  String get cbConfirmClear => '再次点击以确认';
+
+  @override
+  String get cbJustNow => '刚刚';
+
+  @override
+  String cbMinutesAgo(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String cbHoursAgo(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String cbDaysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String cbMonthsAgo(int count) {
+    return '$count 个月前';
+  }
+
+  @override
+  String get cbNoClips => '暂无记录';
+
+  @override
+  String cbOpenHint(String hotkey) {
+    return '复制一些内容，然后按 $hotkey 打开此面板';
+  }
+
+  @override
+  String cbClipCount(int count) {
+    return '$count 条记录';
+  }
+
+  @override
+  String cbPinnedCount(int count) {
+    return '· 已固定 $count 条';
+  }
+
+  @override
+  String get cbOpenApp => '打开 Speakly 剪贴板';
+
+  @override
+  String get cbOpenPanel => '打开面板';
+
+  @override
+  String get cbPanelShortcut => '打开剪贴板面板';
+
+  @override
+  String get cbPanelShortcutHint => '随时随地唤出剪贴板历史，按回车或 1–9 粘贴。';
+
+  @override
+  String get cbPanelShortcutOff => '未设置';
+
+  @override
+  String get cbSettings => '设置';
+
+  @override
+  String get cbEnabled => '剪贴板管理器';
+
+  @override
+  String get cbMaxClips => '历史记录上限';
+
+  @override
+  String get cbMaxClipsHint => '保留的记录条数（10–10,000）。最旧的未固定记录会被优先移除。';
+
+  @override
+  String get cbMaxClipsConfirmTitle => '减小历史记录上限？';
+
+  @override
+  String cbMaxClipsConfirmMessage(int count) {
+    return '将上限降至 $count 后，超出新上限的最旧未固定记录会被立即删除。此操作无法撤销。';
+  }
+
+  @override
+  String get cbIgnoredApps => '忽略的应用';
+
+  @override
+  String get cbIgnoredAppsHint => '来自这些应用的复制内容不会被记录（用逗号分隔，不区分大小写）';
+
+  @override
+  String get cbShowOnCopy => '复制时显示面板';
+
+  @override
+  String get cbShowOnCopyHint => '每次复制新内容时短暂打开面板';
+
+  @override
+  String get cbClearAllData => '清除所有数据';
+
+  @override
+  String get cbClearAllDataConfirmTitle => '清除所有剪贴板数据？';
+
+  @override
+  String get cbClearAllDataConfirmMessage => '这将删除全部剪贴板历史，包括已固定的记录。此操作无法撤销。';
+
+  @override
+  String get cbClearAllDataDone => '已清除所有剪贴板数据';
+
+  @override
+  String get cbTextOnly => '在此系统上仅记录文本。';
+
+  @override
+  String get cbKbdSelect => '选择';
+
+  @override
+  String get cbKbdCopy => '复制';
+
+  @override
+  String get cbKbdDelete => '删除';
+
+  @override
+  String get cbKbdSearch => '搜索';
+
+  @override
+  String cbFiles(int count) {
+    return '$count 个文件';
+  }
+
+  @override
+  String get cbReduce => '减小';
+
+  @override
+  String get cbDone => '完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2181,4 +2431,254 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ltSignInRequired => '登入 Audar 後即可使用即時翻譯。';
+
+  @override
+  String get navClipboard => '剪貼簿';
+
+  @override
+  String get cbSubtitle => '你複製的一切，盡在一處。';
+
+  @override
+  String get cbOffTitle => '剪貼簿管理器已關閉';
+
+  @override
+  String get cbOffHint => '為你複製的所有內容 — 文字、格式化內容、圖片和檔案 — 保留可搜尋的歷史紀錄，隨時貼上到任何地方。';
+
+  @override
+  String get cbTurnOn => '開啟';
+
+  @override
+  String get cbSearchPlaceholder => '搜尋剪貼簿歷史…';
+
+  @override
+  String get cbFilterAll => '全部';
+
+  @override
+  String get cbFilterText => '文字';
+
+  @override
+  String get cbFilterRich => '格式化';
+
+  @override
+  String get cbFilterImage => '圖片';
+
+  @override
+  String get cbFilterFile => '檔案';
+
+  @override
+  String get cbFilterPinned => '已釘選';
+
+  @override
+  String get cbGroupPinned => '已釘選';
+
+  @override
+  String get cbGroupToday => '今天';
+
+  @override
+  String get cbGroupYesterday => '昨天';
+
+  @override
+  String get cbGroupEarlier => '更早';
+
+  @override
+  String get cbEmptyTitle => '剪貼簿還是空的';
+
+  @override
+  String get cbEmptyHint => '複製任何文字、圖片或檔案都會自動記錄在這裡。';
+
+  @override
+  String get cbEmptySearch => '沒有符合的紀錄';
+
+  @override
+  String get cbCopySample => '試試複製這段文字';
+
+  @override
+  String get cbSampleText => '來自 Speakly 的問候——你的剪貼簿歷史從這裡開始。';
+
+  @override
+  String get cbSelectHint => '選取一筆紀錄後在此檢視';
+
+  @override
+  String get cbCopy => '複製';
+
+  @override
+  String get cbCopyPlain => '以純文字複製';
+
+  @override
+  String get cbPaste => '貼上';
+
+  @override
+  String get cbPastePlain => '以純文字貼上';
+
+  @override
+  String get cbPin => '釘選';
+
+  @override
+  String get cbUnpin => '取消釘選';
+
+  @override
+  String get cbDelete => '刪除';
+
+  @override
+  String get cbCopied => '已複製';
+
+  @override
+  String get cbCopyFailed => '複製失敗';
+
+  @override
+  String get cbPasteFailed => '貼上失敗';
+
+  @override
+  String get cbPinFailed => '釘選失敗';
+
+  @override
+  String cbFooterCount(int count) {
+    return '$count 筆紀錄';
+  }
+
+  @override
+  String cbFooterPinned(int count) {
+    return '已釘選 $count 筆';
+  }
+
+  @override
+  String get cbClearHistory => '清除歷史';
+
+  @override
+  String get cbClearConfirmTitle => '清除剪貼簿歷史？';
+
+  @override
+  String get cbClearConfirmMessage => '將刪除所有未固定的項目，已固定的項目會保留。此操作無法復原。';
+
+  @override
+  String get cbClearAll => '全部清除';
+
+  @override
+  String get cbConfirmClear => '再按一次以確認';
+
+  @override
+  String get cbJustNow => '剛剛';
+
+  @override
+  String cbMinutesAgo(int count) {
+    return '$count 分鐘前';
+  }
+
+  @override
+  String cbHoursAgo(int count) {
+    return '$count 小時前';
+  }
+
+  @override
+  String cbDaysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String cbMonthsAgo(int count) {
+    return '$count 個月前';
+  }
+
+  @override
+  String get cbNoClips => '暫無紀錄';
+
+  @override
+  String cbOpenHint(String hotkey) {
+    return '複製一些內容，然後按 $hotkey 開啟此面板';
+  }
+
+  @override
+  String cbClipCount(int count) {
+    return '$count 筆紀錄';
+  }
+
+  @override
+  String cbPinnedCount(int count) {
+    return '· 已釘選 $count 筆';
+  }
+
+  @override
+  String get cbOpenApp => '打開 Speakly 剪貼簿';
+
+  @override
+  String get cbOpenPanel => '開啟面板';
+
+  @override
+  String get cbPanelShortcut => '開啟剪貼簿面板';
+
+  @override
+  String get cbPanelShortcutHint => '隨時隨地喚出剪貼簿歷史，按 Return 或 1–9 貼上。';
+
+  @override
+  String get cbPanelShortcutOff => '未設定';
+
+  @override
+  String get cbSettings => '設定';
+
+  @override
+  String get cbEnabled => '剪貼簿管理器';
+
+  @override
+  String get cbMaxClips => '歷史紀錄上限';
+
+  @override
+  String get cbMaxClipsHint => '保留的紀錄筆數（10–10,000）。最舊的未釘選紀錄會優先移除。';
+
+  @override
+  String get cbMaxClipsConfirmTitle => '縮減歷史紀錄上限？';
+
+  @override
+  String cbMaxClipsConfirmMessage(int count) {
+    return '將上限降至 $count 後，超出新上限的最舊未釘選紀錄會被立即刪除。此操作無法復原。';
+  }
+
+  @override
+  String get cbIgnoredApps => '忽略的應用程式';
+
+  @override
+  String get cbIgnoredAppsHint => '來自這些應用程式的複製內容不會被記錄（以逗號分隔，不區分大小寫）';
+
+  @override
+  String get cbShowOnCopy => '複製時顯示面板';
+
+  @override
+  String get cbShowOnCopyHint => '每次複製新內容時短暫開啟面板';
+
+  @override
+  String get cbClearAllData => '清除所有資料';
+
+  @override
+  String get cbClearAllDataConfirmTitle => '清除所有剪貼簿資料？';
+
+  @override
+  String get cbClearAllDataConfirmMessage => '這將刪除全部剪貼簿歷史，包括已釘選的紀錄。此操作無法復原。';
+
+  @override
+  String get cbClearAllDataDone => '已清除所有剪貼簿資料';
+
+  @override
+  String get cbTextOnly => '在此系統上僅記錄文字。';
+
+  @override
+  String get cbKbdSelect => '選擇';
+
+  @override
+  String get cbKbdCopy => '複製';
+
+  @override
+  String get cbKbdDelete => '刪除';
+
+  @override
+  String get cbKbdSearch => '搜尋';
+
+  @override
+  String cbFiles(int count) {
+    return '$count 個檔案';
+  }
+
+  @override
+  String get cbReduce => '縮減';
+
+  @override
+  String get cbDone => '完成';
 }

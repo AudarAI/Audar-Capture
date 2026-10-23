@@ -9,6 +9,7 @@ import '../core/hotkeys/blacklist.dart';
 import '../core/hotkeys/hotkey_config.dart';
 import '../core/i18n/language_variants.dart';
 import '../platform/app_tray.dart';
+import '../platform/clipboard_native.dart';
 import '../platform/file_dialogs.dart';
 import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
@@ -22,6 +23,10 @@ import '../services/hotkeys/global_hotkey_service.dart';
 import '../services/permissions/drag_helper.dart';
 import '../services/stats/record_stats.dart';
 import '../services/auth/audar_auth.dart';
+import '../services/clipboard/clip_store.dart';
+import '../services/clipboard/clipboard_manager.dart';
+import '../services/clipboard/thumbnailer.dart';
+import '../ui/clipboard/clipboard_texts.dart';
 import '../platform/subtitle_panel.dart';
 import '../services/live_translate/live_translate_session.dart';
 import '../services/live_translate/live_translator.dart';
@@ -66,6 +71,7 @@ class AppServices {
     required this.liveTranslateHistory,
     required this.liveTranslateEndPresenter,
     required this.subtitlePresenter,
+    required this.clipboard,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -127,6 +133,9 @@ class AppServices {
   final LtEndPresenter liveTranslateEndPresenter;
   final LtSubtitlePresenter subtitlePresenter;
 
+  /// Clipboard history and its floating panel.
+  final ClipboardManager clipboard;
+
   /// Meeting to open in Meeting Notes (set by Live Translation's AI notes).
   final ValueNotifier<String?> meetingToOpen = ValueNotifier(null);
 
@@ -147,6 +156,8 @@ class AppServices {
 
   static Directory defaultLiveTranslateDir() => Directory('${_home()}/.speakly/live-translate');
 
+  static Directory defaultClipboardDir() => Directory('${_home()}/.speakly/clipboard');
+
   factory AppServices.create({
     ConfigBackend? backend,
     AudarHttp? audarHttp,
@@ -159,6 +170,9 @@ class AppServices {
     Directory? meetingsDir,
     Directory? liveTranslateDir,
     SubtitlePanel? subtitlePanel,
+    ClipboardSource? clipboardSource,
+    ClipboardPanel? clipboardPanel,
+    Directory? clipboardDir,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
@@ -194,9 +208,11 @@ class AppServices {
       clock: clock,
       http: audarHttp,
     );
+    late final ClipboardManager clipboard;
     final dictation = DictationController(
       capture: capture ?? RecordMicCapture(),
-      inserter: inserter ?? FallbackInserter.forCurrentPlatform(),
+      // Dictation pastes through the clipboard; that is not a user copy.
+      inserter: _UnrecordedInserter(inserter ?? FallbackInserter.forCurrentPlatform(), () => clipboard),
       // Settings are read per utterance, so changes need no restart.
       createSession: (sid, codec) => AudarSttSession(
             tokens: audarTokens,
@@ -231,6 +247,19 @@ class AppServices {
     final globalHotkeys =
         tap.supported ? GlobalHotkeyService(native: tap, hotkeys: hotkeys, dictation: dictation) : null;
     unawaited(globalHotkeys?.start());
+    clipboard = ClipboardManager(
+      store: ClipStore(clipboardDir ?? defaultClipboardDir(), thumbnailer: scalePng),
+      source: clipboardSource ?? NativeClipboardSource.forCurrentPlatform(),
+      panel: clipboardPanel ?? NativeClipboardPanel.forCurrentPlatform(),
+      settings: settings,
+      texts: L10nClipboardTexts(l10n),
+      setHotkeyAction: globalHotkeys == null ? null : (onPressed) => globalHotkeys.setAction('clipboardPanel', onPressed),
+      hotkeyLabel: () {
+        final b = hotkeys.getFeatureBindings('clipboardPanel');
+        return b.isEmpty ? '' : hotkeys.displayLabel(b.first);
+      },
+      clock: clock,
+    );
     final appTray = tray ?? NativeAppTray.forCurrentPlatform();
     final stats = RecordStats(store, dictation.results);
     final trayPresenter = TrayPresenter(
@@ -393,6 +422,7 @@ class AppServices {
         liveTranslateHistory: ltHistory,
         liveTranslateEndPresenter: ltEndPresenter,
         subtitlePresenter: subtitlePresenter,
+        clipboard: clipboard,
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
@@ -404,6 +434,7 @@ class AppServices {
     meetingEndPresenter.dispose();
     liveTranslateEndPresenter.dispose();
     subtitlePresenter.dispose();
+    clipboard.dispose();
     liveTranslate.dispose();
     liveTranslateHistory.dispose();
     meetingToOpen.dispose();
@@ -418,4 +449,15 @@ class AppServices {
     await hotkeys.dispose();
     await settings.store.dispose();
   }
+}
+
+/// Inserts through [inner] while the clipboard manager ignores the
+/// clipboard changes that causes.
+class _UnrecordedInserter implements TextInserter {
+  _UnrecordedInserter(this.inner, this.clipboard);
+  final TextInserter inner;
+  final ClipboardManager Function() clipboard;
+
+  @override
+  Future<InsertResult> insert(String text) => clipboard().withoutRecording(() => inner.insert(text));
 }

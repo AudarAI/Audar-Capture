@@ -9,6 +9,8 @@ class MainFlutterWindow: NSWindow {
   private var floatBar: FloatBarChannel?
   private var meetingDetect: MeetingDetectChannel?
   private var subtitles: SubtitleChannel?
+  private var clipboard: ClipboardChannel?
+  private var clipboardPanel: ClipboardPanelChannel?
   private(set) var tray: TrayController?
 
   override func awakeFromNib() {
@@ -53,6 +55,17 @@ class MainFlutterWindow: NSWindow {
           self.orderOut(nil)
         }
       })
+
+    clipboard = ClipboardChannel(messenger: messenger)
+    clipboardPanel = ClipboardPanelChannel(messenger: messenger) { [weak self] in
+      guard let self else { return }
+      if let tray = self.tray {
+        tray.showWindow()
+      } else {
+        self.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+      }
+    }
 
     super.awakeFromNib()
   }
