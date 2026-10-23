@@ -160,8 +160,17 @@ final class SubtitlePanel: NSPanel {
     text.isSelectable = false
     text.drawsBackground = false
     text.textContainerInset = NSSize(width: 18, height: 4)
+    // NSTextView() starts at zero size, and with widthTracksTextView its
+    // container would stay 0 pt wide and lay out nothing: size it to the
+    // scroll view and let it grow downwards only.
+    let content = scroll.contentSize
+    text.frame = NSRect(origin: .zero, size: content)
+    text.minSize = NSSize(width: 0, height: content.height)
+    text.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
     text.isVerticallyResizable = true
+    text.isHorizontallyResizable = false
     text.autoresizingMask = [.width]
+    text.textContainer?.containerSize = NSSize(width: content.width, height: CGFloat.greatestFiniteMagnitude)
     text.textContainer?.widthTracksTextView = true
     scroll.documentView = text
     root.addSubview(scroll)
