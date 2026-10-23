@@ -125,6 +125,23 @@ Uri buildAudarTranslationWsUrl(Uri wsBase, {required String token, required Stri
       },
     );
 
+/// A frame for the log with what was said replaced by its length.
+String _shape(String frame) {
+  try {
+    final m = jsonDecode(frame);
+    if (m is! Map) return 'non-object';
+    return jsonEncode({
+      for (final e in m.entries)
+        e.key: switch (e.key) {
+          'text' || 'source_text' || 'translated_text' || 'audio' => '<${'${e.value}'.length} chars>',
+          _ => e.value,
+        },
+    });
+  } on FormatException {
+    return 'malformed (${frame.length} chars)';
+  }
+}
+
 // ================================================================ 2. state
 
 /// A finished sentence and, when translation is on, its translation.
@@ -209,6 +226,13 @@ class _Conn {
   int nextIndex = 0;
   Completer<void>? done;
   Timer? drainTimer;
+
+  /// Diagnostics: audio sent and frames received, by type.
+  int audioBytes = 0;
+  final Map<String, int> frames = {};
+
+  String get summary => '${target.isEmpty ? 'transcription' : 'translation→$target'}: '
+      'sent ${audioBytes ~/ audarBytesPerSecond}s of audio, received $frames';
 }
 
 /// Live Translation on the Audar realtime endpoints: microphone audio in,
@@ -294,9 +318,19 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
         return;
       }
       final conn = _active = _Conn(socket, target);
+      _log.info('connected to ${url.path} (target ${target.isEmpty ? 'off' : target})');
       conn.sub = socket.messages.listen(
         (m) {
-          if (m is String) _onMessage(conn, parseLtMessage(m));
+          if (m is! String) return;
+          final e = parseLtMessage(m);
+          final type = switch (e) {
+            LtIgnored(:final type) => type,
+            _ => e.runtimeType.toString(),
+          };
+          conn.frames.update(type, (n) => n + 1, ifAbsent: () => 1);
+          // The first of each kind is enough to see what the server speaks.
+          if (conn.frames[type] == 1) _log.info('first $type frame: ${_shape(m)}');
+          _onMessage(conn, e);
         },
         onError: (Object e, StackTrace st) => _log.warn('websocket error', e, st),
         onDone: () => _onClosed(conn),
@@ -315,6 +349,7 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   void _onMessage(_Conn c, LtEvent e) {
     switch (e) {
       case LtReady():
+        _log.info('ready; streaming audio');
         // Only the transcription endpoint waits for `start`.
         if (c.target.isEmpty) c.socket.sendText(jsonEncode({'type': 'start'}));
         c.ready = true;
@@ -410,6 +445,7 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   }
 
   Future<void> _closeConn(_Conn c) async {
+    _log.info('closing connection — ${c.summary}');
     c.drainTimer?.cancel();
     _draining.remove(c);
     _settleConn(c);
@@ -420,7 +456,7 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   }
 
   void _onClosed(_Conn c) {
-    _log.info('websocket closed (code ${c.socket.closeCode})');
+    _log.info('websocket closed (code ${c.socket.closeCode}) — ${c.summary}');
     unawaited(c.sub?.cancel());
     c.done?.complete();
     c.done = null;
@@ -465,6 +501,7 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
     final c = _active;
     if (out.isEmpty || c == null || !c.ready) return;
     c.socket.sendBinary(out);
+    c.audioBytes += out.length;
   }
 
   void pause() {
