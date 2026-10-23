@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -125,6 +127,20 @@ Uri buildAudarTranslationWsUrl(Uri wsBase, {required String token, required Stri
       },
     );
 
+/// RMS level of s16le audio in dBFS (−120 for silence).
+double pcmDbfs(Uint8List pcm) {
+  final v = ByteData.sublistView(pcm);
+  final n = pcm.length ~/ 2;
+  if (n == 0) return -120;
+  var sum = 0.0;
+  for (var i = 0; i < n; i++) {
+    final x = v.getInt16(i * 2, Endian.little) / 32768;
+    sum += x * x;
+  }
+  final rms = math.sqrt(sum / n);
+  return rms <= 0 ? -120 : math.max(-120, 20 * math.log(rms) / math.ln10);
+}
+
 /// A frame for the log with what was said replaced by its length.
 String _shape(String frame) {
   try {
@@ -227,12 +243,25 @@ class _Conn {
   Completer<void>? done;
   Timer? drainTimer;
 
-  /// Diagnostics: audio sent and frames received, by type.
+  /// Diagnostics: audio sent (and how much of it was louder than −40 dBFS,
+  /// i.e. likely speech), its peak, and frames received by type.
   int audioBytes = 0;
+  int loudBytes = 0;
+  double peakDb = -120;
   final Map<String, int> frames = {};
 
+  void sent(Uint8List pcm) {
+    socket.sendBinary(pcm);
+    audioBytes += pcm.length;
+    final db = pcmDbfs(pcm);
+    if (db > peakDb) peakDb = db;
+    if (db >= -40) loudBytes += pcm.length;
+  }
+
   String get summary => '${target.isEmpty ? 'transcription' : 'translation→$target'}: '
-      'sent ${audioBytes ~/ audarBytesPerSecond}s of audio, received $frames';
+      'sent ${(audioBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio '
+      '(${(loudBytes / audarBytesPerSecond).toStringAsFixed(1)}s above −40 dBFS, peak ${peakDb.toStringAsFixed(0)} dBFS), '
+      'received $frames';
 }
 
 /// Live Translation on the Audar realtime endpoints: microphone audio in,
@@ -272,7 +301,16 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
 
   _Conn? _active;
   final Set<_Conn> _draining = {};
-  late PcmResampler _resampler = PcmResampler(inputSampleRate, audarSampleRate);
+  late final PcmResampler _resampler = PcmResampler(inputSampleRate, audarSampleRate);
+
+  /// 16 kHz audio heard while no connection is ready (connecting, switching
+  /// language, reconnecting); sent as soon as one is, so the first words are
+  /// not lost. Capped at [maxBufferedAudio], oldest dropped.
+  final Queue<Uint8List> _pending = Queue();
+  int _pendingBytes = 0;
+
+  /// The most audio kept while no connection is ready.
+  static const maxBufferedAudio = Duration(seconds: 30);
   bool _started = false, _stopping = false, _closed = false, _paused = false;
   int _attempt = 0;
   int _connectSeq = 0;
@@ -305,9 +343,10 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
     if (_closed || _stopping) return;
     final seq = ++_connectSeq;
     final target = value.targetLanguage;
-    _resampler = PcmResampler(inputSampleRate, audarSampleRate);
     try {
+      final t0 = DateTime.now();
       final token = await tokens.token();
+      final tokenMs = DateTime.now().difference(t0).inMilliseconds;
       if (_closed || _stopping || seq != _connectSeq) return;
       final url = target.isEmpty
           ? buildAudarWsUrl(wsBase, token: token, language: sourceLanguage)
@@ -318,7 +357,8 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
         return;
       }
       final conn = _active = _Conn(socket, target);
-      _log.info('connected to ${url.path} (target ${target.isEmpty ? 'off' : target})');
+      _log.info('connected to ${url.path} (target ${target.isEmpty ? 'off' : target}; '
+          'token ${tokenMs}ms, connect ${DateTime.now().difference(t0).inMilliseconds - tokenMs}ms)');
       conn.sub = socket.messages.listen(
         (m) {
           if (m is! String) return;
@@ -354,6 +394,13 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
         if (c.target.isEmpty) c.socket.sendText(jsonEncode({'type': 'start'}));
         c.ready = true;
         if (identical(c, _active)) {
+          if (_pending.isNotEmpty) {
+            _log.info('sending ${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio heard while connecting');
+            while (_pending.isNotEmpty) {
+              c.sent(_pending.removeFirst());
+            }
+            _pendingBytes = 0;
+          }
           _attempt = 0;
           value = value.copyWith(status: LiveStatus.live);
           if (_paused) _armKeepAlive();
@@ -498,10 +545,18 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   void addAudio(Uint8List pcm) {
     if (_paused || _stopping || _closed) return;
     final out = _resampler.convert(pcm);
+    if (out.isEmpty || value.status == LiveStatus.unavailable) return;
     final c = _active;
-    if (out.isEmpty || c == null || !c.ready) return;
-    c.socket.sendBinary(out);
-    c.audioBytes += out.length;
+    if (c != null && c.ready) {
+      c.sent(out);
+      return;
+    }
+    _pending.addLast(out);
+    _pendingBytes += out.length;
+    final cap = maxBufferedAudio.inSeconds * audarBytesPerSecond;
+    while (_pendingBytes > cap && _pending.isNotEmpty) {
+      _pendingBytes -= _pending.removeFirst().length;
+    }
   }
 
   void pause() {
@@ -528,6 +583,12 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   Future<void> stop() async {
     if (_stopping || _closed) return;
     _stopping = true;
+    if (_pendingBytes > 0) {
+      _log.warn('stopped before any connection was ready: '
+          '${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio never sent');
+      _pending.clear();
+      _pendingBytes = 0;
+    }
     _retryTimer?.cancel();
     _keepAlive?.cancel();
     final waits = <Future<void>>[];

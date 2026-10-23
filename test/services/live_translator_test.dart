@@ -236,6 +236,62 @@ void main() {
     });
   });
 
+  test('audio heard before the server is ready is sent once it is, in order', () {
+    fakeAsync((async) {
+      server.onConnect = null; // ready comes later
+      final t = make()..start();
+      t.addAudio(pcm(400)); // still fetching the token
+      async.flushMicrotasks();
+      final s = server.last;
+      t.addAudio(pcm(600)); // connected, not ready
+      expect(s.audioBytes, 0);
+      s.ready();
+      async.flushMicrotasks();
+      expect(s.audioBytes, 1000 * 32, reason: 'nothing said while connecting is lost');
+      t.addAudio(pcm(100));
+      expect(s.audioBytes, 1100 * 32);
+      t.dispose();
+    });
+  });
+
+  test('a long wait keeps only the last 30 s', () {
+    fakeAsync((async) {
+      server.onConnect = null;
+      final t = make()..start();
+      async.flushMicrotasks();
+      for (var i = 0; i < 40; i++) {
+        t.addAudio(pcm(1000));
+      }
+      server.last.ready();
+      async.flushMicrotasks();
+      expect(server.last.audioBytes, 30 * audarBytesPerSecond);
+      t.dispose();
+    });
+  });
+
+  test('audio during a reconnect reaches the new connection', () {
+    fakeAsync((async) {
+      final t = make()..start();
+      async.flushMicrotasks();
+      server.last.closeWith(1011);
+      async.flushMicrotasks();
+      t.addAudio(pcm(500));
+      async.elapse(const Duration(seconds: 1));
+      expect(server.sockets, hasLength(2));
+      expect(server.last.audioBytes, 500 * 32);
+      t.dispose();
+    });
+  });
+
+  test('pcmDbfs measures loudness', () {
+    expect(pcmDbfs(Uint8List(3200)), -120);
+    final b = ByteData(3200);
+    for (var i = 0; i < 1600; i++) {
+      b.setInt16(i * 2, i.isEven ? 3277 : -3277, Endian.little); // 0.1 full scale
+    }
+    expect(pcmDbfs(b.buffer.asUint8List()), closeTo(-20, 0.1));
+  });
+
   test('keeps the connection alive with silence while paused', () {
     fakeAsync((async) {
       final t = make()..start();
