@@ -103,7 +103,7 @@ void main() {
         {'success': true},
         {
           'success': false,
-          'data': {'errorCode': -1, 'reason': 'Accessibility permission not granted'}
+          'data': {'errorCode': -1, 'reason': 'Accessibility permission not granted'},
         },
       ];
       final calls = <MethodCall>[];
@@ -126,7 +126,10 @@ void main() {
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     Future<void> fromNative(String method, [Object? args]) => messenger.handlePlatformMessage(
-        channel.name, const StandardMethodCodec().encodeMethodCall(MethodCall(method, args)), (_) {});
+      channel.name,
+      const StandardMethodCodec().encodeMethodCall(MethodCall(method, args)),
+      (_) {},
+    );
 
     test('decodes native events and sends options', () async {
       final calls = <MethodCall>[];
@@ -147,7 +150,9 @@ void main() {
       expect(mics, [(id: 'm1', label: 'Mic')]);
       expect((hidden, settings), (1, 1));
       await tray.setAutoHideDockIcon(false);
-      await tray.showHint(const TrayHint(title: 't', description: 'd', settingsHint: 's', openSettings: 'o', dismiss: 'x'));
+      await tray.showHint(
+        const TrayHint(title: 't', description: 'd', settingsHint: 's', openSettings: 'o', dismiss: 'x'),
+      );
       expect(calls.map((c) => c.method), ['setOptions', 'showHint']);
       expect(calls.first.arguments, {'autoHideDockIcon': false});
     });
@@ -161,10 +166,10 @@ void main() {
       return null;
     });
     final panel = NativeFloatBarPanel(channel: channel);
-    await panel.update(phase: 'recording', label: 'Listening', level: 0.5);
+    await panel.update(phase: 'recording', label: 'Listening', text: 'hello', level: 0.5);
     await panel.hide();
     expect(calls.map((c) => c.method), ['update', 'hide']);
-    expect(calls.first.arguments, {'phase': 'recording', 'label': 'Listening', 'level': 0.5});
+    expect(calls.first.arguments, {'phase': 'recording', 'label': 'Listening', 'text': 'hello', 'level': 0.5});
     messenger.setMockMethodCallHandler(channel, null);
     await NativeFloatBarPanel(channel: const MethodChannel('speakly/floatbar/none')).hide();
   });

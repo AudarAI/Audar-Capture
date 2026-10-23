@@ -65,9 +65,13 @@ class _Tray implements AppTray {
 
 class _FloatBar implements FloatBarPanel {
   final log = <String>[];
+  final texts = <String>[];
   @override
-  Future<void> update({required String phase, required String label, double level = 0}) async =>
-      log.add('$phase:$label');
+  Future<void> update({required String phase, required String label, String text = '', double level = 0}) async {
+    log.add('$phase:$label');
+    texts.add(text);
+  }
+
   @override
   Future<void> hide() async => log.add('hide');
 }
@@ -168,6 +172,40 @@ void main() {
     expect(floatBar.log.where((e) => e.startsWith('recording')).length, lessThan(5));
     await tester.pump(const Duration(milliseconds: 1500));
     expect(floatBar.log.last, 'hide');
+    await finish(services);
+  });
+
+  testWidgets('holding Fn shows the live transcript on the capsule', (tester) async {
+    scriptAudarRecognizer(server, text: 'hello world');
+    final services = await pumpApp(tester);
+    await tester.pump();
+
+    tap.fire(HotkeyEdge.pressed);
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump();
+    capture.ctl?.add(AudioFrame(Uint8List(4), level: 0.6));
+    await tester.pump(const Duration(milliseconds: 60));
+    server.last.partial('hel');
+    await tester.pump();
+    server.last.partial('hello wor');
+    await tester.pump();
+    expect(floatBar.log.last, 'recording:Listening');
+    expect(floatBar.texts.where((t) => t.isNotEmpty), ['hel', 'hello wor']);
+    for (var i = 0; i < 15; i++) {
+      capture.ctl?.add(AudioFrame(Uint8List(4), level: 0.6));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+
+    tap.fire(HotkeyEdge.released);
+    await tester.pump(const Duration(milliseconds: 250));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    expect(inserter.inserted, ['hello world']);
+    // Thinking and the final state carry no transcript.
+    expect(floatBar.log.last, 'done:Inserted');
+    expect(floatBar.texts.last, '');
+    await tester.pump(const Duration(milliseconds: 1500));
     await finish(services);
   });
 

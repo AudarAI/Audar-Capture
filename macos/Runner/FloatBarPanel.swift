@@ -4,9 +4,11 @@ import FlutterMacOS
 /// `speakly/floatbar`: the recording capsule shown over other apps while
 /// Speakly's own window is hidden or in the background (original FloatBar /
 /// `RecordingTipWindow`). Dart decides what it says and when it goes away
-/// (`update {phase, label, level}`, `hide`); this side only draws it and keeps
+/// (`update {phase, label, text, level}`, `hide`); this side only draws it and keeps
 /// it off screen while the main window is frontmost, where the in-app FloatBar
-/// already shows the same state.
+/// already shows the same state. While recording, `text` carries the live
+/// transcript, which replaces the status label (original
+/// `floatbar-middle-result`).
 final class FloatBarChannel {
   private let channel: FlutterMethodChannel
   private weak var mainWindow: NSWindow?
@@ -37,6 +39,7 @@ final class FloatBarChannel {
       panel.render(
         phase: args["phase"] as? String ?? "idle",
         label: args["label"] as? String ?? "",
+        text: args["text"] as? String ?? "",
         level: CGFloat((args["level"] as? NSNumber)?.doubleValue ?? 0))
       wanted = true
       sync()
@@ -69,12 +72,15 @@ final class FloatBarPanel: NSPanel {
   /// whose top is 106 pt above the work-area floor: 106 − 100 + 2 = 8 pt.
   static let bottomGap: CGFloat = 8
   static let maxWidth: CGFloat = 420
+  /// Widest the live transcript gets (original middle result: 255 px).
+  static let maxTranscriptWidth: CGFloat = 255
 
   private let background = NSVisualEffectView()
   private let icon = NSImageView()
   private let meter = LevelMeterView()
   private let label = NSTextField(labelWithString: "")
   private var showMeter = false
+  private var showingTranscript = false
 
   convenience init() {
     self.init(
@@ -100,6 +106,7 @@ final class FloatBarPanel: NSPanel {
     label.font = .systemFont(ofSize: 13, weight: .medium)
     label.textColor = .labelColor
     label.lineBreakMode = .byTruncatingTail
+    label.maximumNumberOfLines = 1
     icon.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
     for view in [icon, meter, label] as [NSView] { background.addSubview(view) }
   }
@@ -107,11 +114,14 @@ final class FloatBarPanel: NSPanel {
   override var canBecomeKey: Bool { false }
   override var canBecomeMain: Bool { false }
 
-  func render(phase: String, label text: String, level: CGFloat) {
+  func render(phase: String, label status: String, text transcript: String, level: CGFloat) {
     let (symbol, tint) = Self.symbol(for: phase)
-    icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: text)
+    icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: status)
     icon.contentTintColor = tint
-    label.stringValue = text
+    // The live transcript keeps its newest words visible: one line, cut at the head.
+    showingTranscript = phase == "recording" && !transcript.isEmpty
+    label.stringValue = showingTranscript ? transcript.replacingOccurrences(of: "\n", with: " ") : status
+    label.lineBreakMode = showingTranscript ? .byTruncatingHead : .byTruncatingTail
     showMeter = phase == "recording"
     meter.isHidden = !showMeter
     meter.level = level
@@ -134,7 +144,8 @@ final class FloatBarPanel: NSPanel {
     let pad: CGFloat = 14, gap: CGFloat = 8, iconSize: CGFloat = 18
     let meterWidth = showMeter ? LevelMeterView.width + gap : 0
     let fixed = pad + iconSize + gap + meterWidth + pad
-    let textWidth = min(ceil(label.intrinsicContentSize.width), Self.maxWidth - fixed)
+    let maxText = showingTranscript ? Self.maxTranscriptWidth : Self.maxWidth - fixed
+    let textWidth = min(ceil(label.intrinsicContentSize.width), maxText)
     let width = fixed + max(textWidth, 0)
     var x = pad
     icon.frame = NSRect(x: x, y: (Self.height - iconSize) / 2, width: iconSize, height: iconSize)

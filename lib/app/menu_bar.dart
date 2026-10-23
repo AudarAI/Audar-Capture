@@ -91,13 +91,17 @@ class TrayPresenter {
     if (settings.hasSeenTrayHint) return;
     settings.hasSeenTrayHint = true;
     final l = l10n();
-    unawaited(tray.showHint(TrayHint(
-      title: l.trayHintTitle,
-      description: l.trayHintDescription,
-      settingsHint: l.trayHintSettingsHint,
-      openSettings: l.trayOpenSettings,
-      dismiss: l.trayHintDismiss,
-    )));
+    unawaited(
+      tray.showHint(
+        TrayHint(
+          title: l.trayHintTitle,
+          description: l.trayHintDescription,
+          settingsHint: l.trayHintSettingsHint,
+          openSettings: l.trayOpenSettings,
+          dismiss: l.trayHintDismiss,
+        ),
+      ),
+    );
   }
 
   void dispose() {
@@ -111,7 +115,8 @@ class TrayPresenter {
 }
 
 /// Mirrors the dictation state onto the native capsule shown over other apps
-/// (SPEC GH-6). Final states stay up for [linger], then it hides.
+/// (SPEC GH-6), including the live transcript while recording (original
+/// `floatbar-middle-result`). Final states stay up for [linger], then it hides.
 class FloatBarPresenter {
   FloatBarPresenter({
     required this.panel,
@@ -131,7 +136,7 @@ class FloatBarPresenter {
   static const levelStep = 0.04;
 
   Timer? _hideTimer;
-  ({String phase, String label, double level})? _last;
+  ({String phase, String label, String text, double level})? _last;
 
   void _onStatus() {
     final s = dictation.value;
@@ -143,15 +148,22 @@ class FloatBarPresenter {
       DictationPhase.opening || DictationPhase.recording || DictationPhase.thinking => true,
       _ => false,
     };
-    final next = (phase: s.phase.name, label: floatBarLabel(l10n(), s), level: s.level);
+    final next = (
+      phase: s.phase.name,
+      label: floatBarLabel(l10n(), s),
+      text: s.phase == DictationPhase.recording ? s.partial : '',
+      level: s.level,
+    );
     final last = _last;
-    final same = last != null &&
+    final same =
+        last != null &&
         last.phase == next.phase &&
         last.label == next.label &&
+        last.text == next.text &&
         (next.level - last.level).abs() < levelStep;
     if (!same) {
       _last = next;
-      unawaited(panel.update(phase: next.phase, label: next.label, level: next.level));
+      unawaited(panel.update(phase: next.phase, label: next.label, text: next.text, level: next.level));
     }
     _hideTimer?.cancel();
     _hideTimer = active ? null : Timer(linger, _hide);
