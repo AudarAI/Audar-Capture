@@ -453,4 +453,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bannerAccessibility => 'Accessibility Access';
+
+  @override
+  String dragHelperInstruction(String app, String permission) {
+    return 'Drag $app to the list above to allow $permission';
+  }
+
+  @override
+  String dragHelperAfterHint(String app) {
+    return 'Then turn on the switch. macOS may ask you to quit and reopen $app.';
+  }
+
+  @override
+  String get dragHelperDragLabel => 'Drag';
+
+  @override
+  String get dragHelperClose => 'Close';
+
+  @override
+  String get permDiagTitle =>
+      'macOS may not be able to grant this build any permission';
+
+  @override
+  String permDiagResponsible(String app) {
+    return 'Launched by $app (for example by flutter run): macOS checks $app\'s permissions instead of Speakly\'s. Grant them to $app, or open the built Speakly.app from Finder and connect with flutter attach.';
+  }
+
+  @override
+  String get permDiagAdHoc =>
+      'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Speakly from the list (−) and add it again, or sign with your development team.';
+
+  @override
+  String get permDiagSandboxed =>
+      'Running in the App Sandbox: macOS does not add sandboxed apps to the Accessibility list, and they cannot type into other apps. Build without com.apple.security.app-sandbox.';
+
+  @override
+  String permDiagBundle(String path) {
+    return 'App bundle: $path';
+  }
+
+  @override
+  String get trayShowWindow => 'Show Window';
+
+  @override
+  String get trayHideWindow => 'Hide Window';
+
+  @override
+  String get trayOpenSettings => 'Open Settings';
+
+  @override
+  String get trayQuit => 'Quit Speakly';
+
+  @override
+  String get trayTooltip => 'Speakly - AI Voice Assistant';
+
+  @override
+  String get homeHotkeyInactive =>
+      'The global shortcut is not active yet: grant Speakly Accessibility access in System Settings › Privacy & Security.';
+
+  @override
+  String get trayMicrophone => 'Select Microphone';
+
+  @override
+  String get trayMicAutoDetect => 'Auto-detect';
+
+  @override
+  String get trayMicDefault => 'Default';
+
+  @override
+  String get trayNoMicDevices => 'No microphone devices';
+
+  @override
+  String trayTimeSaved(String minutes) {
+    return 'Time Saved: $minutes min';
+  }
+
+  @override
+  String trayWordCount(String count) {
+    return 'Word Count: $count words';
+  }
+
+  @override
+  String trayVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get trayHintTitle => 'App running in background';
+
+  @override
+  String get trayHintDescription =>
+      'To save menu bar space, the window is now hidden. Click the menu bar icon to reopen it.';
+
+  @override
+  String get trayHintSettingsHint =>
+      'You can change this behavior in Settings.';
+
+  @override
+  String get trayHintDismiss => 'Got it';
+
+  @override
+  String get settingsAutoHideDock => 'Hide Dock Icon when window is closed';
+
+  @override
+  String get settingsAutoHideDockHint =>
+      'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.';
 }

@@ -51,12 +51,19 @@ class DictationSettings {
     this.agentModeEnabled = true,
     this.showMiddleResult = true,
     this.voiceInputMode = 'polish',
+    this.microphoneId,
   });
   final bool dictationEnabled;
   final bool agentModeEnabled;
   final bool showMiddleResult;
   final String voiceInputMode;
+
+  /// Input device to record from (`record` device id); null = system default.
+  final String? microphoneId;
 }
+
+/// A recognised utterance: its text and how long the user was recording.
+typedef DictationResult = ({String text, int durationMs});
 
 /// Hold-to-talk / toggle state machine (SPEC D-1..D-4).
 class DictationController extends ValueNotifier<DictationStatus> {
@@ -81,10 +88,14 @@ class DictationController extends ValueNotifier<DictationStatus> {
   final String Function() _newSessionId;
 
   final _askGenspark = StreamController<void>.broadcast();
+  final _results = StreamController<DictationResult>.broadcast();
   final List<({String text, DateTime at})> history = [];
 
   /// Fires when a double-press opens Ask Genspark.
   Stream<void> get askGenspark => _askGenspark.stream;
+
+  /// Every non-empty recognition result, before it is inserted (stats).
+  Stream<DictationResult> get results => _results.stream;
 
   Timer? _holdTimer, _stopTimer;
   DateTime? _lastPressAt;
@@ -174,7 +185,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
         value = value.copyWith(partial: p);
       }
     });
-    _audioSub = capture.start().listen((f) {
+    _audioSub = capture.start(deviceId: s.microphoneId).listen((f) {
       _frames++;
       _audioBytes += f.data.length;
       if (f.level > _peakLevel) _peakLevel = f.level;
@@ -237,6 +248,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
         return;
       }
       history.insert(0, (text: text, at: _clock()));
+      _results.add((text: text, durationMs: life));
       final ins = await inserter.insert(text);
       if (!ins.success) _log.info('insert failed (${ins.errorCode} ${ins.reason ?? ''}), showing result card');
       _endSession(DictationStatus(phase: ins.success ? DictationPhase.done : DictationPhase.popup, text: text));
@@ -295,6 +307,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     unawaited(_audioSub?.cancel());
     unawaited(_partialSub?.cancel());
     unawaited(_askGenspark.close());
+    unawaited(_results.close());
     super.dispose();
   }
 }

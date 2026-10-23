@@ -88,9 +88,13 @@ const LOAD = {
   apiAuth: 'utils/ApiAuth.js',
   nbs: 'services/nativeBridgeStatus.js',
   sqp: 'services/screenQueryPermission.js',
+  dragSlot: 'main/permissionDragHelperPlacement.js',
 };
 const M = {};
 for (const [k, rel] of Object.entries(LOAD)) M[k] = require(path.resolve(distSrc, rel));
+// The stats word counter lives in a dependency (app.asar/node_modules), not in dist/src.
+const WORDS_SUM = path.resolve(distSrc, '../../node_modules/du-node-utils/lib/WordsSum.js');
+M.words = require(WORDS_SUM);
 
 // ---------------------------------------------------------------- helpers
 function rng(seed) {
@@ -435,6 +439,26 @@ const acks = [
 suite('perm.micStatus', acks, (r) => M.nbs.toMicrophonePermissionStatus(r));
 suite('perm.bridgeUnavailable', acks, (r) => M.nbs.isNativeBridgeUnavailable(r));
 suite('perm.screenCaptureKey', ['granted', 'denied', 'restricted', 'not-determined', 'unknown', 'x', ''].map((st) => [st]), (st) => M.sqp.screenCaptureFailureMessageKey(st));
+suite('layout.dragHelperSlot', [
+  [{ x: 0, y: 25, width: 1440, height: 875 }, 460, 176, null],
+  [{ x: 0, y: 25, width: 1440, height: 875 }, 460, 176, { x: 300, y: 120, width: 715, height: 600 }],
+  [{ x: 0, y: 25, width: 1440, height: 875 }, 460, 176, { x: 300, y: 120, width: 0, height: 600 }],
+  [{ x: 0, y: 25, width: 1440, height: 875 }, 460, 176, { x: -400, y: -50, width: 715, height: 100 }],
+  [{ x: 0, y: 25, width: 1440, height: 875 }, 460, 176, { x: 1300, y: 800, width: 715, height: 600 }],
+  [{ x: 1440, y: 0, width: 300, height: 100 }, 460, 176, null],
+  [{ x: 10, y: 0, width: 1001, height: 700 }, 460, 176, { x: 11, y: 5, width: 1, height: 1 }],
+  ...times(20, () => [{ x: ri(-1500, 1500), y: ri(0, 40), width: ri(200, 2560), height: ri(150, 1440) }, 460, 176,
+    R() < 0.2 ? null : { x: ri(-300, 2500), y: ri(-100, 1300), width: ri(-10, 1200), height: ri(-10, 900) }]),
+], (wa, w, h, t) => M.dragSlot.dragHelperSlot(wa, w, h, t));
+
+// RecordStatsService._countWords: new XWordsCount({ignorePunctuation: true}).append(text).wordCount
+const WORD_POOL = [...'abcXYZ019 -_:.,!?\'"', ' ', '\t', '\n', '\u00a0', '\u0085', '\u3000', '你', '好', '。', '，', 'こ', 'ン', '한', 'é', 'ß', 'Ж', 'ع', 'ש', 'क', 'ก', 'Ω', '😀', '𠀀', '\ud800', '！', '﹐', '﻿'];
+suite('text.countWords', [
+  ['Hello world'], ['你好世界'], ['こんにちは'], ['안녕하세요'], ['Straße überall'], ['café résumé'], ['مرحبا بالعالم'],
+  ['Hello 你好 こんにちは Straße مرحبا'], ['Hello, world!'], ['你好。世界'], [''], ['   '], ['\u0085'], ['...'], ['a-b c_d'],
+  ['写了3个test'], ['😀 ok'], ['𠀀𠀁'], ['ok﻿ok'], ['\u00a0x\u00a0y'],
+  ...times(80, () => [rstr(24, WORD_POOL)]),
+], (t) => { const c = new M.words.XWordsCount({ ignorePunctuation: true }); c.append(t); return c.wordCount; });
 
 // ---------------------------------------------------------------- async suites, then write
 (async () => {

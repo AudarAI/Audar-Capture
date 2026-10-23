@@ -41,29 +41,13 @@ abstract interface class TextInserter {
   Future<InsertResult> insert(String text);
 }
 
-/// Global press/release events for configured hotkeys.
-class HotkeyEvent {
-  const HotkeyEvent(this.hotkeyId, {required this.pressed, this.timestampMs = 0});
-  final String hotkeyId;
-  final bool pressed;
-  final int timestampMs;
-}
-
-abstract interface class GlobalHotkeys {
-  Stream<HotkeyEvent> get events;
-  Future<void> updateHotkeys(List<({String id, List<int> keyCodes, List<int> mouseButtons})> hotkeys);
-}
-
-/// Bridge to a native helper over a method channel. The Flutter side of the
-/// contract is implemented; the macOS/Windows plugin code is not part of this
-/// port, so calls degrade gracefully until one is provided.
-class NativeBridge implements TextInserter, GlobalHotkeys {
-  NativeBridge({MethodChannel? channel, EventChannel? events})
-      : _channel = channel ?? const MethodChannel('speakly/native'),
-        _events = events ?? const EventChannel('speakly/native/hotkeys');
+/// Native text insertion over `speakly/native` (macos/Runner/TextInsertion.swift:
+/// clipboard paste into the frontmost app). Without the plugin it reports a
+/// failure. Global hotkeys live in global_hotkeys.dart.
+class NativeBridge implements TextInserter {
+  NativeBridge({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/native');
 
   final MethodChannel _channel;
-  final EventChannel _events;
 
   @override
   Future<InsertResult> insert(String text) async {
@@ -75,28 +59,28 @@ class NativeBridge implements TextInserter, GlobalHotkeys {
           data is Map ? (data['errorCode'] as int? ?? -1) : -1, data is Map ? data['reason'] as String? : null);
     } on MissingPluginException {
       return const InsertResult.failed(-1, 'native helper unavailable');
+    } on PlatformException catch (e) {
+      return InsertResult.failed(-1, e.message ?? e.code);
     }
   }
+}
+
+/// Tries [primary] (the native paste on macOS); when it fails, [fallback]
+/// runs and its result is reported, so the text still ends up on the
+/// clipboard with the result card shown.
+class FallbackInserter implements TextInserter {
+  const FallbackInserter(this.primary, this.fallback);
+  final TextInserter primary;
+  final TextInserter fallback;
+
+  /// Native paste on macOS, clipboard only elsewhere.
+  static TextInserter forCurrentPlatform() =>
+      Platform.isMacOS ? FallbackInserter(NativeBridge(), ClipboardInserter()) : ClipboardInserter();
 
   @override
-  Stream<HotkeyEvent> get events => _events.receiveBroadcastStream().map((e) {
-        final m = (e as Map).cast<String, Object?>();
-        return HotkeyEvent(m['id'] as String, pressed: m['pressed'] == true, timestampMs: m['ts'] as int? ?? 0);
-      });
-
-  @override
-  Future<void> updateHotkeys(List<({String id, List<int> keyCodes, List<int> mouseButtons})> hotkeys) async {
-    try {
-      await _channel.invokeMethod('updateHotkeys', {
-        'hotkeys': [
-          for (final h in hotkeys)
-            if (h.keyCodes.isNotEmpty || h.mouseButtons.isNotEmpty)
-              {'id': h.id, 'keyCodes': h.keyCodes, 'mouseButtons': h.mouseButtons},
-        ],
-      });
-    } on MissingPluginException {
-      // No native helper: in-app hotkeys only.
-    }
+  Future<InsertResult> insert(String text) async {
+    final r = await primary.insert(text);
+    return r.success ? r : fallback.insert(text);
   }
 }
 

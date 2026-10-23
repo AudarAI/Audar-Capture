@@ -29,6 +29,18 @@ class HomePage extends StatelessWidget {
           Text(l.homeTitle, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text(l.homeHint(keyLabel), style: Theme.of(context).textTheme.bodyMedium),
+          if (services.globalHotkeys case final g?)
+            ValueListenableBuilder<bool>(
+              valueListenable: g.active,
+              builder: (context, active, _) => active
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(l.homeHotkeyInactive,
+                          key: const Key('hotkey-inactive'),
+                          style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    ),
+            ),
           const SizedBox(height: 24),
           Center(child: FloatBar(status: status)),
           if (status.partial.isNotEmpty && status.phase == DictationPhase.recording)

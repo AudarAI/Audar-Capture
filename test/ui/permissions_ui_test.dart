@@ -4,6 +4,7 @@ import 'package:speakly/app/app_services.dart';
 import 'package:speakly/core/config/user_config.dart';
 import 'package:speakly/core/hotkeys/blacklist.dart';
 import 'package:speakly/core/permissions/permission_rules.dart';
+import 'package:speakly/platform/permission_helper_panel.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/platform/system_permissions.dart';
 import 'package:speakly/ui/speakly_app.dart';
@@ -12,7 +13,8 @@ import '../support/fake_flow_server.dart';
 import '../support/fake_permissions.dart';
 
 void main() {
-  Future<AppServices> pumpApp(WidgetTester tester, SystemPermissions permissions, {String language = ''}) async {
+  Future<AppServices> pumpApp(WidgetTester tester, SystemPermissions permissions,
+      {String language = '', FakeDragHelperPanel? helper}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
         'preferences': {'language': language},
@@ -20,6 +22,8 @@ void main() {
       connector: FakeFlowServer().connect,
       capture: SyntheticPcmCapture(),
       permissions: permissions,
+      dragHelperPanel: helper,
+      launchDiagnostics: helper,
       platform: HotkeyPlatform.mac,
       systemLocale: 'en_GB',
       clock: () => tester.binding.clock.now(),
@@ -122,6 +126,52 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('permissions-refresh')), findsNothing);
+    await finish(tester, s);
+  });
+
+  testWidgets('opening System Settings shows the drag helper for that permission', (tester) async {
+    final fake = FakePermissions(microphone: PermissionState.granted);
+    final helper = FakeDragHelperPanel();
+    final s = await pumpApp(tester, fake, helper: helper, language: 'zh-CN');
+    await tester.tap(find.text('设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('permission-action-accessibility')));
+    await tester.pumpAndSettle();
+    expect(fake.opened, [PermissionKind.accessibility]);
+    final (content, frame) = helper.shown.single;
+    expect(content.kind, PermissionKind.accessibility);
+    expect(content.instruction, '将 Speakly 拖到上方列表中即可允许辅助功能');
+    expect(content.dragLabel, '拖动');
+    expect(frame.width, 460);
+
+    // Granted in System Settings: the helper's own poll closes it.
+    fake.accessibility = true;
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(s.dragHelper!.visible, isFalse);
+    await finish(tester, s);
+  });
+
+  testWidgets('debug-run diagnostics explain why grants do not stick', (tester) async {
+    final helper = FakeDragHelperPanel()
+      ..launch = const LaunchDiagnostics(
+          bundlePath: '/build/macos/Build/Products/Debug/speakly.app', responsibleApp: 'Code', adHocSigned: true);
+    final s = await pumpApp(tester, FakePermissions(), helper: helper);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('permission-diagnostics')), findsOneWidget);
+    expect(find.textContaining("macOS checks Code's permissions"), findsOneWidget);
+    expect(find.textContaining('Ad-hoc signed'), findsOneWidget);
+    expect(find.textContaining('App Sandbox'), findsNothing);
+    expect(find.textContaining('Debug/speakly.app'), findsOneWidget);
+    await finish(tester, s);
+  });
+
+  testWidgets('a clean launch shows no diagnostics', (tester) async {
+    final helper = FakeDragHelperPanel()..launch = const LaunchDiagnostics(bundlePath: '/Applications/Speakly.app');
+    final s = await pumpApp(tester, FakePermissions(), helper: helper);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('permission-diagnostics')), findsNothing);
     await finish(tester, s);
   });
 }

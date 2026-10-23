@@ -26,6 +26,7 @@ import 'package:speakly/core/protocol/flow_tlv.dart';
 import 'package:speakly/core/text/context_formatter.dart';
 import 'package:speakly/core/text/mask_for_log.dart';
 import 'package:speakly/core/text/transcript_text.dart';
+import 'package:speakly/core/text/word_count.dart';
 import 'package:speakly/core/translate/selection_translate.dart';
 import 'package:speakly/core/update/update_helpers.dart';
 
@@ -247,7 +248,10 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
     };
   },
   'layout.floatBarSlot': (a) => floatBarSlot(rect(a[0]), a[1] as num, a[2] as num, a[3] as num).toJson(),
+  'layout.dragHelperSlot': (a) =>
+      dragHelperSlot(rect(a[0]), a[1] as num, a[2] as num, a[3] == null ? null : rect(a[3])).toJson(),
   'layout.boundsEqual': (a) => rect(a[0]) == rect(a[1]),
+  'text.countWords': (a) => countWords(a[0] as String),
   'layout.cursorInside': (a) => cursorInsideBounds((x: m(a[0])['x'] as num, y: m(a[0])['y'] as num), rect(a[1])),
   'layout.winSize': (a) {
     final s = opt<Map<String, Object?>>(a[0]);

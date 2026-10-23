@@ -440,6 +440,108 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bannerAccessibility => '辅助功能权限';
+
+  @override
+  String dragHelperInstruction(String app, String permission) {
+    return '将 $app 拖到上方列表中即可允许$permission';
+  }
+
+  @override
+  String dragHelperAfterHint(String app) {
+    return '然后打开开关。macOS 可能会要求你退出并重新打开 $app。';
+  }
+
+  @override
+  String get dragHelperDragLabel => '拖动';
+
+  @override
+  String get dragHelperClose => '关闭';
+
+  @override
+  String get permDiagTitle => 'macOS 可能无法给当前构建授予任何权限';
+
+  @override
+  String permDiagResponsible(String app) {
+    return '由 $app 启动（例如 flutter run）：macOS 检查的是 $app 的权限，而不是 Speakly 的。请给 $app 授权，或在 Finder 中打开构建出的 Speakly.app，再用 flutter attach 连接。';
+  }
+
+  @override
+  String get permDiagAdHoc =>
+      '使用临时（ad-hoc）签名：每次重新构建签名都会变化，之前的授权会失效。请在列表中移除 Speakly（−）后重新添加，或改用开发者团队签名。';
+
+  @override
+  String get permDiagSandboxed =>
+      '运行在 App 沙盒中：macOS 不会把沙盒应用加入辅助功能列表，沙盒应用也无法向其他应用输入文字。请去掉 com.apple.security.app-sandbox 后重新构建。';
+
+  @override
+  String permDiagBundle(String path) {
+    return '应用位置：$path';
+  }
+
+  @override
+  String get trayShowWindow => '显示窗口';
+
+  @override
+  String get trayHideWindow => '隐藏窗口';
+
+  @override
+  String get trayOpenSettings => '打开设置';
+
+  @override
+  String get trayQuit => '退出 Speakly';
+
+  @override
+  String get trayTooltip => 'Speakly - AI 语音助手';
+
+  @override
+  String get homeHotkeyInactive =>
+      '全局快捷键尚未生效：请在“系统设置 › 隐私与安全性 › 辅助功能”中允许 Speakly。';
+
+  @override
+  String get trayMicrophone => '选择麦克风';
+
+  @override
+  String get trayMicAutoDetect => '自动选择';
+
+  @override
+  String get trayMicDefault => '默认';
+
+  @override
+  String get trayNoMicDevices => '没有麦克风设备';
+
+  @override
+  String trayTimeSaved(String minutes) {
+    return '节省时间: $minutes 分钟';
+  }
+
+  @override
+  String trayWordCount(String count) {
+    return '字数统计: $count 字';
+  }
+
+  @override
+  String trayVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get trayHintTitle => '应用已在后台运行';
+
+  @override
+  String get trayHintDescription => '为节省菜单栏空间，窗口已隐藏。点击菜单栏图标可重新打开。';
+
+  @override
+  String get trayHintSettingsHint => '可在设置中修改此行为。';
+
+  @override
+  String get trayHintDismiss => '知道了';
+
+  @override
+  String get settingsAutoHideDock => '关闭窗口时自动隐藏 Dock 图标';
+
+  @override
+  String get settingsAutoHideDockHint =>
+      '隐藏 Dock 图标后，仅能通过菜单栏图标访问应用。如果菜单栏图标不可见，请在系统设置中手动开启。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -877,4 +979,106 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bannerAccessibility => '輔助使用權限';
+
+  @override
+  String dragHelperInstruction(String app, String permission) {
+    return '將 $app 拖曳到上方列表中即可允許$permission';
+  }
+
+  @override
+  String dragHelperAfterHint(String app) {
+    return '然後開啟開關。macOS 可能會要求你結束並重新開啟 $app。';
+  }
+
+  @override
+  String get dragHelperDragLabel => '拖曳';
+
+  @override
+  String get dragHelperClose => '關閉';
+
+  @override
+  String get permDiagTitle => 'macOS 可能無法授予目前的建置任何權限';
+
+  @override
+  String permDiagResponsible(String app) {
+    return '由 $app 啟動（例如 flutter run）：macOS 檢查的是 $app 的權限，而不是 Speakly 的。請授權給 $app，或在 Finder 中開啟建置出的 Speakly.app，再用 flutter attach 連線。';
+  }
+
+  @override
+  String get permDiagAdHoc =>
+      '使用臨時（ad-hoc）簽章：每次重新建置簽章都會改變，先前的授權會失效。請在列表中移除 Speakly（−）後重新加入，或改用開發者團隊簽章。';
+
+  @override
+  String get permDiagSandboxed =>
+      '在 App 沙盒中執行：macOS 不會把沙盒應用程式加入輔助使用列表，沙盒應用程式也無法向其他應用程式輸入文字。請移除 com.apple.security.app-sandbox 後重新建置。';
+
+  @override
+  String permDiagBundle(String path) {
+    return '應用程式位置：$path';
+  }
+
+  @override
+  String get trayShowWindow => '顯示視窗';
+
+  @override
+  String get trayHideWindow => '隱藏視窗';
+
+  @override
+  String get trayOpenSettings => '開啟設定';
+
+  @override
+  String get trayQuit => '結束 Speakly';
+
+  @override
+  String get trayTooltip => 'Speakly - AI 語音助手';
+
+  @override
+  String get homeHotkeyInactive =>
+      '全域快速鍵尚未生效：請在「系統設定 › 隱私權與安全性 › 輔助使用」中允許 Speakly。';
+
+  @override
+  String get trayMicrophone => '選擇麥克風';
+
+  @override
+  String get trayMicAutoDetect => '自動選擇';
+
+  @override
+  String get trayMicDefault => '預設';
+
+  @override
+  String get trayNoMicDevices => '沒有麥克風裝置';
+
+  @override
+  String trayTimeSaved(String minutes) {
+    return '節省時間: $minutes 分鐘';
+  }
+
+  @override
+  String trayWordCount(String count) {
+    return '字數統計: $count 字';
+  }
+
+  @override
+  String trayVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get trayHintTitle => '應用程式在背景執行中';
+
+  @override
+  String get trayHintDescription => '為節省選單列空間，視窗已隱藏。點選選單列圖示可重新開啟。';
+
+  @override
+  String get trayHintSettingsHint => '可在設定中修改此行為。';
+
+  @override
+  String get trayHintDismiss => '知道了';
+
+  @override
+  String get settingsAutoHideDock => '關閉視窗時自動隱藏 Dock 圖示';
+
+  @override
+  String get settingsAutoHideDockHint =>
+      '隱藏 Dock 圖示後，僅能透過選單列圖示存取應用程式。如果選單列圖示不可見，請在系統設定中手動開啟。';
 }

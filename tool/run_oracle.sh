@@ -19,6 +19,7 @@ OUT="$ROOT/test/fixtures/oracle.json"
 cd /tmp
 node --permission \
   --allow-fs-read="$DIST_SRC" \
+  --allow-fs-read="$DIST_SRC/../../node_modules/du-node-utils/lib/WordsSum.js" \
   --allow-fs-read="$ROOT/tool/oracle" \
   --allow-fs-write="$ROOT/test/fixtures" \
   "$ROOT/tool/oracle/oracle.js" "$DIST_SRC" "$OUT" 2>/dev/null

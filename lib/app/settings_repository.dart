@@ -55,6 +55,23 @@ class SettingsRepository extends ChangeNotifier {
   String get theme => store.get('preferences', 'theme', 'system');
   set theme(String v) => _set('preferences', 'theme', v);
 
+  /// Chosen input device id (`''` = auto-detect, i.e. the system default) and
+  /// its display name, as shown in the tray's "Select Microphone" menu.
+  String get selectedMicrophone => store.get('preferences', 'selectedMicrophone');
+  String get selectedMicrophoneLabel => store.get('preferences', 'selectedMicrophoneLabel');
+  void selectMicrophone(String id, String label) {
+    store.set('preferences', 'selectedMicrophoneLabel', id.isEmpty ? '' : label);
+    _set('preferences', 'selectedMicrophone', id);
+  }
+
+  /// Hide the Dock icon while the window is in the tray (first-run default on).
+  bool get autoHideDockIcon => store.getBool('preferences', 'autoHideDockIcon', true);
+  set autoHideDockIcon(bool v) => _set('preferences', 'autoHideDockIcon', v);
+
+  /// The one-time "still running in the menu bar" hint has been shown.
+  bool get hasSeenTrayHint => store.getBool('preferences', 'hasSeenTrayHint', false);
+  set hasSeenTrayHint(bool v) => _set('preferences', 'hasSeenTrayHint', v);
+
   // dictation languages
   /// `system` | `manual`; derived from legacy `autoDetectLanguages` when unset.
   String get languageVariantMode {

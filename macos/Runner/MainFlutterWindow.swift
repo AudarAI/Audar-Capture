@@ -3,6 +3,11 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private var permissions: PermissionsChannel?
+  private var permissionHelper: PermissionHelperChannel?
+  private var hotkeys: HotkeyChannel?
+  private var insertion: TextInsertionChannel?
+  private var floatBar: FloatBarChannel?
+  private(set) var tray: TrayController?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -11,8 +16,25 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
-    permissions = PermissionsChannel(messenger: flutterViewController.engine.binaryMessenger)
+    let messenger = flutterViewController.engine.binaryMessenger
+    permissions = PermissionsChannel(messenger: messenger)
+    permissionHelper = PermissionHelperChannel(messenger: messenger)
+    hotkeys = HotkeyChannel(messenger: messenger)
+    insertion = TextInsertionChannel(messenger: messenger)
+    floatBar = FloatBarChannel(messenger: messenger, mainWindow: self)
+    tray = TrayController(window: self, messenger: messenger)
 
     super.awakeFromNib()
+  }
+
+  /// The minimise button (and Cmd+M) hides to the tray instead of the Dock.
+  override func performMiniaturize(_ sender: Any?) {
+    guard let tray else { return super.performMiniaturize(sender) }
+    tray.hideToTray()
+  }
+
+  override func miniaturize(_ sender: Any?) {
+    guard let tray else { return super.miniaturize(sender) }
+    tray.hideToTray()
   }
 }

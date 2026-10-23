@@ -92,6 +92,7 @@ void main() {
     expect((start['language_settings'] as Map)['output_language_map'], {'en': 'en-GB', 'zh': 'zh-CN'});
     expect(start['formatLevel'], 1);
     expect(server.received.where((f) => f.isAudio).length, 15);
+    await tester.pump(const Duration(milliseconds: 1500)); // floating bar lingers, then hides
     await services.flow.close();
     finish(services);
   });

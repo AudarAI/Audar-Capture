@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../core/permissions/permission_rules.dart';
 import '../l10n/app_localizations.dart';
+import '../platform/permission_helper_panel.dart';
 import '../platform/system_permissions.dart';
+import '../services/permissions/drag_helper.dart';
 import '../services/permissions/permissions_controller.dart';
 
 String permissionTitle(AppLocalizations l, PermissionKind k) => switch (k) {
@@ -31,21 +33,48 @@ IconData _icon(PermissionKind k) => switch (k) {
 /// Settings › Permissions: status and action for each macOS privacy slot.
 /// Renders nothing where the OS does not gate these.
 class PermissionsPanel extends StatefulWidget {
-  const PermissionsPanel({super.key, required this.permissions});
+  const PermissionsPanel({
+    super.key,
+    required this.permissions,
+    this.dragHelper,
+    this.launchDiagnostics = const NoPermissionHelper(),
+  });
   final SystemPermissions permissions;
+
+  /// Shown next to System Settings whenever a row opens it.
+  final PermissionDragHelper? dragHelper;
+  final LaunchDiagnosticsSource launchDiagnostics;
 
   @override
   State<PermissionsPanel> createState() => _PermissionsPanelState();
 }
 
 class _PermissionsPanelState extends State<PermissionsPanel> {
-  late final PermissionsPanelModel _model = PermissionsPanelModel(widget.permissions);
+  late final PermissionsPanelModel _model = PermissionsPanelModel(widget.permissions, onSettingsOpened: _showDragHelper);
   AppLifecycleListener? _lifecycle;
+  LaunchDiagnostics? _diagnostics;
+
+  void _showDragHelper(PermissionKind kind) {
+    final helper = widget.dragHelper;
+    if (helper == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    unawaited(helper.show(DragHelperContent(
+      kind: kind,
+      instruction: l.dragHelperInstruction(l.appTitle, permissionTitle(l, kind)),
+      hint: l.dragHelperAfterHint(l.appTitle),
+      dragLabel: l.dragHelperDragLabel,
+      appName: l.appTitle,
+      closeLabel: l.dragHelperClose,
+    )));
+  }
 
   @override
   void initState() {
     super.initState();
     if (!widget.permissions.gated) return;
+    unawaited(widget.launchDiagnostics.diagnostics().then((d) {
+      if (mounted && d != null) setState(() => _diagnostics = d);
+    }));
     // Coming back from System Settings re-checks every row.
     _lifecycle = AppLifecycleListener(onResume: _model.refresh);
     _model.refresh();
@@ -79,8 +108,42 @@ class _PermissionsPanelState extends State<PermissionsPanel> {
           ),
         ]),
         Text(l.permissionsDescription, style: theme.textTheme.bodySmall),
+        if (_diagnostics case final d? when d.hasIssues) _DiagnosticsCard(d),
         for (final kind in PermissionKind.values) _PermissionRow(kind: kind, model: _model),
       ]),
+    );
+  }
+}
+
+/// Explains why grants cannot stick for this build (typically a debug run).
+class _DiagnosticsCard extends StatelessWidget {
+  const _DiagnosticsCard(this.d);
+  final LaunchDiagnostics d;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final style = TextStyle(color: scheme.onTertiaryContainer);
+    return Card(
+      key: const Key('permission-diagnostics'),
+      color: scheme.tertiaryContainer,
+      margin: const EdgeInsets.only(top: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
+          Row(children: [
+            Icon(Icons.info_outline, size: 18, color: scheme.onTertiaryContainer),
+            const SizedBox(width: 6),
+            Expanded(child: Text(l.permDiagTitle, style: style.copyWith(fontWeight: FontWeight.w600))),
+          ]),
+          if (d.responsibleApp case final app?) Text('• ${l.permDiagResponsible(app)}', style: style),
+          if (d.sandboxed) Text('• ${l.permDiagSandboxed}', style: style),
+          if (d.adHocSigned) Text('• ${l.permDiagAdHoc}', style: style),
+          if (d.bundlePath.isNotEmpty)
+            SelectableText(l.permDiagBundle(d.bundlePath), style: style.copyWith(fontSize: 12)),
+        ]),
+      ),
     );
   }
 }

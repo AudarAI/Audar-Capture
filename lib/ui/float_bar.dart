@@ -14,16 +14,16 @@ class FloatBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
-    final (icon, label) = switch (status.phase) {
-      DictationPhase.idle => (Icons.mic_none, l.floatBarReady),
-      DictationPhase.opening => (Icons.mic, l.floatBarOpening),
-      DictationPhase.recording => (Icons.mic, l.floatBarListening),
-      DictationPhase.thinking => (Icons.auto_awesome, l.floatBarThinking),
-      DictationPhase.done => (Icons.check_circle, l.floatBarInserted),
-      DictationPhase.popup => (Icons.content_paste, l.floatBarCopied),
-      DictationPhase.cancelled => (Icons.close, l.floatBarCancelled),
-      DictationPhase.error => (Icons.error_outline, status.error == null ? l.floatBarError : localizedError(l, status.error!)),
+    final icon = switch (status.phase) {
+      DictationPhase.idle => Icons.mic_none,
+      DictationPhase.opening || DictationPhase.recording => Icons.mic,
+      DictationPhase.thinking => Icons.auto_awesome,
+      DictationPhase.done => Icons.check_circle,
+      DictationPhase.popup => Icons.content_paste,
+      DictationPhase.cancelled => Icons.close,
+      DictationPhase.error => Icons.error_outline,
     };
+    final label = floatBarLabel(l, status);
     final active = status.phase == DictationPhase.recording;
     return Semantics(
       label: l.floatBarSemantics(label),
@@ -46,6 +46,18 @@ class FloatBar extends StatelessWidget {
     );
   }
 }
+
+/// Status text of the capsule (also used by the native one over other apps).
+String floatBarLabel(AppLocalizations l, DictationStatus status) => switch (status.phase) {
+      DictationPhase.idle => l.floatBarReady,
+      DictationPhase.opening => l.floatBarOpening,
+      DictationPhase.recording => l.floatBarListening,
+      DictationPhase.thinking => l.floatBarThinking,
+      DictationPhase.done => l.floatBarInserted,
+      DictationPhase.popup => l.floatBarCopied,
+      DictationPhase.cancelled => l.floatBarCancelled,
+      DictationPhase.error => status.error == null ? l.floatBarError : localizedError(l, status.error!),
+    };
 
 class _LevelMeter extends StatelessWidget {
   const _LevelMeter({required this.level});

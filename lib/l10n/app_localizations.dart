@@ -908,6 +908,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accessibility Access'**
   String get bannerAccessibility;
+
+  /// No description provided for @dragHelperInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag {app} to the list above to allow {permission}'**
+  String dragHelperInstruction(String app, String permission);
+
+  /// No description provided for @dragHelperAfterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Then turn on the switch. macOS may ask you to quit and reopen {app}.'**
+  String dragHelperAfterHint(String app);
+
+  /// No description provided for @dragHelperDragLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag'**
+  String get dragHelperDragLabel;
+
+  /// No description provided for @dragHelperClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get dragHelperClose;
+
+  /// No description provided for @permDiagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'macOS may not be able to grant this build any permission'**
+  String get permDiagTitle;
+
+  /// No description provided for @permDiagResponsible.
+  ///
+  /// In en, this message translates to:
+  /// **'Launched by {app} (for example by flutter run): macOS checks {app}\'s permissions instead of Speakly\'s. Grant them to {app}, or open the built Speakly.app from Finder and connect with flutter attach.'**
+  String permDiagResponsible(String app);
+
+  /// No description provided for @permDiagAdHoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Speakly from the list (−) and add it again, or sign with your development team.'**
+  String get permDiagAdHoc;
+
+  /// No description provided for @permDiagSandboxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Running in the App Sandbox: macOS does not add sandboxed apps to the Accessibility list, and they cannot type into other apps. Build without com.apple.security.app-sandbox.'**
+  String get permDiagSandboxed;
+
+  /// No description provided for @permDiagBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'App bundle: {path}'**
+  String permDiagBundle(String path);
+
+  /// No description provided for @trayShowWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Window'**
+  String get trayShowWindow;
+
+  /// No description provided for @trayHideWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Window'**
+  String get trayHideWindow;
+
+  /// No description provided for @trayOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get trayOpenSettings;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit Speakly'**
+  String get trayQuit;
+
+  /// No description provided for @trayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Speakly - AI Voice Assistant'**
+  String get trayTooltip;
+
+  /// No description provided for @homeHotkeyInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The global shortcut is not active yet: grant Speakly Accessibility access in System Settings › Privacy & Security.'**
+  String get homeHotkeyInactive;
+
+  /// No description provided for @trayMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Microphone'**
+  String get trayMicrophone;
+
+  /// No description provided for @trayMicAutoDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect'**
+  String get trayMicAutoDetect;
+
+  /// No description provided for @trayMicDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get trayMicDefault;
+
+  /// No description provided for @trayNoMicDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone devices'**
+  String get trayNoMicDevices;
+
+  /// No description provided for @trayTimeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Saved: {minutes} min'**
+  String trayTimeSaved(String minutes);
+
+  /// No description provided for @trayWordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Word Count: {count} words'**
+  String trayWordCount(String count);
+
+  /// No description provided for @trayVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String trayVersion(String version);
+
+  /// No description provided for @trayHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App running in background'**
+  String get trayHintTitle;
+
+  /// No description provided for @trayHintDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'To save menu bar space, the window is now hidden. Click the menu bar icon to reopen it.'**
+  String get trayHintDescription;
+
+  /// No description provided for @trayHintSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this behavior in Settings.'**
+  String get trayHintSettingsHint;
+
+  /// No description provided for @trayHintDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get trayHintDismiss;
+
+  /// No description provided for @settingsAutoHideDock.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Dock Icon when window is closed'**
+  String get settingsAutoHideDock;
+
+  /// No description provided for @settingsAutoHideDockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.'**
+  String get settingsAutoHideDockHint;
 }
 
 class _AppLocalizationsDelegate
