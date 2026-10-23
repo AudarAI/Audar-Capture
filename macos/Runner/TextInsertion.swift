@@ -7,7 +7,7 @@ import FlutterMacOS
 /// state id straight through (original "PASSING THROUGH" check).
 enum SimulatedInput {
   static let source = CGEventSource(stateID: .privateState)
-  static var stateID: Int64 { Int64(source?.sourceStateID ?? 0) }
+  static var stateID: Int64 { Int64(source?.sourceStateID.rawValue ?? 0) }
 
   static func isOwn(_ event: CGEvent) -> Bool {
     source != nil && event.getIntegerValueField(.eventSourceStateID) == stateID
