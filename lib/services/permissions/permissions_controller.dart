@@ -10,8 +10,12 @@ import '../../platform/system_permissions.dart';
 /// Each row is fetched independently so its spinner stops as soon as its own
 /// check returns; `null` means "still loading".
 class PermissionsPanelModel extends ChangeNotifier {
-  PermissionsPanelModel(this.permissions);
+  PermissionsPanelModel(this.permissions, {this.onSettingsOpened});
   final SystemPermissions permissions;
+
+  /// Called after System Settings was opened for a kind, to show the drag
+  /// helper (original `permissionDragHelper.show(kind)`).
+  final void Function(PermissionKind kind)? onSettingsOpened;
 
   final Map<PermissionKind, PermissionState?> _rows = {for (final k in PermissionKind.values) k: null};
   PermissionKind? _busy;
@@ -44,6 +48,11 @@ class PermissionsPanelModel extends ChangeNotifier {
     row(PermissionKind.screenRecording, permissions.checkScreenRecording());
   }
 
+  Future<void> _openSettings(PermissionKind kind) async {
+    await permissions.openSettings(kind);
+    onSettingsOpened?.call(kind);
+  }
+
   /// The row button. Prompts where the OS still can; otherwise (or after a
   /// declined prompt that the OS will not repeat) opens System Settings.
   Future<void> grant(PermissionKind kind) async {
@@ -54,19 +63,19 @@ class PermissionsPanelModel extends ChangeNotifier {
       switch (kind) {
         case PermissionKind.systemAudio:
           if (await permissions.requestSystemAudio() != PermissionState.granted) {
-            await permissions.openSettings(kind);
+            await _openSettings(kind);
           }
         case PermissionKind.screenRecording:
           // No prompt API exists for the Screen Recording slot.
-          await permissions.openSettings(kind);
+          await _openSettings(kind);
         case _ when current == PermissionState.notDetermined:
           final granted = kind == PermissionKind.microphone
               ? await permissions.requestMicrophone()
               : await permissions.requestAccessibility();
           // A declined mic prompt leaves nothing on screen and is never shown again.
-          if (!granted && kind == PermissionKind.microphone) await permissions.openSettings(kind);
+          if (!granted && kind == PermissionKind.microphone) await _openSettings(kind);
         case _:
-          await permissions.openSettings(kind);
+          await _openSettings(kind);
       }
     } catch (e) {
       debugPrint('[PermissionsPanel] grant action failed: $e');

@@ -145,5 +145,36 @@
   "bannerNativeModule": "原生模組錯誤。",
   "bannerGrant": "授予權限",
   "bannerOpenSettings": "開啟系統設定",
-  "bannerAccessibility": "輔助使用權限"
+  "bannerAccessibility": "輔助使用權限",
+
+  "dragHelperInstruction": "將 {app} 拖曳到上方列表中即可允許{permission}",
+  "dragHelperAfterHint": "然後開啟開關。macOS 可能會要求你結束並重新開啟 {app}。",
+  "dragHelperDragLabel": "拖曳",
+  "dragHelperClose": "關閉",
+  "permDiagTitle": "macOS 可能無法授予目前的建置任何權限",
+  "permDiagResponsible": "由 {app} 啟動（例如 flutter run）：macOS 檢查的是 {app} 的權限，而不是 Speakly 的。請授權給 {app}，或在 Finder 中開啟建置出的 Speakly.app，再用 flutter attach 連線。",
+  "permDiagAdHoc": "使用臨時（ad-hoc）簽章：每次重新建置簽章都會改變，先前的授權會失效。請在列表中移除 Speakly（−）後重新加入，或改用開發者團隊簽章。",
+  "permDiagSandboxed": "在 App 沙盒中執行：macOS 不會把沙盒應用程式加入輔助使用列表，沙盒應用程式也無法向其他應用程式輸入文字。請移除 com.apple.security.app-sandbox 後重新建置。",
+  "permDiagBundle": "應用程式位置：{path}",
+
+  "trayShowWindow": "顯示視窗",
+  "trayHideWindow": "隱藏視窗",
+  "trayOpenSettings": "開啟設定",
+  "trayQuit": "結束 Speakly",
+  "trayTooltip": "Speakly - AI 語音助手",
+  "homeHotkeyInactive": "全域快速鍵尚未生效：請在「系統設定 › 隱私權與安全性 › 輔助使用」中允許 Speakly。",
+
+  "trayMicrophone": "選擇麥克風",
+  "trayMicAutoDetect": "自動選擇",
+  "trayMicDefault": "預設",
+  "trayNoMicDevices": "沒有麥克風裝置",
+  "trayTimeSaved": "節省時間: {minutes} 分鐘",
+  "trayWordCount": "字數統計: {count} 字",
+  "trayVersion": "版本 {version}",
+  "trayHintTitle": "應用程式在背景執行中",
+  "trayHintDescription": "為節省選單列空間，視窗已隱藏。點選選單列圖示可重新開啟。",
+  "trayHintSettingsHint": "可在設定中修改此行為。",
+  "trayHintDismiss": "知道了",
+  "settingsAutoHideDock": "關閉視窗時自動隱藏 Dock 圖示",
+  "settingsAutoHideDockHint": "隱藏 Dock 圖示後，僅能透過選單列圖示存取應用程式。如果選單列圖示不可見，請在系統設定中手動開啟。"
 }

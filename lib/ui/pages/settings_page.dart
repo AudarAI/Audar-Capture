@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import '../../app/app_locale.dart';
 import '../../app/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/permission_helper_panel.dart';
 import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
 import '../../services/flow/flow_client.dart';
+import '../../services/permissions/drag_helper.dart';
 import '../permissions_ui.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -17,11 +19,19 @@ class SettingsPage extends StatelessWidget {
     required this.flow,
     required this.audarAuth,
     this.permissions = const UngatedPermissions(),
+    this.dragHelper,
+    this.launchDiagnostics = const NoPermissionHelper(),
+    this.hasTray = false,
   });
   final SettingsRepository settings;
   final FlowClient flow;
   final AudarAuth audarAuth;
   final SystemPermissions permissions;
+  final PermissionDragHelper? dragHelper;
+  final LaunchDiagnosticsSource launchDiagnostics;
+
+  /// Shows the menu bar options (macOS runner only).
+  final bool hasTray;
 
   /// Language names are shown in their own script so they stay recognisable
   /// whatever the current UI language is.
@@ -60,6 +70,14 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             ),
+            if (hasTray)
+              SwitchListTile(
+                key: const Key('auto-hide-dock'),
+                title: Text(l.settingsAutoHideDock),
+                subtitle: Text(l.settingsAutoHideDockHint),
+                value: settings.autoHideDockIcon,
+                onChanged: (v) => settings.autoHideDockIcon = v,
+              ),
             const SizedBox(height: 8),
             Text(l.dictationMode, style: Theme.of(context).textTheme.titleMedium),
             RadioGroup<String>(
@@ -106,7 +124,8 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
             ),
-            PermissionsPanel(permissions: permissions),
+            PermissionsPanel(
+                permissions: permissions, dragHelper: dragHelper, launchDiagnostics: launchDiagnostics),
             const Divider(height: 32),
             Text(l.audarSection, style: Theme.of(context).textTheme.titleMedium),
             ListTile(

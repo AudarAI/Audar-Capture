@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../app/app_services.dart';
 import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
+import '../platform/app_tray.dart' show NoAppTray;
 import '../services/stt/stt_session.dart' show SttError;
 import 'pages/home_page.dart';
 import 'pages/languages_page.dart';
@@ -54,8 +55,10 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  static const _settingsIndex = 3;
   int _index = 0;
   StreamSubscription<SttError>? _authFailures;
+  StreamSubscription<void>? _traySettings;
 
   @override
   void initState() {
@@ -73,11 +76,15 @@ class _HomeShellState extends State<HomeShell> {
           : l.audarSignInFailed(e.message.isEmpty ? '${e.code}' : e.message);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
     });
+    _traySettings = widget.services.tray.settingsRequests.listen((_) {
+      if (mounted) setState(() => _index = _settingsIndex);
+    });
   }
 
   @override
   void dispose() {
     unawaited(_authFailures?.cancel());
+    unawaited(_traySettings?.cancel());
     super.dispose();
   }
 
@@ -89,7 +96,15 @@ class _HomeShellState extends State<HomeShell> {
       HomePage(services: s),
       ShortcutsPage(hotkeys: s.hotkeys),
       LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
-      SettingsPage(settings: s.settings, flow: s.flow, audarAuth: s.audarAuth, permissions: s.permissions),
+      SettingsPage(
+        settings: s.settings,
+        flow: s.flow,
+        audarAuth: s.audarAuth,
+        permissions: s.permissions,
+        dragHelper: s.dragHelper,
+        launchDiagnostics: s.launchDiagnostics,
+        hasTray: s.tray is! NoAppTray,
+      ),
       const LogsPage(),
     ];
     return Scaffold(

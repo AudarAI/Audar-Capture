@@ -85,3 +85,31 @@ int clampPopupAutoHideSec(num sec) {
 /// Most-recently-used list of target languages (max 5).
 List<String> addToRecentLanguages(List<String> recent, String code) =>
     [code, ...recent.where((c) => c != code)].take(5).toList();
+
+// Permission drag helper (SPEC PM-7): a panel hanging off the bottom edge of
+// the System Settings window, or bottom-centre of the work area without one.
+const dragHelperWidth = 460;
+const dragHelperHeight = 176;
+const _dragHelperWorkAreaBottomMargin = 28;
+const _dragHelperTargetBottomInset = 20;
+
+num _clampSlot(num value, num min, num max) => max < min ? min : math.min(math.max(value, min), max);
+
+/// `dragHelperSlot`: centred on [target] (floored), [height] up from its bottom
+/// edge minus a 20 px inset; then clamped into [workArea]. A target with a
+/// non-positive size counts as absent.
+Rect dragHelperSlot(Rect workArea, num width, num height, Rect? target) {
+  final hasTarget = target != null && target.width > 0 && target.height > 0;
+  final x = hasTarget
+      ? target.x + ((target.width - width) / 2).floor()
+      : workArea.x + ((workArea.width - width) / 2).floor();
+  final y = hasTarget
+      ? target.y + target.height - height - _dragHelperTargetBottomInset
+      : workArea.y + workArea.height - height - _dragHelperWorkAreaBottomMargin;
+  return Rect(
+    _clampSlot(x, workArea.x, workArea.x + workArea.width - width),
+    _clampSlot(y, workArea.y, workArea.y + workArea.height - height),
+    width,
+    height,
+  );
+}

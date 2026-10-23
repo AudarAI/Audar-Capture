@@ -68,11 +68,28 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 
 ## Limitations (not ported)
 
-- **Native layers.** The CGEventTap global hotkeys, the Opus mic encoder, AX/clipboard text insertion and screen capture are not ported. Each is behind an interface in `lib/platform/`. `NativeBridge` defines the method-channel contract, but no macOS/Windows plugin code is included. The fallbacks are `SyntheticPcmCapture` and `ClipboardInserter`.
-- **Permissions** are the exception: `macos/Runner/PermissionsChannel.swift` implements the checks, prompts and System Settings links behind Settings → Permissions and the missing-permission banner (SPEC §8b). The original's drag-the-app-icon helper window is not ported. The Runner stays sandboxed: macOS can still grant it Accessibility, but posting keystrokes to other apps needs an unsandboxed build.
+- **Native layers.** The Opus mic encoder, keystroke/AX text insertion and screen capture are not ported. Each is behind an interface in `lib/platform/`; the fallbacks are `SyntheticPcmCapture` and `ClipboardInserter`.
+- **Global hotkeys, insertion, tray (macOS).** `macos/Runner/HotkeyChannel.swift` is a CGEventTap with the original's exact-set chord matching, so holding **Fn** dictates from any app; `TextInsertion.swift` pastes the result into the frontmost app like the original (clipboard saved and restored). Both need Accessibility. `FloatBarPanel.swift` shows the recording capsule over other apps. `TrayController.swift` adds the menu bar item (microphone choice, time saved / word count); closing or minimising the window hides it there (SPEC §8c).
+- **Permissions** are the exception. `macos/Runner/PermissionsChannel.swift` implements the checks, prompts and System Settings links behind Settings → Permissions and the missing-permission banner. `PermissionDragHelper.swift` implements the original's "drag the app into the list" panel (SPEC §8b). Like the original, the Runner is **not sandboxed**: sandboxed apps are not added to the Accessibility list and cannot type into other apps.
 - **Other subsystems.** Login flows, meetings, clipboard manager, translation popup windows, local ASR, telemetry and auto-update are not ported.
 - **Deliberate deviations from the original:**
   - no signing secret is bundled (`ApiSigner` takes an injected key);
   - no post-insert text telemetry;
   - session ids are never logged;
   - deep-link query values are decoded once instead of twice.
+
+## macOS permissions while debugging
+
+`flutter run` starts `speakly.app/Contents/MacOS/speakly` directly, as a child of your terminal or IDE. macOS charges TCC permissions to the responsible process, so prompts and checks apply to **Terminal / VS Code / Android Studio**, not to Speakly, and Speakly never shows up in the list. Settings → Permissions shows this in a diagnostics card. You can either:
+
+- grant Microphone and Accessibility to the terminal or IDE you run from, or
+- launch the built app through LaunchServices and attach to it:
+  ```bash
+  flutter build macos --debug
+  open --stdout /tmp/speakly.log build/macos/Build/Products/Debug/speakly.app
+  # the log contains "The Dart VM service is listening on http://127.0.0.1:…/"
+  flutter attach -d macos --debug-url "$(grep -o 'http://127.0.0.1:[^ ]*' /tmp/speakly.log | tail -1)"
+  ```
+  Then use **Open System Settings**: a panel appears under the System Settings window, and dragging its chip into the list adds this exact `.app`.
+
+Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Speakly with **−** and drag it in again, or run `tccutil reset Accessibility ai.example.speakly`. Setting a development team in Xcode gives a stable signature.

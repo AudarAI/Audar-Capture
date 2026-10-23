@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:speakly/core/layout/layout.dart';
 import 'package:speakly/core/permissions/permission_rules.dart';
+import 'package:speakly/platform/permission_helper_panel.dart';
 import 'package:speakly/platform/system_permissions.dart';
 
 /// Scriptable macOS-like permissions. Records every call in [calls].
@@ -66,4 +68,34 @@ class FakePermissions implements SystemPermissions {
     calls.add('open:${kind.id}');
     opened.add(kind);
   }
+}
+
+/// Records what the drag-helper panel was asked to do; [target] stands in for
+/// the System Settings window (null = not on screen).
+class FakeDragHelperPanel implements DragHelperPanel, LaunchDiagnosticsSource {
+  Rect workArea = const Rect(0, 25, 1440, 875);
+  Rect? target;
+  LaunchDiagnostics? launch;
+  final shown = <(DragHelperContent, Rect)>[];
+  final frames = <Rect>[];
+  int hides = 0;
+  int probes = 0;
+  final closes = StreamController<void>.broadcast();
+
+  @override
+  Future<DragHelperProbe?> probe() async {
+    probes++;
+    return (target: target, workArea: workArea);
+  }
+
+  @override
+  Future<void> show(DragHelperContent content, Rect frame) async => shown.add((content, frame));
+  @override
+  Future<void> setFrame(Rect frame) async => frames.add(frame);
+  @override
+  Future<void> hide() async => hides++;
+  @override
+  Stream<void> get closeRequests => closes.stream;
+  @override
+  Future<LaunchDiagnostics?> diagnostics() async => launch;
 }
