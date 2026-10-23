@@ -56,6 +56,8 @@ class L10nClipboardTexts implements ClipboardTexts {
       'pin': l.cbPin,
       'unpin': l.cbUnpin,
       'delete': l.cbDelete,
+      'open': l.cbOpenFile,
+      'reveal': l.cbRevealFile,
     };
   }
 
@@ -86,6 +88,8 @@ class L10nClipboardTexts implements ClipboardTexts {
   String get copyFailed => l10n().cbCopyFailed;
   @override
   String get pinFailed => l10n().cbPinFailed;
+  @override
+  String get openFailed => l10n().cbOpenFailed;
 
   @override
   CaptureTexts get scrollCapture {

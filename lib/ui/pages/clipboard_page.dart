@@ -89,6 +89,12 @@ class _ClipboardPageState extends State<ClipboardPage> {
     if (mounted) _toast(ok ? l.cbCopied : l.cbCopyFailed);
   }
 
+  Future<void> _open(ClipMeta clip, {bool reveal = false}) async {
+    final l = AppLocalizations.of(context);
+    final ok = await m.openClip(clip.id, reveal: reveal);
+    if (!ok && mounted) _toast(l.cbOpenFailed);
+  }
+
   void _delete(ClipMeta clip, List<ClipMeta> visible) {
     final next = selectionAfterDelete(visible, clip.id);
     m.deleteClip(clip.id);
@@ -311,6 +317,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
                             image: m.store.imageFile(selected.id),
                             now: now,
                             onCopy: (plain) => unawaited(_copy(selected, plain: plain)),
+                            onOpen: (reveal) => unawaited(_open(selected, reveal: reveal)),
                             onPin: () => m.togglePin(selected.id),
                             onDelete: () => _delete(selected, visible),
                           ),
@@ -893,6 +900,7 @@ class _ClipDetail extends StatelessWidget {
     required this.image,
     required this.now,
     required this.onCopy,
+    required this.onOpen,
     required this.onPin,
     required this.onDelete,
   });
@@ -900,6 +908,9 @@ class _ClipDetail extends StatelessWidget {
   final File image;
   final DateTime now;
   final ValueChanged<bool> onCopy;
+
+  /// Opens a file clip's files; with true, shows them in Finder.
+  final ValueChanged<bool> onOpen;
   final VoidCallback onPin;
   final VoidCallback onDelete;
 
@@ -991,6 +1002,20 @@ class _ClipDetail extends StatelessWidget {
               ),
               if (clip.contentType == ClipContentType.html && clip.hasText)
                 OutlinedButton(key: const Key('cb-copy-plain'), onPressed: () => onCopy(true), child: Text(l.cbCopyPlain)),
+              if (files.isNotEmpty) ...[
+                OutlinedButton.icon(
+                  key: const Key('cb-open'),
+                  onPressed: () => onOpen(false),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: Text(l.cbOpenFile),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('cb-reveal'),
+                  onPressed: () => onOpen(true),
+                  icon: const Icon(Icons.folder_open_outlined, size: 16),
+                  label: Text(l.cbRevealFile),
+                ),
+              ],
               OutlinedButton.icon(
                 key: const Key('cb-pin'),
                 onPressed: onPin,

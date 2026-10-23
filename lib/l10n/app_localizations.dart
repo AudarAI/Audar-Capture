@@ -2493,6 +2493,24 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get cbCaptureStop;
 
+  /// No description provided for @cbOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get cbOpenFile;
+
+  /// No description provided for @cbRevealFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get cbRevealFile;
+
+  /// No description provided for @cbOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the file. It may have been moved or deleted.'**
+  String get cbOpenFailed;
+
   /// No description provided for @cbSettings.
   ///
   /// In en, this message translates to:

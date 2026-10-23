@@ -112,6 +112,7 @@ void main() {
     late FakeClipboardPanel panel;
     late FakeClipboardSettings settings;
     late FakeScreenCapture capture;
+    late FakeFileOpener files;
     void Function()? hotkey;
     final actions = <String, void Function()>{};
 
@@ -120,6 +121,7 @@ void main() {
       panel = FakeClipboardPanel();
       settings = FakeClipboardSettings()..clipboardEnabled = enabled;
       capture = FakeScreenCapture(board);
+      files = FakeFileOpener();
       hotkey = null;
       actions.clear();
       final m = ClipboardManager(
@@ -129,6 +131,7 @@ void main() {
         settings: settings,
         texts: PlainClipboardTexts(),
         capture: capture,
+        files: files,
         setHotkeyAction: (id, f) {
           f == null ? actions.remove(id) : actions[id] = f;
           if (id == 'clipboardPanel') hotkey = f;
@@ -416,6 +419,30 @@ void main() {
         panel.emit(const PanelSignal('openApp'));
         await pumpEventQueue();
         expect(opened, 1);
+      });
+
+      test('a file clip opens or shows in Finder from the panel; a failure keeps it up', () async {
+        final m = make();
+        board.copy('file_path', files: ['/tmp/rec.mov']);
+        await m.pollOnce();
+        await copy(m, 'text');
+        final file = m.clips.last.id, text = m.clips.first.id;
+        await m.showPanel();
+        panel.emit(PanelClipAction('open', file));
+        await pumpEventQueue();
+        expect(files.calls, ['open:/tmp/rec.mov']);
+        expect(panel.calls.last, 'hide');
+
+        await m.showPanel();
+        files.ok = false;
+        panel.emit(PanelClipAction('reveal', file));
+        await pumpEventQueue();
+        expect(files.calls.last, 'reveal:/tmp/rec.mov');
+        expect(panel.toasts, ['Open failed']);
+        expect(panel.calls.last, 'show');
+
+        expect(await m.openClip(text), isFalse, reason: 'not a file clip');
+        expect(files.calls, hasLength(2));
       });
 
       test('show on copy opens it without the keyboard, briefly, for new clips only', () {

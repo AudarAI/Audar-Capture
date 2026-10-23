@@ -540,21 +540,40 @@ private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
 
 // MARK: - Scroll capture
 
-/// Builds one tall image from frames of a scrolling area: each frame's rows
-/// are fingerprinted, the offset at which it best overlaps the previous one
-/// is how far the content scrolled, and only the rows that scrolled in are
-/// appended. Frames that did not move, moved up, or match nowhere are
-/// skipped.
+/// Builds one tall image from frames of a scrolling area. Each frame is
+/// compared with the last one taken:
+/// - only the columns that changed are matched, so a sidebar or gutter that
+///   does not scroll is left out (and cropped from the image, unless it is
+///   blank); a strip on their right, where overlay scroll bars appear, is
+///   left out too;
+/// - rows that did not change at the top and bottom (a sticky header or
+///   footer) are left out of the matching;
+/// - each row of the new frame found once or twice in the old one votes for
+///   an offset, and the best few offsets are scored on every row;
+/// - the rows that scrolled in are appended, and a sticky footer is kept at
+///   the bottom only.
+/// Frames that did not move, moved up or match nowhere are skipped.
 final class ScrollStitcher {
   static let maxRows = 30000
   /// Share of the compared rows that must agree for an offset to count.
   static let minScore = 0.8
 
+  enum Match: Equatable {
+    case still
+    case unmatched
+    case step(shift: Int, footer: Int, columns: Range<Int>)
+  }
+
   private(set) var width = 0
   private(set) var rows = 0
+  private(set) var frames = 0
+  private(set) var stitched = 0
+  private(set) var unmatched = 0
+  private var height = 0
   private var pixels = Data()
-  private var lastHashes: [UInt64] = []
-  private var lastUniform: [Bool] = []
+  private var last = Data()
+  private var cropLeft = Int.max
+  private var cropRight = 0
 
   /// Adds a BGRA frame; true when it grew the image.
   func add(_ buffer: CVPixelBuffer) -> Bool {
@@ -564,77 +583,164 @@ final class ScrollStitcher {
     let w = CVPixelBufferGetWidth(buffer)
     let h = CVPixelBufferGetHeight(buffer)
     let stride = CVPixelBufferGetBytesPerRow(buffer)
-    guard w > 1, h > 1, width == 0 || w == width, rows < Self.maxRows else { return false }
-    let (hashes, uniform) = Self.fingerprint(base, width: w, height: h, stride: stride)
-    let first: Int
-    if lastHashes.isEmpty {
-      width = w
-      first = 0
-    } else {
-      guard lastHashes.count == h, let shift = Self.shift(from: lastHashes, lastUniform, to: hashes, uniform) else {
-        return false
-      }
-      first = h - shift
-    }
-    lastHashes = hashes
-    lastUniform = uniform
-    let take = min(h - first, Self.maxRows - rows)
+    guard w > 1, h > 16 else { return false }
     let rowBytes = w * 4
-    for y in first..<(first + take) {
-      pixels.append(base.advanced(by: y * stride).assumingMemoryBound(to: UInt8.self), count: rowBytes)
+    var frame = Data(count: rowBytes * h)
+    frame.withUnsafeMutableBytes { dst in
+      for y in 0..<h { memcpy(dst.baseAddress! + y * rowBytes, base + y * stride, rowBytes) }
     }
-    rows += take
-    return take > 0
+    return add(frame: frame, width: w, height: h)
   }
 
-  /// A hash per row, and whether the row is one flat colour. The right edge
-  /// is left out: overlay scroll bars appear there while scrolling.
-  static func fingerprint(_ base: UnsafeMutableRawPointer, width: Int, height: Int, stride: Int) -> ([UInt64], [Bool]) {
-    let words = max(1, (width - min(width / 4, 64)) * 4 / 8)
-    var hashes = [UInt64](repeating: 0, count: height)
-    var uniform = [Bool](repeating: true, count: height)
-    for y in 0..<height {
-      let row = base.advanced(by: y * stride).assumingMemoryBound(to: UInt64.self)
-      let firstWord = row[0]
-      var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-      var flat = true
-      for i in 0..<words {
-        let v = row[i]
-        hash = (hash ^ v) &* 0x100_0000_01b3
-        if v != firstWord { flat = false }
+  /// Adds a tightly packed BGRA frame.
+  func add(frame: Data, width w: Int, height h: Int) -> Bool {
+    frames += 1
+    if width == 0 {
+      width = w
+      height = h
+      pixels = frame
+      rows = h
+      last = frame
+      return true
+    }
+    guard w == width, h == height else { return false }
+    let m = Self.match(last, frame, width: w, height: h)
+    guard case let .step(shift, footer, columns) = m else {
+      if m == .unmatched { unmatched += 1 }
+      return false
+    }
+    guard rows + shift <= Self.maxRows else { return false }
+    last = frame
+    cropLeft = min(cropLeft, columns.lowerBound)
+    cropRight = max(cropRight, columns.upperBound)
+    // The image ends with the previous frame's sticky footer: drop it, then
+    // add the new rows and the footer again.
+    let rowBytes = w * 4
+    pixels.removeLast(footer * rowBytes)
+    let from = h - footer - shift
+    pixels.append(frame.subdata(in: (from * rowBytes)..<(h * rowBytes)))
+    rows += shift
+    stitched += 1
+    return true
+  }
+
+  static func match(_ a: Data, _ b: Data, width w: Int, height h: Int) -> Match {
+    a.withUnsafeBytes { ra in
+      b.withUnsafeBytes { rb in
+        match(ra.bindMemory(to: UInt32.self), rb.bindMemory(to: UInt32.self), width: w, height: h)
       }
-      hashes[y] = hash
-      uniform[y] = flat
     }
-    return (hashes, uniform)
   }
 
-  /// How many rows the content moved up from [a] to [b]; nil when it did
-  /// not move or no offset matches well enough.
-  static func shift(from a: [UInt64], _ au: [Bool], to b: [UInt64], _ bu: [Bool]) -> Int? {
-    let h = a.count
-    guard h == b.count else { return nil }
-    func score(_ d: Int) -> (Double, Int) {
+  static func match(_ a: UnsafeBufferPointer<UInt32>, _ b: UnsafeBufferPointer<UInt32>, width w: Int, height h: Int)
+    -> Match
+  {
+    // The columns that changed.
+    var lo = w, hi = -1
+    for y in 0..<h {
+      let r = y * w
+      var x = 0
+      while x < lo {
+        if a[r + x] != b[r + x] { lo = x; break }
+        x += 1
+      }
+      x = w - 1
+      while x > hi {
+        if a[r + x] != b[r + x] { hi = x; break }
+        x -= 1
+      }
+    }
+    guard hi >= lo else { return .still }
+    let columns = lo..<(hi + 1)
+    let bar = min(columns.count / 4, 40)
+    let hashed = columns.lowerBound..<(columns.upperBound - bar)
+    guard hashed.count >= 4 else { return .unmatched }
+    let (ha, ua) = rowHashes(a, width: w, height: h, columns: hashed)
+    let (hb, ub) = rowHashes(b, width: w, height: h, columns: hashed)
+
+    // Rows that stayed put at the top and bottom.
+    var top = 0
+    while top < h && ha[top] == hb[top] { top += 1 }
+    guard top < h else { return .still }
+    var bottom = 0
+    while bottom < h - top && ha[h - 1 - bottom] == hb[h - 1 - bottom] { bottom += 1 }
+    let end = h - bottom
+    let span = end - top
+    let minOverlap = max(span / 8, 8)
+    guard span - minOverlap >= 1 else { return .unmatched }
+
+    // Rows vote for offsets; rows that repeat a lot (blank, ruled) do not.
+    var rowsWith: [UInt64: [Int]] = [:]
+    for y in top..<end where !ua[y] { rowsWith[ha[y], default: []].append(y) }
+    var votes: [Int: Int] = [:]
+    for y in top..<end where !ub[y] {
+      guard let found = rowsWith[hb[y]], found.count <= 2 else { continue }
+      for ya in found {
+        let d = ya - y
+        if d >= 1 && d <= span - minOverlap { votes[d, default: 0] += 1 }
+      }
+    }
+    var best = (shift: 0, score: 0.0)
+    for (d, _) in votes.sorted(by: { $0.value > $1.value }).prefix(3) {
       var compared = 0, matched = 0
-      for y in 0..<(h - d) {
-        let same = a[y + d] == b[y]
+      for y in top..<(end - d) {
+        let same = ha[y + d] == hb[y]
         // Equal blank rows say nothing about the offset.
-        if same && au[y + d] && bu[y] { continue }
+        if same && ua[y + d] && ub[y] { continue }
         compared += 1
         if same { matched += 1 }
       }
-      return compared == 0 ? (0, 0) : (Double(matched) / Double(compared), compared)
+      guard compared >= 8 else { continue }
+      let s = Double(matched) / Double(compared)
+      if s > best.score { best = (d, s) }
     }
-    let (still, n) = score(0)
-    if n == 0 || still >= 0.98 { return nil }
-    let minOverlap = max(h / 6, 12)
-    guard h - minOverlap >= 1 else { return nil }
-    var best = (shift: 0, score: 0.0)
-    for d in 1...(h - minOverlap) {
-      let (s, compared) = score(d)
-      if compared >= 8 && s > best.score + 1e-9 { best = (d, s) }
+    guard best.score >= minScore else { return .unmatched }
+    // Blank rows that stayed put are ordinary content, not a footer.
+    let footer = (end..<h).contains { !ub[$0] } ? bottom : 0
+    return .step(shift: best.shift, footer: footer, columns: columns)
+  }
+
+  /// A hash per row over [columns], and whether the row is one flat colour.
+  static func rowHashes(_ p: UnsafeBufferPointer<UInt32>, width w: Int, height h: Int, columns: Range<Int>)
+    -> ([UInt64], [Bool])
+  {
+    var hashes = [UInt64](repeating: 0, count: h)
+    var flat = [Bool](repeating: true, count: h)
+    for y in 0..<h {
+      let r = y * w
+      let first = p[r + columns.lowerBound]
+      var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+      var same = true
+      for x in columns {
+        let v = p[r + x]
+        hash = (hash ^ UInt64(v)) &* 0x100_0000_01b3
+        if v != first { same = false }
+      }
+      hashes[y] = hash
+      flat[y] = same
     }
-    return best.score >= minScore ? best.shift : nil
+    return (hashes, flat)
+  }
+
+  /// The columns to keep: those that scrolled, plus any side that is blank
+  /// (cropping a margin away would only make the image cramped).
+  func keptColumns() -> Range<Int> {
+    guard cropLeft < cropRight else { return 0..<width }
+    var left = cropLeft, right = cropRight
+    last.withUnsafeBytes { raw in
+      let p = raw.bindMemory(to: UInt32.self)
+      func blank(_ cols: Range<Int>) -> Bool {
+        guard let x0 = cols.first else { return true }
+        let c = p[x0]
+        for y in 0..<height {
+          for x in cols where p[y * width + x] != c { return false }
+        }
+        return true
+      }
+      if blank(0..<left) { left = 0 }
+      if blank(right..<width) { right = width }
+    }
+    return left..<right
   }
 
   /// The image so far as PNG, sized in points at [scale].
@@ -642,14 +748,18 @@ final class ScrollStitcher {
     guard rows > 0, width > 0,
       let provider = CGDataProvider(data: pixels as CFData),
       let space = CGColorSpace(name: CGColorSpace.sRGB),
-      let image = CGImage(
+      let full = CGImage(
         width: width, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
         bitmapInfo: CGBitmapInfo(
           rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue),
         provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     else { return nil }
+    let cols = keptColumns()
+    guard let image = full.cropping(to: CGRect(x: cols.lowerBound, y: 0, width: cols.count, height: rows)) else {
+      return nil
+    }
     let rep = NSBitmapImageRep(cgImage: image)
-    rep.size = NSSize(width: CGFloat(width) / scale, height: CGFloat(rows) / scale)
+    rep.size = NSSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
     return rep.representation(using: .png, properties: [:])
   }
 }
@@ -708,6 +818,9 @@ private final class ScrollCaptureSession {
     stream.stop { [self] in
       stream.queue.async { [self] in
         let png = stitcher.png(scale: scale)
+        NSLog(
+          "[ScreenCapture] scroll capture: %d frames, %d stitched, %d unmatched, %d rows",
+          stitcher.frames, stitcher.stitched, stitcher.unmatched, stitcher.rows)
         DispatchQueue.main.async { [self] in
           chrome?.close()
           chrome = nil

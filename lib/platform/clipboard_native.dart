@@ -197,7 +197,8 @@ class PanelFilter extends PanelEvent {
   final String? filter;
 }
 
-/// A clip action: `paste`, `pastePlain`, `copy`, `pin` or `delete`.
+/// A clip action: `paste`, `pastePlain`, `copy`, `pin`, `delete`, or for
+/// file clips `open` / `reveal` (Show in Finder).
 class PanelClipAction extends PanelEvent {
   const PanelClipAction(this.action, this.id);
   final String action;
@@ -243,7 +244,8 @@ class NativeClipboardPanel implements ClipboardPanel {
       final e = switch (call.method) {
         'query' => PanelQuery(m['query'] as String? ?? ''),
         'filter' => PanelFilter(m['filter'] as String?),
-        'paste' || 'pastePlain' || 'copy' || 'pin' || 'delete' when id != null => PanelClipAction(call.method, id),
+        'paste' || 'pastePlain' || 'copy' || 'pin' || 'delete' || 'open' || 'reveal' when id != null =>
+          PanelClipAction(call.method, id),
         'clearHistory' || 'openApp' || 'hover' || 'hidden' => PanelSignal(call.method),
         _ => null,
       };

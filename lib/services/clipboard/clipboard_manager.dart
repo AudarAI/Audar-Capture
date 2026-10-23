@@ -6,6 +6,7 @@ import '../../core/clipboard/clip_list.dart';
 import '../../core/clipboard/monitor_logic.dart';
 import '../../core/log/logger.dart';
 import '../../platform/clipboard_native.dart';
+import '../../platform/platform_services.dart';
 import '../../platform/screen_capture_native.dart';
 import 'clip_store.dart';
 
@@ -34,6 +35,9 @@ abstract interface class ClipboardTexts {
   String get copyFailed;
   String get pinFailed;
 
+  /// A file clip's file could not be opened (moved or deleted).
+  String get openFailed;
+
   /// The scroll capture's and screen recording's overlay strings.
   CaptureTexts get scrollCapture;
   CaptureTexts get recording;
@@ -58,6 +62,7 @@ class ClipboardManager extends ChangeNotifier {
     required this.texts,
     this.panel = const NoClipboardPanel(),
     this.capture = const NoScreenCapture(),
+    this.files = const NoFileOpener(),
     this.setHotkeyAction,
     this.hotkeyLabel,
     this.pollInterval = const Duration(milliseconds: 500),
@@ -81,6 +86,9 @@ class ClipboardManager extends ChangeNotifier {
   final ClipboardTexts texts;
   final ClipboardPanel panel;
   final ScreenCapture capture;
+
+  /// Opens a file clip's files (a recording, say) or shows them in Finder.
+  final FileOpener files;
 
   /// Registers (or with null, removes) a hotkey feature's handler.
   final void Function(String featureId, void Function()? onPressed)? setHotkeyAction;
@@ -321,6 +329,18 @@ class ClipboardManager extends ChangeNotifier {
     return ok;
   }
 
+  /// Opens a file clip's files with their default app, or with [reveal]
+  /// shows them in Finder. False when it is not a file clip or a file is
+  /// gone.
+  Future<bool> openClip(int id, {bool reveal = false}) async {
+    final clip = store.get(id);
+    final paths = clip == null ? const <String>[] : clipFilePaths(clip);
+    if (paths.isEmpty) return false;
+    final ok = reveal ? await files.reveal(paths) : await files.open(paths);
+    _log.info('${reveal ? 'revealed' : 'opened'} id:$id ok:$ok');
+    return ok;
+  }
+
   bool togglePin(int id) {
     final pinned = store.togglePin(id);
     if (pinned == null) return false;
@@ -476,6 +496,14 @@ class ClipboardManager extends ChangeNotifier {
             }));
           case 'pin':
             if (!togglePin(id)) unawaited(panel.toast(texts.pinFailed));
+          case 'open' || 'reveal':
+            unawaited(openClip(id, reveal: action == 'reveal').then((ok) async {
+              if (ok) {
+                await hidePanel();
+              } else {
+                await panel.toast(texts.openFailed);
+              }
+            }));
           case 'delete':
             deleteClip(id);
         }

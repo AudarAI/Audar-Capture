@@ -18,9 +18,11 @@ import FlutterMacOS
 /// {success}`. Clips are `{id, type, typeLabel, text, files, image, pinned,
 /// meta}` in display order.
 /// Native → Dart: `query {query}`, `filter {filter}`, `paste|pastePlain|
-/// copy|pin|delete {id}`, `clearHistory`, `openApp`, `hover`, `hidden`.
+/// copy|pin|delete|open|reveal {id}`, `clearHistory`, `openApp`, `hover`,
+/// `hidden`.
 ///
 /// Keys: ←/→ select, Return pastes, 1–9 paste that card, ⌘C copies, ⌘P pins,
+/// ⌘O opens a file clip's files,
 /// ⌫ deletes, Tab or typing goes to the search field, Esc clears the search
 /// and then closes, ⌘W closes.
 final class ClipboardPanelChannel {
@@ -502,6 +504,11 @@ final class ClipboardHistoryPanel: NSPanel, NSWindowDelegate, NSSearchFieldDeleg
       menu.addItem(item)
     }
     menu.autoenablesItems = false
+    if clip.type == "file_path" {
+      add("open", "open")
+      add("reveal", "reveal")
+      menu.addItem(.separator())
+    }
     add("paste", "paste")
     add("pastePlain", "pastePlain", enabled: !clip.text.isEmpty)
     add("copy", "copy")
@@ -612,6 +619,10 @@ final class ClipboardHistoryPanel: NSPanel, NSWindowDelegate, NSSearchFieldDeleg
     }
     if cmd && chars == "c" {
       if let current { send("copy", ["id": current.id]) }
+      return true
+    }
+    if cmd && chars == "o" {
+      if let current, current.type == "file_path" { send("open", ["id": current.id]) }
       return true
     }
     if cmd && chars == "p" {

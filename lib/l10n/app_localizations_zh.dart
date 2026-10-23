@@ -1280,6 +1280,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cbCaptureStop => '停止';
 
   @override
+  String get cbOpenFile => '打开';
+
+  @override
+  String get cbRevealFile => '在访达中显示';
+
+  @override
+  String get cbOpenFailed => '无法打开文件，可能已被移动或删除';
+
+  @override
   String get cbSettings => '设置';
 
   @override
@@ -2623,6 +2632,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cbCaptureStop => '停止';
+
+  @override
+  String get cbOpenFile => '打開';
+
+  @override
+  String get cbRevealFile => '在 Finder 中顯示';
+
+  @override
+  String get cbOpenFailed => '無法打開檔案，可能已被移動或刪除';
 
   @override
   String get cbSettings => '設定';

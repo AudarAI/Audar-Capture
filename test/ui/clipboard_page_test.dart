@@ -25,7 +25,8 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Future<AppServices> pumpApp(WidgetTester tester, {bool enabled = false, Size size = const Size(1400, 1000)}) async {
+  Future<AppServices> pumpApp(WidgetTester tester,
+      {bool enabled = false, Size size = const Size(1400, 1000), FakeFileOpener? files}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
@@ -36,6 +37,7 @@ void main() {
       clipboardSource: board,
       clipboardPanel: panel,
       clipboardDir: dir,
+      fileOpener: files,
       platform: HotkeyPlatform.mac,
       systemLocale: 'en_US',
       clock: () => tester.binding.clock.now(),
@@ -279,6 +281,29 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('cb-empty')), findsOneWidget);
     expect(panel.calls.last, 'hide');
+    await finish(tester, s);
+  });
+
+  testWidgets('a file clip (a recording) opens, or shows in Finder', (tester) async {
+    final files = FakeFileOpener();
+    final s = await pumpApp(tester, enabled: true, files: files);
+    await tester.tap(find.text('Clipboard'));
+    await tester.pump();
+    board.copy('file_path', files: ['/Users/me/Movies/Speakly/rec.mov']);
+    await poll(tester);
+    await tester.tap(find.text('rec.mov').first);
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('cb-open')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('cb-reveal')));
+    await tester.pump();
+    expect(files.calls, ['open:/Users/me/Movies/Speakly/rec.mov', 'reveal:/Users/me/Movies/Speakly/rec.mov']);
+
+    files.ok = false;
+    await tester.tap(find.byKey(const Key('cb-open')));
+    await tester.pump();
+    expect(find.text("Couldn't open the file. It may have been moved or deleted."), findsOneWidget);
     await finish(tester, s);
   });
 }

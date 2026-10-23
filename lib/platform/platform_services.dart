@@ -155,6 +155,56 @@ class SystemUrlOpener implements UrlOpener {
   }
 }
 
+/// Opens files with their default app, or shows them in the file manager.
+abstract interface class FileOpener {
+  /// False when it could not (a path is missing, or the command failed).
+  Future<bool> open(List<String> paths);
+  Future<bool> reveal(List<String> paths);
+}
+
+class SystemFileOpener implements FileOpener {
+  const SystemFileOpener();
+
+  Future<bool> _run(List<String> paths, {required bool reveal}) async {
+    if (paths.isEmpty || !paths.every((p) => FileSystemEntity.typeSync(p) != FileSystemEntityType.notFound)) {
+      return false;
+    }
+    final List<(String, List<String>)> cmds = Platform.isMacOS
+        ? [('open', [if (reveal) '-R', ...paths])]
+        : Platform.isWindows
+        ? [
+            for (final p in paths)
+              reveal ? ('explorer', ['/select,', p]) : ('rundll32', ['url.dll,FileProtocolHandler', p]),
+          ]
+        : [for (final p in paths) ('xdg-open', [reveal ? File(p).parent.path : p])];
+    try {
+      var ok = true;
+      for (final (cmd, args) in cmds) {
+        final r = await Process.run(cmd, args);
+        // explorer's exit code is 1 even when it worked.
+        if (r.exitCode != 0 && cmd != 'explorer') ok = false;
+      }
+      return ok;
+    } on ProcessException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> open(List<String> paths) => _run(paths, reveal: false);
+
+  @override
+  Future<bool> reveal(List<String> paths) => _run(paths, reveal: true);
+}
+
+class NoFileOpener implements FileOpener {
+  const NoFileOpener();
+  @override
+  Future<bool> open(List<String> paths) async => false;
+  @override
+  Future<bool> reveal(List<String> paths) async => false;
+}
+
 /// `speakly://…` links delivered to the app (cold start and while running).
 abstract interface class DeepLinks {
   Stream<Uri> get links;

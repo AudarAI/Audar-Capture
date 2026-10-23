@@ -1342,6 +1342,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cbCaptureStop => 'Stop';
 
   @override
+  String get cbOpenFile => 'Open';
+
+  @override
+  String get cbRevealFile => 'Show in Finder';
+
+  @override
+  String get cbOpenFailed =>
+      'Couldn\'t open the file. It may have been moved or deleted.';
+
+  @override
   String get cbSettings => 'Settings';
 
   @override

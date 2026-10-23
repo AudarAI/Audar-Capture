@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:speakly/core/clipboard/clip_list.dart';
 import 'package:speakly/core/clipboard/monitor_logic.dart';
 import 'package:speakly/platform/clipboard_native.dart';
+import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/platform/screen_capture_native.dart';
 import 'package:speakly/services/clipboard/clipboard_manager.dart';
 
@@ -183,6 +184,8 @@ class PlainClipboardTexts implements ClipboardTexts {
   @override
   String get pinFailed => 'Pin failed';
   @override
+  String get openFailed => 'Open failed';
+  @override
   CaptureTexts get scrollCapture => {'done': 'Done'};
   @override
   CaptureTexts get recording => {'stop': 'Stop'};
@@ -211,4 +214,22 @@ class FakeScreenCapture implements ScreenCapture {
   Future<CaptureStatus> scrollCapture(CaptureTexts texts) => _run('scrollCapture', texts);
   @override
   Future<CaptureStatus> recording(CaptureTexts texts) => _run('recording', texts);
+}
+
+/// Records what was opened; [ok] is the answer.
+class FakeFileOpener implements FileOpener {
+  final calls = <String>[];
+  bool ok = true;
+
+  @override
+  Future<bool> open(List<String> paths) async {
+    calls.add('open:${paths.join(',')}');
+    return ok;
+  }
+
+  @override
+  Future<bool> reveal(List<String> paths) async {
+    calls.add('reveal:${paths.join(',')}');
+    return ok;
+  }
 }

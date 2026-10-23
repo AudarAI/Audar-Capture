@@ -174,6 +174,7 @@ class AppServices {
     ClipboardSource? clipboardSource,
     ClipboardPanel? clipboardPanel,
     ScreenCapture? screenCapture,
+    FileOpener? fileOpener,
     Directory? clipboardDir,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
@@ -254,6 +255,7 @@ class AppServices {
       settings: settings,
       texts: L10nClipboardTexts(l10n),
       capture: screenCapture ?? NativeScreenCapture.forCurrentPlatform(),
+      files: fileOpener ?? const SystemFileOpener(),
       setHotkeyAction: globalHotkeys?.setAction,
       hotkeyLabel: () {
         final b = hotkeys.getFeatureBindings('clipboardPanel');
