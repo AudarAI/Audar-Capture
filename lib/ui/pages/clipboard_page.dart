@@ -165,7 +165,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
                       if (m.isRunning && m.hasPanel)
                         OutlinedButton.icon(
                           key: const Key('cb-open-panel'),
-                          onPressed: () => unawaited(m.showPanel()),
+                          onPressed: () => unawaited(m.showPanel(reason: 'clipboard page')),
                           icon: const Icon(Icons.view_carousel_outlined, size: 16),
                           label: Text(l.cbOpenPanel),
                         ),

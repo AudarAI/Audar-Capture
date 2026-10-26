@@ -247,7 +247,7 @@ class ClipboardManager extends ChangeNotifier {
     }
     _changed();
     // New clips only; a repeated copy just reorders the history.
-    if (settings.clipboardShowOnCopy && panel.supported && !_panelVisible) unawaited(showPanel(focus: false));
+    if (settings.clipboardShowOnCopy && panel.supported && !_panelVisible) unawaited(showPanel(focus: false, reason: 'show on copy'));
   }
 
   void _changed() {
@@ -403,7 +403,7 @@ class ClipboardManager extends ChangeNotifier {
     if (status == CaptureStatus.done && _running && !_panelVisible) {
       // Takes the capture in now rather than at the next poll.
       await pollOnce();
-      await showPanel(focus: false);
+      await showPanel(focus: false, reason: what);
     }
     return status;
   }
@@ -446,8 +446,10 @@ class ClipboardManager extends ChangeNotifier {
 
   static String _cut(String s, int max) => s.length <= max ? s : s.substring(0, max);
 
-  Future<void> showPanel({bool focus = true}) async {
+  /// [reason] is logged: what opened the panel.
+  Future<void> showPanel({bool focus = true, String reason = 'requested'}) async {
     if (!_running || !panel.supported) return;
+    _log.info('panel shown: $reason (focus:$focus, show on copy:${settings.clipboardShowOnCopy})');
     _copyHide?.cancel();
     if (!focus) _copyHide = Timer(showOnCopyDuration, () => unawaited(hidePanel()));
     _panelVisible = true;
@@ -463,7 +465,7 @@ class ClipboardManager extends ChangeNotifier {
   }
 
   /// The panel hotkey.
-  void togglePanel() => unawaited(_panelVisible ? hidePanel() : showPanel());
+  void togglePanel() => unawaited(_panelVisible ? hidePanel() : showPanel(reason: 'hotkey'));
 
   void _resetPanelSession() {
     _panelQuery = '';

@@ -106,7 +106,10 @@ class GlobalHotkeyService {
     if (feature == null) return;
     final action = _actions[feature.id];
     if (action != null) {
-      if (t.edge == HotkeyEdge.pressed) action();
+      if (t.edge == HotkeyEdge.pressed) {
+        _log.info('${t.hotkeyId} pressed');
+        action();
+      }
       return;
     }
     if (!_voiceFeatures.containsKey(feature.id)) return;

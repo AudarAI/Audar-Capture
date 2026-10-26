@@ -445,6 +445,17 @@ void main() {
         expect(files.calls, hasLength(2));
       });
 
+      test('with show on copy off (the default), copies never open it', () async {
+        final m = make();
+        expect(settings.clipboardShowOnCopy, isFalse);
+        await copy(m, 'one');
+        await copy(m, 'two');
+        board.copy('image', png: Uint8List.fromList([7]));
+        await m.pollOnce();
+        expect(m.clips, hasLength(3));
+        expect(panel.calls, isEmpty);
+      });
+
       test('show on copy opens it without the keyboard, briefly, for new clips only', () {
         fakeAsync((fa) {
           final m = make();
