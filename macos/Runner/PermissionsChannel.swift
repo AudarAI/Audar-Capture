@@ -36,8 +36,9 @@ final class PermissionsChannel {
       result(["supported": systemAudioSupported])
     case "requestSystemAudioRecordingPermission":
       DispatchQueue.global(qos: .userInitiated).async {
-        let status = requestSystemAudio()
-        DispatchQueue.main.async { result(["status": status]) }
+        requestSystemAudio { status in
+          DispatchQueue.main.async { result(["status": status]) }
+        }
       }
     case "checkScreenRecordingState":
       // Non-prompting check of the Screen Recording slot.
@@ -89,14 +90,22 @@ final class PermissionsChannel {
   }
 
   private typealias TCCAccessPreflight = @convention(c) (CFString, CFDictionary?) -> Int32
+  private typealias TCCAccessRequest = @convention(c) (CFString, CFDictionary?, @escaping (Bool) -> Void) -> Void
 
-  /// Private TCC.framework entry point, resolved once (as the original does).
-  private static let tccPreflight: TCCAccessPreflight? = {
+  /// Private TCC.framework, opened once (as the original does).
+  private static let tccHandle: UnsafeMutableRawPointer? = {
     let path = "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
-    guard let handle = dlopen(path, RTLD_LAZY | RTLD_LOCAL) ?? dlopen(path, RTLD_LAZY),
-      let sym = dlsym(handle, "TCCAccessPreflight")
-    else { return nil }
+    return dlopen(path, RTLD_LAZY | RTLD_LOCAL) ?? dlopen(path, RTLD_LAZY)
+  }()
+
+  private static let tccPreflight: TCCAccessPreflight? = {
+    guard let handle = tccHandle, let sym = dlsym(handle, "TCCAccessPreflight") else { return nil }
     return unsafeBitCast(sym, to: TCCAccessPreflight.self)
+  }()
+
+  private static let tccRequest: TCCAccessRequest? = {
+    guard let handle = tccHandle, let sym = dlsym(handle, "TCCAccessRequest") else { return nil }
+    return unsafeBitCast(sym, to: TCCAccessRequest.self)
   }()
 
   /// 0 = granted; anything else reads as denied (this slot cannot tell
@@ -106,12 +115,16 @@ final class PermissionsChannel {
     return preflight("kTCCServiceAudioCapture" as CFString, nil) == 0 ? "granted" : "denied"
   }
 
-  /// Creating (and immediately destroying) a process tap triggers the
-  /// one-time OS prompt for the System Audio Recording slot.
-  private static func requestSystemAudio() -> String {
-    guard systemAudioSupported else { return "unknown" }
+  /// Creates (and immediately destroys) a process tap like the original,
+  /// then asks TCC directly. Creating a tap alone never prompts — the OS only
+  /// asks once audio flows — so without the request the app neither prompts
+  /// nor appears under "System Audio Recording Only" in System Settings.
+  /// The request shows the one-time prompt and records the app there; after
+  /// an earlier refusal it returns at once without prompting.
+  private static func requestSystemAudio(_ done: @escaping (String) -> Void) {
+    guard systemAudioSupported else { return done("unknown") }
     let before = systemAudioStatus()
-    if before == "granted" { return before }
+    if before == "granted" { return done(before) }
     if #available(macOS 14.4, *) {
       let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
       description.uuid = UUID()
@@ -122,6 +135,10 @@ final class PermissionsChannel {
       NSLog("[Permissions] system audio probe status: %d tap: %u", status, tap)
       if tap != AudioObjectID(kAudioObjectUnknown) { AudioHardwareDestroyProcessTap(tap) }
     }
-    return systemAudioStatus()
+    guard systemAudioStatus() != "granted", let request = tccRequest else { return done(systemAudioStatus()) }
+    request("kTCCServiceAudioCapture" as CFString, nil) { granted in
+      NSLog("[Permissions] system audio request granted: %d", granted ? 1 : 0)
+      done(systemAudioStatus())
+    }
   }
 }
