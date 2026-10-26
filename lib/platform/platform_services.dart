@@ -218,7 +218,7 @@ class AppLinksDeepLinks implements DeepLinks {
 
 /// Custom URL scheme used for the SSO callback.
 const urlScheme = 'speakly';
-const _desktopFileName = 'ai.example.speakly.desktop';
+const _desktopFileName = 'com.audarai.speakly.desktop';
 
 /// Windows `reg add` invocations registering [urlScheme] for [exe] (per user).
 List<List<String>> windowsUrlSchemeCommands(String exe) {

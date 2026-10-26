@@ -35,9 +35,9 @@ void main() {
     }
 
     expect(await registerUrlScheme(executable: '/opt/speakly/speakly', home: home.path, run: run), isNull);
-    final file = File('${home.path}/.local/share/applications/ai.example.speakly.desktop');
+    final file = File('${home.path}/.local/share/applications/com.audarai.speakly.desktop');
     expect(file.readAsStringSync(), linuxDesktopEntry('/opt/speakly/speakly'));
-    expect(ran.first, 'xdg-mime default ai.example.speakly.desktop x-scheme-handler/speakly');
+    expect(ran.first, 'xdg-mime default com.audarai.speakly.desktop x-scheme-handler/speakly');
 
     ran.clear();
     await registerUrlScheme(executable: '/opt/speakly/speakly', home: home.path, run: run);

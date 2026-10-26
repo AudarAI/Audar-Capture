@@ -22,7 +22,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>ai.example.speakly.auth</string>
+			<string>com.audarai.speakly.auth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>speakly</string>

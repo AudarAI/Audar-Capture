@@ -106,4 +106,4 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
   ```
   Then use **Open System Settings**: a panel appears under the System Settings window, and dragging its chip into the list adds this exact `.app`.
 
-Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Speakly with **−** and drag it in again, or run `tccutil reset Accessibility ai.example.speakly`. Setting a development team in Xcode gives a stable signature.
+Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Speakly with **−** and drag it in again, or run `tccutil reset Accessibility com.audarai.speakly`. Setting a development team in Xcode gives a stable signature.

@@ -8,10 +8,10 @@
 PRODUCT_NAME = speakly
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = ai.example.speakly
+PRODUCT_BUNDLE_IDENTIFIER = com.audarai.speakly
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 ai.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.audarai. All rights reserved.
 
 // ScreenCaptureKit (scroll capture, screen recording) arrived in macOS 12.3;
 // weak-linked so the app still launches on 12.0–12.2.
