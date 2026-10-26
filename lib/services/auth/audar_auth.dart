@@ -209,7 +209,7 @@ class AudarAuth extends ChangeNotifier {
   void cancelSignIn() => _endSignIn(SttError(ErrorCode.cancelled), report: false);
 
   /// Handles a `speakly://auth/callback` link. Links for other paths, without a
-  /// pending sign-in (e.g. returning from logout) or with a foreign `state`
+  /// pending sign-in or with a foreign `state`
   /// are ignored.
   Future<void> handleCallback(Uri uri) async {
     if (uri.scheme != audarCallbackBase.scheme ||
@@ -320,23 +320,13 @@ class AudarAuth extends ChangeNotifier {
 
   // ---------------------------------------------------------------- sign out
 
-  /// Forgets the tokens locally, then ends the SSO session in the browser so
-  /// the next sign-in can pick a different account.
-  Future<void> signOut() async {
+  /// Forgets the tokens locally. The browser's SSO session is left alone (no
+  /// logout page is opened), so signing in again can reuse it.
+  void signOut() {
     cancelSignIn();
-    final idToken = _creds?.idToken;
     if (_creds == null) return;
     _clear();
     notifyListeners();
-    final url = _endpoint('/v1/auth/logout').replace(queryParameters: {
-      'return_to': audarCallbackBase.replace(queryParameters: {'event': 'logout'}).toString(),
-      'id_token_hint': ?idToken,
-    });
-    try {
-      await opener.open(url);
-    } catch (_) {
-      // local sign-out already happened
-    }
   }
 
   // ---------------------------------------------------------------- account

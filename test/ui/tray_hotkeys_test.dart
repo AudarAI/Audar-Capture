@@ -55,6 +55,9 @@ class _Tray implements AppTray {
   Future<void> setAutoHideDockIcon(bool h) async => autoHide.add(h);
   @override
   Future<void> showHint(TrayHint h) async => hints.add(h);
+  int shown = 0;
+  @override
+  Future<void> showWindow() async => shown++;
   @override
   Stream<void> get settingsRequests => settings.stream;
   @override

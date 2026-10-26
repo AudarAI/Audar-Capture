@@ -6,6 +6,7 @@ import 'package:speakly/app/app_services.dart';
 import 'package:speakly/app/settings_repository.dart';
 import 'package:speakly/core/config/user_config.dart';
 import 'package:speakly/core/hotkeys/blacklist.dart';
+import 'package:speakly/platform/app_tray.dart';
 import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/services/auth/audar_auth.dart';
 import 'package:speakly/services/stt/audar_stt_session.dart';
@@ -19,6 +20,12 @@ class _Opener implements UrlOpener {
   Future<void> open(Uri url) async => opened.add(url);
 }
 
+class _Tray extends NoAppTray {
+  int shown = 0;
+  @override
+  Future<void> showWindow() async => shown++;
+}
+
 class _Links implements DeepLinks {
   final ctl = StreamController<Uri>.broadcast();
   @override
@@ -29,6 +36,7 @@ void main() {
   late FakeAudarHttp http;
   late _Opener opener;
   late _Links links;
+  late _Tray tray;
 
   setUp(() {
     http = FakeAudarHttp()
@@ -39,6 +47,7 @@ void main() {
       ..on('GET /v1/account/balance', (_, _) => FakeAudarHttp.ok({'currency': 'USD', 'balance': 12.5}));
     opener = _Opener();
     links = _Links();
+    tray = _Tray();
   });
 
   Future<AppServices> pumpApp(WidgetTester tester,
@@ -49,6 +58,7 @@ void main() {
       audarConnector: FakeAudarServer().connect,
       urlOpener: opener,
       deepLinks: links,
+      tray: tray,
       platform: HotkeyPlatform.mac,
       systemLocale: 'en_GB',
       clock: () => tester.binding.clock.now(),
@@ -128,6 +138,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(s.audarAuth.status, AudarAuthStatus.signedIn);
+    expect(tray.shown, 1, reason: 'the app comes forward from the browser');
     expect(find.byKey(const Key('login-browser')), findsNothing);
     expect(find.text('Ada'), findsOneWidget); // sidebar account
 
@@ -140,7 +151,7 @@ void main() {
     await tester.tap(find.byKey(const Key('audar-sign-out')));
     await tester.pump();
     expect(find.byKey(const Key('login-browser')), findsOneWidget);
-    expect(opener.opened.last.path, '/v1/auth/logout');
+    expect(opener.opened, hasLength(2)); // no logout page
     s.settings.store.flush();
   });
 

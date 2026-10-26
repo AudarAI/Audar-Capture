@@ -93,6 +93,9 @@ abstract interface class AppTray {
   /// Shows the hint bubble under the tray icon.
   Future<void> showHint(TrayHint hint);
 
+  /// Brings the main window to the front (out of the tray if hidden).
+  Future<void> showWindow();
+
   /// "Open Settings" was chosen; the window is already shown.
   Stream<void> get settingsRequests;
 
@@ -148,6 +151,9 @@ class NativeAppTray implements AppTray {
   Future<void> showHint(TrayHint hint) => _call('showHint', hint.toJson());
 
   @override
+  Future<void> showWindow() => _call('showWindow', null);
+
+  @override
   Stream<void> get settingsRequests => _settings.stream;
 
   @override
@@ -167,6 +173,8 @@ class NoAppTray implements AppTray {
   Future<void> setAutoHideDockIcon(bool hide) async {}
   @override
   Future<void> showHint(TrayHint hint) async {}
+  @override
+  Future<void> showWindow() async {}
   @override
   Stream<void> get settingsRequests => const Stream.empty();
   @override

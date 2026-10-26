@@ -274,6 +274,16 @@ class AppServices {
       clock: clock,
     );
     final appTray = tray ?? NativeAppTray.forCurrentPlatform();
+    // The browser stays on the SSO page after handing over to speakly://, so
+    // bring the app forward once the sign-in completes.
+    var authStatus = audarAuth.status;
+    audarAuth.addListener(() {
+      final was = authStatus;
+      authStatus = audarAuth.status;
+      if (was == AudarAuthStatus.signingIn && authStatus == AudarAuthStatus.signedIn) {
+        unawaited(appTray.showWindow());
+      }
+    });
     final stats = RecordStats(store, dictation.results);
     final trayPresenter = TrayPresenter(
         tray: appTray, settings: settings, stats: stats, dictation: dictation, l10n: l10n, version: appVersion);

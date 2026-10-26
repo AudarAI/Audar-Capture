@@ -237,7 +237,7 @@ class _AudarAccountTile extends StatelessWidget {
           description: balance == null ? null : l.audarBalance('${balance.toStringAsFixed(2)} ${a!.currency}'.trim()),
           control: OutlinedButton(
             key: const Key('audar-sign-out'),
-            onPressed: () => unawaited(auth.signOut()),
+            onPressed: auth.signOut,
             child: Text(l.audarSignOut),
           ),
         );

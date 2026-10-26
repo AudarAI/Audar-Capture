@@ -318,22 +318,16 @@ void main() {
     });
   });
 
-  test('sign out clears locally and ends the SSO session in the browser', () {
+  test('sign out only clears locally; the browser is not opened', () {
     fakeAsync((async) {
       final auth = signedIn(async);
+      final opened = opener.opened.length;
       auth.signOut();
       async.flushMicrotasks();
       expect(auth.status, AudarAuthStatus.signedOut);
       expect(auth.account, isNull);
       expect(store.get('audarAuth', 'credentials'), isEmpty);
-      final url = opener.opened.last;
-      expect(url.path, '/v1/auth/logout');
-      expect(url.queryParameters['id_token_hint'], 'idt-1');
-      expect(url.queryParameters['return_to'], 'speakly://auth/callback?event=logout');
-      // Coming back from logout is not a sign-in.
-      links.add(Uri.parse('speakly://auth/callback?event=logout'));
-      async.flushMicrotasks();
-      expect(auth.status, AudarAuthStatus.signedOut);
+      expect(opener.opened, hasLength(opened));
     });
   });
 
