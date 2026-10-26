@@ -129,7 +129,7 @@ final class ScreenCaptureChannel {
       // The selection overlay is gone from the screen before frames start.
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { s.start() }
     } else {
-      let s = ScrollCaptureSession(rect: rect, screen: screen, texts: texts, completion: done)
+      let s = ScrollCaptureSession(channel: channel, rect: rect, screen: screen, texts: texts, completion: done)
       session = s
       finishSession = { [weak s] in s?.finish() }
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { s.start() }
@@ -471,7 +471,7 @@ private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
   /// in pixels.
   func start(
     rect: NSRect, screen: NSScreen, size: (width: Int, height: Int), excluding windowIDs: [CGWindowID],
-    showsCursor: Bool, fps: Int32, completion: @escaping (Error?) -> Void
+    showsCursor: Bool, fps: Int32, colorSpace: CFString?, completion: @escaping (Error?) -> Void
   ) {
     SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) { content, error in
       DispatchQueue.main.async {
@@ -489,7 +489,7 @@ private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
         config.width = size.width
         config.height = size.height
         config.pixelFormat = kCVPixelFormatType_32BGRA
-        config.colorSpaceName = CGColorSpace.sRGB
+        if let colorSpace { config.colorSpaceName = colorSpace }
         config.showsCursor = showsCursor
         config.minimumFrameInterval = CMTime(value: 1, timescale: fps)
         config.queueDepth = 8
@@ -540,248 +540,45 @@ private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
 
 // MARK: - Scroll capture
 
-/// Builds one tall image from frames of a scrolling area. Each frame is
-/// compared with the last one taken:
-/// - only the columns that changed are matched, so a sidebar or gutter that
-///   does not scroll is left out (and cropped from the image, unless it is
-///   blank); a strip on their right, where overlay scroll bars appear, is
-///   left out too;
-/// - rows that did not change at the top and bottom (a sticky header or
-///   footer) are left out of the matching;
-/// - each row of the new frame found once or twice in the old one votes for
-///   an offset, and the best few offsets are scored on every row;
-/// - the rows that scrolled in are appended, and a sticky footer is kept at
-///   the bottom only.
-/// Frames that did not move, moved up or match nowhere are skipped.
-final class ScrollStitcher {
-  static let maxRows = 30000
-  /// Share of the compared rows that must agree for an offset to count.
-  static let minScore = 0.8
-
-  enum Match: Equatable {
-    case still
-    case unmatched
-    case step(shift: Int, footer: Int, columns: Range<Int>)
-  }
-
-  private(set) var width = 0
-  private(set) var rows = 0
-  private(set) var frames = 0
-  private(set) var stitched = 0
-  private(set) var unmatched = 0
-  private var height = 0
-  private var pixels = Data()
-  private var last = Data()
-  private var cropLeft = Int.max
-  private var cropRight = 0
-
-  /// Adds a BGRA frame; true when it grew the image.
-  func add(_ buffer: CVPixelBuffer) -> Bool {
-    CVPixelBufferLockBaseAddress(buffer, .readOnly)
-    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
-    guard let base = CVPixelBufferGetBaseAddress(buffer) else { return false }
-    let w = CVPixelBufferGetWidth(buffer)
-    let h = CVPixelBufferGetHeight(buffer)
-    let stride = CVPixelBufferGetBytesPerRow(buffer)
-    guard w > 1, h > 16 else { return false }
-    let rowBytes = w * 4
-    var frame = Data(count: rowBytes * h)
-    frame.withUnsafeMutableBytes { dst in
-      for y in 0..<h { memcpy(dst.baseAddress! + y * rowBytes, base + y * stride, rowBytes) }
-    }
-    return add(frame: frame, width: w, height: h)
-  }
-
-  /// Adds a tightly packed BGRA frame.
-  func add(frame: Data, width w: Int, height h: Int) -> Bool {
-    frames += 1
-    if width == 0 {
-      width = w
-      height = h
-      pixels = frame
-      rows = h
-      last = frame
-      return true
-    }
-    guard w == width, h == height else { return false }
-    let m = Self.match(last, frame, width: w, height: h)
-    guard case let .step(shift, footer, columns) = m else {
-      if m == .unmatched { unmatched += 1 }
-      return false
-    }
-    guard rows + shift <= Self.maxRows else { return false }
-    last = frame
-    cropLeft = min(cropLeft, columns.lowerBound)
-    cropRight = max(cropRight, columns.upperBound)
-    // The image ends with the previous frame's sticky footer: drop it, then
-    // add the new rows and the footer again.
-    let rowBytes = w * 4
-    pixels.removeLast(footer * rowBytes)
-    let from = h - footer - shift
-    pixels.append(frame.subdata(in: (from * rowBytes)..<(h * rowBytes)))
-    rows += shift
-    stitched += 1
-    return true
-  }
-
-  static func match(_ a: Data, _ b: Data, width w: Int, height h: Int) -> Match {
-    a.withUnsafeBytes { ra in
-      b.withUnsafeBytes { rb in
-        match(ra.bindMemory(to: UInt32.self), rb.bindMemory(to: UInt32.self), width: w, height: h)
-      }
-    }
-  }
-
-  static func match(_ a: UnsafeBufferPointer<UInt32>, _ b: UnsafeBufferPointer<UInt32>, width w: Int, height h: Int)
-    -> Match
-  {
-    // The columns that changed.
-    var lo = w, hi = -1
-    for y in 0..<h {
-      let r = y * w
-      var x = 0
-      while x < lo {
-        if a[r + x] != b[r + x] { lo = x; break }
-        x += 1
-      }
-      x = w - 1
-      while x > hi {
-        if a[r + x] != b[r + x] { hi = x; break }
-        x -= 1
-      }
-    }
-    guard hi >= lo else { return .still }
-    let columns = lo..<(hi + 1)
-    let bar = min(columns.count / 4, 40)
-    let hashed = columns.lowerBound..<(columns.upperBound - bar)
-    guard hashed.count >= 4 else { return .unmatched }
-    let (ha, ua) = rowHashes(a, width: w, height: h, columns: hashed)
-    let (hb, ub) = rowHashes(b, width: w, height: h, columns: hashed)
-
-    // Rows that stayed put at the top and bottom.
-    var top = 0
-    while top < h && ha[top] == hb[top] { top += 1 }
-    guard top < h else { return .still }
-    var bottom = 0
-    while bottom < h - top && ha[h - 1 - bottom] == hb[h - 1 - bottom] { bottom += 1 }
-    let end = h - bottom
-    let span = end - top
-    let minOverlap = max(span / 8, 8)
-    guard span - minOverlap >= 1 else { return .unmatched }
-
-    // Rows vote for offsets; rows that repeat a lot (blank, ruled) do not.
-    var rowsWith: [UInt64: [Int]] = [:]
-    for y in top..<end where !ua[y] { rowsWith[ha[y], default: []].append(y) }
-    var votes: [Int: Int] = [:]
-    for y in top..<end where !ub[y] {
-      guard let found = rowsWith[hb[y]], found.count <= 2 else { continue }
-      for ya in found {
-        let d = ya - y
-        if d >= 1 && d <= span - minOverlap { votes[d, default: 0] += 1 }
-      }
-    }
-    var best = (shift: 0, score: 0.0)
-    for (d, _) in votes.sorted(by: { $0.value > $1.value }).prefix(3) {
-      var compared = 0, matched = 0
-      for y in top..<(end - d) {
-        let same = ha[y + d] == hb[y]
-        // Equal blank rows say nothing about the offset.
-        if same && ua[y + d] && ub[y] { continue }
-        compared += 1
-        if same { matched += 1 }
-      }
-      guard compared >= 8 else { continue }
-      let s = Double(matched) / Double(compared)
-      if s > best.score { best = (d, s) }
-    }
-    guard best.score >= minScore else { return .unmatched }
-    // Blank rows that stayed put are ordinary content, not a footer.
-    let footer = (end..<h).contains { !ub[$0] } ? bottom : 0
-    return .step(shift: best.shift, footer: footer, columns: columns)
-  }
-
-  /// A hash per row over [columns], and whether the row is one flat colour.
-  static func rowHashes(_ p: UnsafeBufferPointer<UInt32>, width w: Int, height h: Int, columns: Range<Int>)
-    -> ([UInt64], [Bool])
-  {
-    var hashes = [UInt64](repeating: 0, count: h)
-    var flat = [Bool](repeating: true, count: h)
-    for y in 0..<h {
-      let r = y * w
-      let first = p[r + columns.lowerBound]
-      var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-      var same = true
-      for x in columns {
-        let v = p[r + x]
-        hash = (hash ^ UInt64(v)) &* 0x100_0000_01b3
-        if v != first { same = false }
-      }
-      hashes[y] = hash
-      flat[y] = same
-    }
-    return (hashes, flat)
-  }
-
-  /// The columns to keep: those that scrolled, plus any side that is blank
-  /// (cropping a margin away would only make the image cramped).
-  func keptColumns() -> Range<Int> {
-    guard cropLeft < cropRight else { return 0..<width }
-    var left = cropLeft, right = cropRight
-    last.withUnsafeBytes { raw in
-      let p = raw.bindMemory(to: UInt32.self)
-      func blank(_ cols: Range<Int>) -> Bool {
-        guard let x0 = cols.first else { return true }
-        let c = p[x0]
-        for y in 0..<height {
-          for x in cols where p[y * width + x] != c { return false }
-        }
-        return true
-      }
-      if blank(0..<left) { left = 0 }
-      if blank(right..<width) { right = width }
-    }
-    return left..<right
-  }
-
-  /// The image so far as PNG, sized in points at [scale].
-  func png(scale: CGFloat) -> Data? {
-    guard rows > 0, width > 0,
-      let provider = CGDataProvider(data: pixels as CFData),
-      let space = CGColorSpace(name: CGColorSpace.sRGB),
-      let full = CGImage(
-        width: width, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
-        bitmapInfo: CGBitmapInfo(
-          rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue),
-        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
-    else { return nil }
-    let cols = keptColumns()
-    guard let image = full.cropping(to: CGRect(x: cols.lowerBound, y: 0, width: cols.count, height: rows)) else {
-      return nil
-    }
-    let rep = NSBitmapImageRep(cgImage: image)
-    rep.size = NSSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
-    return rep.representation(using: .png, properties: [:])
-  }
-}
-
+/// Scroll capture (the original's `ScrollSession`): the region is sampled
+/// every 250 ms and each sample goes to Dart, which stitches it on an isolate
+/// (lib/core/clipboard/scroll_stitch.dart) and answers with the image height
+/// and whether to stop; a sample is skipped while the previous one is still
+/// being stitched. On finish Dart writes the raw image to a file, which
+/// becomes a PNG on the clipboard. The pixels are the display's own, with no
+/// colour conversion: the matcher's thresholds are raw channel deltas.
 @available(macOS 12.3, *)
 private final class ScrollCaptureSession {
+  static let interval: TimeInterval = 0.25
+
+  private let channel: FlutterMethodChannel
   private let rect: NSRect
   private let screen: NSScreen
   private let texts: [String: String]
   private let completion: (String, String?) -> Void
   private let scale: CGFloat
+  private let space: CGColorSpace
+  private let size: (width: Int, height: Int)
   private let stream = FrameStream()
-  private let stitcher = ScrollStitcher()  // stream.queue only
+  private var latest: CMSampleBuffer?  // stream.queue only
   private var chrome: CaptureChrome?
+  private var timer: Timer?
+  private var inFlight = false
+  private var whenSent: (() -> Void)?
   private var ended = false
 
-  init(rect: NSRect, screen: NSScreen, texts: [String: String], completion: @escaping (String, String?) -> Void) {
+  init(
+    channel: FlutterMethodChannel, rect: NSRect, screen: NSScreen, texts: [String: String],
+    completion: @escaping (String, String?) -> Void
+  ) {
+    self.channel = channel
     self.rect = rect
     self.screen = screen
     self.texts = texts
     self.completion = completion
     scale = screen.backingScaleFactor
+    space = screen.colorSpace?.cgColorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!
+    size = (width: Int(rect.width * scale), height: Int(rect.height * scale))
   }
 
   func start() {
@@ -790,38 +587,94 @@ private final class ScrollCaptureSession {
       rect: rect, screen: screen, color: .systemBlue, status: texts["hint"] ?? "",
       buttons: [
         (texts["done"] ?? "Done", { [weak self] in self?.finish() }),
-        (texts["cancel"] ?? "Cancel", { [weak self] in self?.cancel() }),
+        (texts["cancel"] ?? "Cancel", { [weak self] in self?.end("cancelled") }),
       ])
     self.chrome = chrome
-    let scale = self.scale
-    stream.onFrame = { [weak self] sample in
-      guard let self, let pixels = CMSampleBufferGetImageBuffer(sample), self.stitcher.add(pixels) else { return }
-      let height = Int(CGFloat(self.stitcher.rows) / scale)
-      DispatchQueue.main.async { self.chrome?.setStatus("↕ \(height) px") }
+    stream.onFrame = { [weak self] buffer in
+      guard let self else { return }
+      let first = self.latest == nil
+      self.latest = buffer
+      // The opening view is taken at once: waiting for the timer, a quick
+      // scroll could carry it away before it is ever stitched.
+      if first { DispatchQueue.main.async { self.sample() } }
     }
     stream.onError = { [weak self] error in
       NSLog("[ScreenCapture] scroll capture stream stopped: %@", "\(error)")
       self?.end("failed")
     }
-    let size = (width: Int(rect.width * scale), height: Int(rect.height * scale))
-    stream.start(rect: rect, screen: screen, size: size, excluding: chrome.windowIDs, showsCursor: false, fps: 10) {
-      [weak self] error in
-      guard let error else { return }
-      NSLog("[ScreenCapture] scroll capture failed to start: %@", "\(error)")
-      self?.end("failed")
+    channel.invokeMethod("scrollBegin", arguments: nil)
+    stream.start(
+      rect: rect, screen: screen, size: size, excluding: chrome.windowIDs, showsCursor: false, fps: 15,
+      colorSpace: nil
+    ) { [weak self] error in
+      guard let self, !self.ended else { return }
+      if let error {
+        NSLog("[ScreenCapture] scroll capture failed to start: %@", "\(error)")
+        return self.end("failed")
+      }
+      self.timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
+        self?.sample()
+      }
     }
+  }
+
+  /// Sends the newest frame to Dart unless one is still being stitched.
+  private func sample() {
+    guard !ended, !inFlight else { return }
+    inFlight = true
+    stream.queue.async { [weak self] in
+      guard let self else { return }
+      let frame = self.latest.flatMap(Self.pack)
+      DispatchQueue.main.async {
+        guard let frame, !self.ended else { return self.sent() }
+        let args: [String: Any] = [
+          "width": frame.width, "height": frame.height, "data": FlutterStandardTypedData(bytes: frame.data),
+        ]
+        self.channel.invokeMethod("scrollFrame", arguments: args) { [weak self] reply in
+          guard let self else { return }
+          let m = reply as? [String: Any]
+          if let rows = (m?["height"] as? NSNumber)?.intValue, !self.ended {
+            self.chrome?.setStatus("↕ \(Int(CGFloat(rows) / self.scale)) px")
+          }
+          self.sent()
+          if (m?["autoStop"] as? Bool) == true { self.finish() }
+        }
+      }
+    }
+  }
+
+  private func sent() {
+    inFlight = false
+    let next = whenSent
+    whenSent = nil
+    next?()
+  }
+
+  /// Runs [f] once no frame is out with Dart.
+  private func whenIdle(_ f: @escaping () -> Void) {
+    if inFlight { whenSent = f } else { f() }
   }
 
   func finish() {
     guard !ended else { return }
     ended = true
-    stream.stop { [self] in
-      stream.queue.async { [self] in
-        let png = stitcher.png(scale: scale)
-        NSLog(
-          "[ScreenCapture] scroll capture: %d frames, %d stitched, %d unmatched, %d rows",
-          stitcher.frames, stitcher.stitched, stitcher.unmatched, stitcher.rows)
+    timer?.invalidate()
+    timer = nil
+    chrome?.setStatus("…")
+    stream.stop { [self] in whenIdle { [self] in encode() } }
+  }
+
+  private func encode() {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("speakly-scroll-\(UUID().uuidString).raw")
+    channel.invokeMethod("scrollFinish", arguments: ["path": url.path]) { [self] reply in
+      let m = reply as? [String: Any]
+      let w = (m?["width"] as? NSNumber)?.intValue ?? 0
+      let h = (m?["height"] as? NSNumber)?.intValue ?? 0
+      DispatchQueue.global(qos: .userInitiated).async { [self] in
+        let png = w > 0 && h > 0 ? Self.png(raw: url, width: w, height: h, scale: scale, space: space) : nil
+        try? FileManager.default.removeItem(at: url)
         DispatchQueue.main.async { [self] in
+          NSLog("[ScreenCapture] scroll capture finished %dx%d", w, h)
           chrome?.close()
           chrome = nil
           guard let png else { return completion("failed", nil) }
@@ -831,16 +684,52 @@ private final class ScrollCaptureSession {
     }
   }
 
-  func cancel() { end("cancelled") }
-
   private func end(_ status: String) {
     guard !ended else { return }
     ended = true
+    timer?.invalidate()
+    timer = nil
     stream.stop { [self] in
-      chrome?.close()
-      chrome = nil
-      completion(status, nil)
+      whenIdle { [self] in
+        channel.invokeMethod("scrollCancel", arguments: nil)
+        chrome?.close()
+        chrome = nil
+        completion(status, nil)
+      }
     }
+  }
+
+  /// The frame's BGRA pixels without row padding.
+  private static func pack(_ sample: CMSampleBuffer) -> (width: Int, height: Int, data: Data)? {
+    guard let buffer = CMSampleBufferGetImageBuffer(sample) else { return nil }
+    CVPixelBufferLockBaseAddress(buffer, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(buffer) else { return nil }
+    let w = CVPixelBufferGetWidth(buffer)
+    let h = CVPixelBufferGetHeight(buffer)
+    let stride = CVPixelBufferGetBytesPerRow(buffer)
+    guard w > 0, h > 0 else { return nil }
+    let rowBytes = w * 4
+    var data = Data(count: rowBytes * h)
+    data.withUnsafeMutableBytes { dst in
+      for y in 0..<h { memcpy(dst.baseAddress! + y * rowBytes, base + y * stride, rowBytes) }
+    }
+    return (w, h, data)
+  }
+
+  /// Raw BGRA rows as PNG, sized in points at [scale].
+  private static func png(raw url: URL, width: Int, height: Int, scale: CGFloat, space: CGColorSpace) -> Data? {
+    guard let pixels = try? Data(contentsOf: url, options: .alwaysMapped), pixels.count >= width * height * 4,
+      let provider = CGDataProvider(data: pixels as CFData),
+      let image = CGImage(
+        width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4, space: space,
+        bitmapInfo: CGBitmapInfo(
+          rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.noneSkipFirst.rawValue),
+        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    else { return nil }
+    let rep = NSBitmapImageRep(cgImage: image)
+    rep.size = NSSize(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+    return rep.representation(using: .png, properties: [:])
   }
 }
 
@@ -957,7 +846,10 @@ private final class RecordingSession {
       NSLog("[ScreenCapture] recording stream stopped: %@", "\(error)")
       self?.finish()
     }
-    stream.start(rect: rect, screen: screen, size: size, excluding: chrome.windowIDs, showsCursor: true, fps: 30) {
+    stream.start(
+      rect: rect, screen: screen, size: size, excluding: chrome.windowIDs, showsCursor: true, fps: 30,
+      colorSpace: CGColorSpace.sRGB
+    ) {
       [weak self] error in
       guard let self, !self.ended else { return }
       if let error {

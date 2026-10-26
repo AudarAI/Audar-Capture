@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../core/clipboard/scroll_stitch_worker.dart';
+
 /// How a capture call ended.
 enum CaptureStatus {
   /// The capture is on the clipboard.
@@ -48,13 +50,58 @@ abstract interface class ScreenCapture {
 }
 
 /// `speakly/capture` (macos/Runner/ScreenCaptureChannel.swift).
+///
+/// A scroll capture's frames are stitched here, on a [ScrollStitchWorker]
+/// isolate: the native side samples the region every 250 ms and calls
+/// `scrollBegin`, `scrollFrame {width, height, data} → {height, stitched,
+/// tooFast, autoStop}`, then `scrollFinish {path} → {width, height}?` (the raw
+/// pixels written to path) or `scrollCancel`.
 class NativeScreenCapture implements ScreenCapture {
-  NativeScreenCapture({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/capture');
+  NativeScreenCapture({MethodChannel? channel, Future<ScrollStitchWorker> Function()? spawnWorker})
+      : _channel = channel ?? const MethodChannel('speakly/capture'),
+        _spawnWorker = spawnWorker ?? ScrollStitchWorker.spawn {
+    _channel.setMethodCallHandler(_onCall);
+  }
 
   /// Only the macOS runner captures.
   static ScreenCapture forCurrentPlatform() => Platform.isMacOS ? NativeScreenCapture() : const NoScreenCapture();
 
   final MethodChannel _channel;
+  final Future<ScrollStitchWorker> Function() _spawnWorker;
+  Future<ScrollStitchWorker>? _worker;
+
+  Future<Object?> _onCall(MethodCall call) async {
+    final m = (call.arguments as Map?)?.cast<String, Object?>() ?? const {};
+    switch (call.method) {
+      case 'scrollBegin':
+        await _endWorker();
+        _worker = _spawnWorker();
+        await _worker;
+        return null;
+      case 'scrollFrame':
+        final data = m['data'];
+        if (data is! Uint8List) return null;
+        final s = await (await (_worker ??= _spawnWorker())).submit(m['width'] as int, m['height'] as int, data);
+        if (s == null) return null;
+        return {'height': s.height, 'stitched': s.stitchedCount, 'tooFast': s.tooFast, 'autoStop': s.autoStop};
+      case 'scrollFinish':
+        final worker = _worker;
+        if (worker == null) return null;
+        final out = await (await worker).finish(m['path'] as String);
+        await _endWorker();
+        return out == null ? null : {'width': out.width, 'height': out.height};
+      case 'scrollCancel':
+        await _endWorker();
+        return null;
+    }
+    return null;
+  }
+
+  Future<void> _endWorker() async {
+    final w = _worker;
+    _worker = null;
+    (await w)?.dispose();
+  }
 
   Future<CaptureStatus> _call(String method, [Object? args]) async {
     try {

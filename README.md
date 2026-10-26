@@ -24,7 +24,8 @@ lib/ui/          Flutter UI in the original's monochrome design tokens (theme/, 
                  Languages, Settings, Logs
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
-test/differential/  replays oracle inputs against the Dart port (3,303 cases, 91 suites)
+test/differential/  replays oracle inputs against the Dart port (3,303 cases, 91 suites,
+                 plus 7 scroll-capture stitching sessions)
 test/services/   Audar auth / STT session / dictation controller vs. in-process fakes
 test/core/, test/ui/  unit and widget tests
 ```
@@ -71,7 +72,7 @@ To add a language, add `lib/l10n/app_<locale>.arb` with the same keys, run
 
 ## How behaviour equivalence is checked
 
-- **Differential (byte/value exact).** `tool/run_oracle.sh <app.asar/dist/src>` loads 32 dependency-free original modules. It runs them under Node's permission model, with read access limited to the bundle, write access limited to `test/fixtures`, and no child processes. The modules are fed hand-picked edge cases plus seeded random inputs, and the inputs and outputs are recorded in `test/fixtures/oracle.json`. `test/differential/oracle_test.dart` requires the Dart port to produce identical outputs:
+- **Differential (byte/value exact).** `tool/run_oracle.sh <app.asar/dist/src>` loads 32 dependency-free original modules. It runs them under Node's permission model, with read access limited to the bundle, write access limited to `test/fixtures`, and no child processes. The modules are fed hand-picked edge cases plus seeded random inputs, and the inputs and outputs are recorded in `test/fixtures/oracle.json`. `test/differential/oracle_test.dart` requires the Dart port to produce identical outputs (the scroll-capture stitcher has its own oracle, `tool/oracle/scroll_stitch_oracle.js`, which records the original engine on synthetic scroll sessions — sidebars, sticky bars, scrolling up, flings — for `scroll_stitch_oracle_test.dart`):
   - gzip payloads are compared after decompression;
   - JS `undefined` and `NaN` are preserved in the recorded inputs.
 - **Harness self-check.** `harness_selfcheck_test.dart` corrupts expected outputs in memory and asserts that every suite detects the change, so the differential test cannot pass vacuously.

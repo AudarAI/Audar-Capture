@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates test/fixtures/oracle.json by running the ORIGINAL Speakly JS
+# Regenerates test/fixtures/oracle.json (and scroll_stitch_oracle.json) by running the ORIGINAL Speakly JS
 # modules (from an extracted app.asar) under Node's permission model, then
 # regenerates the Dart data tables from it.
 #
@@ -23,5 +23,12 @@ node --permission \
   --allow-fs-read="$ROOT/tool/oracle" \
   --allow-fs-write="$ROOT/test/fixtures" \
   "$ROOT/tool/oracle/oracle.js" "$DIST_SRC" "$OUT" 2>/dev/null
+
+# Scroll-capture stitching: the original engine on synthetic scroll sessions.
+node --permission \
+  --allow-fs-read="$DIST_SRC" \
+  --allow-fs-read="$ROOT/tool/oracle" \
+  --allow-fs-write="$ROOT/test/fixtures" \
+  "$ROOT/tool/oracle/scroll_stitch_oracle.js" "$DIST_SRC" "$ROOT/test/fixtures/scroll_stitch_oracle.json"
 
 python3 -I "$ROOT/tool/gen_tables.py" "$OUT" "$ROOT/lib/core/data/tables.g.dart"
