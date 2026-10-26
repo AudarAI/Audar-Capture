@@ -8,12 +8,18 @@ import '../core/i18n/language_variants.dart';
 import '../services/clipboard/clipboard_manager.dart' show ClipboardSettings;
 import 'app_locale.dart';
 
-const defaultAudarApiBase = 'https://api.staging.audarai.com';
+/// Packaged builds always talk to this origin; override it at build time with
+/// `--dart-define=AUDAR_API_BASE=https://…`.
+const defaultAudarApiBase = String.fromEnvironment('AUDAR_API_BASE', defaultValue: 'https://api.staging.audarai.com');
 
 /// Typed view over the `user-config` sections the app uses (SPEC C-2).
 class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
-  SettingsRepository(this.store);
+  SettingsRepository(this.store, {this.audarApiBaseEditable = kDebugMode});
   final UserConfigStore store;
+
+  /// Whether the Audar API origin may be changed at runtime. Only development
+  /// (debug) builds allow it; packaged builds are pinned to [defaultAudarApiBase].
+  final bool audarApiBaseEditable;
 
   void _set(String section, String key, Object? v) {
     store.set(section, key, v);
@@ -109,12 +115,16 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
       };
 
   /// Audar API origin (relay, account, speech). Blank resets to the default.
+  /// A stored override is ignored unless [audarApiBaseEditable].
   String get audarApiBase {
+    if (!audarApiBaseEditable) return defaultAudarApiBase;
     final v = store.get('connection', 'audarApiBase').trim();
     return v.isEmpty ? defaultAudarApiBase : v;
   }
 
-  set audarApiBase(String v) => _set('connection', 'audarApiBase', v.trim());
+  set audarApiBase(String v) {
+    if (audarApiBaseEditable) _set('connection', 'audarApiBase', v.trim());
+  }
 
   /// WebSocket origin derived from [audarApiBase] (https → wss, http → ws).
   Uri get audarWsBase {

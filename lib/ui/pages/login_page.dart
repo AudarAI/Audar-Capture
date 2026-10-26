@@ -50,8 +50,10 @@ class LoginPage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, height: 1.5, color: c.muted),
                     ),
-                    const SizedBox(height: 10),
-                    _ServerChip(settings: settings, enabled: !signingIn),
+                    if (settings.audarApiBaseEditable) ...[
+                      const SizedBox(height: 10),
+                      _ServerChip(settings: settings, enabled: !signingIn),
+                    ],
                     const SizedBox(height: 18),
                     _card(context, l, c, signingIn),
                   ],
@@ -205,6 +207,7 @@ class _LinkButton extends StatelessWidget {
 
 /// "Server: host ▾" pill (the original's `.ep-trigger`). Settings are behind
 /// the login, so this is where the Audar API origin is changed before signing in.
+/// Development builds only; packaged builds don't show it.
 class _ServerChip extends StatelessWidget {
   const _ServerChip({required this.settings, required this.enabled});
   final SettingsRepository settings;

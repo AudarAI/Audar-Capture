@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:speakly/app/app_services.dart';
+import 'package:speakly/app/settings_repository.dart';
 import 'package:speakly/core/config/user_config.dart';
 import 'package:speakly/core/hotkeys/blacklist.dart';
 import 'package:speakly/platform/platform_services.dart';
@@ -193,6 +194,15 @@ void main() {
     expect(opener.opened.single.origin, 'http://localhost:8080');
     s.audarAuth.cancelSignIn();
     s.settings.store.flush();
+  });
+
+  test('packaged builds ignore and refuse a custom API base', () {
+    final store = UserConfigStore(MemoryConfigBackend())..set('connection', 'audarApiBase', 'http://localhost:8080');
+    final settings = SettingsRepository(store, audarApiBaseEditable: false);
+    expect(settings.audarApiBase, defaultAudarApiBase);
+    settings.audarApiBase = 'http://evil.example';
+    expect(settings.audarApiBase, defaultAudarApiBase);
+    expect(settings.audarWsBase.toString(), 'wss://api.staging.audarai.com');
   });
 
   testWidgets('a stored session shows as signed in at startup', (tester) async {

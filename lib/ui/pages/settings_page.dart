@@ -137,16 +137,17 @@ class SettingsPage extends StatelessWidget {
                 child: Row(
                   spacing: 12,
                   children: [
-                    Expanded(
-                      flex: 3,
-                      child: TextFormField(
-                        key: const Key('audar-api-base'),
-                        initialValue: settings.audarApiBase,
-                        style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
-                        decoration: InputDecoration(labelText: l.audarApiBase),
-                        onFieldSubmitted: (v) => settings.audarApiBase = v,
+                    if (settings.audarApiBaseEditable)
+                      Expanded(
+                        flex: 3,
+                        child: TextFormField(
+                          key: const Key('audar-api-base'),
+                          initialValue: settings.audarApiBase,
+                          style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+                          decoration: InputDecoration(labelText: l.audarApiBase),
+                          onFieldSubmitted: (v) => settings.audarApiBase = v,
+                        ),
                       ),
-                    ),
                     Expanded(
                       flex: 2,
                       child: TextFormField(
