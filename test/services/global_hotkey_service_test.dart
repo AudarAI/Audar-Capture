@@ -109,6 +109,24 @@ void main() {
         ['pressed', 'released', 'toggle:${VoiceMode.handsFree}']);
   });
 
+  test('signed out, presses are ignored but a hold that began before can end', () async {
+    var signedIn = true;
+    var panel = 0;
+    final svc = GlobalHotkeyService(native: tap, hotkeys: hotkeys, dictation: dictation, enabled: () => signedIn)
+      ..setAction('clipboardPanel', () => panel++);
+    await svc.start();
+    tap.fire('voicemode:dictation#0', HotkeyEdge.pressed);
+    signedIn = false;
+    tap
+      ..fire('voicemode:dictation#0', HotkeyEdge.released)
+      ..fire('voicemode:dictation#0', HotkeyEdge.pressed)
+      ..fire('voicemode:hands-free#0', HotkeyEdge.pressed)
+      ..fire('clipboardManager:togglePanel#0', HotkeyEdge.pressed);
+    expect(dictation.calls, ['pressed', 'released']);
+    expect(panel, 0);
+    await svc.dispose();
+  });
+
   test('re-registers when voice bindings change, not for other features', () async {
     await make().start();
     hotkeys.setFeatureBindings('dictation', [

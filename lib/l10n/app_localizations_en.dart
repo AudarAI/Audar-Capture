@@ -258,6 +258,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Audar session has expired. Please sign in again.';
 
   @override
+  String get loginTitle => 'Welcome to Speakly';
+
+  @override
+  String get loginSubtitle =>
+      'A voice-to-text AI tool and on-demand AI assistant';
+
+  @override
+  String get loginBrowserDesc =>
+      'Sign in with your Audar account in the browser. If the browser is already signed in, it only takes one click.';
+
+  @override
+  String get loginWithBrowser => 'Log in with browser';
+
+  @override
+  String get loginSigningIn => 'Signing in…';
+
+  @override
+  String get loginBrowserHint =>
+      'The sign-in page has opened in your browser. Switch to your browser to finish signing in.';
+
+  @override
+  String get loginReopen => 'Reopen sign-in page';
+
+  @override
+  String get loginServer => 'Server';
+
+  @override
   String get errNoAudio =>
       'Voice too quiet. Please speak louder and try again.';
 

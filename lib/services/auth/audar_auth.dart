@@ -148,6 +148,7 @@ class AudarAuth extends ChangeNotifier {
   ({String state, Completer<bool> done})? _pending;
   Timer? _signInTimer;
   Future<String>? _refreshing;
+  SttError? _lastError;
 
   AudarAuthStatus get status => _pending != null
       ? AudarAuthStatus.signingIn
@@ -156,6 +157,10 @@ class AudarAuth extends ChangeNotifier {
           : AudarAuthStatus.signedOut;
   AudarCredentials? get credentials => _creds;
   AudarAccount? get account => _account;
+
+  /// Why the last sign-in failed or the session ended, until the next
+  /// sign-in starts. Lets a login screen built after the event show it.
+  SttError? get lastError => _lastError;
 
   /// Sign-in failures and session expiry, for user-facing notices.
   Stream<SttError> get failures => _failures.stream;
@@ -179,6 +184,7 @@ class AudarAuth extends ChangeNotifier {
     final state = base64Url.encode(List.generate(32, (_) => _random.nextInt(256))).replaceAll('=', '');
     final done = Completer<bool>();
     _pending = (state: state, done: done);
+    _lastError = null;
     _signInTimer = Timer(signInTimeout, () => _endSignIn(SttError(ErrorCode.connectionTimeout, 'sign-in timed out')));
     notifyListeners();
     try {
@@ -187,6 +193,17 @@ class AudarAuth extends ChangeNotifier {
       _endSignIn(SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'));
     }
     return done.future;
+  }
+
+  /// Opens the pending sign-in's SSO page again (e.g. the tab was closed).
+  Future<void> reopenSignIn() async {
+    final p = _pending;
+    if (p == null) return;
+    try {
+      await opener.open(loginUrl(p.state));
+    } catch (e) {
+      _endSignIn(SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'));
+    }
   }
 
   void cancelSignIn() => _endSignIn(SttError(ErrorCode.cancelled), report: false);
@@ -249,6 +266,7 @@ class AudarAuth extends ChangeNotifier {
     _signInTimer?.cancel();
     _signInTimer = null;
     if (!p.done.isCompleted) p.done.complete(error == null);
+    if (report) _lastError = error;
     if (error != null && report) _failures.add(error);
     notifyListeners();
   }
@@ -295,7 +313,8 @@ class AudarAuth extends ChangeNotifier {
   void _expire() {
     if (_creds == null) return;
     _clear();
-    _failures.add(SttError(ErrorCode.authExpired, 'session expired'));
+    _lastError = SttError(ErrorCode.authExpired, 'session expired');
+    _failures.add(_lastError!);
     notifyListeners();
   }
 

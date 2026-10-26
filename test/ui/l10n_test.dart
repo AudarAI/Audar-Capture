@@ -17,6 +17,8 @@ import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/ui/speakly_app.dart';
 import 'package:speakly/ui/strings.dart';
 
+import '../support/fake_audar_server.dart';
+
 
 class _Capture implements AudioCapture {
   @override
@@ -124,8 +126,10 @@ void main() {
     Future<AppServices> pump(WidgetTester tester, {String systemLocale = 'zh_CN', String language = ''}) async {
       final services = AppServices.create(
         backend: MemoryConfigBackend({
+          ...signedInAudarConfig(),
           if (language.isNotEmpty) 'preferences': {'language': language},
         }),
+        audarHttp: signedInAudarHttp().request,
         capture: _Capture(),
         inserter: _Inserter(),
         platform: HotkeyPlatform.mac,

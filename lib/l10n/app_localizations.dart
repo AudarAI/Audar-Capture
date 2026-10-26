@@ -549,6 +549,54 @@ abstract class AppLocalizations {
   /// **'Your Audar session has expired. Please sign in again.'**
   String get audarSessionExpired;
 
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Speakly'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice-to-text AI tool and on-demand AI assistant'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginBrowserDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Audar account in the browser. If the browser is already signed in, it only takes one click.'**
+  String get loginBrowserDesc;
+
+  /// No description provided for @loginWithBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with browser'**
+  String get loginWithBrowser;
+
+  /// No description provided for @loginSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get loginSigningIn;
+
+  /// No description provided for @loginBrowserHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in page has opened in your browser. Switch to your browser to finish signing in.'**
+  String get loginBrowserHint;
+
+  /// No description provided for @loginReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen sign-in page'**
+  String get loginReopen;
+
+  /// No description provided for @loginServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get loginServer;
+
   /// No description provided for @errNoAudio.
   ///
   /// In en, this message translates to:

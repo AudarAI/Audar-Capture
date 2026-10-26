@@ -248,7 +248,15 @@ class AppServices {
     final panel = dragHelperPanel ?? native;
     final tap = nativeHotkeys ?? NativeGlobalHotkeys.forCurrentPlatform();
     final globalHotkeys =
-        tap.supported ? GlobalHotkeyService(native: tap, hotkeys: hotkeys, dictation: dictation) : null;
+        tap.supported
+        ? GlobalHotkeyService(
+            native: tap,
+            hotkeys: hotkeys,
+            dictation: dictation,
+            // The app is unusable until signed in (see SpeaklyApp).
+            enabled: () => audarAuth.status == AudarAuthStatus.signedIn,
+          )
+        : null;
     unawaited(globalHotkeys?.start());
     clipboard = ClipboardManager(
       store: ClipStore(clipboardDir ?? defaultClipboardDir(), thumbnailer: scalePng),

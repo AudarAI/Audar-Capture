@@ -32,12 +32,17 @@ class GlobalHotkeyService {
     required this.native,
     required this.hotkeys,
     required this.dictation,
+    this.enabled,
     this.retryInterval = const Duration(seconds: 3),
   });
 
   final GlobalHotkeys native;
   final HotkeyConfigService hotkeys;
   final DictationController dictation;
+
+  /// Presses are ignored while this returns false (signed out). Releases still
+  /// pass, so a hold that began before can end.
+  final bool Function()? enabled;
   final Duration retryInterval;
 
   /// Whether the tap is running.
@@ -104,6 +109,10 @@ class GlobalHotkeyService {
   void _onTrigger(HotkeyTrigger t) {
     final feature = featureByNativePrefix(hotkeyIdPrefix(t.hotkeyId));
     if (feature == null) return;
+    if (t.edge == HotkeyEdge.pressed && !(enabled?.call() ?? true)) {
+      _log.info('${t.hotkeyId} pressed while signed out; ignored');
+      return;
+    }
     final action = _actions[feature.id];
     if (action != null) {
       if (t.edge == HotkeyEdge.pressed) {

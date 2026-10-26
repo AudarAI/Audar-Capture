@@ -253,6 +253,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audarSessionExpired => 'Audar 登录已过期，请重新登录。';
 
   @override
+  String get loginTitle => '欢迎使用 Speakly';
+
+  @override
+  String get loginSubtitle => '语音转文字 AI 工具，随时待命的 AI 助手';
+
+  @override
+  String get loginBrowserDesc => '在浏览器中用 Audar 账号登录；如果浏览器已经登录，一键即可完成。';
+
+  @override
+  String get loginWithBrowser => '用浏览器授权登录';
+
+  @override
+  String get loginSigningIn => '登录中…';
+
+  @override
+  String get loginBrowserHint => '登录授权页已在浏览器中打开，请切换到浏览器完成登录。';
+
+  @override
+  String get loginReopen => '重新打开授权页';
+
+  @override
+  String get loginServer => '服务器';
+
+  @override
   String get errNoAudio => '声音太小，请大声一点再试一次。';
 
   @override
@@ -1605,6 +1629,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audarSessionExpired => 'Audar 登入已過期，請重新登入。';
+
+  @override
+  String get loginTitle => '歡迎使用 Speakly';
+
+  @override
+  String get loginSubtitle => '語音轉文字 AI 工具，隨時待命的 AI 助理';
+
+  @override
+  String get loginBrowserDesc => '在瀏覽器中用 Audar 帳號登入；如果瀏覽器已經登入，一鍵即可完成。';
+
+  @override
+  String get loginWithBrowser => '用瀏覽器授權登入';
+
+  @override
+  String get loginSigningIn => '登入中…';
+
+  @override
+  String get loginBrowserHint => '登入授權頁已在瀏覽器中開啟，請切換到瀏覽器完成登入。';
+
+  @override
+  String get loginReopen => '重新開啟授權頁';
+
+  @override
+  String get loginServer => '伺服器';
 
   @override
   String get errNoAudio => '聲音太小，請大聲一點再試一次。';

@@ -40,9 +40,10 @@ void main() {
     links = _Links();
   });
 
-  Future<AppServices> pumpApp(WidgetTester tester, {Map<String, Map<String, String>> config = const {}}) async {
+  Future<AppServices> pumpApp(WidgetTester tester,
+      {Map<String, Map<String, String>> config = const {}, bool signedIn = true}) async {
     final services = AppServices.create(
-      backend: MemoryConfigBackend({...config}),
+      backend: MemoryConfigBackend({if (signedIn) ...signedInAudarConfig(), ...config}),
       audarHttp: http.request,
       audarConnector: FakeAudarServer().connect,
       urlOpener: opener,
@@ -55,14 +56,24 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(SpeaklyApp(services: services));
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    if (services.audarAuth.status == AudarAuthStatus.signedIn) {
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
     return services;
   }
 
   Future<void> reveal(WidgetTester tester, Finder f) async {
     await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).last);
     await tester.pump();
+  }
+
+  /// Delivers the browser's return to the pending sign-in.
+  void callback(Map<String, String> params) {
+    final state = Uri.parse(opener.opened.last.queryParameters['return_to']!).queryParameters['state']!;
+    links.ctl.add(Uri.parse('speakly://auth/callback').replace(queryParameters: {'state': state, ...params}));
   }
 
   testWidgets('every utterance uses an Audar session; settings apply without restart', (tester) async {
@@ -96,50 +107,91 @@ void main() {
     s.settings.store.flush();
   });
 
-  testWidgets('sign in → signing in → signed in (email, balance) → sign out', (tester) async {
-    final s = await pumpApp(tester);
-    await reveal(tester, find.byKey(const Key('audar-sign-in')));
-    expect(find.text('Not signed in to Audar'), findsOneWidget);
+  testWidgets('signed out, only the login page shows; signing in opens the app; signing out returns', (tester) async {
+    final s = await pumpApp(tester, signedIn: false);
+    expect(find.text('Welcome to Speakly'), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('audar-sign-in')));
+    await tester.tap(find.byKey(const Key('login-browser')));
     await tester.pump();
-    expect(find.byKey(const Key('audar-cancel-sign-in')), findsOneWidget);
-    expect(find.text('Finish signing in in your browser…'), findsOneWidget);
-    final returnTo = Uri.parse(opener.opened.single.queryParameters['return_to']!);
+    expect(find.byKey(const Key('login-pending')), findsOneWidget);
+    expect(opener.opened.single.path, '/v1/auth/login');
 
-    links.ctl.add(Uri.parse('speakly://auth/callback').replace(
-        queryParameters: {'state': returnTo.queryParameters['state']!, 'transfer_code': 'tc-1'}));
+    await tester.tap(find.byKey(const Key('login-reopen')));
+    await tester.pump();
+    expect(opener.opened, hasLength(2));
+    expect(opener.opened.last, opener.opened.first);
+
+    callback({'transfer_code': 'tc-1'});
+    await tester.pump();
     await tester.pump();
     await tester.pump();
     expect(s.audarAuth.status, AudarAuthStatus.signedIn);
+    expect(find.byKey(const Key('login-browser')), findsNothing);
+    expect(find.text('Ada'), findsOneWidget); // sidebar account
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await reveal(tester, find.byKey(const Key('audar-sign-out')));
     expect(find.text('Signed in as ada@audar.ai'), findsOneWidget);
     expect(find.text('Balance: 12.50 USD'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('audar-sign-out')));
     await tester.pump();
-    expect(find.byKey(const Key('audar-sign-in')), findsOneWidget);
+    expect(find.byKey(const Key('login-browser')), findsOneWidget);
     expect(opener.opened.last.path, '/v1/auth/logout');
     s.settings.store.flush();
   });
 
-  testWidgets('sign-in failure shows a notice; cancel returns to signed out', (tester) async {
-    final s = await pumpApp(tester);
-    await reveal(tester, find.byKey(const Key('audar-sign-in')));
-    await tester.tap(find.byKey(const Key('audar-sign-in')));
+  testWidgets('a failed sign-in shows the reason on the login page; cancel ends the wait', (tester) async {
+    final s = await pumpApp(tester, signedIn: false);
+    await tester.tap(find.byKey(const Key('login-browser')));
     await tester.pump();
-    final state = Uri.parse(opener.opened.single.queryParameters['return_to']!).queryParameters['state']!;
-    links.ctl.add(Uri.parse('speakly://auth/callback?state=$state&error=access_denied&error_description=denied'));
+    callback({'error': 'access_denied', 'error_description': 'denied'});
     await tester.pump();
     await tester.pump();
     expect(find.text('Audar sign-in failed: denied'), findsOneWidget);
-    expect(find.byKey(const Key('audar-sign-in')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('audar-sign-in')));
+    await tester.tap(find.byKey(const Key('login-browser')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('audar-cancel-sign-in')));
+    expect(find.byKey(const Key('login-error')), findsNothing);
+    await tester.tap(find.byKey(const Key('login-cancel')));
     await tester.pump();
-    expect(find.byKey(const Key('audar-sign-in')), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5)); // let the SnackBar go
+    expect(find.byKey(const Key('login-pending')), findsNothing);
+    expect(find.byKey(const Key('login-error')), findsNothing);
+    expect(s.audarAuth.status, AudarAuthStatus.signedOut);
+    s.settings.store.flush();
+  });
+
+  testWidgets('an expired session returns to the login page with a notice', (tester) async {
+    final s = await pumpApp(tester, config: {
+      'audarAuth': {
+        'credentials': AudarCredentials(accessToken: 'at-0', expiresAt: DateTime(2000), refreshToken: 'rt-0').toJson(),
+      },
+    });
+    http.on('POST /v1/auth/refresh', (_, _) => FakeAudarHttp.fail(401, 'invalid_grant'));
+    await expectLater(s.audarAuth.accessToken(), throwsA(anything));
+    await tester.pump();
+    expect(find.byKey(const Key('login-browser')), findsOneWidget);
+    expect(find.text('Your Audar session has expired. Please sign in again.'), findsOneWidget);
+    s.settings.store.flush();
+  });
+
+  testWidgets('the server can be changed before signing in', (tester) async {
+    final s = await pumpApp(tester, signedIn: false);
+    expect(find.text('api.staging.audarai.com'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('login-server')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('login-server-field')), 'http://localhost:8080');
+    await tester.tap(find.byKey(const Key('login-server-save')));
+    await tester.pumpAndSettle();
+    expect(s.settings.audarApiBase, 'http://localhost:8080');
+    expect(find.text('localhost'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('login-browser')));
+    await tester.pump();
+    expect(opener.opened.single.origin, 'http://localhost:8080');
+    s.audarAuth.cancelSignIn();
     s.settings.store.flush();
   });
 

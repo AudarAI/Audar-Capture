@@ -4,17 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../app/app_services.dart';
-import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
 import '../services/auth/audar_auth.dart';
 import '../services/meetings/meeting_recorder.dart';
 import 'meetings/meeting_format.dart';
-import '../services/stt/recognition_session.dart' show SttError;
 import '../services/live_translate/live_translate_session.dart';
 import 'pages/clipboard_page.dart';
 import 'pages/home_page.dart';
 import 'pages/live_translation_page.dart';
+import 'pages/login_page.dart';
 import 'pages/languages_page.dart';
 import 'pages/logs_page.dart';
 import 'pages/meeting_notes_page.dart';
@@ -50,7 +49,14 @@ class SpeaklyApp extends StatelessWidget {
       },
       theme: speaklyTheme(Brightness.light),
       darkTheme: speaklyTheme(Brightness.dark),
-      home: HomeShell(services: services),
+      // Nothing is usable signed out: the login page replaces the whole app
+      // (global hotkeys are gated too, see AppServices).
+      home: ListenableBuilder(
+        listenable: services.audarAuth,
+        builder: (context, _) => services.audarAuth.status == AudarAuthStatus.signedIn
+            ? HomeShell(services: services)
+            : LoginPage(auth: services.audarAuth, settings: services.settings),
+      ),
     ),
   );
 }
@@ -70,7 +76,6 @@ class _HomeShellState extends State<HomeShell> {
   static const _settingsIndex = 6;
   static const _logsIndex = 7;
   int _index = 0;
-  StreamSubscription<SttError>? _authFailures;
   StreamSubscription<void>? _traySettings;
   StreamSubscription<Object?>? _meetingStart;
   StreamSubscription<void>? _subtitleFocus;
@@ -83,14 +88,6 @@ class _HomeShellState extends State<HomeShell> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).askGensparkOpened)));
-    });
-    _authFailures = widget.services.audarAuth.failures.listen((e) {
-      if (!mounted) return;
-      final l = AppLocalizations.of(context);
-      final text = e.code == ErrorCode.authExpired
-          ? l.audarSessionExpired
-          : l.audarSignInFailed(e.message.isEmpty ? '${e.code}' : e.message);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
     });
     _traySettings = widget.services.tray.settingsRequests.listen((_) {
       if (mounted) setState(() => _index = _settingsIndex);
@@ -116,7 +113,6 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
-    unawaited(_authFailures?.cancel());
     unawaited(_traySettings?.cancel());
     unawaited(_meetingStart?.cancel());
     unawaited(_subtitleFocus?.cancel());

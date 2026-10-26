@@ -9,6 +9,7 @@ import 'package:speakly/platform/platform_services.dart';
 import 'package:speakly/platform/system_permissions.dart';
 import 'package:speakly/ui/speakly_app.dart';
 
+import '../support/fake_audar_server.dart';
 import '../support/fake_permissions.dart';
 
 void main() {
@@ -16,8 +17,10 @@ void main() {
       {String language = '', FakeDragHelperPanel? helper}) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({
+        ...signedInAudarConfig(),
         'preferences': {'language': language},
       }),
+      audarHttp: signedInAudarHttp().request,
       capture: SyntheticPcmCapture(),
       permissions: permissions,
       dragHelperPanel: helper,

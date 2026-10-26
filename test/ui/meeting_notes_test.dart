@@ -102,10 +102,11 @@ void main() {
     await finish(tester, s);
   });
 
-  testWidgets('signed out, the page asks to sign in to Audar', (tester) async {
+  testWidgets('signed out, the login page replaces the app', (tester) async {
     final s = await pumpApp(tester, signedIn: false);
-    await openMeetings(tester);
-    expect(find.byKey(const Key('meetings-signed-out')), findsOneWidget);
+    await tester.pump();
+    expect(find.byKey(const Key('login-browser')), findsOneWidget);
+    expect(find.text('Meeting Notes'), findsNothing);
     expect(http.routesCalled.where((r) => r.contains('/meetings')), isEmpty);
     await finish(tester, s);
   });
