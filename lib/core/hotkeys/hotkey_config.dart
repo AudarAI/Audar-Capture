@@ -130,6 +130,20 @@ class HotkeyConfigService {
     return true;
   }
 
+  /// Moves [from]'s bindings to the end of [into]'s (dropping duplicates and
+  /// any past [into]'s limit) and clears [from]. False when [from] had none
+  /// or [into] rejected them, in which case nothing changes.
+  bool moveFeatureBindings(String from, String into) {
+    final moving = getFeatureBindings(from);
+    if (moving.isEmpty) return false;
+    final before = getFeatureBindings(into);
+    // Cleared first: its bindings would otherwise conflict with themselves.
+    setFeatureBindings(from, const []);
+    if (setFeatureBindings(into, [...before, ...moving])) return true;
+    setFeatureBindings(from, moving);
+    return false;
+  }
+
   bool _reservesDictationTrigger(String featureId, List<int> keyCodes) =>
       featureId == 'screenQuery' && keyCodes.contains(MacKey.fn);
 

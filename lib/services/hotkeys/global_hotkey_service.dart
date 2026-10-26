@@ -14,10 +14,11 @@ import '../dictation/dictation_controller.dart';
 const _log = Logger('hotkeys');
 
 /// Features the tap drives, with their toggle mode (null = hold-to-talk).
+/// Hands-free (no wake) is folded into hands-free: without the original's
+/// confirm/undo card the two behaved the same (see AppServices).
 const _voiceFeatures = <String, String?>{
   'dictation': null,
   'handsFree': VoiceMode.handsFree,
-  'handsFreeNoWake': VoiceMode.handsFreeNoWake,
 };
 
 /// Registers the voice hotkeys (Fn by default on mac) with the native tap and

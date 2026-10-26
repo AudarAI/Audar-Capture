@@ -95,20 +95,18 @@ void main() {
     hotkeys.setFeatureBindings('handsFree', [
       HotkeyBinding([MacKey.leftOption, MacKey.space])
     ]);
-    hotkeys.setFeatureBindings('handsFreeNoWake', [
-      HotkeyBinding(const [], [3])
-    ]);
     await make().start();
     tap
       ..fire('voicemode:dictation#0', HotkeyEdge.pressed)
       ..fire('voicemode:dictation#0', HotkeyEdge.released)
       ..fire('voicemode:hands-free#0', HotkeyEdge.pressed)
       ..fire('voicemode:hands-free#0', HotkeyEdge.released)
+      // Merged into hands-free; a stale registration does nothing.
       ..fire('voicemode:hands-free-no-wake#0', HotkeyEdge.pressed)
       ..fire('clipboardManager:togglePanel#0', HotkeyEdge.pressed)
       ..fire('bogus', HotkeyEdge.pressed);
     expect(dictation.calls,
-        ['pressed', 'released', 'toggle:${VoiceMode.handsFree}', 'toggle:${VoiceMode.handsFreeNoWake}']);
+        ['pressed', 'released', 'toggle:${VoiceMode.handsFree}']);
   });
 
   test('re-registers when voice bindings change, not for other features', () async {

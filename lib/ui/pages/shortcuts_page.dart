@@ -51,10 +51,11 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
   }
 
   /// The page's group for [f]; null for features not offered here
-  /// (selection translation is not ported, so its hotkeys would do nothing).
+  /// (selection translation is not ported, so its hotkeys would do nothing;
+  /// hands-free (no wake) is merged into hands-free).
   static String? _group(HotkeyFeature f) => f.id.startsWith('clipboard')
       ? 'clipboard'
-      : f.id.startsWith('selectionTranslate')
+      : f.id.startsWith('selectionTranslate') || f.id == 'handsFreeNoWake'
       ? null
       : 'voice';
 

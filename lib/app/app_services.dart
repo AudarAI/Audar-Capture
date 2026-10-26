@@ -196,6 +196,8 @@ class AppServices {
     // Validation messages, tray texts etc. use the currently selected UI language.
     AppLocalizations l10n() => lookupAppLocalizations(resolveAppLocale(settings.language, locale));
     final hotkeys = HotkeyConfigService(store, platform: hp, translate: (key) => trKey(l10n(), key));
+    // Hands-free (no wake) is merged into hands-free; its keys move there.
+    hotkeys.moveFeatureBindings('handsFreeNoWake', 'handsFree');
     final audarAuth = AudarAuth(
       apiBase: () => Uri.parse(settings.audarApiBase),
       store: store,

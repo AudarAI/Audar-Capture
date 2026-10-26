@@ -73,6 +73,26 @@ void main() {
       store.set('shortcuts', 'dictationShortcut', '[61]');
       expect(svc(HotkeyPlatform.mac).getFeatureBindings('dictation').single.keyCodes, [61]);
     });
+    test('moving one feature\'s bindings into another: appended, deduplicated, capped; the source cleared', () {
+      final h = svc(HotkeyPlatform.mac);
+      expect(h.moveFeatureBindings('handsFreeNoWake', 'handsFree'), isFalse, reason: 'nothing to move');
+      h.setFeatureBindings('handsFree', [HotkeyBinding([MacKey.leftOption, MacKey.space])]);
+      h.setFeatureBindings('handsFreeNoWake', [
+        HotkeyBinding([MacKey.leftOption, MacKey.space]),
+        HotkeyBinding(const [], [3]),
+        HotkeyBinding([MacKey.rightOption]),
+        HotkeyBinding([MacKey.rightCommand]),
+      ]);
+      expect(h.moveFeatureBindings('handsFreeNoWake', 'handsFree'), isTrue);
+      expect(h.getFeatureBindings('handsFree').map(bindingCodes), [
+        [MacKey.space, MacKey.leftOption],
+        [0x10000 + 3],
+        [MacKey.rightOption],
+      ]);
+      expect(h.getFeatureBindings('handsFreeNoWake'), isEmpty);
+      expect(svc(HotkeyPlatform.mac).getFeatureBindings('handsFreeNoWake'), isEmpty, reason: 'persisted, legacy keys too');
+    });
+
     test('Fn suppression only when dictation/hands-free use Fn (mac)', () {
       final s = svc(HotkeyPlatform.mac);
       expect(s.wantsFnSuppression, isTrue);
