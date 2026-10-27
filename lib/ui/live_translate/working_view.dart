@@ -243,7 +243,7 @@ class _LtWorkingViewState extends State<LtWorkingView> {
         key: const Key('lt-transcript'),
         controller: _scroll,
         reverse: true,
-        padding: const EdgeInsets.fromLTRB(26, 20, 26, 180),
+        padding: const EdgeInsets.fromLTRB(26, 20, 26, 240),
         itemCount: count,
         findChildIndexCallback: (key) {
           if (key == _partialKey) return partial == 1 && count > rows.length ? 0 : null;
