@@ -164,6 +164,9 @@ final class SubtitlePanel: NSPanel {
     scroll.hasVerticalScroller = true
     scroll.autohidesScrollers = true
     scroll.scrollerStyle = .overlay
+    // Room under the newest line (textContainerInset would add it on top too).
+    scroll.automaticallyAdjustsContentInsets = false
+    scroll.contentInsets = NSEdgeInsets(top: 0, left: 0, bottom: 14, right: 0)
     text.isEditable = false
     text.isSelectable = false
     text.drawsBackground = false
@@ -249,7 +252,20 @@ final class SubtitlePanel: NSPanel {
     text.textStorage?.setAttributedString(out)
     if let container = text.textContainer { text.layoutManager?.ensureLayout(for: container) }
     text.sizeToFit()
-    if following { text.scrollToEndOfDocument(nil) }
+    if following { scrollToEnd() }
+  }
+
+  private func scrollToEnd() {
+    // The laid-out text, not the frame: minSize keeps the frame at least as
+    // tall as the strip, and short text should not scroll by the padding.
+    var height = text.frame.height
+    if let lm = text.layoutManager, let container = text.textContainer {
+      height = lm.usedRect(for: container).height + text.textContainerInset.height * 2
+    }
+    let clip = scroll.contentView
+    let y = height + scroll.contentInsets.bottom - clip.bounds.height
+    clip.scroll(to: NSPoint(x: 0, y: max(0, y)))
+    scroll.reflectScrolledClipView(clip)
   }
 
   @objc private func pauseClicked() { send("pause") }
