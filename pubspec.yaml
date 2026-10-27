@@ -2,7 +2,7 @@ name: audar
 description: "Clean-room Flutter reimplementation of the Genspark Speakly voice-dictation client (see docs/SPEC.md)."
 publish_to: 'none'
 
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.5
