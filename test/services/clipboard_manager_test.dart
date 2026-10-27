@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/clipboard/clip_list.dart';
-import 'package:speakly/core/clipboard/monitor_logic.dart';
-import 'package:speakly/platform/clipboard_native.dart';
-import 'package:speakly/platform/screen_capture_native.dart';
-import 'package:speakly/services/clipboard/clip_store.dart';
-import 'package:speakly/services/clipboard/clipboard_manager.dart';
+import 'package:audar/core/clipboard/clip_list.dart';
+import 'package:audar/core/clipboard/monitor_logic.dart';
+import 'package:audar/platform/clipboard_native.dart';
+import 'package:audar/platform/screen_capture_native.dart';
+import 'package:audar/services/clipboard/clip_store.dart';
+import 'package:audar/services/clipboard/clipboard_manager.dart';
 
 import '../support/fake_clipboard.dart';
 
@@ -18,7 +18,7 @@ void main() {
   DateTime clock() => now;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('speakly-clip-');
+    dir = Directory.systemTemp.createTempSync('audar-clip-');
     now = DateTime.utc(2026, 10, 23, 12);
   });
   tearDown(() => dir.deleteSync(recursive: true));

@@ -33,9 +33,9 @@ abstract interface class ClipboardSource {
   Future<ClipboardWriteResult> writeFormats(List<ClipRepresentation> formats, {List<String> filePaths = const []});
 }
 
-/// `speakly/clipboard` (macos/Runner/ClipboardChannel.swift).
+/// `audar/clipboard` (macos/Runner/ClipboardChannel.swift).
 class NativeClipboardSource implements ClipboardSource {
-  NativeClipboardSource({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/clipboard');
+  NativeClipboardSource({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/clipboard');
 
   /// The pasteboard channel only exists in the macOS runner.
   static ClipboardSource forCurrentPlatform() => Platform.isMacOS ? NativeClipboardSource() : FlutterTextClipboard();
@@ -234,10 +234,10 @@ abstract interface class ClipboardPanel {
   Stream<PanelEvent> get events;
 }
 
-/// `speakly/clipboard/panel` (macos/Runner/ClipboardPanel.swift).
+/// `audar/clipboard/panel` (macos/Runner/ClipboardPanel.swift).
 class NativeClipboardPanel implements ClipboardPanel {
   NativeClipboardPanel({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('speakly/clipboard/panel') {
+      : _channel = channel ?? const MethodChannel('audar/clipboard/panel') {
     _channel.setMethodCallHandler((call) async {
       final m = (call.arguments as Map?)?.cast<String, Object?>() ?? const {};
       final id = (m['id'] as num?)?.toInt();

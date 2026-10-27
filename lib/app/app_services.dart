@@ -149,15 +149,15 @@ class AppServices {
   static String _home() =>
       Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
 
-  static File defaultConfigFile() => File('${_home()}/.speakly/user-config.json');
+  static File defaultConfigFile() => File('${_home()}/.audar/user-config.json');
 
-  static Directory defaultLogDir() => Directory('${_home()}/.speakly/logs');
+  static Directory defaultLogDir() => Directory('${_home()}/.audar/logs');
 
-  static Directory defaultMeetingsDir() => Directory('${_home()}/.speakly/meetings');
+  static Directory defaultMeetingsDir() => Directory('${_home()}/.audar/meetings');
 
-  static Directory defaultLiveTranslateDir() => Directory('${_home()}/.speakly/live-translate');
+  static Directory defaultLiveTranslateDir() => Directory('${_home()}/.audar/live-translate');
 
-  static Directory defaultClipboardDir() => Directory('${_home()}/.speakly/clipboard');
+  static Directory defaultClipboardDir() => Directory('${_home()}/.audar/clipboard');
 
   factory AppServices.create({
     ConfigBackend? backend,
@@ -253,7 +253,7 @@ class AppServices {
             native: tap,
             hotkeys: hotkeys,
             dictation: dictation,
-            // The app is unusable until signed in (see SpeaklyApp).
+            // The app is unusable until signed in (see AudarApp).
             enabled: () => audarAuth.status == AudarAuthStatus.signedIn,
           )
         : null;
@@ -274,7 +274,7 @@ class AppServices {
       clock: clock,
     );
     final appTray = tray ?? NativeAppTray.forCurrentPlatform();
-    // The browser stays on the SSO page after handing over to speakly://, so
+    // The browser stays on the SSO page after handing over to audar://, so
     // bring the app forward once the sign-in completes.
     var authStatus = audarAuth.status;
     audarAuth.addListener(() {

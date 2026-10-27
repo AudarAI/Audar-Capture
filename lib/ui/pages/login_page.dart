@@ -22,7 +22,7 @@ class LoginPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Scaffold(
       backgroundColor: c.bg,
       body: ListenableBuilder(
@@ -37,7 +37,7 @@ class LoginPage extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SpeaklyLogo(size: 104),
+                    const AudarLogo(size: 104),
                     const SizedBox(height: 20),
                     Text(
                       l.loginTitle,
@@ -66,7 +66,7 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Widget _card(BuildContext context, AppLocalizations l, SpeaklyColors c, bool signingIn) {
+  Widget _card(BuildContext context, AppLocalizations l, AudarColors c, bool signingIn) {
     final error = auth.lastError;
     return Container(
       key: const Key('login-card'),
@@ -75,7 +75,7 @@ class LoginPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: Column(
@@ -83,7 +83,7 @@ class LoginPage extends StatelessWidget {
           Text(
             l.loginBrowserDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: SpeaklyTokens.fsBase, height: 1.6, color: c.muted),
+            style: TextStyle(fontSize: AudarTokens.fsBase, height: 1.6, color: c.muted),
           ),
           const SizedBox(height: 16),
           ConstrainedBox(
@@ -95,7 +95,7 @@ class LoginPage extends StatelessWidget {
                 onPressed: signingIn ? null : () => unawaited(auth.signIn()),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
                   textStyle: Theme.of(context).textTheme.labelLarge!
                       .copyWith(fontSize: 17, fontWeight: FontWeight.w500),
                 ),
@@ -113,14 +113,14 @@ class LoginPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: c.rec.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+                borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
               ),
               child: Text(
                 error.code == ErrorCode.authExpired && error.message == 'session expired'
                     ? l.audarSessionExpired
                     : l.audarSignInFailed(error.message.isEmpty ? '${error.code}' : error.message),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.5, color: c.rec),
+                style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.rec),
               ),
             )
           else
@@ -130,7 +130,7 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Widget _signingIn(AppLocalizations l, SpeaklyColors c) => Column(
+  Widget _signingIn(AppLocalizations l, AudarColors c) => Column(
     key: const Key('login-pending'),
     children: [
       Row(
@@ -140,7 +140,7 @@ class LoginPage extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             l.loginSigningIn,
-            style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.ink),
+            style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink),
           ),
         ],
       ),
@@ -148,13 +148,13 @@ class LoginPage extends StatelessWidget {
       Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton)),
+        decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
         child: Column(
           children: [
             Text(
               l.loginBrowserHint,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.5, color: c.ink),
+              style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.ink),
             ),
             const SizedBox(height: 4),
             Row(
@@ -184,7 +184,7 @@ class _LinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
@@ -196,7 +196,7 @@ class _LinkButton extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: SpeaklyTokens.fsBase,
+          fontSize: AudarTokens.fsBase,
           fontWeight: FontWeight.w400,
           decoration: TextDecoration.underline,
         ),
@@ -216,7 +216,7 @@ class _ServerChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final uri = Uri.tryParse(settings.audarApiBase);
     final host = uri == null || uri.host.isEmpty ? settings.audarApiBase : uri.host;
     return Row(
@@ -224,7 +224,7 @@ class _ServerChip extends StatelessWidget {
       children: [
         Text(
           l.loginServer,
-          style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+          style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
         ),
         const SizedBox(width: 8),
         Material(
@@ -247,7 +247,7 @@ class _ServerChip extends StatelessWidget {
                     child: Text(
                       host,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w500, color: c.ink),
+                      style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.ink),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -299,7 +299,7 @@ class _ServerDialogState extends State<_ServerDialog> {
           key: const Key('login-server-field'),
           controller: _ctl,
           autofocus: true,
-          style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+          style: const TextStyle(fontSize: AudarTokens.fsBase),
           decoration: InputDecoration(labelText: l.audarApiBase),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),

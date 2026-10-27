@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 /// The recording capsule drawn over other apps (original FloatBar window).
-/// The native side keeps it off screen while Speakly's window is in front.
+/// The native side keeps it off screen while Audar's window is in front.
 abstract interface class FloatBarPanel {
   /// [phase] is a `DictationPhase` name; [label] is already localised.
   /// [text] is the live transcript while recording (shown instead of [label]).
@@ -11,9 +11,9 @@ abstract interface class FloatBarPanel {
   Future<void> hide();
 }
 
-/// `speakly/floatbar` (macos/Runner/FloatBarPanel.swift).
+/// `audar/floatbar` (macos/Runner/FloatBarPanel.swift).
 class NativeFloatBarPanel implements FloatBarPanel {
-  NativeFloatBarPanel({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/floatbar');
+  NativeFloatBarPanel({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/floatbar');
 
   static FloatBarPanel forCurrentPlatform() => Platform.isMacOS ? NativeFloatBarPanel() : const NoFloatBarPanel();
 

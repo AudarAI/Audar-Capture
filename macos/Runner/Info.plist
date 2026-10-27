@@ -22,10 +22,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.audarai.speakly.auth</string>
+			<string>com.audarai.audar.auth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>speakly</string>
+				<string>audar</string>
 			</array>
 		</dict>
 	</array>
@@ -40,8 +40,8 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Speakly records your voice to transcribe dictation.</string>
+	<string>Audar records your voice to transcribe dictation.</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Speakly records system audio to transcribe meetings.</string>
+	<string>Audar records system audio to transcribe meetings.</string>
 </dict>
 </plist>

@@ -77,10 +77,10 @@ abstract interface class LaunchDiagnosticsSource {
   Future<LaunchDiagnostics?> diagnostics();
 }
 
-/// `speakly/permissions/helper` (macos/Runner/PermissionDragHelper.swift).
+/// `audar/permissions/helper` (macos/Runner/PermissionDragHelper.swift).
 class NativePermissionHelper implements DragHelperPanel, LaunchDiagnosticsSource {
   NativePermissionHelper({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('speakly/permissions/helper') {
+      : _channel = channel ?? const MethodChannel('audar/permissions/helper') {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'dragHelperClosed') _closes.add(null);
     });

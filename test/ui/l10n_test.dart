@@ -5,17 +5,17 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_locale.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/app/settings_repository.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/hotkeys/hotkey_features.dart';
-import 'package:speakly/l10n/app_localizations.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/ui/speakly_app.dart';
-import 'package:speakly/ui/strings.dart';
+import 'package:audar/app/app_locale.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/app/settings_repository.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/hotkeys/hotkey_features.dart';
+import 'package:audar/l10n/app_localizations.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/ui/audar_app.dart';
+import 'package:audar/ui/strings.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -139,7 +139,7 @@ void main() {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(SpeaklyApp(services: services));
+      await tester.pumpWidget(AudarApp(services: services));
       await tester.pumpAndSettle();
       return services;
     }

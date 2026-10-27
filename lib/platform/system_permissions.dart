@@ -57,13 +57,13 @@ class UngatedPermissions implements SystemPermissions {
   Future<void> openSettings(PermissionKind kind) async {}
 }
 
-/// macOS implementation over the `speakly/permissions` method channel
+/// macOS implementation over the `audar/permissions` method channel
 /// (`macos/Runner/PermissionsChannel.swift`). Every reply is a native-helper
 /// style ack payload and goes through the same mapping as the original, so a
 /// missing plugin degrades exactly like a missing native library.
 class NativeSystemPermissions implements SystemPermissions {
   NativeSystemPermissions({MethodChannel? channel, UrlOpener? opener})
-      : _channel = channel ?? const MethodChannel('speakly/permissions'),
+      : _channel = channel ?? const MethodChannel('audar/permissions'),
         _opener = opener ?? const SystemUrlOpener();
 
   final MethodChannel _channel;

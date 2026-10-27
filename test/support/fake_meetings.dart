@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:speakly/platform/meeting_detect_native.dart';
-import 'package:speakly/platform/platform_services.dart';
+import 'package:audar/platform/meeting_detect_native.dart';
+import 'package:audar/platform/platform_services.dart';
 
 import 'fake_audar_server.dart';
 

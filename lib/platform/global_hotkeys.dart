@@ -36,9 +36,9 @@ abstract interface class GlobalHotkeys {
   Stream<HotkeyTrigger> get triggers;
 }
 
-/// `speakly/hotkeys` (macos/Runner/HotkeyChannel.swift).
+/// `audar/hotkeys` (macos/Runner/HotkeyChannel.swift).
 class NativeGlobalHotkeys implements GlobalHotkeys {
-  NativeGlobalHotkeys({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/hotkeys') {
+  NativeGlobalHotkeys({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/hotkeys') {
     _channel.setMethodCallHandler((call) async {
       if (call.method != 'hotkeyTriggered') return;
       final m = (call.arguments as Map).cast<String, Object?>();

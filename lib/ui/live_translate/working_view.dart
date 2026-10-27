@@ -133,7 +133,7 @@ class _LtWorkingViewState extends State<LtWorkingView> {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: Listenable.merge([_s, ?_s.live]),
       builder: (context, _) {
@@ -213,7 +213,7 @@ class _LtWorkingViewState extends State<LtWorkingView> {
 
   Widget _transcript(BuildContext context, LiveTranslation v) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final size = widget.fontSize.px;
     if (v.isEmpty) {
       return Align(
@@ -285,7 +285,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final live = value.status == LiveStatus.live && !session.isPaused;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 24, 14),
@@ -303,7 +303,7 @@ class _Header extends StatelessWidget {
             child: Text(
               l.navLiveTranslation,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: SpeaklyTokens.fsXl, fontWeight: FontWeight.w600, color: c.ink, letterSpacing: -0.3),
+              style: TextStyle(fontSize: AudarTokens.fsXl, fontWeight: FontWeight.w600, color: c.ink, letterSpacing: -0.3),
             ),
           ),
           const SizedBox(width: 12),
@@ -320,7 +320,7 @@ class _Header extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   session.isPaused ? l.mnPause : l.ltLive,
-                  style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w600, color: live ? c.ok : c.muted),
+                  style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w600, color: live ? c.ok : c.muted),
                 ),
               ],
             ),
@@ -345,7 +345,7 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final text = switch (value) {
       LiveTranslation(status: LiveStatus.reconnecting) => l.ltReconnecting,
       LiveTranslation(errorCode: ErrorCode.quotaExceeded) => l.ltUnavailableQuota,
@@ -358,9 +358,9 @@ class _StatusBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.warnBg,
         border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
       ),
-      child: Text(text, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.warn)),
+      child: Text(text, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.warn)),
     );
   }
 }
@@ -383,7 +383,7 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final s = session;
     final paused = s.isPaused;
     final shadow = const [BoxShadow(color: Color(0x1F141828), blurRadius: 24, offset: Offset(0, 6))];
@@ -405,7 +405,7 @@ class _Toolbar extends StatelessWidget {
                 formatRecordingTime(s.elapsed),
                 key: const Key('lt-timer'),
                 style: TextStyle(
-                  fontSize: SpeaklyTokens.fsBase,
+                  fontSize: AudarTokens.fsBase,
                   color: c.muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),

@@ -47,7 +47,7 @@ class SettingsPage extends StatelessWidget {
     listenable: Listenable.merge([settings, audarAuth]),
     builder: (context, _) {
       final l = AppLocalizations.of(context);
-      return SpeaklyPage(
+      return AudarPage(
         title: l.settingsTitle,
         subtitle: Text(l.settingsSubtitle),
         children: [
@@ -56,7 +56,7 @@ class SettingsPage extends StatelessWidget {
             children: [
               SettingsRow(
                 title: l.interfaceLanguage,
-                control: SpeaklyDropdown<String>(
+                control: AudarDropdown<String>(
                   dropdownKey: const Key('ui-language'),
                   value: settings.language,
                   onChanged: (v) => settings.language = v ?? uiLanguageSystem,
@@ -72,7 +72,7 @@ class SettingsPage extends StatelessWidget {
                   title: l.settingsAutoHideDock,
                   description: l.settingsAutoHideDockHint,
                   onTap: () => settings.autoHideDockIcon = !settings.autoHideDockIcon,
-                  control: SpeaklySwitch(
+                  control: AudarSwitch(
                     value: settings.autoHideDockIcon,
                     onChanged: (v) => settings.autoHideDockIcon = v,
                   ),
@@ -103,7 +103,7 @@ class SettingsPage extends StatelessWidget {
               SettingsRow(
                 title: l.mnSettingsNotesLanguage,
                 description: l.mnSettingsNotesLanguageHint,
-                control: SpeaklyDropdown<String>(
+                control: AudarDropdown<String>(
                   dropdownKey: const Key('meeting-notes-language'),
                   value: notesLanguages.any((e) => e.$1 == settings.meetingNotesLanguage)
                       ? settings.meetingNotesLanguage
@@ -120,7 +120,7 @@ class SettingsPage extends StatelessWidget {
                 title: l.mnSettingsAutoEnd,
                 description: l.mnSettingsAutoEndHint,
                 onTap: () => settings.meetingAutoEndEnabled = !settings.meetingAutoEndEnabled,
-                control: SpeaklySwitch(
+                control: AudarSwitch(
                   value: settings.meetingAutoEndEnabled,
                   onChanged: (v) => settings.meetingAutoEndEnabled = v,
                 ),
@@ -143,7 +143,7 @@ class SettingsPage extends StatelessWidget {
                         child: TextFormField(
                           key: const Key('audar-api-base'),
                           initialValue: settings.audarApiBase,
-                          style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+                          style: const TextStyle(fontSize: AudarTokens.fsBase),
                           decoration: InputDecoration(labelText: l.audarApiBase),
                           onFieldSubmitted: (v) => settings.audarApiBase = v,
                         ),
@@ -153,7 +153,7 @@ class SettingsPage extends StatelessWidget {
                       child: TextFormField(
                         key: const Key('audar-language'),
                         initialValue: settings.audarLanguage,
-                        style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+                        style: const TextStyle(fontSize: AudarTokens.fsBase),
                         decoration: InputDecoration(labelText: l.audarLanguage),
                         onFieldSubmitted: (v) => settings.audarLanguage = v,
                       ),
@@ -172,7 +172,7 @@ class SettingsPage extends StatelessWidget {
     key: key,
     title: title,
     onTap: () => onChanged(!value),
-    control: SpeaklySwitch(value: value, onChanged: onChanged),
+    control: AudarSwitch(value: value, onChanged: onChanged),
   );
 }
 
@@ -184,14 +184,14 @@ class _AudarAccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     Widget avatar(Widget child, {bool filled = false}) => Container(
       width: 34,
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: filled ? c.ink : c.panel2,
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip + 1),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
       ),
       child: child,
     );
@@ -229,7 +229,7 @@ class _AudarAccountTile extends StatelessWidget {
           leading: avatar(
             Text(
               name.characters.first.toUpperCase(),
-              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: SpeaklyTokens.fsMd),
+              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: AudarTokens.fsMd),
             ),
             filled: true,
           ),

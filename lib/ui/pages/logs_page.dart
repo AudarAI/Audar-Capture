@@ -38,7 +38,7 @@ class _LogsPageState extends State<LogsPage> {
     super.dispose();
   }
 
-  Color _color(SpeaklyColors c, LogLevel l) => switch (l) {
+  Color _color(AudarColors c, LogLevel l) => switch (l) {
     LogLevel.error => c.danger,
     LogLevel.warn => c.warn,
     LogLevel.debug => c.muted2,
@@ -48,18 +48,18 @@ class _LogsPageState extends State<LogsPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final records = _log.recent.toList().reversed.toList();
     final dir = _log.logDir;
     const mono = TextStyle(
-      fontFamily: SpeaklyTokens.mono,
-      fontFamilyFallback: SpeaklyTokens.monoFallback,
-      fontSize: SpeaklyTokens.fsSm,
+      fontFamily: AudarTokens.mono,
+      fontFamilyFallback: AudarTokens.monoFallback,
+      fontSize: AudarTokens.fsSm,
       height: 1.6,
     );
     return LayoutBuilder(
       builder: (context, box) {
-        final side = math.max(28.0, (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2);
+        final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
         return Padding(
           padding: EdgeInsets.fromLTRB(side, 28, side, 24),
           child: Column(
@@ -95,14 +95,14 @@ class _LogsPageState extends State<LogsPage> {
                   decoration: BoxDecoration(
                     color: c.panel,
                     border: Border.all(color: c.hairline),
-                    borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: records.isEmpty
                       ? Center(
                           child: Text(
                             l.logsEmpty,
-                            style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.muted),
+                            style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted),
                           ),
                         )
                       : ListView.builder(

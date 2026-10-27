@@ -2,7 +2,7 @@ import AVFoundation
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/tray`: the menu bar item (original `TrayManager`), close- and
+/// `audar/tray`: the menu bar item (original `TrayManager`), close- and
 /// minimise-to-tray, and the one-time tray hint for lib/platform/app_tray.dart.
 ///
 /// Left click toggles the main window, right click (or ctrl-click) opens a
@@ -25,8 +25,8 @@ final class TrayController: NSObject, NSWindowDelegate {
     "show": "Show Window",
     "hide": "Hide Window",
     "openSettings": "Open Settings",
-    "quit": "Quit Speakly",
-    "tooltip": "Speakly - AI Voice Assistant",
+    "quit": "Quit Audar",
+    "tooltip": "Audar - AI Voice Assistant",
   ]
   private lazy var hint = TrayHintPopover { [weak self] in self?.openSettings() }
 
@@ -35,7 +35,7 @@ final class TrayController: NSObject, NSWindowDelegate {
 
   init(window: NSWindow, messenger: FlutterBinaryMessenger) {
     self.window = window
-    channel = FlutterMethodChannel(name: "speakly/tray", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/tray", binaryMessenger: messenger)
     super.init()
     window.delegate = self
     channel.setMethodCallHandler { [weak self] call, result in

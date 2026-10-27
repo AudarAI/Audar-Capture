@@ -50,7 +50,7 @@ class _EndDialogState extends State<_EndDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final language = _language ?? ltNotesLanguageFor(widget.targetLanguage);
     final followsTarget = _language == null && widget.targetLanguage.isNotEmpty;
     return AlertDialog(
@@ -61,7 +61,7 @@ class _EndDialogState extends State<_EndDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.ltEndSavedHint, style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted)),
+            Text(l.ltEndSavedHint, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
             const SizedBox(height: 16),
             SettingsCard(
               margin: EdgeInsets.zero,
@@ -70,7 +70,7 @@ class _EndDialogState extends State<_EndDialog> {
                   title: l.ltGenerateNotes,
                   description: l.ltNotesInMeetingNotes,
                   onTap: () => setState(() => _notes = !_notes),
-                  control: SpeaklySwitch(
+                  control: AudarSwitch(
                     key: const Key('lt-end-notes'),
                     value: _notes,
                     onChanged: (v) => setState(() => _notes = v),
@@ -79,7 +79,7 @@ class _EndDialogState extends State<_EndDialog> {
                 if (_notes)
                   SettingsRow(
                     title: followsTarget ? l.ltNotesLanguageTarget : l.ltNotesLanguage,
-                    control: SpeaklyDropdown<String>(
+                    control: AudarDropdown<String>(
                       dropdownKey: const Key('lt-end-notes-language'),
                       value: language,
                       onChanged: (v) => setState(() => _language = v),

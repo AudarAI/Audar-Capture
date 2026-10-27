@@ -103,7 +103,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: _ctl,
       builder: (context, _) {
@@ -137,7 +137,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                       padding: const EdgeInsets.only(right: 10),
                       child: Text(s,
                           style: TextStyle(
-                              fontSize: SpeaklyTokens.fsSm,
+                              fontSize: AudarTokens.fsSm,
                               color: _ctl.saveState == SaveState.failed ? c.danger : c.muted)),
                     ),
                   IconButton(
@@ -189,7 +189,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
 
   Widget _body(BuildContext context, MeetingDetail? d) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     if (d == null) {
       if (_ctl.loading) return const Center(child: CircularProgressIndicator(strokeWidth: 2));
       return Center(
@@ -205,7 +205,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
     }
     return LayoutBuilder(
       builder: (context, box) {
-        final side = math.max(28.0, (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2);
+        final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
         final pad = EdgeInsets.fromLTRB(side, 8, side, 120);
         return _tab == _Tab.notes ? _notesTab(context, d, pad) : _transcriptTab(context, d, pad);
       },
@@ -214,7 +214,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
 
   Widget _notesTab(BuildContext context, MeetingDetail d, EdgeInsets pad) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final created = d.summary.createdAt;
     final duration = d.summary.durationSeconds;
     final meta = [
@@ -245,7 +245,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
         ),
         if (meta.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(meta, style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted)),
+          Text(meta, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
         ],
         const SizedBox(height: 24),
         ..._noteBody(context, d),
@@ -261,7 +261,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
 
   List<Widget> _noteBody(BuildContext context, MeetingDetail d) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     switch (d.stage) {
       case MeetingStage.failed:
         return [
@@ -270,7 +270,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: c.dangerBg,
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
             ),
             child: Row(
               children: [
@@ -279,7 +279,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                 Expanded(
                   child: Text(
                     [l.mnProcessingFailed, ?d.errorDetail].join(' — '),
-                    style: TextStyle(color: c.danger, fontSize: SpeaklyTokens.fsMd),
+                    style: TextStyle(color: c.danger, fontSize: AudarTokens.fsMd),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -314,16 +314,16 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
               maxLines: null,
               minLines: 12,
               style: TextStyle(
-                fontFamily: SpeaklyTokens.mono,
-                fontFamilyFallback: SpeaklyTokens.monoFallback,
-                fontSize: SpeaklyTokens.fsBase,
+                fontFamily: AudarTokens.mono,
+                fontFamilyFallback: AudarTokens.monoFallback,
+                fontSize: AudarTokens.fsBase,
                 height: 1.6,
                 color: c.ink2,
               ),
               decoration: const InputDecoration(),
             )
           else if (note.summaryMd.trim().isEmpty)
-            Text(l.mnSummaryPlaceholder, style: TextStyle(color: c.muted2, fontSize: SpeaklyTokens.fsMd))
+            Text(l.mnSummaryPlaceholder, style: TextStyle(color: c.muted2, fontSize: AudarTokens.fsMd))
           else
             MarkdownText(note.summaryMd, key: const Key('meeting-summary')),
         ];
@@ -333,16 +333,16 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
   /// Transcript but no notes: offer to generate them.
   Widget _transcriptOnly(BuildContext context, MeetingDetail d) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     if (d.segments.isEmpty) {
-      return Text(l.mnSummaryPlaceholder, style: TextStyle(color: c.muted2, fontSize: SpeaklyTokens.fsMd));
+      return Text(l.mnSummaryPlaceholder, style: TextStyle(color: c.muted2, fontSize: AudarTokens.fsMd));
     }
     return Center(
       child: Column(
         children: [
           const SizedBox(height: 24),
           Text(l.mnTranscriptOnlyHint,
-              textAlign: TextAlign.center, style: TextStyle(color: c.muted, fontSize: SpeaklyTokens.fsMd)),
+              textAlign: TextAlign.center, style: TextStyle(color: c.muted, fontSize: AudarTokens.fsMd)),
           const SizedBox(height: 18),
           FilledButton.icon(
             key: const Key('meeting-generate-notes'),
@@ -354,9 +354,9 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l.mnNotesWillBeIn, style: TextStyle(color: c.muted, fontSize: SpeaklyTokens.fsBase)),
+              Text(l.mnNotesWillBeIn, style: TextStyle(color: c.muted, fontSize: AudarTokens.fsBase)),
               const SizedBox(width: 8),
-              SpeaklyDropdown<String>(
+              AudarDropdown<String>(
                 value: _notesLanguage,
                 onChanged: (v) => setState(() => _notesLanguage = v ?? 'auto'),
                 items: [
@@ -373,12 +373,12 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
 
   Widget _transcriptTab(BuildContext context, MeetingDetail d, EdgeInsets pad) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     if (d.segments.isEmpty) {
       final processing = d.stage == MeetingStage.processing || d.stage == MeetingStage.uploading;
       return Center(
         child: Text(processing ? l.mnTranscriptGenerating : l.mnNoTranscript,
-            style: TextStyle(color: c.muted, fontSize: SpeaklyTokens.fsMd)),
+            style: TextStyle(color: c.muted, fontSize: AudarTokens.fsMd)),
       );
     }
     return SelectionArea(
@@ -393,7 +393,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
             decoration: BoxDecoration(
               color: c.panel,
               border: Border.all(color: c.hairline),
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,7 +402,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                   Row(
                     children: [
                       Text(speakerName(l, s.speaker, d.speakers),
-                          style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w600, color: c.ink)),
+                          style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w600, color: c.ink)),
                       const SizedBox(width: 2),
                       IconButton(
                         tooltip: l.mnEditSpeaker,
@@ -413,7 +413,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                       ),
                     ],
                   ),
-                Text(s.text, style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.6, color: c.ink2)),
+                Text(s.text, style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.6, color: c.ink2)),
               ],
             ),
           );
@@ -508,7 +508,7 @@ class _GeneratingPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Padding(
       key: const Key('meeting-generating'),
       padding: const EdgeInsets.symmetric(vertical: 48),
@@ -605,16 +605,16 @@ class _ExportDialogState extends State<_ExportDialog> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     Widget row(String title, String subtitle, VoidCallback? onTap, {Key? key, bool selected = false}) => ListTile(
           key: key,
           enabled: onTap != null,
           selected: selected,
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text(subtitle, style: TextStyle(color: c.muted, fontSize: SpeaklyTokens.fsSm)),
+          subtitle: Text(subtitle, style: TextStyle(color: c.muted, fontSize: AudarTokens.fsSm)),
           trailing: selected ? const Icon(Icons.check_rounded, size: 18) : null,
           onTap: onTap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
         );
     final notes = _notes;
     return AlertDialog(

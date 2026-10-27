@@ -8,7 +8,7 @@
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-  // A speakly:// link launches a second process: hand the link to the
+  // A audar:// link launches a second process: hand the link to the
   // running instance (app_links) and exit.
   if (SendAppLinkToInstance()) {
     return EXIT_SUCCESS;
@@ -34,7 +34,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
-  if (!window.Create(L"speakly", origin, size)) {
+  if (!window.Create(L"audar", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

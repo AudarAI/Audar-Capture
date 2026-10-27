@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/hotkeys/chord_matcher.dart';
-import 'package:speakly/platform/app_tray.dart';
-import 'package:speakly/platform/float_bar_panel.dart';
-import 'package:speakly/platform/global_hotkeys.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/hotkeys/chord_matcher.dart';
+import 'package:audar/platform/app_tray.dart';
+import 'package:audar/platform/float_bar_panel.dart';
+import 'package:audar/platform/global_hotkeys.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -134,7 +134,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     return services;
   }
 
@@ -216,7 +216,7 @@ void main() {
     final services = await pumpApp(tester, language: 'zh-CN');
     await tester.pumpAndSettle();
     expect(tray.menus.last.openSettings, '打开设置');
-    expect(tray.menus.last.quit, '退出 Speakly');
+    expect(tray.menus.last.quit, '退出 Audar');
     expect(tray.menus.last.microphone, '选择麦克风');
     expect(tray.menus.last.wordCount, '字数统计: 0 字');
     expect(tray.menus.last.version, '版本 $appVersion');

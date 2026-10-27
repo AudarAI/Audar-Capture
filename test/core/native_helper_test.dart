@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/text_operation_config.dart';
-import 'package:speakly/core/hotkeys/chord_matcher.dart';
-import 'package:speakly/core/native/cursor_text.dart';
-import 'package:speakly/core/native/insertion.dart';
-import 'package:speakly/core/native/text_operation_rules.dart';
+import 'package:audar/core/config/text_operation_config.dart';
+import 'package:audar/core/hotkeys/chord_matcher.dart';
+import 'package:audar/core/native/cursor_text.dart';
+import 'package:audar/core/native/insertion.dart';
+import 'package:audar/core/native/text_operation_rules.dart';
 
 // Empty defaults by default, so built-in fallbacks are exercised. The native
 // resolver only falls back when a field is empty.

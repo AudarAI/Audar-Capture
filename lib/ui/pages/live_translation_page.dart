@@ -108,11 +108,11 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
 
   Widget _landing(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final s = widget.services;
     final signedIn = _auth.status == AudarAuthStatus.signedIn;
     final subtitles = s.subtitlePresenter.panel.supported;
-    return SpeaklyPage(
+    return AudarPage(
       title: l.navLiveTranslation,
       subtitle: Text(l.ltSubtitle),
       children: [
@@ -124,13 +124,13 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
             decoration: BoxDecoration(
               color: c.panel,
               border: Border.all(color: c.hairline),
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
             ),
             child: Row(
               children: [
                 const IconTile(Icons.lock_outline_rounded, size: 36),
                 const SizedBox(width: 14),
-                Expanded(child: Text(l.ltSignInRequired, style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.ink))),
+                Expanded(child: Text(l.ltSignInRequired, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink))),
                 const SizedBox(width: 14),
                 FilledButton(
                   onPressed: _auth.status == AudarAuthStatus.signingIn ? null : () => unawaited(_auth.signIn()),
@@ -171,7 +171,7 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
           children: [
             SettingsRow(
               title: l.ltSourceLabel,
-              control: SpeaklyDropdown<String>(
+              control: AudarDropdown<String>(
                 value: 'mic',
                 onChanged: (_) {},
                 items: [DropdownMenuItem(value: 'mic', child: Text(l.ltMicrophone))],
@@ -193,7 +193,7 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
             key: const Key('lt-start'),
             onPressed: signedIn ? () => unawaited(_start()) : null,
             style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
               textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             icon: const Icon(Icons.mic_none_rounded, size: 18),
@@ -226,13 +226,13 @@ class _ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
         color: c.bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
           side: BorderSide(color: selected ? c.ink2 : c.hairline, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
@@ -248,7 +248,7 @@ class _ModeCard extends StatelessWidget {
                   height: 32,
                   decoration: BoxDecoration(
                     color: selected ? c.ink : c.panel2,
-                    borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                   ),
                   child: Icon(icon, size: 16, color: selected ? c.bg : c.ink),
                 ),
@@ -259,10 +259,10 @@ class _ModeCard extends StatelessWidget {
                     children: [
                       Text(title,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                          style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
                       Text(description,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted)),
+                          style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
                     ],
                   ),
                 ),

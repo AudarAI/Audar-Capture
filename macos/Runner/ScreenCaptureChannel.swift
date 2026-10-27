@@ -3,7 +3,7 @@ import Cocoa
 import FlutterMacOS
 import ScreenCaptureKit
 
-/// `speakly/capture`: the clipboard manager's screenshot, scroll capture and
+/// `audar/capture`: the clipboard manager's screenshot, scroll capture and
 /// screen recording (original `ScreenshotOverlay`, `CaptureEngineWindow` and
 /// the helper's `captureScreenshot`) — `NativeScreenCapture` in
 /// lib/platform/screen_capture_native.dart.
@@ -15,7 +15,7 @@ import ScreenCaptureKit
 ///   frames are stitched into one tall PNG on the clipboard. Called again
 ///   while it runs, it finishes (the bar's Done does the same).
 /// - `recording {texts} → {status, path?}`: drag a region (a click takes the
-///   whole screen) and record it to ~/Movies/Speakly as H.264 .mov; the file
+///   whole screen) and record it to ~/Movies/Audar as H.264 .mov; the file
 ///   goes on the clipboard. Called again while it runs, it stops.
 ///
 /// `status` is `done`, `cancelled`, `finishing` (the call that stopped a
@@ -36,7 +36,7 @@ final class ScreenCaptureChannel {
   private var finishSession: (() -> Void)?
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/capture", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/capture", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }
@@ -68,7 +68,7 @@ final class ScreenCaptureChannel {
   private func screenshot(_ result: @escaping FlutterResult) {
     guard idle else { return result(Self.reply("busy")) }
     guard Self.ensurePermission() else { return result(Self.reply("permission")) }
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("speakly-shot-\(UUID().uuidString).png")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("audar-shot-\(UUID().uuidString).png")
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
     // -i: interactive (region, Space toggles window mode, Esc cancels); -x: silent.
@@ -142,7 +142,7 @@ final class ScreenCaptureChannel {
   /// after that it opens the Privacy pane, since macOS only prompts once.
   static func ensurePermission() -> Bool {
     if CGPreflightScreenCaptureAccess() { return true }
-    let key = "speakly.screenCaptureRequested"
+    let key = "audar.screenCaptureRequested"
     if UserDefaults.standard.bool(forKey: key) {
       if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
         NSWorkspace.shared.open(url)
@@ -176,7 +176,7 @@ private extension NSScreen {
 
 // MARK: - Region selection
 
-/// Borderless, never activates Speakly; [keyable] ones take the keyboard.
+/// Borderless, never activates Audar; [keyable] ones take the keyboard.
 private final class OverlayPanel: NSPanel {
   var keyable = false
 
@@ -461,7 +461,7 @@ private enum CaptureError: Error {
 /// windows. Frames arrive on [queue], only those with new content.
 @available(macOS 12.3, *)
 private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
-  let queue = DispatchQueue(label: "speakly.capture-frames")
+  let queue = DispatchQueue(label: "audar.capture-frames")
   var onFrame: (CMSampleBuffer) -> Void = { _ in }
   var onError: (Error) -> Void = { _ in }
   private var scStream: SCStream?
@@ -665,7 +665,7 @@ private final class ScrollCaptureSession {
   }
 
   private func encode() {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("speakly-scroll-\(UUID().uuidString).raw")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("audar-scroll-\(UUID().uuidString).raw")
     channel.invokeMethod("scrollFinish", arguments: ["path": url.path]) { [self] reply in
       let m = reply as? [String: Any]
       let w = (m?["width"] as? NSNumber)?.intValue ?? 0
@@ -824,11 +824,11 @@ private final class RecordingSession {
   private static func outputURL() -> URL {
     let movies = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
       ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies")
-    let dir = movies.appendingPathComponent("Speakly", isDirectory: true)
+    let dir = movies.appendingPathComponent("Audar", isDirectory: true)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     let f = DateFormatter()
     f.dateFormat = "yyyy-MM-dd HH.mm.ss"
-    return dir.appendingPathComponent("Speakly Recording \(f.string(from: Date())).mov")
+    return dir.appendingPathComponent("Audar Recording \(f.string(from: Date())).mov")
   }
 
   func start() {

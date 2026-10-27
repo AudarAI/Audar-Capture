@@ -105,9 +105,9 @@ abstract interface class AppTray {
   Stream<void> get hiddenToTray;
 }
 
-/// `speakly/tray` (macos/Runner/TrayController.swift).
+/// `audar/tray` (macos/Runner/TrayController.swift).
 class NativeAppTray implements AppTray {
-  NativeAppTray({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/tray') {
+  NativeAppTray({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/tray') {
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'openSettings':

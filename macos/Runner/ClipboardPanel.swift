@@ -2,12 +2,12 @@ import ApplicationServices
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/clipboard/panel`: the original's bottom-docked clipboard history
+/// `audar/clipboard/panel`: the original's bottom-docked clipboard history
 /// panel (`ClipboardPanelWindow` + `renderer/clipboard-panel`) —
 /// `NativeClipboardPanel` in lib/platform/clipboard_native.dart.
 ///
 /// A full-width strip (8 pt inset, 260 pt tall) at the bottom of the screen
-/// under the pointer, on every Space, that never activates Speakly but takes
+/// under the pointer, on every Space, that never activates Audar but takes
 /// the keyboard while shown. Before it appears it remembers the frontmost
 /// app; a paste writes the clip (Dart), then `pasteToTarget` hides the
 /// panel, brings that app back and posts Cmd+V. Clicking elsewhere hides it
@@ -35,7 +35,7 @@ final class ClipboardPanelChannel {
 
   init(messenger: FlutterBinaryMessenger, showMainWindow: @escaping () -> Void) {
     self.showMainWindow = showMainWindow
-    channel = FlutterMethodChannel(name: "speakly/clipboard/panel", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/clipboard/panel", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }
@@ -209,7 +209,7 @@ final class ClipboardHistoryPanel: NSPanel, NSWindowDelegate, NSSearchFieldDeleg
     build()
   }
 
-  // Takes the keyboard without activating Speakly.
+  // Takes the keyboard without activating Audar.
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
 

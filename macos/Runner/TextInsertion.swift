@@ -20,23 +20,23 @@ enum SimulatedInput {
   }
 }
 
-/// `speakly/native` `insertText {text}` for `NativeBridge` in
+/// `audar/native` `insertText {text}` for `NativeBridge` in
 /// lib/platform/platform_services.dart: the original helper's clipboard paste
 /// path (evidence 04 §2.5). Save every pasteboard type, set the string,
 /// Cmd↓ · 10 ms · V↓ V↑ · Cmd↑, wait 200 ms, restore.
 ///
 /// Replies `{success}` or `{success:false, data:{errorCode, reason}}`. It
-/// refuses while Speakly itself is frontmost (there is no other app to type
+/// refuses while Audar itself is frontmost (there is no other app to type
 /// into) so the Dart side shows the result card instead.
 final class TextInsertionChannel {
   static let keyV: CGKeyCode = 9
   static let keyCommand: CGKeyCode = 55
 
   private let channel: FlutterMethodChannel
-  private let queue = DispatchQueue(label: "speakly.insert")
+  private let queue = DispatchQueue(label: "audar.insert")
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/native", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/native", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }
@@ -57,7 +57,7 @@ final class TextInsertionChannel {
       return
     }
     if NSApp.isActive {
-      result(Self.failure(-2, "Speakly is frontmost"))
+      result(Self.failure(-2, "Audar is frontmost"))
       return
     }
     let target = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?"

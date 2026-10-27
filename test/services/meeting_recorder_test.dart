@@ -2,11 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/services/meetings/live_transcriber.dart';
-import 'package:speakly/services/meetings/meeting_drafts.dart';
-import 'package:speakly/services/meetings/meeting_recorder.dart';
-import 'package:speakly/services/meetings/meetings_api.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/services/meetings/live_transcriber.dart';
+import 'package:audar/services/meetings/meeting_drafts.dart';
+import 'package:audar/services/meetings/meeting_recorder.dart';
+import 'package:audar/services/meetings/meetings_api.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
@@ -48,7 +48,7 @@ void main() {
   }
 
   setUp(() async {
-    dir = await Directory.systemTemp.createTemp('speakly-meetings-');
+    dir = await Directory.systemTemp.createTemp('audar-meetings-');
     server = FakeAudarServer();
     scriptLiveServer(server);
     http = meetingsHttp();

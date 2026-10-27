@@ -112,7 +112,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 
   Future<bool> _confirm(String message) async {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -177,8 +177,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 
   Widget _signedOut(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
-    return SpeaklyPage(
+    final c = AudarColors.of(context);
+    return AudarPage(
       title: l.navMeetingNotes,
       subtitle: Text(l.mnSubtitle),
       children: [
@@ -188,13 +188,13 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
           decoration: BoxDecoration(
             color: c.panel,
             border: Border.all(color: c.hairline),
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
           ),
           child: Row(
             children: [
               const IconTile(Icons.lock_outline_rounded, size: 36),
               const SizedBox(width: 14),
-              Expanded(child: Text(l.mnSignInRequired, style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.ink))),
+              Expanded(child: Text(l.mnSignInRequired, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink))),
               const SizedBox(width: 14),
               FilledButton(
                 onPressed: _auth.status == AudarAuthStatus.signingIn ? null : () => unawaited(_auth.signIn()),
@@ -209,7 +209,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 
   Widget _listView(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: _list,
       builder: (context, _) {
@@ -222,7 +222,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) unawaited(_list.loadMore());
                 return false;
               },
-              child: SpeaklyPage(
+              child: AudarPage(
                 title: l.navMeetingNotes,
                 subtitle: Text(l.mnSubtitle),
                 children: [
@@ -320,7 +320,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(l.mnCloudFetchFailed, style: TextStyle(color: c.warn, fontSize: SpeaklyTokens.fsSm)),
+                        Text(l.mnCloudFetchFailed, style: TextStyle(color: c.warn, fontSize: AudarTokens.fsSm)),
                         TextButton(onPressed: () => unawaited(_list.refresh()), child: Text(l.mnRetry)),
                       ],
                     ),
@@ -343,17 +343,17 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Material(
       color: c.panel,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
       ),
       child: InkWell(
         onTap: onTap,
         hoverColor: c.panelHover,
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -364,12 +364,12 @@ class _ActionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                    Text(label, style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
                     const SizedBox(height: 2),
                     Text(description,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted)),
+                        style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
                   ],
                 ),
               ),
@@ -391,16 +391,16 @@ class _ActiveRecordingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
         color: c.dangerBg,
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
         child: InkWell(
           key: const Key('meeting-active'),
           onTap: onOpen,
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -452,7 +452,7 @@ class _SearchFieldState extends State<_SearchField> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     if (!_open) {
       return IconButton(
         key: const Key('meetings-search'),
@@ -472,7 +472,7 @@ class _SearchFieldState extends State<_SearchField> {
           controller: _ctl,
           autofocus: true,
           onChanged: widget.onChanged,
-          style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+          style: const TextStyle(fontSize: AudarTokens.fsBase),
           decoration: InputDecoration(
             hintText: l.mnSearchPlaceholder,
             isDense: true,
@@ -519,7 +519,7 @@ class _RowShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Opacity(
       opacity: dimmed ? 0.6 : 1,
       child: InkWell(
@@ -533,7 +533,7 @@ class _RowShell extends StatelessWidget {
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: iconBg ?? c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
+                decoration: BoxDecoration(color: iconBg ?? c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
                 child: Icon(icon, size: 17, color: iconColor ?? c.ink2),
               ),
               const SizedBox(width: 12),
@@ -544,12 +544,12 @@ class _RowShell extends StatelessWidget {
                     Text(title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w500, color: c.ink)),
+                        style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w500, color: c.ink)),
                     const SizedBox(height: 2),
                     Text(meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: metaColor ?? c.muted)),
+                        style: TextStyle(fontSize: AudarTokens.fsSm, color: metaColor ?? c.muted)),
                   ],
                 ),
               ),
@@ -571,7 +571,7 @@ class _NoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final m = meeting;
     final processing = m.stage == MeetingStage.processing || m.stage == MeetingStage.uploading;
     final status = switch (m.stage) {
@@ -631,7 +631,7 @@ class _DraftRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final status = uploading
         ? l.mnImportUploading((progress * 100).round())
         : draft.error == 'interrupted'
@@ -684,7 +684,7 @@ class _ImportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final failed = job.stage == ImportStage.failed;
     final status = switch (job.stage) {
       ImportStage.uploading => l.mnImportUploading((job.progress * 100).round()),

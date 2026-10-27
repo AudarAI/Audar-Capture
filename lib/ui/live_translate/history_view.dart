@@ -23,7 +23,7 @@ class LtHistoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: history,
       builder: (context, _) {
@@ -31,7 +31,7 @@ class LtHistoryList extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.ltHistory, style: TextStyle(fontSize: SpeaklyTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
+            Text(l.ltHistory, style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
             const SizedBox(height: 12),
             if (records.isEmpty)
               Padding(
@@ -39,13 +39,13 @@ class LtHistoryList extends StatelessWidget {
                 child: Text(l.ltHistoryEmpty,
                     key: const Key('lt-history-empty'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted2)),
+                    style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted2)),
               )
             else
               for (final r in records)
                 InkWell(
                   key: Key('lt-history-${r.id}'),
-                  borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+                  borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
                   hoverColor: c.panelHover,
                   onTap: () => onOpen(r.id),
                   child: Padding(
@@ -55,7 +55,7 @@ class LtHistoryList extends StatelessWidget {
                         Container(
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
+                          decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
                           child: Icon(Icons.translate_rounded, size: 17, color: c.ink2),
                         ),
                         const SizedBox(width: 12),
@@ -66,13 +66,13 @@ class LtHistoryList extends StatelessWidget {
                               Text(r.preview,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                                  style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
                               const SizedBox(height: 2),
                               Text(
                                 '${formatListTime(context, r.createdAt)} · ${formatRecordingTime(Duration(milliseconds: r.durationMs))} · ${ltCaptureLabel(l, r.targetLanguage)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+                                style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
                               ),
                             ],
                           ),
@@ -116,7 +116,7 @@ class LtHistoryDetail extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -141,7 +141,7 @@ class LtHistoryDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: history,
       builder: (context, _) {
@@ -173,7 +173,7 @@ class LtHistoryDetail extends StatelessWidget {
                       children: [
                         const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6)),
                         const SizedBox(width: 8),
-                        Text(l.ltNotesUploading, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted)),
+                        Text(l.ltNotesUploading, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
                       ],
                     ),
                   IconButton(
@@ -209,7 +209,7 @@ class LtHistoryDetail extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${formatRecordingTime(Duration(milliseconds: r.durationMs))} · ${ltCaptureLabel(l, r.targetLanguage)}',
-                          style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted),
+                          style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted),
                         ),
                         const SizedBox(height: 24),
                         for (final row in r.rows)
@@ -225,7 +225,7 @@ class LtHistoryDetail extends StatelessWidget {
                                     child: Text(
                                       formatRecordingTime(Duration(milliseconds: row.startMs)),
                                       style: TextStyle(
-                                        fontSize: SpeaklyTokens.fsSm,
+                                        fontSize: AudarTokens.fsSm,
                                         color: c.muted2,
                                         fontFeatures: const [FontFeature.tabularFigures()],
                                       ),

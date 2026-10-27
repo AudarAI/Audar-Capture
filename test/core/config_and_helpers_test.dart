@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/auth/auth_helpers.dart';
-import 'package:speakly/core/config/text_operation_config.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/i18n/locales.dart';
-import 'package:speakly/core/js_compat.dart';
-import 'package:speakly/core/layout/layout.dart';
-import 'package:speakly/core/net/stream_parsers.dart';
+import 'package:audar/core/auth/auth_helpers.dart';
+import 'package:audar/core/config/text_operation_config.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/i18n/locales.dart';
+import 'package:audar/core/js_compat.dart';
+import 'package:audar/core/layout/layout.dart';
+import 'package:audar/core/net/stream_parsers.dart';
 
 void main() {
   group('C-1 UserConfigStore', () {
@@ -48,7 +48,7 @@ void main() {
     });
 
     test('JSON file backend round-trips', () {
-      final dir = Directory.systemTemp.createTempSync('speakly_cfg');
+      final dir = Directory.systemTemp.createTempSync('audar_cfg');
       final f = File('${dir.path}/user-config.json');
       final s = UserConfigStore(JsonFileConfigBackend(f))..set('voiceModes', 'voiceInputMode', 'faithful');
       s.flush();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/ui/theme/tokens.dart';
-import 'package:speakly/ui/widgets/markdown_text.dart';
+import 'package:audar/ui/theme/tokens.dart';
+import 'package:audar/ui/widgets/markdown_text.dart';
 
 void main() {
   test('blocks: headings, nested lists, tasks, quotes, rules, paragraphs', () {
@@ -37,7 +37,7 @@ on Friday.
   });
 
   test('inline emphasis', () {
-    final spans = inlineSpans('a **bold** and *it* plus `code`, ~~gone~~ snake_case_name', SpeaklyColors.light);
+    final spans = inlineSpans('a **bold** and *it* plus `code`, ~~gone~~ snake_case_name', AudarColors.light);
     String flat(InlineSpan s) => s is TextSpan ? (s.text ?? '') + (s.children ?? []).map(flat).join() : '';
     expect(spans.map(flat).join(), 'a bold and it plus code, gone snake_case_name');
     final bold = spans.whereType<TextSpan>().firstWhere((s) => s.style?.fontWeight == FontWeight.w700);

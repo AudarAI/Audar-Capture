@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:speakly/core/layout/layout.dart';
-import 'package:speakly/core/permissions/permission_rules.dart';
-import 'package:speakly/platform/permission_helper_panel.dart';
-import 'package:speakly/platform/system_permissions.dart';
+import 'package:audar/core/layout/layout.dart';
+import 'package:audar/core/permissions/permission_rules.dart';
+import 'package:audar/platform/permission_helper_panel.dart';
+import 'package:audar/platform/system_permissions.dart';
 
 /// Scriptable macOS-like permissions. Records every call in [calls].
 class FakePermissions implements SystemPermissions {

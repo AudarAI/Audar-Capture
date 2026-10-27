@@ -1,20 +1,20 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/layout/layout.dart';
-import 'package:speakly/core/permissions/permission_rules.dart';
-import 'package:speakly/platform/permission_helper_panel.dart';
-import 'package:speakly/platform/system_permissions.dart';
-import 'package:speakly/services/permissions/drag_helper.dart';
-import 'package:speakly/services/permissions/permissions_controller.dart';
+import 'package:audar/core/layout/layout.dart';
+import 'package:audar/core/permissions/permission_rules.dart';
+import 'package:audar/platform/permission_helper_panel.dart';
+import 'package:audar/platform/system_permissions.dart';
+import 'package:audar/services/permissions/drag_helper.dart';
+import 'package:audar/services/permissions/permissions_controller.dart';
 
 import '../support/fake_permissions.dart';
 
 const _content = DragHelperContent(
   kind: PermissionKind.accessibility,
-  instruction: 'Drag Speakly to the list above to allow Accessibility',
+  instruction: 'Drag Audar to the list above to allow Accessibility',
   hint: 'Then turn on the switch.',
   dragLabel: 'Drag',
-  appName: 'Speakly',
+  appName: 'Audar',
   closeLabel: 'Close',
 );
 

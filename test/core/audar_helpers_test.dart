@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/audio/pcm_resampler.dart';
-import 'package:speakly/core/text/segment_join.dart';
+import 'package:audar/core/audio/pcm_resampler.dart';
+import 'package:audar/core/text/segment_join.dart';
 
 Uint8List pcm(List<int> samples) {
   final b = ByteData(samples.length * 2);
@@ -64,7 +64,7 @@ void main() {
     test('no spaces around CJK, spaces between other scripts', () {
       expect(joinSegments(['今天天气不错。', '我们出去走走吧。']), '今天天气不错。我们出去走走吧。');
       expect(joinSegments(['Hello there.', 'How are you?']), 'Hello there. How are you?');
-      expect(joinSegments(['我在用', 'Speakly', '听写']), '我在用Speakly听写');
+      expect(joinSegments(['我在用', 'Audar', '听写']), '我在用Audar听写');
       expect(joinSegments(['こんにちは。', 'ありがとう']), 'こんにちは。ありがとう');
     });
 

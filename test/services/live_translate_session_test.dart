@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/services/live_translate/live_translate_session.dart';
-import 'package:speakly/services/live_translate/live_translator.dart';
-import 'package:speakly/services/live_translate/lt_idle.dart';
-import 'package:speakly/services/live_translate/lt_models.dart';
-import 'package:speakly/services/meetings/meeting_drafts.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/services/live_translate/live_translate_session.dart';
+import 'package:audar/services/live_translate/live_translator.dart';
+import 'package:audar/services/live_translate/lt_idle.dart';
+import 'package:audar/services/live_translate/lt_models.dart';
+import 'package:audar/services/meetings/meeting_drafts.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
@@ -95,7 +95,7 @@ void main() {
     }
 
     setUp(() async {
-      dir = await Directory.systemTemp.createTemp('speakly-lt-');
+      dir = await Directory.systemTemp.createTemp('audar-lt-');
       server = FakeAudarServer()
         ..onConnect = ((s) => s.ready())
         ..onText = (s, m) {

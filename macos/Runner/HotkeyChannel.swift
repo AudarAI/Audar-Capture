@@ -2,7 +2,7 @@ import ApplicationServices
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/hotkeys`: the global hotkey tap for lib/platform/global_hotkeys.dart
+/// `audar/hotkeys`: the global hotkey tap for lib/platform/global_hotkeys.dart
 /// (original NativeHelper `startKeyMonitoring` / `updateHotkeys` /
 /// `setFnKeySuppression`, see docs/ANALYSIS.md "Hotkey tap").
 ///
@@ -13,7 +13,7 @@ final class HotkeyChannel {
   private let monitor = KeyMonitor()
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/hotkeys", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/hotkeys", binaryMessenger: messenger)
     monitor.onTrigger = { [weak self] id, edge, timestamp in
       DispatchQueue.main.async {
         self?.channel.invokeMethod(
@@ -124,7 +124,7 @@ final class KeyMonitor {
       CGEvent.tapEnable(tap: port, enable: true)
       CFRunLoopRun()
     }
-    thread.name = "speakly.hotkeys"
+    thread.name = "audar.hotkeys"
     thread.start()
     self.thread = thread
     activity = ProcessInfo.processInfo.beginActivity(

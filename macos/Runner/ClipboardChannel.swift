@@ -1,7 +1,7 @@
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/clipboard`: the pasteboard side of the clipboard manager
+/// `audar/clipboard`: the pasteboard side of the clipboard manager
 /// (`NativeClipboardSource` in lib/platform/clipboard_native.dart), after
 /// the original helper's `getClipboardChangeCount`,
 /// `readClipboardMultiFormat`, `writeClipboardMultiFormat` and
@@ -31,10 +31,10 @@ final class ClipboardChannel {
   static let jpegType = NSPasteboard.PasteboardType("public.jpeg")
 
   private let channel: FlutterMethodChannel
-  private let queue = DispatchQueue(label: "speakly.clipboard-io")
+  private let queue = DispatchQueue(label: "audar.clipboard-io")
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/clipboard", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/clipboard", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/hotkeys/hotkey_config.dart';
-import 'package:speakly/l10n/app_localizations.dart';
-import 'package:speakly/ui/pages/shortcuts_page.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/hotkeys/hotkey_config.dart';
+import 'package:audar/l10n/app_localizations.dart';
+import 'package:audar/ui/pages/shortcuts_page.dart';
 
 void main() {
   testWidgets('lists voice and clipboard hotkeys, not selection translation or the merged no-wake mode', (tester) async {

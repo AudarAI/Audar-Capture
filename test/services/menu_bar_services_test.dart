@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/text/word_count.dart';
-import 'package:speakly/platform/app_tray.dart';
-import 'package:speakly/platform/float_bar_panel.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/services/dictation/dictation_controller.dart';
-import 'package:speakly/services/stats/record_stats.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/text/word_count.dart';
+import 'package:audar/platform/app_tray.dart';
+import 'package:audar/platform/float_bar_panel.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/services/dictation/dictation_controller.dart';
+import 'package:audar/services/stats/record_stats.dart';
 
 class _Inserter implements TextInserter {
   _Inserter(this.result);
@@ -86,7 +86,7 @@ void main() {
     });
 
     test('falls back to the clipboard when the paste fails', () async {
-      final native = _Inserter(const InsertResult.failed(-2, 'Speakly is frontmost'));
+      final native = _Inserter(const InsertResult.failed(-2, 'Audar is frontmost'));
       final clip = _Inserter(const InsertResult.failed(-2, 'copied to clipboard'));
       final r = await FallbackInserter(native, clip).insert('hi');
       expect(r.reason, 'copied to clipboard');
@@ -95,7 +95,7 @@ void main() {
   });
 
   group('NativeBridge insertText', () {
-    const channel = MethodChannel('speakly/native');
+    const channel = MethodChannel('audar/native');
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     test('maps acks and errors', () async {
@@ -122,7 +122,7 @@ void main() {
   });
 
   group('NativeAppTray', () {
-    const channel = MethodChannel('speakly/tray');
+    const channel = MethodChannel('audar/tray');
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
     Future<void> fromNative(String method, [Object? args]) => messenger.handlePlatformMessage(
@@ -159,7 +159,7 @@ void main() {
   });
 
   test('NativeFloatBarPanel sends updates and survives a missing plugin', () async {
-    const channel = MethodChannel('speakly/floatbar');
+    const channel = MethodChannel('audar/floatbar');
     final calls = <MethodCall>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
@@ -171,6 +171,6 @@ void main() {
     expect(calls.map((c) => c.method), ['update', 'hide']);
     expect(calls.first.arguments, {'phase': 'recording', 'label': 'Listening', 'text': 'hello', 'level': 0.5});
     messenger.setMockMethodCallHandler(channel, null);
-    await NativeFloatBarPanel(channel: const MethodChannel('speakly/floatbar/none')).hide();
+    await NativeFloatBarPanel(channel: const MethodChannel('audar/floatbar/none')).hide();
   });
 }

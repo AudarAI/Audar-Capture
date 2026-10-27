@@ -66,7 +66,7 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
       ('voice', l.shortcutsGroupVoice),
       ('clipboard', l.shortcutsGroupClipboard),
     ];
-    return SpeaklyPage(
+    return AudarPage(
       title: l.shortcutsTitle,
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,21 +115,21 @@ class _KeyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       constraints: const BoxConstraints(minHeight: 58),
       decoration: BoxDecoration(
         color: c.panel,
         border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
+              style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
             ),
           ),
           const SizedBox(width: 16),
@@ -158,16 +158,16 @@ class _KbdPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Material(
       color: c.bg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
         side: BorderSide(color: c.hairlineStrong),
       ),
       child: InkWell(
         onTap: onPressed,
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
         hoverColor: c.panelHover,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
@@ -177,9 +177,9 @@ class _KbdPill extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: SpeaklyTokens.mono,
-                  fontFamilyFallback: SpeaklyTokens.monoFallback,
-                  fontSize: SpeaklyTokens.fsSm,
+                  fontFamily: AudarTokens.mono,
+                  fontFamilyFallback: AudarTokens.monoFallback,
+                  fontSize: AudarTokens.fsSm,
                   fontWeight: FontWeight.w500,
                   color: c.ink,
                 ),
@@ -187,7 +187,7 @@ class _KbdPill extends StatelessWidget {
               const SizedBox(width: 6),
               InkWell(
                 onTap: onDeleted,
-                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip - 2),
+                borderRadius: BorderRadius.circular(AudarTokens.radiusChip - 2),
                 hoverColor: c.panel2,
                 child: SizedBox.square(dimension: 20, child: Icon(Icons.close_rounded, size: 13, color: c.muted2)),
               ),
@@ -207,16 +207,16 @@ class _AddPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return InkWell(
       onTap: onPressed,
-      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+      borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
       hoverColor: c.panel2,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           border: Border.all(color: c.hairlineStrong),
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -225,7 +225,7 @@ class _AddPill extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
+              style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
             ),
           ],
         ),
@@ -284,7 +284,7 @@ class _RecordDialogState extends State<_RecordDialog> {
         : v.valid
         ? l.shortcutAvailable
         : trKey(l, v.error!, {'mode': v.conflictWith ?? ''});
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final error = v != null && !v.valid;
     final ok = v != null && v.valid;
     return AlertDialog(
@@ -302,7 +302,7 @@ class _RecordDialogState extends State<_RecordDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               AnimatedContainer(
-                duration: SpeaklyTokens.state,
+                duration: AudarTokens.state,
                 constraints: const BoxConstraints(minHeight: 120),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 alignment: Alignment.center,
@@ -312,7 +312,7 @@ class _RecordDialogState extends State<_RecordDialog> {
                     color: error ? c.danger : (ok ? c.ok : c.hairlineStrong),
                     width: error || ok ? 1.2 : 1,
                   ),
-                  borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+                  borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -321,7 +321,7 @@ class _RecordDialogState extends State<_RecordDialog> {
                       Text(
                         '—',
                         key: const Key('recorded-keys'),
-                        style: TextStyle(fontSize: SpeaklyTokens.fsXl, color: c.muted2),
+                        style: TextStyle(fontSize: AudarTokens.fsXl, color: c.muted2),
                       )
                     else
                       KeyCap(shortcutDisplayName(_codes, isMac: _isMac), key: const Key('recorded-keys'), large: true),
@@ -345,7 +345,7 @@ class _RecordDialogState extends State<_RecordDialog> {
                     child: Text(
                       message,
                       key: const Key('validation-message'),
-                      style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: error ? c.danger : (ok ? c.ok : c.muted)),
+                      style: TextStyle(fontSize: AudarTokens.fsBase, color: error ? c.danger : (ok ? c.ok : c.muted)),
                     ),
                   ),
                 ],

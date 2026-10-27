@@ -1,7 +1,7 @@
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/live_translate/subtitle`: the original's floating subtitle window
+/// `audar/live_translate/subtitle`: the original's floating subtitle window
 /// (`FloatingSubtitleWindow`) for Live Translation — a dark translucent strip
 /// over every app and Space showing the latest sentences (the original small
 /// and gray, the translation large and white), with the timer, Pause/Resume,
@@ -30,7 +30,7 @@ final class SubtitleChannel {
   init(messenger: FlutterBinaryMessenger, showMainWindow: @escaping () -> Void, hideMainWindow: @escaping () -> Void) {
     self.showMainWindow = showMainWindow
     self.hideMainWindow = hideMainWindow
-    channel = FlutterMethodChannel(name: "speakly/live_translate/subtitle", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/live_translate/subtitle", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }

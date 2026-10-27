@@ -20,12 +20,12 @@ import 'pages/meeting_notes_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/shortcuts_page.dart';
 import 'permissions_ui.dart';
-import 'theme/speakly_theme.dart';
+import 'theme/audar_theme.dart';
 import 'theme/tokens.dart';
 import 'widgets/components.dart';
 
-class SpeaklyApp extends StatelessWidget {
-  const SpeaklyApp({super.key, required this.services});
+class AudarApp extends StatelessWidget {
+  const AudarApp({super.key, required this.services});
   final AppServices services;
 
   @override
@@ -47,8 +47,8 @@ class SpeaklyApp extends StatelessWidget {
         'light' => ThemeMode.light,
         _ => ThemeMode.system,
       },
-      theme: speaklyTheme(Brightness.light),
-      darkTheme: speaklyTheme(Brightness.dark),
+      theme: audarTheme(Brightness.light),
+      darkTheme: audarTheme(Brightness.dark),
       // Nothing is usable signed out: the login page replaces the whole app
       // (global hotkeys are gated too, see AppServices).
       home: ListenableBuilder(
@@ -151,12 +151,12 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
       (Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.navLogs),
     ];
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Scaffold(
       body: Row(
         children: [
           Container(
-            width: SpeaklyTokens.sidebarWidth,
+            width: AudarTokens.sidebarWidth,
             decoration: BoxDecoration(
               color: c.bg,
               border: Border(right: BorderSide(color: c.hairline)),
@@ -168,12 +168,12 @@ class _HomeShellState extends State<HomeShell> {
                   padding: const EdgeInsets.fromLTRB(22, 22, 16, 18),
                   child: Row(
                     children: [
-                      const SpeaklyLogo(size: 26),
+                      const AudarLogo(size: 26),
                       const SizedBox(width: 10),
                       Text(
                         l.appTitle,
                         style: TextStyle(
-                          fontSize: SpeaklyTokens.fsLg,
+                          fontSize: AudarTokens.fsLg,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                           color: c.ink,
@@ -242,16 +242,16 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
       child: Material(
         color: selected ? c.panel2 : Colors.transparent,
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
         child: InkWell(
           onTap: onTap,
           hoverColor: c.panelHover,
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
           child: Container(
             height: 34,
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -264,7 +264,7 @@ class _NavItem extends StatelessWidget {
                     label,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: SpeaklyTokens.fsBase,
+                      fontSize: AudarTokens.fsBase,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected ? c.ink : c.ink2,
                     ),
@@ -287,7 +287,7 @@ class _RecordingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: recorder,
       builder: (context, _) {
@@ -306,7 +306,7 @@ class _RecordingBadge extends StatelessWidget {
             Text(
               formatRecordingTime(recorder.elapsed),
               style: TextStyle(
-                fontSize: SpeaklyTokens.fsXs,
+                fontSize: AudarTokens.fsXs,
                 color: c.muted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -325,7 +325,7 @@ class _LiveTranslateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
@@ -343,7 +343,7 @@ class _LiveTranslateBadge extends StatelessWidget {
             Text(
               formatRecordingTime(session.elapsed),
               style: TextStyle(
-                fontSize: SpeaklyTokens.fsXs,
+                fontSize: AudarTokens.fsXs,
                 color: c.muted,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -364,7 +364,7 @@ class _SidebarAccount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: auth,
       builder: (context, _) {
@@ -386,7 +386,7 @@ class _SidebarAccount extends StatelessWidget {
               key: const Key('sidebar-account'),
               onTap: onTap,
               hoverColor: c.panel2,
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: Row(
@@ -397,12 +397,12 @@ class _SidebarAccount extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: signedIn ? c.ink : c.panel2,
-                        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                        borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                       ),
                       child: signedIn
                           ? Text(
                               name.characters.first.toUpperCase(),
-                              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: SpeaklyTokens.fsMd),
+                              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: AudarTokens.fsMd),
                             )
                           : Icon(Icons.person_outline_rounded, size: 17, color: c.muted),
                     ),
@@ -414,14 +414,14 @@ class _SidebarAccount extends StatelessWidget {
                           Text(
                             name,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+                            style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
                           ),
                           const SizedBox(height: 1),
                           Text(
                             plan,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: SpeaklyTokens.fsXs,
+                              fontSize: AudarTokens.fsXs,
                               fontWeight: FontWeight.w500,
                               color: c.muted2,
                             ),

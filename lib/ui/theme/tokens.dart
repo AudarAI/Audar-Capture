@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 /// a quiet monochrome palette with hairline borders, ink-coloured primary
 /// actions and a single green "on" colour for switches.
 @immutable
-class SpeaklyColors extends ThemeExtension<SpeaklyColors> {
-  const SpeaklyColors({
+class AudarColors extends ThemeExtension<AudarColors> {
+  const AudarColors({
     required this.bg,
     required this.bg2,
     required this.panel,
@@ -55,7 +55,7 @@ class SpeaklyColors extends ThemeExtension<SpeaklyColors> {
   final Color dangerBg;
   final Color toggleOff;
 
-  static const light = SpeaklyColors(
+  static const light = AudarColors(
     bg: Color(0xFFFFFFFF),
     bg2: Color(0xFFF4F5F7),
     panel: Color(0xFFFAFAFB),
@@ -81,7 +81,7 @@ class SpeaklyColors extends ThemeExtension<SpeaklyColors> {
     toggleOff: Color(0xFFD1D1D6),
   );
 
-  static const dark = SpeaklyColors(
+  static const dark = AudarColors(
     bg: Color(0xFF1E1E1E),
     bg2: Color(0xFF121212),
     panel: Color(0xFF232326),
@@ -107,17 +107,17 @@ class SpeaklyColors extends ThemeExtension<SpeaklyColors> {
     toggleOff: Color(0xFF48484D),
   );
 
-  static SpeaklyColors of(BuildContext context) =>
-      Theme.of(context).extension<SpeaklyColors>() ?? (Theme.of(context).brightness == Brightness.dark ? dark : light);
+  static AudarColors of(BuildContext context) =>
+      Theme.of(context).extension<AudarColors>() ?? (Theme.of(context).brightness == Brightness.dark ? dark : light);
 
   @override
-  SpeaklyColors copyWith() => this;
+  AudarColors copyWith() => this;
 
   @override
-  SpeaklyColors lerp(SpeaklyColors? other, double t) {
+  AudarColors lerp(AudarColors? other, double t) {
     if (other == null) return this;
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
-    return SpeaklyColors(
+    return AudarColors(
       bg: c(bg, other.bg),
       bg2: c(bg2, other.bg2),
       panel: c(panel, other.panel),
@@ -146,7 +146,7 @@ class SpeaklyColors extends ThemeExtension<SpeaklyColors> {
 }
 
 /// Radii, type scale and the HUD palette shared by every surface.
-abstract final class SpeaklyTokens {
+abstract final class AudarTokens {
   static const radiusChip = 8.0;
   static const radiusButton = 12.0;
   static const radiusCard = 16.0;

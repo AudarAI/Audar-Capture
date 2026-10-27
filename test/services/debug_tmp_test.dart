@@ -2,7 +2,7 @@
 // cancelled (awaiting StreamController.close() would hang forever).
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/platform/platform_services.dart';
+import 'package:audar/platform/platform_services.dart';
 
 void main() {
   test('SyntheticPcmCapture emits 2048-sample PCM16 chunks and stop() completes after cancel', () {

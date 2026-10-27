@@ -104,7 +104,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
           FilledButton(
             key: const Key('cb-clear-all-confirm'),
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: SpeaklyColors.of(context).danger),
+            style: FilledButton.styleFrom(backgroundColor: AudarColors.of(context).danger),
             child: Text(l.cbClearAllData),
           ),
         ],
@@ -132,7 +132,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                 SettingsRow(
                   title: l.cbEnabled,
                   description: l.cbOffHint,
-                  control: SpeaklySwitch(
+                  control: AudarSwitch(
                     key: const Key('cb-enabled'),
                     value: s.clipboardEnabled,
                     onChanged: (v) => s.clipboardEnabled = v,
@@ -173,7 +173,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                   SettingsRow(
                     title: l.cbShowOnCopy,
                     description: l.cbShowOnCopyHint,
-                    control: SpeaklySwitch(
+                    control: AudarSwitch(
                       key: const Key('cb-show-on-copy'),
                       value: s.clipboardShowOnCopy,
                       onChanged: (v) => s.clipboardShowOnCopy = v,
@@ -185,7 +185,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                   control: OutlinedButton(
                     key: const Key('cb-clear-all'),
                     onPressed: () => unawaited(_clearAll()),
-                    style: OutlinedButton.styleFrom(foregroundColor: SpeaklyColors.of(context).danger),
+                    style: OutlinedButton.styleFrom(foregroundColor: AudarColors.of(context).danger),
                     child: Text(l.cbClearAllData),
                   ),
                 ),

@@ -1,4 +1,4 @@
-# Speakly (Flutter): a clean-room reimplementation
+# Audar (Flutter): a clean-room reimplementation
 
 This is a Flutter port of the observable behaviour of **Genspark Speakly 1.5.4809**, a macOS Electron voice-dictation client. It was built in three steps:
 
@@ -40,11 +40,11 @@ flutter run -d macos  # or linux / windows
 
 Speech recognition runs on Audar only: sign in under Settings → Audar to dictate.
 
-**Meeting Notes** (sidebar, SPEC §8d) records a meeting with a live transcript, then uploads the recording to the Audar Meetings API (`/v1/speech/meetings`), which transcribes it with speakers and writes the notes. Recordings stay in `~/.speakly/meetings` until the upload succeeds, so a failed upload or a crash can be retried from the list. Notes and transcripts can be edited, speakers renamed, and both exported (TXT / Markdown / SRT). Audio or video files can be imported too. On macOS 14.2+, when Zoom, Teams, a browser or another meeting app keeps the microphone for 5 s, a "Meeting Detected" card offers to start recording; during a recording, a floating card offers to stop once nobody has spoken for a minute or the meeting app has let go of the microphone. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
+**Meeting Notes** (sidebar, SPEC §8d) records a meeting with a live transcript, then uploads the recording to the Audar Meetings API (`/v1/speech/meetings`), which transcribes it with speakers and writes the notes. Recordings stay in `~/.audar/meetings` until the upload succeeds, so a failed upload or a crash can be retried from the list. Notes and transcripts can be edited, speakers renamed, and both exported (TXT / Markdown / SRT). Audio or video files can be imported too. On macOS 14.2+, when Zoom, Teams, a browser or another meeting app keeps the microphone for 5 s, a "Meeting Detected" card offers to start recording; during a recording, a floating card offers to stop once nobody has spoken for a minute or the meeting app has let go of the microphone. Without a native plugin the app records a synthetic PCM tone and copies the result to the clipboard (see Limitations below).
 
-**Live Translation** (sidebar, SPEC §8e) transcribes the microphone and translates each sentence as you talk, on Audar's realtime translation WebSocket (`/v1/speech/audio/translations/ws`; with translation Off, the transcription WebSocket). The original is shown small and gray above its translation; the target language can change mid-session. Sessions are saved to History (`~/.speakly/live-translate`); "Generate AI notes" hands the session's recording to Meeting Notes. After 30 s without speech a countdown offers to end the session. On macOS, **Subtitle** mode floats the latest sentences over every app (`macos/Runner/SubtitleChannel.swift`).
+**Live Translation** (sidebar, SPEC §8e) transcribes the microphone and translates each sentence as you talk, on Audar's realtime translation WebSocket (`/v1/speech/audio/translations/ws`; with translation Off, the transcription WebSocket). The original is shown small and gray above its translation; the target language can change mid-session. Sessions are saved to History (`~/.audar/live-translate`); "Generate AI notes" hands the session's recording to Meeting Notes. After 30 s without speech a countdown offers to end the session. On macOS, **Subtitle** mode floats the latest sentences over every app (`macos/Runner/SubtitleChannel.swift`).
 
-**Clipboard** (sidebar, SPEC §8f; off until turned on) keeps a searchable history of everything you copy — text, rich text, images and files — under `~/.speakly/clipboard`, skipping password managers and concealed copies. The page lists it by Pinned / Today / Yesterday / Earlier with copy, pin and delete. On macOS, ⇧⌘V opens a floating panel at the bottom of the screen over any app: type to search, ←/→ or 1–9 to pick, Return to paste into the app you were in (`macos/Runner/ClipboardPanel.swift`, `ClipboardChannel.swift`; pasting needs Accessibility). Elsewhere only plain text is recorded.
+**Clipboard** (sidebar, SPEC §8f; off until turned on) keeps a searchable history of everything you copy — text, rich text, images and files — under `~/.audar/clipboard`, skipping password managers and concealed copies. The page lists it by Pinned / Today / Yesterday / Earlier with copy, pin and delete. On macOS, ⇧⌘V opens a floating panel at the bottom of the screen over any app: type to search, ←/→ or 1–9 to pick, Return to paste into the app you were in (`macos/Runner/ClipboardPanel.swift`, `ClipboardChannel.swift`; pasting needs Accessibility). Elsewhere only plain text is recorded.
 
 ## Localization
 
@@ -94,16 +94,16 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 
 ## macOS permissions while debugging
 
-`flutter run` starts `speakly.app/Contents/MacOS/speakly` directly, as a child of your terminal or IDE. macOS charges TCC permissions to the responsible process, so prompts and checks apply to **Terminal / VS Code / Android Studio**, not to Speakly, and Speakly never shows up in the list. Settings → Permissions shows this in a diagnostics card. You can either:
+`flutter run` starts `audar.app/Contents/MacOS/audar` directly, as a child of your terminal or IDE. macOS charges TCC permissions to the responsible process, so prompts and checks apply to **Terminal / VS Code / Android Studio**, not to Audar, and Audar never shows up in the list. Settings → Permissions shows this in a diagnostics card. You can either:
 
 - grant Microphone and Accessibility to the terminal or IDE you run from, or
 - launch the built app through LaunchServices and attach to it:
   ```bash
   flutter build macos --debug
-  open --stdout /tmp/speakly.log build/macos/Build/Products/Debug/speakly.app
+  open --stdout /tmp/audar.log build/macos/Build/Products/Debug/audar.app
   # the log contains "The Dart VM service is listening on http://127.0.0.1:…/"
-  flutter attach -d macos --debug-url "$(grep -o 'http://127.0.0.1:[^ ]*' /tmp/speakly.log | tail -1)"
+  flutter attach -d macos --debug-url "$(grep -o 'http://127.0.0.1:[^ ]*' /tmp/audar.log | tail -1)"
   ```
   Then use **Open System Settings**: a panel appears under the System Settings window, and dragging its chip into the list adds this exact `.app`.
 
-Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Speakly with **−** and drag it in again, or run `tccutil reset Accessibility com.audarai.speakly`. Setting a development team in Xcode gives a stable signature.
+Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Audar with **−** and drag it in again, or run `tccutil reset Accessibility com.audarai.audar`. Setting a development team in Xcode gives a stable signature.

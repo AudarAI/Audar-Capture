@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/log/logger.dart';
-import 'package:speakly/platform/mic_capture.dart';
+import 'package:audar/core/log/logger.dart';
+import 'package:audar/platform/mic_capture.dart';
 
 void main() {
   test('records are formatted with level, tag and error', () {
@@ -29,14 +29,14 @@ void main() {
   });
 
   test('FileLogSink appends lines and rotates past maxBytes', () async {
-    final dir = await Directory.systemTemp.createTemp('speakly-log');
+    final dir = await Directory.systemTemp.createTemp('audar-log');
     addTearDown(() => dir.delete(recursive: true));
     final sink = FileLogSink(dir, maxBytes: 200);
     for (var i = 0; i < 10; i++) {
       sink.write(LogRecord(DateTime(2026), LogLevel.info, 't', 'line $i ${'x' * 20}'));
     }
     await sink.close();
-    expect(File('${dir.path}/speakly.1.log').existsSync(), isTrue);
+    expect(File('${dir.path}/audar.1.log').existsSync(), isTrue);
     expect(sink.file.readAsStringSync(), contains('line 9'));
   });
 

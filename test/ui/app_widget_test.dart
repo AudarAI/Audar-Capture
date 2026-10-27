@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/ui/key_mapping.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/ui/key_mapping.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -61,7 +61,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     return services;
   }
 

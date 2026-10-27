@@ -49,7 +49,7 @@ abstract interface class ScreenCapture {
   Future<CaptureStatus> recording(CaptureTexts texts);
 }
 
-/// `speakly/capture` (macos/Runner/ScreenCaptureChannel.swift).
+/// `audar/capture` (macos/Runner/ScreenCaptureChannel.swift).
 ///
 /// A scroll capture's frames are stitched here, on a [ScrollStitchWorker]
 /// isolate: the native side samples the region every 250 ms and calls
@@ -58,7 +58,7 @@ abstract interface class ScreenCapture {
 /// pixels written to path) or `scrollCancel`.
 class NativeScreenCapture implements ScreenCapture {
   NativeScreenCapture({MethodChannel? channel, Future<ScrollStitchWorker> Function()? spawnWorker})
-      : _channel = channel ?? const MethodChannel('speakly/capture'),
+      : _channel = channel ?? const MethodChannel('audar/capture'),
         _spawnWorker = spawnWorker ?? ScrollStitchWorker.spawn {
     _channel.setMethodCallHandler(_onCall);
   }

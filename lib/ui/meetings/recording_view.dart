@@ -53,7 +53,7 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final r = widget.recorder;
     return ListenableBuilder(
       listenable: r,
@@ -69,7 +69,7 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, box) {
-                      final side = math.max(28.0, (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2);
+                      final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
                       return ListView(
                         padding: EdgeInsets.fromLTRB(side, 8, side, 260),
                         children: [
@@ -98,7 +98,7 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
                             maxLines: null,
                             minLines: 8,
                             maxLength: 20000,
-                            style: TextStyle(fontSize: SpeaklyTokens.fsLg, height: 1.6, color: c.ink2),
+                            style: TextStyle(fontSize: AudarTokens.fsLg, height: 1.6, color: c.ink2),
                             decoration: InputDecoration(
                               hintText: l.mnNotesPlaceholder,
                               border: InputBorder.none,
@@ -192,7 +192,7 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final r = recorder;
     final paused = r.phase == MeetingRecPhase.paused;
     final starting = r.phase == MeetingRecPhase.starting;
@@ -208,7 +208,7 @@ class _Toolbar extends StatelessWidget {
               if (!transcriptOpen) ...[
                 const SizedBox(height: 4),
                 Text(streaming ? l.mnTranscribing : l.mnListening,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted)),
+                    style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
               ],
             ],
           ),
@@ -238,7 +238,7 @@ class _Toolbar extends StatelessWidget {
                     formatRecordingTime(r.elapsed),
                     key: const Key('meeting-timer'),
                     style: TextStyle(
-                      fontSize: SpeaklyTokens.fsMd,
+                      fontSize: AudarTokens.fsMd,
                       fontWeight: FontWeight.w600,
                       color: c.ink,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -374,7 +374,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final height = math.min(MediaQuery.sizeOf(context).height * 0.4, 320.0);
     return Container(
       width: math.min(MediaQuery.sizeOf(context).width - 320, 640),
@@ -382,7 +382,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
         boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: ValueListenableBuilder<LiveTranscript>(
@@ -408,7 +408,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                 child: Row(
                   children: [
                     Text(l.mnTranscript,
-                        style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                        style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
                     const Spacer(),
                     IconButton(
                       tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -426,16 +426,16 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                   ),
-                  child: Text(text, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: color, height: 1.4)),
+                  child: Text(text, style: TextStyle(fontSize: AudarTokens.fsSm, color: color, height: 1.4)),
                 ),
               Expanded(
                 child: Stack(
                   children: [
                     if (t.isEmpty)
                       Center(
-                        child: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.muted2)),
+                        child: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2)),
                       )
                     else
                       ListView(
@@ -446,7 +446,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Text(s.text,
-                                  style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.55, color: c.ink2)),
+                                  style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.ink2)),
                             ),
                           if (t.partial.isNotEmpty)
                             Text.rich(
@@ -455,7 +455,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                                 TextSpan(text: t.partial),
                                 TextSpan(text: ' ••', style: TextStyle(color: c.muted2)),
                               ]),
-                              style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.55, color: c.muted),
+                              style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.muted),
                             ),
                         ],
                       ),
@@ -494,7 +494,7 @@ class _AutoEndCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       key: const Key('meeting-auto-end'),
       width: 420,
@@ -502,7 +502,7 @@ class _AutoEndCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
         boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: Column(
@@ -512,11 +512,11 @@ class _AutoEndCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(l.mnHardStopTitle,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
+                    style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
               ),
               Text(l.mnAutoStopIn(seconds),
                   style: TextStyle(
-                    fontSize: SpeaklyTokens.fsSm,
+                    fontSize: AudarTokens.fsSm,
                     color: c.rec,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -524,7 +524,7 @@ class _AutoEndCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(l.mnHardStopSubtitle, style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted)),
+          Text(l.mnHardStopSubtitle, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -562,7 +562,7 @@ class _ProcessingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final uploading = recorder.phase == MeetingRecPhase.uploading;
     return Positioned.fill(
       child: ColoredBox(
@@ -591,7 +591,7 @@ class _ProcessingOverlay extends StatelessWidget {
                   Text(
                     l.mnFinishingSubtitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.muted, height: 1.6),
+                    style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted, height: 1.6),
                   ),
                 ],
               ),
@@ -611,7 +611,7 @@ class _FailureOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final draft = recorder.draftId == null ? null : recorder.drafts.byId(recorder.draftId!);
     return Positioned.fill(
       child: ColoredBox(
@@ -624,7 +624,7 @@ class _FailureOverlay extends StatelessWidget {
             decoration: BoxDecoration(
               color: c.bg,
               border: Border.all(color: c.hairlineStrong),
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
               boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 24, offset: Offset(0, 8))],
             ),
             child: Column(
@@ -634,7 +634,7 @@ class _FailureOverlay extends StatelessWidget {
                 Icon(Icons.error_outline_rounded, color: c.danger),
                 const SizedBox(height: 10),
                 Text(meetingFailureText(l, recorder.failure),
-                    style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.ink, height: 1.5)),
+                    style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink, height: 1.5)),
                 const SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,

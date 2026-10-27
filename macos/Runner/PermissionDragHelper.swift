@@ -2,7 +2,7 @@ import Cocoa
 import FlutterMacOS
 import Security
 
-/// `speakly/permissions/helper` for lib/platform/permission_helper_panel.dart:
+/// `audar/permissions/helper` for lib/platform/permission_helper_panel.dart:
 /// the "drag the app into the list" panel (original `PermissionDragHelperWindow`)
 /// and launch diagnostics. Rects cross the channel in global points with a
 /// top-left origin (CoreGraphics / Electron convention); Dart decides placement.
@@ -13,7 +13,7 @@ final class PermissionHelperChannel {
   }
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/permissions/helper", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/permissions/helper", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }

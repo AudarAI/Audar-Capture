@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/platform/file_dialogs.dart';
-import 'package:speakly/services/meetings/meeting_drafts.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/platform/file_dialogs.dart';
+import 'package:audar/services/meetings/meeting_drafts.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
@@ -30,7 +30,7 @@ void main() {
   late _Dialogs dialogs;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('speakly-mn-ui-');
+    dir = Directory.systemTemp.createTempSync('audar-mn-ui-');
     dialogs = _Dialogs();
     http = meetingsHttp(list: [
       meetingJson('mtg-1')..remove('segments'),
@@ -67,7 +67,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     return services;
   }
 

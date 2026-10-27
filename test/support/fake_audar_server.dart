@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:speakly/services/auth/audar_auth.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/services/auth/audar_auth.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 /// One connection to the fake Audar WS endpoint.
 class FakeAudarSocket implements AudarSocket {

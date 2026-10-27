@@ -4,11 +4,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/platform/clipboard_native.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/platform/clipboard_native.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_clipboard.dart';
@@ -19,7 +19,7 @@ void main() {
   late FakeClipboardPanel panel;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('speakly-clip-ui-');
+    dir = Directory.systemTemp.createTempSync('audar-clip-ui-');
     board = FakeClipboard();
     panel = FakeClipboardPanel();
   });
@@ -45,7 +45,7 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     return services;
   }
 
@@ -289,7 +289,7 @@ void main() {
     final s = await pumpApp(tester, enabled: true, files: files);
     await tester.tap(find.text('Clipboard'));
     await tester.pump();
-    board.copy('file_path', files: ['/Users/me/Movies/Speakly/rec.mov']);
+    board.copy('file_path', files: ['/Users/me/Movies/Audar/rec.mov']);
     await poll(tester);
     await tester.tap(find.text('rec.mov').first);
     await tester.pump();
@@ -298,7 +298,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('cb-reveal')));
     await tester.pump();
-    expect(files.calls, ['open:/Users/me/Movies/Speakly/rec.mov', 'reveal:/Users/me/Movies/Speakly/rec.mov']);
+    expect(files.calls, ['open:/Users/me/Movies/Audar/rec.mov', 'reveal:/Users/me/Movies/Audar/rec.mov']);
 
     files.ok = false;
     await tester.tap(find.byKey(const Key('cb-open')));

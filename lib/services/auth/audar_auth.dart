@@ -106,8 +106,8 @@ class AudarAccount {
 }
 
 /// Audar sign-in through the Keycloak relay (`/v1/auth/*`):
-/// browser → `login?return_to=speakly://auth/callback?state=…` → SSO →
-/// `speakly://auth/callback?state=…&transfer_code=…` → `exchange` → tokens.
+/// browser → `login?return_to=audar://auth/callback?state=…` → SSO →
+/// `audar://auth/callback?state=…&transfer_code=…` → `exchange` → tokens.
 /// Access tokens are short-lived (≈300 s) and refreshed through the relay.
 class AudarAuth extends ChangeNotifier {
   AudarAuth({
@@ -208,7 +208,7 @@ class AudarAuth extends ChangeNotifier {
 
   void cancelSignIn() => _endSignIn(SttError(ErrorCode.cancelled), report: false);
 
-  /// Handles a `speakly://auth/callback` link. Links for other paths, without a
+  /// Handles a `audar://auth/callback` link. Links for other paths, without a
   /// pending sign-in or with a foreign `state`
   /// are ignored.
   Future<void> handleCallback(Uri uri) async {

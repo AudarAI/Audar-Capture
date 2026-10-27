@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/services/meetings/live_transcriber.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/services/meetings/live_transcriber.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 import '../support/fake_audar_server.dart';
 

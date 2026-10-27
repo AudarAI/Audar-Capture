@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:speakly/core/clipboard/clip_list.dart';
-import 'package:speakly/core/clipboard/monitor_logic.dart';
-import 'package:speakly/platform/clipboard_native.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/platform/screen_capture_native.dart';
-import 'package:speakly/services/clipboard/clipboard_manager.dart';
+import 'package:audar/core/clipboard/clip_list.dart';
+import 'package:audar/core/clipboard/monitor_logic.dart';
+import 'package:audar/platform/clipboard_native.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/screen_capture_native.dart';
+import 'package:audar/services/clipboard/clipboard_manager.dart';
 
 /// A pasteboard: [copy] is the user copying in [app]; writes from the
 /// manager are recorded in [writes] and become the content.

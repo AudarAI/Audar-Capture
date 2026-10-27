@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/platform/screen_capture_native.dart';
+import 'package:audar/platform/screen_capture_native.dart';
 
 /// A page of blocky "text": each 8×1 cell is ink or paper by a hash of its
 /// position.
@@ -23,7 +23,7 @@ Uint8List frame(int width, int height, int offset) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('speakly/capture');
+  const channel = MethodChannel('audar/capture');
   const codec = StandardMethodCodec();
 
   /// Calls Dart as the native side does.
@@ -36,7 +36,7 @@ void main() {
   test('scroll frames are stitched off the UI isolate and the image written raw', () async {
     NativeScreenCapture(channel: channel);
     const w = 160, h = 200;
-    final dir = Directory.systemTemp.createTempSync('speakly-stitch-');
+    final dir = Directory.systemTemp.createTempSync('audar-stitch-');
     addTearDown(() => dir.deleteSync(recursive: true));
 
     await native('scrollBegin');

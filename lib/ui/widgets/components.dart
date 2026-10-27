@@ -5,20 +5,20 @@ import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 
 /// Monospaced small caps used for eyebrow labels (`.qh-stat-l`, `.link`).
-TextStyle monoCaps(SpeaklyColors c, {Color? color}) => TextStyle(
-  fontFamily: SpeaklyTokens.mono,
-  fontFamilyFallback: SpeaklyTokens.monoFallback,
-  fontSize: SpeaklyTokens.fsXs,
+TextStyle monoCaps(AudarColors c, {Color? color}) => TextStyle(
+  fontFamily: AudarTokens.mono,
+  fontFamilyFallback: AudarTokens.monoFallback,
+  fontSize: AudarTokens.fsXs,
   fontWeight: FontWeight.w500,
-  letterSpacing: SpeaklyTokens.fsXs * 0.12,
+  letterSpacing: AudarTokens.fsXs * 0.12,
   color: color ?? c.muted,
 );
 
 /// Scrollable page body: centred column capped at the original's 1040 px,
 /// with the page title (28 px, tight tracking), an optional subtitle and
 /// right-aligned actions.
-class SpeaklyPage extends StatelessWidget {
-  const SpeaklyPage({super.key, required this.title, this.subtitle, this.actions = const [], required this.children});
+class AudarPage extends StatelessWidget {
+  const AudarPage({super.key, required this.title, this.subtitle, this.actions = const [], required this.children});
   final String title;
   final Widget? subtitle;
   final List<Widget> actions;
@@ -27,7 +27,7 @@ class SpeaklyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final side = math.max(28.0, (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2);
+      final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
       return ListView(
         padding: EdgeInsets.fromLTRB(side, 28, side, 48),
         children: [
@@ -47,7 +47,7 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 28),
       child: Row(
@@ -60,9 +60,9 @@ class PageHeader extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: SpeaklyTokens.fsDisplayLg,
+                    fontSize: AudarTokens.fsDisplayLg,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: SpeaklyTokens.fsDisplayLg * -0.02,
+                    letterSpacing: AudarTokens.fsDisplayLg * -0.02,
                     height: 1.15,
                     color: c.ink,
                   ),
@@ -71,7 +71,7 @@ class PageHeader extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: DefaultTextStyle.merge(
-                      style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.muted, height: 1.55),
+                      style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted, height: 1.55),
                       child: subtitle!,
                     ),
                   ),
@@ -93,7 +93,7 @@ class BlockHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.only(bottom: 14),
@@ -107,9 +107,9 @@ class BlockHead extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: SpeaklyTokens.fsXl,
+                fontSize: AudarTokens.fsXl,
                 fontWeight: FontWeight.w600,
-                letterSpacing: SpeaklyTokens.fsXl * -0.01,
+                letterSpacing: AudarTokens.fsXl * -0.01,
                 height: 1.1,
                 color: c.ink,
               ),
@@ -131,7 +131,7 @@ class GroupLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12, left: 2),
       child: Row(
@@ -143,9 +143,9 @@ class GroupLabel extends StatelessWidget {
                 Text(
                   text,
                   style: TextStyle(
-                    fontSize: SpeaklyTokens.fsLg,
+                    fontSize: AudarTokens.fsLg,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: SpeaklyTokens.fsLg * -0.01,
+                    letterSpacing: AudarTokens.fsLg * -0.01,
                     color: c.ink,
                   ),
                 ),
@@ -154,7 +154,7 @@ class GroupLabel extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(
                       description!,
-                      style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, height: 1.45),
+                      style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, height: 1.45),
                     ),
                   ),
               ],
@@ -175,14 +175,14 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final visible = children.where((w) => w is! SizedBox || w.child != null).toList();
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -223,7 +223,7 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final body = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Column(
@@ -238,14 +238,14 @@ class SettingsRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
+                      style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
                     ),
                     if (description != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           description!,
-                          style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, height: 1.4),
+                          style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, height: 1.4),
                         ),
                       ),
                   ],
@@ -264,14 +264,14 @@ class SettingsRow extends StatelessWidget {
 }
 
 /// iOS-style toggle from the original (38×22, green when on).
-class SpeaklySwitch extends StatelessWidget {
-  const SpeaklySwitch({super.key, required this.value, this.onChanged});
+class AudarSwitch extends StatelessWidget {
+  const AudarSwitch({super.key, required this.value, this.onChanged});
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     const w = 38.0, h = 22.0, thumb = 18.0, pad = (h - thumb) / 2;
     return Semantics(
       toggled: value,
@@ -315,23 +315,23 @@ class KeyCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       constraints: BoxConstraints(minWidth: large ? 44 : 24),
       padding: EdgeInsets.symmetric(horizontal: large ? 14 : 7, vertical: large ? 8 : 2),
       decoration: BoxDecoration(
         color: c.bg2,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(large ? SpeaklyTokens.radiusButton : SpeaklyTokens.radiusChip),
+        borderRadius: BorderRadius.circular(large ? AudarTokens.radiusButton : AudarTokens.radiusChip),
         boxShadow: large ? const [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 2))] : null,
       ),
       child: Text(
         label,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: SpeaklyTokens.mono,
-          fontFamilyFallback: SpeaklyTokens.monoFallback,
-          fontSize: large ? SpeaklyTokens.fsXl : SpeaklyTokens.fsBase,
+          fontFamily: AudarTokens.mono,
+          fontFamilyFallback: AudarTokens.monoFallback,
+          fontSize: large ? AudarTokens.fsXl : AudarTokens.fsBase,
           fontWeight: FontWeight.w500,
           color: c.ink2,
           height: 1.4,
@@ -342,8 +342,8 @@ class KeyCap extends StatelessWidget {
 }
 
 /// Bordered dropdown with the native-feeling chevron.
-class SpeaklyDropdown<T> extends StatelessWidget {
-  const SpeaklyDropdown({super.key, required this.value, required this.items, this.onChanged, this.dropdownKey});
+class AudarDropdown<T> extends StatelessWidget {
+  const AudarDropdown({super.key, required this.value, required this.items, this.onChanged, this.dropdownKey});
   final T? value;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?>? onChanged;
@@ -351,14 +351,14 @@ class SpeaklyDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       height: 34,
       padding: const EdgeInsets.only(left: 12, right: 6),
       decoration: BoxDecoration(
         color: onChanged == null ? c.panel : c.bg,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip + 2),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 2),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
@@ -369,13 +369,13 @@ class SpeaklyDropdown<T> extends StatelessWidget {
           isDense: true,
           focusColor: Colors.transparent,
           dropdownColor: c.bg,
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
           icon: Padding(
             padding: const EdgeInsets.only(left: 6),
             child: Icon(Icons.unfold_more_rounded, size: 16, color: c.muted),
           ),
           style: Theme.of(context).textTheme.bodyMedium!
-              .copyWith(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w500, color: c.ink),
+              .copyWith(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500, color: c.ink),
         ),
       ),
     );
@@ -391,10 +391,10 @@ class SegmentedPills<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip + 2)),
+      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 2)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -404,11 +404,11 @@ class SegmentedPills<T> extends StatelessWidget {
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: AnimatedContainer(
-                  duration: SpeaklyTokens.state,
+                  duration: AudarTokens.state,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: value == selected ? c.bg : Colors.transparent,
-                    borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                     boxShadow: value == selected
                         ? const [
                             BoxShadow(color: Color(0x14000000), blurRadius: 3, offset: Offset(0, 1)),
@@ -419,7 +419,7 @@ class SegmentedPills<T> extends StatelessWidget {
                   child: Text(
                     label,
                     style: TextStyle(
-                      fontSize: SpeaklyTokens.fsBase,
+                      fontSize: AudarTokens.fsBase,
                       fontWeight: value == selected ? FontWeight.w600 : FontWeight.w500,
                       color: value == selected ? c.ink : c.muted,
                     ),
@@ -453,7 +453,7 @@ class StatusPill extends StatelessWidget {
       Text(
         label,
         key: labelKey,
-        style: TextStyle(fontSize: SpeaklyTokens.fsSm, fontWeight: FontWeight.w500, color: color),
+        style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: color),
       ),
     ],
   );
@@ -467,26 +467,26 @@ class IconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip + 1)),
+      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1)),
       child: Icon(icon, size: size * 0.5, color: c.ink2),
     );
   }
 }
 
-/// The Speakly mark: a rounded square with five level bars.
-class SpeaklyLogo extends StatelessWidget {
-  const SpeaklyLogo({super.key, this.size = 24, this.color, this.barColor});
+/// The Audar mark: a rounded square with five level bars.
+class AudarLogo extends StatelessWidget {
+  const AudarLogo({super.key, this.size = 24, this.color, this.barColor});
   final double size;
   final Color? color;
   final Color? barColor;
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return CustomPaint(size: Size.square(size), painter: _LogoPainter(color ?? c.ink, barColor ?? c.bg));
   }
 }

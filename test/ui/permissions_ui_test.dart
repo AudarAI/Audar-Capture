@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/permissions/permission_rules.dart';
-import 'package:speakly/platform/permission_helper_panel.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/platform/system_permissions.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/permissions/permission_rules.dart';
+import 'package:audar/platform/permission_helper_panel.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_permissions.dart';
@@ -32,7 +32,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     await tester.pump();
     return services;
   }
@@ -141,7 +141,7 @@ void main() {
     expect(fake.opened, [PermissionKind.accessibility]);
     final (content, frame) = helper.shown.single;
     expect(content.kind, PermissionKind.accessibility);
-    expect(content.instruction, '将 Speakly 拖到上方列表中即可允许辅助功能');
+    expect(content.instruction, '将 Audar 拖到上方列表中即可允许辅助功能');
     expect(content.dragLabel, '拖动');
     expect(frame.width, 460);
 
@@ -155,7 +155,7 @@ void main() {
   testWidgets('debug-run diagnostics explain why grants do not stick', (tester) async {
     final helper = FakeDragHelperPanel()
       ..launch = const LaunchDiagnostics(
-          bundlePath: '/build/macos/Build/Products/Debug/speakly.app', responsibleApp: 'Code', adHocSigned: true);
+          bundlePath: '/build/macos/Build/Products/Debug/audar.app', responsibleApp: 'Code', adHocSigned: true);
     final s = await pumpApp(tester, FakePermissions(), helper: helper);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -163,12 +163,12 @@ void main() {
     expect(find.textContaining("macOS checks Code's permissions"), findsOneWidget);
     expect(find.textContaining('Ad-hoc signed'), findsOneWidget);
     expect(find.textContaining('App Sandbox'), findsNothing);
-    expect(find.textContaining('Debug/speakly.app'), findsOneWidget);
+    expect(find.textContaining('Debug/audar.app'), findsOneWidget);
     await finish(tester, s);
   });
 
   testWidgets('a clean launch shows no diagnostics', (tester) async {
-    final helper = FakeDragHelperPanel()..launch = const LaunchDiagnostics(bundlePath: '/Applications/Speakly.app');
+    final helper = FakeDragHelperPanel()..launch = const LaunchDiagnostics(bundlePath: '/Applications/Audar.app');
     final s = await pumpApp(tester, FakePermissions(), helper: helper);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

@@ -3,12 +3,12 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/dictation/middle_result_gate.dart';
-import 'package:speakly/core/dictation/session_rules.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/services/dictation/dictation_controller.dart';
-import 'package:speakly/services/stt/recognition_session.dart';
+import 'package:audar/core/dictation/middle_result_gate.dart';
+import 'package:audar/core/dictation/session_rules.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/services/dictation/dictation_controller.dart';
+import 'package:audar/services/stt/recognition_session.dart';
 
 class FakeCapture implements AudioCapture {
   StreamController<AudioFrame>? ctl;

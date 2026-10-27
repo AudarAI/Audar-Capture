@@ -8,7 +8,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/clipboard/scroll_stitch.dart';
+import 'package:audar/core/clipboard/scroll_stitch.dart';
 
 // ------------------------------------------------------------ frames
 // Keep in step with the generator in scroll_stitch_oracle.js.

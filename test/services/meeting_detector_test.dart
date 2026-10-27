@@ -1,6 +1,6 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/services/meetings/meeting_detector.dart';
+import 'package:audar/services/meetings/meeting_detector.dart';
 
 import '../support/fake_meetings.dart';
 
@@ -16,7 +16,7 @@ void main() {
         platform: platform,
         enabled: () => enabled,
         micBusy: () => busy,
-        texts: () => (title: 'Meeting Detected', startLabel: 'Start Recording', subtitle: '& open Speakly', closeLabel: 'Close'),
+        texts: () => (title: 'Meeting Detected', startLabel: 'Start Recording', subtitle: '& open Audar', closeLabel: 'Close'),
       );
 
   setUp(() {
@@ -74,7 +74,7 @@ void main() {
     });
   });
 
-  test('no popup while Speakly records; it shows on the next change once free', () {
+  test('no popup while Audar records; it shows on the next change once free', () {
     fakeAsync((async) {
       busy = true;
       final d = make()..sync();

@@ -102,7 +102,7 @@ class _PermissionsPanelState extends State<PermissionsPanel> {
   Widget build(BuildContext context) {
     if (!widget.permissions.gated) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return ListenableBuilder(
       listenable: _model,
       builder: (context, _) => Column(
@@ -138,8 +138,8 @@ class _DiagnosticsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
-    final style = TextStyle(color: c.warn, fontSize: SpeaklyTokens.fsBase, height: 1.45);
+    final c = AudarColors.of(context);
+    final style = TextStyle(color: c.warn, fontSize: AudarTokens.fsBase, height: 1.45);
     return Container(
       key: const Key('permission-diagnostics'),
       margin: const EdgeInsets.only(bottom: 12),
@@ -147,7 +147,7 @@ class _DiagnosticsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.warnBg,
         border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,9 +169,9 @@ class _DiagnosticsCard extends StatelessWidget {
             SelectableText(
               l.permDiagBundle(d.bundlePath),
               style: style.copyWith(
-                fontSize: SpeaklyTokens.fsSm,
-                fontFamily: SpeaklyTokens.mono,
-                fontFamilyFallback: SpeaklyTokens.monoFallback,
+                fontSize: AudarTokens.fsSm,
+                fontFamily: AudarTokens.mono,
+                fontFamilyFallback: AudarTokens.monoFallback,
               ),
             ),
         ],
@@ -188,7 +188,7 @@ class _PermissionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final state = model.state(kind);
     Widget trailing;
     if (state == null) {
@@ -275,7 +275,7 @@ class _PermissionBannerState extends State<PermissionBanner> {
     builder: (context, _) {
       if (!_model.visible) return const SizedBox.shrink();
       final l = AppLocalizations.of(context);
-      final c = SpeaklyColors.of(context);
+      final c = AudarColors.of(context);
       final mic = micBannerLine(_model.microphone);
       final warning = (mic?.severity ?? BannerSeverity.error) == BannerSeverity.warning;
       final fg = warning ? c.warn : c.danger;
@@ -289,7 +289,7 @@ class _PermissionBannerState extends State<PermissionBanner> {
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(color: fg, fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w500),
+                style: TextStyle(color: fg, fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500),
               ),
             ),
             if (button != null)
@@ -299,7 +299,7 @@ class _PermissionBannerState extends State<PermissionBanner> {
                 style: TextButton.styleFrom(
                   foregroundColor: fg,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  textStyle: const TextStyle(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w600),
+                  textStyle: const TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600),
                 ),
                 child: Text(button),
               ),
@@ -315,7 +315,7 @@ class _PermissionBannerState extends State<PermissionBanner> {
           decoration: BoxDecoration(
             color: bg,
             border: Border.all(color: fg.withValues(alpha: 0.3)),
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

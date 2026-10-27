@@ -4,7 +4,7 @@ import Cocoa
 import CoreAudio
 import FlutterMacOS
 
-/// `speakly/permissions`: macOS privacy checks for lib/platform/system_permissions.dart.
+/// `audar/permissions`: macOS privacy checks for lib/platform/system_permissions.dart.
 ///
 /// Replies carry the same payloads as the original native helper's acks
 /// (`{status}`, `{hasPermission}`, `{granted}`, `{supported}`); failures are
@@ -13,7 +13,7 @@ final class PermissionsChannel {
   private let channel: FlutterMethodChannel
 
   init(messenger: FlutterBinaryMessenger) {
-    channel = FlutterMethodChannel(name: "speakly/permissions", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/permissions", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       PermissionsChannel.handle(call, result)
     }
@@ -129,7 +129,7 @@ final class PermissionsChannel {
       let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
       description.uuid = UUID()
       description.muteBehavior = .unmuted
-      description.name = "SpeaklySystemAudioPermissionProbe"
+      description.name = "AudarSystemAudioPermissionProbe"
       var tap = AudioObjectID(kAudioObjectUnknown)
       let status = AudioHardwareCreateProcessTap(description, &tap)
       NSLog("[Permissions] system audio probe status: %d tap: %u", status, tap)

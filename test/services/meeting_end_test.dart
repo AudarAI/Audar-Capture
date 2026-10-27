@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/services/meetings/meeting_end.dart';
+import 'package:audar/services/meetings/meeting_end.dart';
 
 void main() {
   final t0 = DateTime(2026, 10, 23, 10);

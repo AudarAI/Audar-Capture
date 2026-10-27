@@ -20,7 +20,7 @@ class LanguagesPage extends StatelessWidget {
       final mode = settings.languageVariantMode;
       final map = settings.outputLanguageMap(systemLocale);
       final spoken = settings.spokenLanguages;
-      return SpeaklyPage(
+      return AudarPage(
         title: l.languagesTitle,
         subtitle: Text(l.languagesSubtitle),
         children: [
@@ -39,7 +39,7 @@ class LanguagesPage extends StatelessWidget {
                 SettingsRow(
                   title: g.baseCode == 'en' ? l.languageEnglish : l.languageChinese,
                   description: l.variantFromLocale(systemLocale, defaultVariantForBase(g.baseCode, systemLocale)),
-                  control: SpeaklyDropdown<String>(
+                  control: AudarDropdown<String>(
                     dropdownKey: Key('variant-${g.baseCode}'),
                     value: map[g.baseCode],
                     onChanged: mode == 'manual' ? (v) => settings.setOutputVariant(g.baseCode, v!) : null,
@@ -86,7 +86,7 @@ class _LanguageChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Tooltip(
       message: tooltip,
       child: Semantics(
@@ -97,7 +97,7 @@ class _LanguageChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           hoverColor: selected ? Colors.transparent : c.panel2,
           child: AnimatedContainer(
-            duration: SpeaklyTokens.state,
+            duration: AudarTokens.state,
             padding: EdgeInsets.fromLTRB(selected ? 10 : 14, 7, 14, 7),
             decoration: BoxDecoration(
               color: selected ? c.ink : c.bg,
@@ -111,7 +111,7 @@ class _LanguageChip extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: SpeaklyTokens.fsBase,
+                    fontSize: AudarTokens.fsBase,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected ? c.bg : c.ink2,
                   ),

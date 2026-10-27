@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 AudarStep run(AudarSessionState s, List<AudarSignal> signals) {
   AudarStep step = (state: s, actions: const []);
@@ -57,9 +57,9 @@ void main() {
   group('ws url', () {
     test('path and query', () {
       final u = buildAudarWsUrl(Uri.parse('wss://api.staging.audarai.com/'),
-          token: 'stk_1', language: 'zh', hotwords: ['Audar', 'Speakly']);
+          token: 'stk_1', language: 'zh', hotwords: ['Audar', 'Dictation']);
       expect(u.path, '/v1/speech/audio/transcriptions/ws');
-      expect(u.queryParameters, {'token': 'stk_1', 'language': 'zh', 'context': 'Audar Speakly'});
+      expect(u.queryParameters, {'token': 'stk_1', 'language': 'zh', 'context': 'Audar Dictation'});
       expect(buildAudarWsUrl(Uri.parse('wss://h'), token: 't').queryParameters, {'token': 't'});
     });
   });

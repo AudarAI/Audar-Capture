@@ -40,10 +40,10 @@ abstract interface class SubtitlePanel {
   Stream<SubtitleAction> get actions;
 }
 
-/// `speakly/live_translate/subtitle` (macos/Runner/SubtitleChannel.swift).
+/// `audar/live_translate/subtitle` (macos/Runner/SubtitleChannel.swift).
 class NativeSubtitlePanel implements SubtitlePanel {
   NativeSubtitlePanel({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('speakly/live_translate/subtitle') {
+      : _channel = channel ?? const MethodChannel('audar/live_translate/subtitle') {
     _channel.setMethodCallHandler((call) async {
       final a = switch (call.method) {
         'pause' => SubtitleAction.pause,

@@ -40,7 +40,7 @@ class ConsoleLogSink implements LogSink {
   void write(LogRecord r) {
     developer.log(r.message,
         time: r.time,
-        name: 'speakly.${r.tag}',
+        name: 'audar.${r.tag}',
         level: switch (r.level) { LogLevel.debug => 500, LogLevel.info => 800, LogLevel.warn => 900, LogLevel.error => 1000 },
         error: r.error,
         stackTrace: r.stack);
@@ -52,7 +52,7 @@ class ConsoleLogSink implements LogSink {
   Future<void> close() async {}
 }
 
-/// Appends to `<dir>/speakly.log`, rotating to `speakly.1.log` past [maxBytes].
+/// Appends to `<dir>/audar.log`, rotating to `audar.1.log` past [maxBytes].
 /// Writes are synchronous so lines survive a crash and rotation can't race.
 class FileLogSink implements LogSink {
   FileLogSink(this.dir, {this.maxBytes = 2 * 1024 * 1024});
@@ -60,7 +60,7 @@ class FileLogSink implements LogSink {
   final int maxBytes;
   RandomAccessFile? _out;
 
-  File get file => File('${dir.path}/speakly.log');
+  File get file => File('${dir.path}/audar.log');
 
   RandomAccessFile _open() {
     if (_out case final o?) return o;
@@ -81,7 +81,7 @@ class FileLogSink implements LogSink {
   void _rotate() {
     _out?.closeSync();
     _out = null;
-    final backup = File('${dir.path}/speakly.1.log');
+    final backup = File('${dir.path}/audar.1.log');
     if (backup.existsSync()) backup.deleteSync();
     file.renameSync(backup.path);
   }

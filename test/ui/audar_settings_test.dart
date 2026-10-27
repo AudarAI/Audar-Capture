@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/app/app_services.dart';
-import 'package:speakly/app/settings_repository.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/platform/app_tray.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/services/auth/audar_auth.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
-import 'package:speakly/ui/speakly_app.dart';
+import 'package:audar/app/app_services.dart';
+import 'package:audar/app/settings_repository.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/platform/app_tray.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/services/auth/audar_auth.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
+import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -66,7 +66,7 @@ void main() {
     tester.view.physicalSize = const Size(1400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(SpeaklyApp(services: services));
+    await tester.pumpWidget(AudarApp(services: services));
     if (services.audarAuth.status == AudarAuthStatus.signedIn) {
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
@@ -84,7 +84,7 @@ void main() {
   /// Delivers the browser's return to the pending sign-in.
   void callback(Map<String, String> params) {
     final state = Uri.parse(opener.opened.last.queryParameters['return_to']!).queryParameters['state']!;
-    links.ctl.add(Uri.parse('speakly://auth/callback').replace(queryParameters: {'state': state, ...params}));
+    links.ctl.add(Uri.parse('audar://auth/callback').replace(queryParameters: {'state': state, ...params}));
   }
 
   testWidgets('every utterance uses an Audar session; settings apply without restart', (tester) async {
@@ -120,7 +120,7 @@ void main() {
 
   testWidgets('signed out, only the login page shows; signing in opens the app; signing out returns', (tester) async {
     final s = await pumpApp(tester, signedIn: false);
-    expect(find.text('Welcome to Speakly'), findsOneWidget);
+    expect(find.text('Welcome to Audar'), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
 
     await tester.tap(find.byKey(const Key('login-browser')));

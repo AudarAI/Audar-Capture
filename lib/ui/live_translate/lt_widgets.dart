@@ -36,7 +36,7 @@ class LtBilingualBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final hasTranslation = showTranslation && (translation?.isNotEmpty ?? false);
     final awaiting = showTranslation && pending && !hasTranslation;
     final String? top;
@@ -96,7 +96,7 @@ class _LtCaretState extends State<LtCaret> with SingleTickerProviderStateMixin {
         opacity: _c,
         child: Padding(
           padding: const EdgeInsets.only(left: 4),
-          child: Text('••', style: TextStyle(color: SpeaklyColors.of(context).muted2)),
+          child: Text('••', style: TextStyle(color: AudarColors.of(context).muted2)),
         ),
       );
 }
@@ -150,7 +150,7 @@ class LtLanguageChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final items = [('', l.ltLanguageOff), ...ltTargetLanguages];
     // A value from an older preference may not be in the list.
     final current = items.any((e) => e.$1 == value) ? value : items.where((e) => e.$1.split('-').first == value.split('-').first).firstOrNull?.$1 ?? '';
@@ -160,7 +160,7 @@ class LtLanguageChip extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final (code, name) in items)
-          PopupMenuItem(value: code, height: 34, child: Text(name, style: const TextStyle(fontSize: SpeaklyTokens.fsBase))),
+          PopupMenuItem(value: code, height: 34, child: Text(name, style: const TextStyle(fontSize: AudarTokens.fsBase))),
       ],
       child: Container(
         height: 30,
@@ -175,7 +175,7 @@ class LtLanguageChip extends StatelessWidget {
           children: [
             Text(
               '$prefix${current.isEmpty ? l.ltLanguageOff : ltLanguageName(current)}',
-              style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, fontWeight: FontWeight.w500),
             ),
             const SizedBox(width: 4),
             Icon(Icons.expand_more_rounded, size: 16, color: c.muted2),
@@ -197,7 +197,7 @@ class LtListeningIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -220,7 +220,7 @@ class LtListeningIndicator extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         Text(translating ? l.ltTranslating : l.ltListening,
-            key: const Key('lt-indicator'), style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted2)),
+            key: const Key('lt-indicator'), style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted2)),
       ],
     );
   }
@@ -237,7 +237,7 @@ class LtRoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -288,7 +288,7 @@ class LtFontSizeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return PopupMenuButton<LtFontSize>(
       key: const Key('lt-font-size'),
       tooltip: l.ltFontSize,
@@ -390,7 +390,7 @@ class LtIdleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       key: const Key('lt-idle-card'),
       width: 420,
@@ -398,7 +398,7 @@ class LtIdleCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
         boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: Column(
@@ -408,11 +408,11 @@ class LtIdleCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(l.ltHardStopTitle,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
+                    style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
               ),
               Text(l.mnAutoStopIn(seconds),
                   style: TextStyle(
-                    fontSize: SpeaklyTokens.fsSm,
+                    fontSize: AudarTokens.fsSm,
                     color: c.rec,
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -420,7 +420,7 @@ class LtIdleCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Text(l.ltHardStopSubtitle, style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted)),
+          Text(l.ltHardStopSubtitle, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

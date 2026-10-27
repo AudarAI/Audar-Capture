@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/services/meetings/meeting_models.dart';
-import 'package:speakly/services/meetings/meetings_api.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
+import 'package:audar/services/meetings/meeting_models.dart';
+import 'package:audar/services/meetings/meetings_api.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';

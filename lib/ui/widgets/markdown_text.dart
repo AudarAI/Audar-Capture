@@ -12,8 +12,8 @@ class MarkdownText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
-    final base = TextStyle(fontSize: SpeaklyTokens.fsMd + 1, height: 1.65, color: c.ink2);
+    final c = AudarColors.of(context);
+    final base = TextStyle(fontSize: AudarTokens.fsMd + 1, height: 1.65, color: c.ink2);
     final blocks = parseMarkdownBlocks(source);
     return SelectionArea(
       child: Column(
@@ -25,7 +25,7 @@ class MarkdownText extends StatelessWidget {
     );
   }
 
-  Widget _block(BuildContext context, MdBlock b, TextStyle base, SpeaklyColors c, {required bool first}) {
+  Widget _block(BuildContext context, MdBlock b, TextStyle base, AudarColors c, {required bool first}) {
     switch (b.kind) {
       case MdKind.heading:
         final size = switch (b.level) { 1 => 24.0, 2 => 19.0, 3 => 16.5, _ => 15.0 };
@@ -157,7 +157,7 @@ List<MdBlock> parseMarkdownBlocks(String source) {
 final _inline = RegExp(r'(\*\*|__)(.+?)\1|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\*)|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)|`([^`]+)`|~~(.+?)~~');
 
 /// Inline emphasis → spans.
-List<InlineSpan> inlineSpans(String text, SpeaklyColors c) {
+List<InlineSpan> inlineSpans(String text, AudarColors c) {
   final spans = <InlineSpan>[];
   var at = 0;
   for (final m in _inline.allMatches(text)) {
@@ -170,9 +170,9 @@ List<InlineSpan> inlineSpans(String text, SpeaklyColors c) {
       spans.add(TextSpan(
         text: s,
         style: TextStyle(
-          fontFamily: SpeaklyTokens.mono,
-          fontFamilyFallback: SpeaklyTokens.monoFallback,
-          fontSize: SpeaklyTokens.fsBase,
+          fontFamily: AudarTokens.mono,
+          fontFamilyFallback: AudarTokens.monoFallback,
+          fontSize: AudarTokens.fsBase,
           backgroundColor: c.panel2,
         ),
       ));

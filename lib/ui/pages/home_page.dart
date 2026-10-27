@@ -20,7 +20,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final dictation = services.dictation;
     final binding = services.hotkeys.getFeatureBindings('dictation').firstOrNull;
     final keyLabel = binding == null
@@ -30,7 +30,7 @@ class HomePage extends StatelessWidget {
       valueListenable: dictation,
       builder: (context, status, _) => LayoutBuilder(
         builder: (context, box) {
-          final side = math.max(28.0, (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2);
+          final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
           return ListView(
             padding: EdgeInsets.fromLTRB(side, 36, side, 48),
             children: [
@@ -61,7 +61,7 @@ class HomePage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 4),
                   child: Text(
                     l.historyEmpty,
-                    style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.muted),
+                    style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted),
                   ),
                 ),
               for (final (i, h) in dictation.history.take(20).indexed)
@@ -82,7 +82,7 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final size = MediaQuery.sizeOf(context).width > 1100 ? 52.0 : 40.0;
     final style = TextStyle(
       fontSize: size,
@@ -103,7 +103,7 @@ class _Hero extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(size * .18, 0, size * .18, size * .06),
               decoration: BoxDecoration(
                 color: c.ink,
-                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip + 2),
+                borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 2),
               ),
               child: Text(l.appTitle, style: style.copyWith(color: c.bg, height: 1.15)),
             ),
@@ -113,7 +113,7 @@ class _Hero extends StatelessWidget {
         const SizedBox(height: 16),
         Text(
           l.homeHint(keyLabel),
-          style: TextStyle(fontSize: SpeaklyTokens.fsMd, height: 1.6, color: c.muted, letterSpacing: -0.07),
+          style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.6, color: c.muted, letterSpacing: -0.07),
         ),
       ],
     );
@@ -129,14 +129,14 @@ class _TryItCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final showPartial = status.partial.isNotEmpty && status.phase == DictationPhase.recording;
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       decoration: BoxDecoration(
         color: c.panel,
         border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,12 +145,12 @@ class _TryItCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             l.homeTryItHint,
-            style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.muted, height: 1.5),
+            style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted, height: 1.5),
           ),
           const SizedBox(height: 28),
           Center(child: FloatBar(status: status)),
           AnimatedSize(
-            duration: SpeaklyTokens.state,
+            duration: AudarTokens.state,
             alignment: Alignment.topCenter,
             child: showPartial
                 ? Padding(
@@ -159,7 +159,7 @@ class _TryItCard extends StatelessWidget {
                       status.partial,
                       key: const Key('partial-text'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: SpeaklyTokens.fsLg, color: c.ink2, height: 1.5),
+                      style: TextStyle(fontSize: AudarTokens.fsLg, color: c.ink2, height: 1.5),
                     ),
                   )
                 : const SizedBox(width: double.infinity),
@@ -216,14 +216,14 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       key: const Key('result-card'),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,12 +236,12 @@ class _ResultCard extends StatelessWidget {
               children: [
                 SelectableText(
                   text,
-                  style: TextStyle(fontSize: SpeaklyTokens.fsMd, color: c.ink, height: 1.5),
+                  style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink, height: 1.5),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   l.resultCardSubtitle,
-                  style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+                  style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
                 ),
               ],
             ),
@@ -269,7 +269,7 @@ class _EntryRowState extends State<_EntryRow> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(widget.at));
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -279,7 +279,7 @@ class _EntryRowState extends State<_EntryRow> {
         padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
         decoration: BoxDecoration(
           color: _hover ? c.panel2 : Colors.transparent,
-          borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
           border: widget.last || _hover ? null : Border(bottom: BorderSide(color: c.hairline)),
         ),
         child: Row(
@@ -289,7 +289,7 @@ class _EntryRowState extends State<_EntryRow> {
               child: Text(
                 time,
                 style: TextStyle(
-                  fontSize: SpeaklyTokens.fsBase,
+                  fontSize: AudarTokens.fsBase,
                   fontWeight: FontWeight.w600,
                   color: c.ink,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -302,12 +302,12 @@ class _EntryRowState extends State<_EntryRow> {
                 widget.text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: SpeaklyTokens.fsMd, fontWeight: FontWeight.w500, color: c.ink),
+                style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w500, color: c.ink),
               ),
             ),
             const SizedBox(width: 12),
             AnimatedOpacity(
-              duration: SpeaklyTokens.state,
+              duration: AudarTokens.state,
               opacity: _hover ? 1 : 0,
               child: IconButton(
                 tooltip: l.copy,
@@ -337,13 +337,13 @@ class _Notice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
         color: c.warnBg,
         border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton - 2),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
       ),
       child: Row(
         children: [
@@ -353,7 +353,7 @@ class _Notice extends StatelessWidget {
             child: Text(
               text,
               key: textKey,
-              style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.warn, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: AudarTokens.fsBase, color: c.warn, fontWeight: FontWeight.w500),
             ),
           ),
         ],

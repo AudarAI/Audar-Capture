@@ -41,11 +41,11 @@ abstract interface class TextInserter {
   Future<InsertResult> insert(String text);
 }
 
-/// Native text insertion over `speakly/native` (macos/Runner/TextInsertion.swift:
+/// Native text insertion over `audar/native` (macos/Runner/TextInsertion.swift:
 /// clipboard paste into the frontmost app). Without the plugin it reports a
 /// failure. Global hotkeys live in global_hotkeys.dart.
 class NativeBridge implements TextInserter {
-  NativeBridge({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/native');
+  NativeBridge({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/native');
 
   final MethodChannel _channel;
 
@@ -205,7 +205,7 @@ class NoFileOpener implements FileOpener {
   Future<bool> reveal(List<String> paths) async => false;
 }
 
-/// `speakly://…` links delivered to the app (cold start and while running).
+/// `audar://…` links delivered to the app (cold start and while running).
 abstract interface class DeepLinks {
   Stream<Uri> get links;
 }
@@ -217,24 +217,24 @@ class AppLinksDeepLinks implements DeepLinks {
 }
 
 /// Custom URL scheme used for the SSO callback.
-const urlScheme = 'speakly';
-const _desktopFileName = 'com.audarai.speakly.desktop';
+const urlScheme = 'audar';
+const _desktopFileName = 'com.audarai.audar.desktop';
 
 /// Windows `reg add` invocations registering [urlScheme] for [exe] (per user).
 List<List<String>> windowsUrlSchemeCommands(String exe) {
   const key = r'HKCU\Software\Classes\' + urlScheme;
   return [
-    ['add', key, '/ve', '/d', 'URL:Speakly', '/f'],
+    ['add', key, '/ve', '/d', 'URL:Audar', '/f'],
     ['add', key, '/v', 'URL Protocol', '/d', '', '/f'],
     ['add', '$key\\shell\\open\\command', '/ve', '/d', '"$exe" "%1"', '/f'],
   ];
 }
 
-/// Linux desktop entry routing `x-scheme-handler/speakly` to [exe].
+/// Linux desktop entry routing `x-scheme-handler/audar` to [exe].
 String linuxDesktopEntry(String exe) => '''
 [Desktop Entry]
 Type=Application
-Name=Speakly
+Name=Audar
 Exec="$exe" %u
 Terminal=false
 NoDisplay=true

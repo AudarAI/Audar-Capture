@@ -148,10 +148,10 @@ class _ClipboardPageState extends State<ClipboardPage> {
         listenable: Listenable.merge([m, widget.settings]),
         builder: (context, _) {
           final l = AppLocalizations.of(context);
-          final c = SpeaklyColors.of(context);
+          final c = AudarColors.of(context);
           return LayoutBuilder(builder: (context, box) {
-            final side = box.maxWidth > SpeaklyTokens.contentMaxWidth + 56
-                ? (box.maxWidth - SpeaklyTokens.contentMaxWidth) / 2
+            final side = box.maxWidth > AudarTokens.contentMaxWidth + 56
+                ? (box.maxWidth - AudarTokens.contentMaxWidth) / 2
                 : 28.0;
             return Padding(
               padding: EdgeInsets.fromLTRB(side, 28, side, 20),
@@ -190,7 +190,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
         },
       );
 
-  Widget _history(BuildContext context, AppLocalizations l, SpeaklyColors c) {
+  Widget _history(BuildContext context, AppLocalizations l, AudarColors c) {
     final all = m.clips;
     final visible = _visible();
     final selected = _resolve(visible);
@@ -211,18 +211,18 @@ class _ClipboardPageState extends State<ClipboardPage> {
                   controller: _search,
                   focusNode: _searchFocus,
                   onChanged: _onSearch,
-                  style: const TextStyle(fontSize: SpeaklyTokens.fsBase),
+                  style: const TextStyle(fontSize: AudarTokens.fsBase),
                   decoration: InputDecoration(
                     hintText: l.cbSearchPlaceholder,
                     prefixIcon: Icon(Icons.search_rounded, size: 18, color: c.muted),
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 8),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+                      borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
                       borderSide: BorderSide(color: c.hairlineStrong),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+                      borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
                       borderSide: BorderSide(color: c.hairlineStrong),
                     ),
                   ),
@@ -252,14 +252,14 @@ class _ClipboardPageState extends State<ClipboardPage> {
         if (!m.richFormats)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(l.cbTextOnly, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted)),
+            child: Text(l.cbTextOnly, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
           ),
         const SizedBox(height: 12),
         Expanded(
           child: Container(
             decoration: BoxDecoration(
               border: Border.all(color: c.hairline),
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
             ),
             clipBehavior: Clip.antiAlias,
             child: grid
@@ -336,7 +336,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
                   [l.cbFooterCount(counts.total), if (counts.pinned > 0 && _filter != ClipFilter.pinned) l.cbFooterPinned(counts.pinned)]
                       .join(' · '),
                   key: const Key('cb-footer-count'),
-                  style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+                  style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
                 ),
               ),
               // Clears every unpinned clip, so only over the unnarrowed list.
@@ -366,12 +366,12 @@ class _EnableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(SpeaklyTokens.radiusCard),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
       child: Row(
         children: [
@@ -383,10 +383,10 @@ class _EnableCard extends StatelessWidget {
               children: [
                 Text(
                   l.cbOffTitle,
-                  style: TextStyle(fontSize: SpeaklyTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink),
+                  style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink),
                 ),
                 const SizedBox(height: 4),
-                Text(l.cbOffHint, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, height: 1.45)),
+                Text(l.cbOffHint, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, height: 1.45)),
               ],
             ),
           ),
@@ -408,7 +408,7 @@ class _ShortcutHint extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!manager.hasPanel) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final bindings = hotkeys.getFeatureBindings('clipboardPanel');
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -416,10 +416,10 @@ class _ShortcutHint extends StatelessWidget {
         children: [
           Icon(Icons.keyboard_command_key_rounded, size: 16, color: c.muted),
           const SizedBox(width: 8),
-          Text(l.cbPanelShortcut, style: TextStyle(fontSize: SpeaklyTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink)),
+          Text(l.cbPanelShortcut, style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink)),
           const SizedBox(width: 10),
           if (bindings.isEmpty)
-            Text(l.cbPanelShortcutOff, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted))
+            Text(l.cbPanelShortcutOff, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted))
           else
             KeyCap(hotkeys.displayLabel(bindings.first), key: const Key('cb-panel-hotkey')),
           const SizedBox(width: 12),
@@ -427,7 +427,7 @@ class _ShortcutHint extends StatelessWidget {
             child: Text(
               l.cbPanelShortcutHint,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+              style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
             ),
           ),
         ],
@@ -443,7 +443,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
@@ -453,12 +453,12 @@ class _EmptyState extends StatelessWidget {
           children: [
             Icon(Icons.content_paste_rounded, size: 36, color: c.muted2),
             const SizedBox(height: 14),
-            Text(l.cbEmptyTitle, style: TextStyle(fontSize: SpeaklyTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
+            Text(l.cbEmptyTitle, style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
             const SizedBox(height: 6),
             Text(
               l.cbEmptyHint,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted, height: 1.5),
+              style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, height: 1.5),
             ),
             const SizedBox(height: 18),
             Container(
@@ -466,11 +466,11 @@ class _EmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.panel,
                 border: Border.all(color: c.hairline),
-                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+                borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
               ),
               child: Row(
                 children: [
-                  Expanded(child: Text(l.cbSampleText, style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.ink2))),
+                  Expanded(child: Text(l.cbSampleText, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.ink2))),
                   TextButton(
                     key: const Key('cb-copy-sample'),
                     onPressed: () => onCopySample(l.cbSampleText),
@@ -496,7 +496,7 @@ class _ClipList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final items = <Object>[];
     ClipGroup? current;
     for (final clip in clips) {
@@ -533,10 +533,10 @@ class _ClipList extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Material(
             color: selected ? c.panel2 : Colors.transparent,
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
             child: InkWell(
               key: Key('cb-row-${clip.id}'),
-              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+              borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
               onTap: () => onSelect(clip.id),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -552,7 +552,7 @@ class _ClipList extends StatelessWidget {
                             preview.isEmpty ? clipTypeLabel(l, clip) : preview,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: SpeaklyTokens.fsBase, color: c.ink, fontWeight: FontWeight.w500),
+                            style: TextStyle(fontSize: AudarTokens.fsBase, color: c.ink, fontWeight: FontWeight.w500),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -562,7 +562,7 @@ class _ClipList extends StatelessWidget {
                             ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: SpeaklyTokens.fsXs, color: c.muted),
+                            style: TextStyle(fontSize: AudarTokens.fsXs, color: c.muted),
                           ),
                         ],
                       ),
@@ -589,7 +589,7 @@ class _ViewToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     Widget button(bool isGrid, IconData icon, String label) {
       final on = grid == isGrid;
       return Tooltip(
@@ -601,14 +601,14 @@ class _ViewToggle extends StatelessWidget {
           child: InkWell(
             key: Key(isGrid ? 'cb-view-grid' : 'cb-view-list'),
             onTap: () => onChanged(isGrid),
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
             child: Container(
               width: 30,
               height: 26,
               decoration: BoxDecoration(
                 color: on ? c.bg : Colors.transparent,
                 border: Border.all(color: on ? c.hairline : Colors.transparent),
-                borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
               ),
               child: Icon(icon, size: 15, color: on ? c.ink : c.muted),
             ),
@@ -619,7 +619,7 @@ class _ViewToggle extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
+      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -723,7 +723,7 @@ class _GridCardState extends State<_GridCard> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final clip = widget.clip;
     final textual = clip.contentType == ClipContentType.text || clip.contentType == ClipContentType.html;
     final placeholder = Container(
@@ -778,7 +778,7 @@ class _GridCardState extends State<_GridCard> {
             key: Key('$key-${clip.id}'),
             onTap: onTap,
             hoverColor: hover ?? c.panel2,
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
             child: SizedBox(width: 24, height: 24, child: Icon(icon, size: 14, color: c.muted)),
           ),
         );
@@ -789,7 +789,7 @@ class _GridCardState extends State<_GridCard> {
         key: Key('cb-card-${clip.id}'),
         onTap: widget.onSelect,
         child: Container(
-          decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton)),
+          decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
           // In front, or the thumbnail would paint over it.
           foregroundDecoration: BoxDecoration(
             border: Border.all(
@@ -799,7 +799,7 @@ class _GridCardState extends State<_GridCard> {
                       ? c.hairlineStrong
                       : c.hairline,
             ),
-            borderRadius: BorderRadius.circular(SpeaklyTokens.radiusButton),
+            borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
           ),
           clipBehavior: Clip.antiAlias,
           child: Stack(
@@ -818,7 +818,7 @@ class _GridCardState extends State<_GridCard> {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
                               color: c.panel2,
-                              borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                              borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                             ),
                             child: Text(
                               clipTypeLabel(l, clip).toUpperCase(),
@@ -853,7 +853,7 @@ class _GridCardState extends State<_GridCard> {
                     decoration: BoxDecoration(
                       color: c.bg,
                       border: Border.all(color: c.hairline),
-                      borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip),
+                      borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                     ),
                     child: Material(
                       type: MaterialType.transparency,
@@ -920,7 +920,7 @@ class _ClipDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final files = clipFilePaths(clip);
     final Widget body;
     if (clip.contentType == ClipContentType.image && clip.hasImage) {
@@ -951,13 +951,13 @@ class _ClipDetail extends StatelessWidget {
           key: const Key('cb-detail-text'),
           style: clip.contentType == ClipContentType.text
               ? TextStyle(
-                  fontFamily: SpeaklyTokens.mono,
-                  fontFamilyFallback: SpeaklyTokens.monoFallback,
-                  fontSize: SpeaklyTokens.fsSm,
+                  fontFamily: AudarTokens.mono,
+                  fontFamilyFallback: AudarTokens.monoFallback,
+                  fontSize: AudarTokens.fsSm,
                   height: 1.55,
                   color: c.ink2,
                 )
-              : TextStyle(fontSize: SpeaklyTokens.fsBase, height: 1.55, color: c.ink2),
+              : TextStyle(fontSize: AudarTokens.fsBase, height: 1.55, color: c.ink2),
         ),
       );
     }
@@ -972,8 +972,8 @@ class _ClipDetail extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(SpeaklyTokens.radiusChip)),
-                child: Text(clipTypeLabel(l, clip), style: TextStyle(fontSize: SpeaklyTokens.fsXs, color: c.ink2)),
+                decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
+                child: Text(clipTypeLabel(l, clip), style: TextStyle(fontSize: AudarTokens.fsXs, color: c.ink2)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -982,7 +982,7 @@ class _ClipDetail extends StatelessWidget {
                     if (clip.sourceApp?.trim().isNotEmpty ?? false) clip.sourceApp!.trim(),
                     clipAgeLabel(l, clip.createdAt, now),
                   ].join(' · '),
-                  style: TextStyle(fontSize: SpeaklyTokens.fsSm, color: c.muted),
+                  style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
                 ),
               ),
             ],
@@ -1034,7 +1034,7 @@ class _ClipDetail extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             '↑↓ ${l.cbKbdSelect} · ⌘C ${l.cbKbdCopy} · ⌫ ${l.cbKbdDelete} · / ${l.cbKbdSearch}',
-            style: TextStyle(fontSize: SpeaklyTokens.fsXs, color: c.muted2),
+            style: TextStyle(fontSize: AudarTokens.fsXs, color: c.muted2),
           ),
         ],
       );

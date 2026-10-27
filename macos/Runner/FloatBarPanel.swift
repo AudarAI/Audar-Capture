@@ -1,8 +1,8 @@
 import Cocoa
 import FlutterMacOS
 
-/// `speakly/floatbar`: the recording capsule shown over other apps while
-/// Speakly's own window is hidden or in the background (original FloatBar /
+/// `audar/floatbar`: the recording capsule shown over other apps while
+/// Audar's own window is hidden or in the background (original FloatBar /
 /// `RecordingTipWindow`). Dart decides what it says and when it goes away
 /// (`update {phase, label, text, level}`, `hide`); this side only draws it and keeps
 /// it off screen while the main window is frontmost, where the in-app FloatBar
@@ -18,7 +18,7 @@ final class FloatBarChannel {
 
   init(messenger: FlutterBinaryMessenger, mainWindow: NSWindow) {
     self.mainWindow = mainWindow
-    channel = FlutterMethodChannel(name: "speakly/floatbar", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/floatbar", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }

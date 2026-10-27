@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/hotkeys/hotkey_binding.dart';
-import 'package:speakly/core/hotkeys/hotkey_config.dart';
-import 'package:speakly/core/hotkeys/hotkey_features.dart';
-import 'package:speakly/core/hotkeys/keyboard.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/hotkeys/hotkey_binding.dart';
+import 'package:audar/core/hotkeys/hotkey_config.dart';
+import 'package:audar/core/hotkeys/hotkey_features.dart';
+import 'package:audar/core/hotkeys/keyboard.dart';
 
 void main() {
   late UserConfigStore store;

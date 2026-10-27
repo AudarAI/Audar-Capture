@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/dictation/middle_result_gate.dart';
-import 'package:speakly/core/hotkeys/blacklist.dart';
-import 'package:speakly/core/hotkeys/chord_matcher.dart';
-import 'package:speakly/core/hotkeys/hotkey_binding.dart';
-import 'package:speakly/core/hotkeys/hotkey_config.dart';
-import 'package:speakly/core/hotkeys/keyboard.dart';
-import 'package:speakly/platform/global_hotkeys.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/services/dictation/dictation_controller.dart';
-import 'package:speakly/services/hotkeys/global_hotkey_service.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/dictation/middle_result_gate.dart';
+import 'package:audar/core/hotkeys/blacklist.dart';
+import 'package:audar/core/hotkeys/chord_matcher.dart';
+import 'package:audar/core/hotkeys/hotkey_binding.dart';
+import 'package:audar/core/hotkeys/hotkey_config.dart';
+import 'package:audar/core/hotkeys/keyboard.dart';
+import 'package:audar/platform/global_hotkeys.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/services/dictation/dictation_controller.dart';
+import 'package:audar/services/hotkeys/global_hotkey_service.dart';
 
 class _FakeTap implements GlobalHotkeys {
   bool trusted = false;
@@ -179,7 +179,7 @@ void main() {
 
   group('NativeGlobalHotkeys', () {
     TestWidgetsFlutterBinding.ensureInitialized();
-    const channel = MethodChannel('speakly/hotkeys');
+    const channel = MethodChannel('audar/hotkeys');
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
@@ -215,7 +215,7 @@ void main() {
     });
 
     test('a missing plugin reads as not started', () async {
-      expect(await NativeGlobalHotkeys(channel: const MethodChannel('speakly/hotkeys/none')).start(), isFalse);
+      expect(await NativeGlobalHotkeys(channel: const MethodChannel('audar/hotkeys/none')).start(), isFalse);
     });
   });
 

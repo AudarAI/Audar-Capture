@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// An app (other than Speakly) currently recording from the microphone.
+/// An app (other than Audar) currently recording from the microphone.
 typedef MicApp = ({String bundleId, String name, int pid});
 
 /// Texts for the "Meeting Detected" popup, already localised.
@@ -70,13 +70,13 @@ abstract interface class MeetingDetectPlatform {
   Future<void> hideEndReminder();
   Stream<MeetingEndChoice> get endChoices;
 
-  /// Brings Speakly's window to the front (out of the tray if needed).
+  /// Brings Audar's window to the front (out of the tray if needed).
   Future<void> showMainWindow();
 }
 
-/// `speakly/meetings/detect` (macos/Runner/MeetingDetectChannel.swift).
+/// `audar/meetings/detect` (macos/Runner/MeetingDetectChannel.swift).
 class NativeMeetingDetect implements MeetingDetectPlatform {
-  NativeMeetingDetect({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('speakly/meetings/detect') {
+  NativeMeetingDetect({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/meetings/detect') {
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'micApps':

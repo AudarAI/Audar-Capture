@@ -4,9 +4,9 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/services/stt/audar_stt_session.dart';
-import 'package:speakly/services/stt/recognition_session.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/services/stt/audar_stt_session.dart';
+import 'package:audar/services/stt/recognition_session.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -92,7 +92,7 @@ void main() {
         s.polished('今天天气不错，我们出去走走吧。');
       });
       final st = makeSession(language: 'zh');
-      st.start({'mode': 'dictation', 'dictionary': ['Speakly']});
+      st.start({'mode': 'dictation', 'dictionary': ['Audar']});
       async.flushMicrotasks();
       RecognitionResult? r;
       st.commitAndWait().then((v) => r = v);

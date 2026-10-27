@@ -1,10 +1,10 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/permissions/permission_rules.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/platform/system_permissions.dart';
-import 'package:speakly/services/permissions/permissions_controller.dart';
+import 'package:audar/core/permissions/permission_rules.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
+import 'package:audar/services/permissions/permissions_controller.dart';
 
 import '../support/fake_permissions.dart';
 
@@ -58,7 +58,7 @@ void main() {
   });
 
   group('NativeSystemPermissions', () {
-    const channel = MethodChannel('speakly/permissions-test');
+    const channel = MethodChannel('audar/permissions-test');
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 

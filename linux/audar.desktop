@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Audar
+Comment=Voice dictation
+Exec=audar %u
+Terminal=false
+Categories=Utility;
+MimeType=x-scheme-handler/audar;
+StartupWMClass=com.audarai.audar

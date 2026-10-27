@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:speakly/core/config/user_config.dart';
-import 'package:speakly/core/errors/error_code.dart';
-import 'package:speakly/platform/platform_services.dart';
-import 'package:speakly/services/auth/audar_auth.dart';
-import 'package:speakly/services/stt/recognition_session.dart';
+import 'package:audar/core/config/user_config.dart';
+import 'package:audar/core/errors/error_code.dart';
+import 'package:audar/platform/platform_services.dart';
+import 'package:audar/services/auth/audar_auth.dart';
+import 'package:audar/services/stt/recognition_session.dart';
 
 import '../support/fake_audar_server.dart';
 
@@ -65,7 +65,7 @@ void main() {
     return returnTo.queryParameters['state']!;
   }
 
-  Uri callback(Map<String, String> q) => Uri.parse('speakly://auth/callback').replace(queryParameters: q);
+  Uri callback(Map<String, String> q) => Uri.parse('audar://auth/callback').replace(queryParameters: q);
 
   /// Drives a full successful sign-in.
   AudarAuth signedIn(FakeAsync async) {
@@ -79,7 +79,7 @@ void main() {
   }
 
   group('sign in', () {
-    test('opens the relay login with speakly://auth/callback?state=…', () {
+    test('opens the relay login with audar://auth/callback?state=…', () {
       fakeAsync((async) {
         final auth = makeAuth(async);
         auth.signIn();
@@ -88,7 +88,7 @@ void main() {
         final url = opener.opened.single;
         expect('${url.scheme}://${url.host}${url.path}', 'https://api.test/v1/auth/login');
         final returnTo = Uri.parse(url.queryParameters['return_to']!);
-        expect('${returnTo.scheme}://${returnTo.host}${returnTo.path}', 'speakly://auth/callback');
+        expect('${returnTo.scheme}://${returnTo.host}${returnTo.path}', 'audar://auth/callback');
         expect(returnTo.queryParameters['state'], hasLength(greaterThanOrEqualTo(40)));
         auth.cancelSignIn();
       });
@@ -133,7 +133,7 @@ void main() {
         async.flushMicrotasks();
         links
           ..add(callback({'state': 'forged', 'transfer_code': 'tc-x'}))
-          ..add(Uri.parse('speakly://auth/other?state=${openedState()}&transfer_code=tc-x'))
+          ..add(Uri.parse('audar://auth/other?state=${openedState()}&transfer_code=tc-x'))
           ..add(Uri.parse('https://evil.test/auth/callback?state=${openedState()}&transfer_code=tc-x'));
         async.flushMicrotasks();
         expect(http.calls, isEmpty);

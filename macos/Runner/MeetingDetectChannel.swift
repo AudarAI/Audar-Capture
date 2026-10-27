@@ -2,7 +2,7 @@ import Cocoa
 import CoreAudio
 import FlutterMacOS
 
-/// `speakly/meetings/detect`: which other apps are recording from the
+/// `audar/meetings/detect`: which other apps are recording from the
 /// microphone (original `startMeetingAppMonitor` / `meeting-app:mic-status`),
 /// the "Meeting Detected" popup (original `MeetingDetectWindow`) and the
 /// end-of-meeting countdown card (original `MeetingEndReminderWindow`).
@@ -38,7 +38,7 @@ final class MeetingDetectChannel {
 
   init(messenger: FlutterBinaryMessenger, showMainWindow: @escaping () -> Void) {
     self.showMainWindow = showMainWindow
-    channel = FlutterMethodChannel(name: "speakly/meetings/detect", binaryMessenger: messenger)
+    channel = FlutterMethodChannel(name: "audar/meetings/detect", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       self?.handle(call, result)
     }

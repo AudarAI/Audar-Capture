@@ -114,7 +114,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
 
   static int _seq = 0;
   static String _defaultSessionId() =>
-      'speakly${DateTime.now().millisecondsSinceEpoch}${(_seq++).toRadixString(36).padLeft(5, '0')}';
+      'audar${DateTime.now().millisecondsSinceEpoch}${(_seq++).toRadixString(36).padLeft(5, '0')}';
 
   // ---------------------------------------------------------------- hotkeys
   /// Dictation key pressed (hold-to-talk).

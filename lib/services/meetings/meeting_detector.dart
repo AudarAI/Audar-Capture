@@ -65,7 +65,7 @@ class _Session {
 ///   or a release followed by a new grab starts a new session;
 /// - a session counts only after holding the mic for [sustain] (filters
 ///   device tests and teardown blips);
-/// - each session pops up at most once, never while Speakly itself records
+/// - each session pops up at most once, never while Audar itself records
 ///   ([micBusy]) and only while [enabled] (signed in to Audar, which
 ///   recording needs).
 class MeetingDetector {

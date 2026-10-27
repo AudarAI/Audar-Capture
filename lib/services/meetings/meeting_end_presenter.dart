@@ -6,7 +6,7 @@ import 'meeting_recorder.dart';
 /// Shows the recorder's end reminder as the floating card (original
 /// `MeetingEndReminderWindow`, top-right, visible over the meeting app) and
 /// routes its buttons back. Stop now — and a countdown that runs out — also
-/// bring Speakly's window forward, as in the original.
+/// bring Audar's window forward, as in the original.
 class MeetingEndPresenter {
   MeetingEndPresenter({required this.platform, required this.recorder, required this.texts}) {
     recorder.addListener(_sync);

@@ -14,17 +14,17 @@ class FloatBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = SpeaklyColors.of(context);
+    final c = AudarColors.of(context);
     final label = floatBarLabel(l, status);
     final recording = status.phase == DictationPhase.recording;
     final (IconData? icon, Color tint) = switch (status.phase) {
-      DictationPhase.idle => (null, SpeaklyTokens.hudInk),
-      DictationPhase.opening => (Icons.mic_none_rounded, SpeaklyTokens.hudInk),
-      DictationPhase.recording => (null, SpeaklyTokens.hudInk),
-      DictationPhase.thinking => (Icons.auto_awesome_rounded, SpeaklyTokens.hudInk),
+      DictationPhase.idle => (null, AudarTokens.hudInk),
+      DictationPhase.opening => (Icons.mic_none_rounded, AudarTokens.hudInk),
+      DictationPhase.recording => (null, AudarTokens.hudInk),
+      DictationPhase.thinking => (Icons.auto_awesome_rounded, AudarTokens.hudInk),
       DictationPhase.done => (Icons.check_rounded, c.ok),
-      DictationPhase.popup => (Icons.content_paste_rounded, SpeaklyTokens.hudInk),
-      DictationPhase.cancelled => (Icons.close_rounded, SpeaklyTokens.hudMuted),
+      DictationPhase.popup => (Icons.content_paste_rounded, AudarTokens.hudInk),
+      DictationPhase.cancelled => (Icons.close_rounded, AudarTokens.hudMuted),
       DictationPhase.error => (Icons.error_outline_rounded, const Color(0xFFFF8A65)),
     };
     return Semantics(
@@ -35,8 +35,8 @@ class FloatBar extends StatelessWidget {
         height: 36,
         padding: EdgeInsets.only(left: recording ? 10 : 14, right: 16),
         decoration: BoxDecoration(
-          color: SpeaklyTokens.hudBg,
-          border: Border.all(color: SpeaklyTokens.hudBorder),
+          color: AudarTokens.hudBg,
+          border: Border.all(color: AudarTokens.hudBorder),
           borderRadius: BorderRadius.circular(16),
           boxShadow: const [
             BoxShadow(color: Color(0x2E000000), blurRadius: 24, offset: Offset(0, 10), spreadRadius: -8),
@@ -69,7 +69,7 @@ class FloatBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Color(0xEBFFFFFF),
-                  fontSize: SpeaklyTokens.fsBase,
+                  fontSize: AudarTokens.fsBase,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -0.1,
                 ),
@@ -98,7 +98,7 @@ String floatBarLabel(AppLocalizations l, DictationStatus status) => switch (stat
 /// right of centre; each bar eases to its new height like the original
 /// (`.wave-bar { transition: height .15s }`).
 class Waveform extends StatelessWidget {
-  const Waveform({super.key, required this.level, this.color = SpeaklyTokens.hudInk});
+  const Waveform({super.key, required this.level, this.color = AudarTokens.hudInk});
   final double level;
   final Color color;
 

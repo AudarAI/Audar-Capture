@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Speakly';
+  String get appTitle => 'Audar';
 
   @override
   String get navHome => 'Home';
@@ -258,7 +258,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Audar session has expired. Please sign in again.';
 
   @override
-  String get loginTitle => 'Welcome to Speakly';
+  String get loginTitle => 'Welcome to Audar';
 
   @override
   String get loginSubtitle =>
@@ -444,12 +444,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String permDiagResponsible(String app) {
-    return 'Launched by $app (for example by flutter run): macOS checks $app\'s permissions instead of Speakly\'s. Grant them to $app, or open the built Speakly.app from Finder and connect with flutter attach.';
+    return 'Launched by $app (for example by flutter run): macOS checks $app\'s permissions instead of Audar\'s. Grant them to $app, or open the built Audar.app from Finder and connect with flutter attach.';
   }
 
   @override
   String get permDiagAdHoc =>
-      'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Speakly from the list (−) and add it again, or sign with your development team.';
+      'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Audar from the list (−) and add it again, or sign with your development team.';
 
   @override
   String get permDiagSandboxed =>
@@ -470,14 +470,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayOpenSettings => 'Open Settings';
 
   @override
-  String get trayQuit => 'Quit Speakly';
+  String get trayQuit => 'Quit Audar';
 
   @override
-  String get trayTooltip => 'Speakly - AI Voice Assistant';
+  String get trayTooltip => 'Audar - AI Voice Assistant';
 
   @override
   String get homeHotkeyInactive =>
-      'The global shortcut is not active yet: grant Speakly Accessibility access in System Settings › Privacy & Security.';
+      'The global shortcut is not active yet: grant Audar Accessibility access in System Settings › Privacy & Security.';
 
   @override
   String get trayMicrophone => 'Select Microphone';
@@ -955,7 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mnDetectStart => 'Start Recording';
 
   @override
-  String get mnDetectOpen => '& open Speakly';
+  String get mnDetectOpen => '& open Audar';
 
   @override
   String get mnSnoozeTitle => 'Mute meeting-end reminders for';
@@ -986,7 +986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltTranscriptDesc =>
-      'Read inside Speakly. Best for in-person meetings.';
+      'Read inside Audar. Best for in-person meetings.';
 
   @override
   String get ltSubtitleTitle => 'Subtitle';
@@ -1221,7 +1221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cbSampleText =>
-      'Hello from Speakly — your clipboard history starts here.';
+      'Hello from Audar — your clipboard history starts here.';
 
   @override
   String get cbSelectHint => 'Select a clip to see it here';
@@ -1333,7 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cbOpenApp => 'Open Speakly Clipboard';
+  String get cbOpenApp => 'Open Audar Clipboard';
 
   @override
   String get cbOpenPanel => 'Open panel';
