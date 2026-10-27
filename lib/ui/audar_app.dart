@@ -14,7 +14,6 @@ import 'pages/clipboard_page.dart';
 import 'pages/home_page.dart';
 import 'pages/live_translation_page.dart';
 import 'pages/login_page.dart';
-import 'pages/languages_page.dart';
 import 'pages/logs_page.dart';
 import 'pages/meeting_notes_page.dart';
 import 'pages/settings_page.dart';
@@ -73,8 +72,8 @@ class _HomeShellState extends State<HomeShell> {
   static const _meetingsIndex = 1;
   static const _liveTranslationIndex = 2;
   static const _clipboardIndex = 3;
-  static const _settingsIndex = 6;
-  static const _logsIndex = 7;
+  static const _settingsIndex = 5;
+  static const _logsIndex = 6;
   int _index = 0;
   StreamSubscription<void>? _traySettings;
   StreamSubscription<Object?>? _meetingStart;
@@ -130,7 +129,6 @@ class _HomeShellState extends State<HomeShell> {
       LiveTranslationPage(services: s, onOpenMeeting: _openMeeting),
       ClipboardPage(manager: s.clipboard, settings: s.settings, hotkeys: s.hotkeys),
       ShortcutsPage(hotkeys: s.hotkeys),
-      LanguagesPage(settings: s.settings, systemLocale: s.systemLocale),
       SettingsPage(
         settings: s.settings,
         audarAuth: s.audarAuth,
@@ -147,7 +145,6 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.g_translate_outlined, Icons.g_translate_rounded, l.navLiveTranslation),
       (Icons.content_paste_outlined, Icons.content_paste_rounded, l.navClipboard),
       (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
-      (Icons.translate_outlined, Icons.translate_rounded, l.navLanguages),
       (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
       (Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.navLogs),
     ];

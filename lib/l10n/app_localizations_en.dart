@@ -19,9 +19,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navShortcuts => 'Shortcuts';
 
   @override
-  String get navLanguages => 'Languages';
-
-  @override
   String get navSettings => 'Settings';
 
   @override
@@ -171,32 +168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get languagesTitle => 'Languages';
-
-  @override
-  String get outputSpelling => 'Output spelling';
-
-  @override
   String get followSystem => 'Follow system';
-
-  @override
-  String get chooseManually => 'Choose';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageChinese => 'Chinese';
-
-  @override
-  String variantFromLocale(String locale, String variant) {
-    return 'System locale $locale → $variant';
-  }
-
-  @override
-  String spokenLanguagesTitle(int count) {
-    return 'Languages I speak ($count)';
-  }
 
   @override
   String get settingsTitle => 'Settings';
@@ -559,10 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutsGroupClipboard => 'Clipboard';
-
-  @override
-  String get languagesSubtitle =>
-      'Which languages you speak, and how the output is spelled.';
 
   @override
   String get logsSubtitle => 'Recent diagnostic records, newest first.';

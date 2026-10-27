@@ -19,9 +19,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navShortcuts => '快捷键';
 
   @override
-  String get navLanguages => '语言';
-
-  @override
   String get navSettings => '设置';
 
   @override
@@ -168,32 +165,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get languagesTitle => '语言';
-
-  @override
-  String get outputSpelling => '输出拼写';
-
-  @override
   String get followSystem => '跟随系统';
-
-  @override
-  String get chooseManually => '手动选择';
-
-  @override
-  String get languageEnglish => '英语';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String variantFromLocale(String locale, String variant) {
-    return '系统区域 $locale → $variant';
-  }
-
-  @override
-  String spokenLanguagesTitle(int count) {
-    return '我使用的语言（$count）';
-  }
 
   @override
   String get settingsTitle => '设置';
@@ -538,9 +510,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shortcutsGroupClipboard => '剪贴板';
-
-  @override
-  String get languagesSubtitle => '你说哪些语言，以及输出文字的拼写方式。';
 
   @override
   String get logsSubtitle => '最近的诊断记录，最新的在最上面。';
@@ -1397,9 +1366,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navShortcuts => '快捷鍵';
 
   @override
-  String get navLanguages => '語言';
-
-  @override
   String get navSettings => '設定';
 
   @override
@@ -1546,32 +1512,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get languagesTitle => '語言';
-
-  @override
-  String get outputSpelling => '輸出拼寫';
-
-  @override
   String get followSystem => '跟隨系統';
-
-  @override
-  String get chooseManually => '手動選擇';
-
-  @override
-  String get languageEnglish => '英文';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String variantFromLocale(String locale, String variant) {
-    return '系統地區 $locale → $variant';
-  }
-
-  @override
-  String spokenLanguagesTitle(int count) {
-    return '我使用的語言（$count）';
-  }
 
   @override
   String get settingsTitle => '設定';
@@ -1916,9 +1857,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shortcutsGroupClipboard => '剪貼簿';
-
-  @override
-  String get languagesSubtitle => '你說哪些語言，以及輸出文字的拼寫方式。';
 
   @override
   String get logsSubtitle => '最近的診斷記錄，最新的在最上面。';

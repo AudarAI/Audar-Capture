@@ -117,12 +117,6 @@ abstract class AppLocalizations {
   /// **'Shortcuts'**
   String get navShortcuts;
 
-  /// No description provided for @navLanguages.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages'**
-  String get navLanguages;
-
   /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
@@ -399,53 +393,11 @@ abstract class AppLocalizations {
   /// **'Mouse button {index}'**
   String mouseButtonN(String index);
 
-  /// No description provided for @languagesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages'**
-  String get languagesTitle;
-
-  /// No description provided for @outputSpelling.
-  ///
-  /// In en, this message translates to:
-  /// **'Output spelling'**
-  String get outputSpelling;
-
   /// No description provided for @followSystem.
   ///
   /// In en, this message translates to:
   /// **'Follow system'**
   String get followSystem;
-
-  /// No description provided for @chooseManually.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose'**
-  String get chooseManually;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// No description provided for @languageChinese.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese'**
-  String get languageChinese;
-
-  /// No description provided for @variantFromLocale.
-  ///
-  /// In en, this message translates to:
-  /// **'System locale {locale} → {variant}'**
-  String variantFromLocale(String locale, String variant);
-
-  /// No description provided for @spokenLanguagesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Languages I speak ({count})'**
-  String spokenLanguagesTitle(int count);
 
   /// No description provided for @settingsTitle.
   ///
@@ -1076,12 +1028,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clipboard'**
   String get shortcutsGroupClipboard;
-
-  /// No description provided for @languagesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Which languages you speak, and how the output is spelled.'**
-  String get languagesSubtitle;
 
   /// No description provided for @logsSubtitle.
   ///

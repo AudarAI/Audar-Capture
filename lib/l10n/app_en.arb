@@ -4,7 +4,6 @@
   "appTitle": "Audar",
   "navHome": "Home",
   "navShortcuts": "Shortcuts",
-  "navLanguages": "Languages",
   "navSettings": "Settings",
   "askGensparkOpened": "Ask Genspark (double press)",
 
@@ -61,16 +60,7 @@
   "mouseButtonN": "Mouse button {index}",
   "@mouseButtonN": {"placeholders": {"index": {"type": "String"}}},
 
-  "languagesTitle": "Languages",
-  "outputSpelling": "Output spelling",
   "followSystem": "Follow system",
-  "chooseManually": "Choose",
-  "languageEnglish": "English",
-  "languageChinese": "Chinese",
-  "variantFromLocale": "System locale {locale} → {variant}",
-  "@variantFromLocale": {"placeholders": {"locale": {"type": "String"}, "variant": {"type": "String"}}},
-  "spokenLanguagesTitle": "Languages I speak ({count})",
-  "@spokenLanguagesTitle": {"placeholders": {"count": {"type": "int"}}},
 
   "settingsTitle": "Settings",
   "interfaceLanguage": "Interface language",
@@ -194,7 +184,6 @@
   "shortcutsSubtitle": "Click a shortcut to re-record it. Each action takes up to three.",
   "shortcutsGroupVoice": "Voice input",
   "shortcutsGroupClipboard": "Clipboard",
-  "languagesSubtitle": "Which languages you speak, and how the output is spelled.",
   "logsSubtitle": "Recent diagnostic records, newest first.",
   "recordHint": "Press the keys together, then release",
 

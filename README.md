@@ -21,7 +21,7 @@ lib/platform/    interfaces for mic / text insertion / global hotkeys / OS permi
 lib/ui/          Flutter UI in the original's monochrome design tokens (theme/, widgets/):
                  Home (FloatBar, hold-to-talk, stats, history), Meeting Notes,
                  Live Translation, Clipboard, Shortcuts,
-                 Languages, Settings, Logs
+                 Settings, Logs
 lib/l10n/        ARB catalogues (en, zh, zh_Hant) + generated AppLocalizations
 tool/oracle/     differential oracle: runs the ORIGINAL JS modules on recorded inputs
 test/differential/  replays oracle inputs against the Dart port (3,303 cases, 91 suites,

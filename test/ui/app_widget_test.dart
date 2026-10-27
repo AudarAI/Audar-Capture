@@ -145,25 +145,6 @@ void main() {
     finish(services);
   });
 
-  testWidgets('languages: system mode follows locale; manual choice is stored', (tester) async {
-    final services = await pumpApp(tester);
-    await tester.tap(find.text('Languages'));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(const Key('variant-en')), matching: find.text('en-GB')), findsOneWidget);
-    await tester.tap(find.text('Choose'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('variant-en')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('en-AU').last);
-    await tester.pumpAndSettle();
-    expect(services.settings.outputLanguageMap('en_GB')['en'], 'en-AU');
-    await tester.ensureVisible(find.byKey(const Key('spoken-ja-JP')));
-    await tester.tap(find.byKey(const Key('spoken-ja-JP')));
-    await tester.pump();
-    expect(services.settings.spokenLanguages, ['ja-JP']);
-    finish(services);
-  });
-
   test('key mapping covers letters, digits and F-keys without debug names', () {
     expect(platformKeyCode(PhysicalKeyboardKey.keyV, isMac: true), 9);
     expect(platformKeyCode(PhysicalKeyboardKey.keyV, isMac: false), 86);

@@ -4,7 +4,6 @@
   "appTitle": "Audar",
   "navHome": "首页",
   "navShortcuts": "快捷键",
-  "navLanguages": "语言",
   "navSettings": "设置",
   "askGensparkOpened": "Ask Genspark（双击触发）",
 
@@ -57,14 +56,7 @@
   "mouseForward": "鼠标前进键",
   "mouseButtonN": "鼠标按键 {index}",
 
-  "languagesTitle": "语言",
-  "outputSpelling": "输出拼写",
   "followSystem": "跟随系统",
-  "chooseManually": "手动选择",
-  "languageEnglish": "英语",
-  "languageChinese": "中文",
-  "variantFromLocale": "系统区域 {locale} → {variant}",
-  "spokenLanguagesTitle": "我使用的语言（{count}）",
 
   "settingsTitle": "设置",
   "interfaceLanguage": "界面语言",
@@ -177,7 +169,6 @@
   "shortcutsSubtitle": "点击快捷键可重新录制，每个功能最多三个。",
   "shortcutsGroupVoice": "语音输入",
   "shortcutsGroupClipboard": "剪贴板",
-  "languagesSubtitle": "你说哪些语言，以及输出文字的拼写方式。",
   "logsSubtitle": "最近的诊断记录，最新的在最上面。",
   "recordHint": "同时按下按键，然后松开",
 
