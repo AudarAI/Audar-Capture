@@ -48,22 +48,26 @@ class LtWorkingView extends StatefulWidget {
 }
 
 class _LtWorkingViewState extends State<LtWorkingView> {
+  // The transcript is a reversed list: offset 0 is the live edge, so new text
+  // stays in view without chasing maxScrollExtent.
   final _scroll = ScrollController();
   bool _atBottom = true;
+
+  /// While scrolled back, how many blocks (rows, then the partial) are shown.
+  /// New blocks would land at index 0 and push the text being read up, so
+  /// they wait until the reader is back at the live edge.
+  int? _frozen;
   bool _dialogOpen = false;
-  LiveTranslator? _live;
 
   LiveTranslateSession get _s => widget.session;
 
   @override
   void initState() {
     super.initState();
-    _s.addListener(_onSession);
-    _onSession();
     _scroll.addListener(() {
       if (!_scroll.hasClients) return;
-      final bottom = _scroll.position.pixels >= _scroll.position.maxScrollExtent - 24;
-      if (bottom != _atBottom) setState(() => _atBottom = bottom);
+      final bottom = _scroll.position.pixels <= _scroll.position.minScrollExtent + 24;
+      if (bottom != _atBottom) setState(() => _follow(bottom));
     });
     if (widget.endPending) WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
   }
@@ -74,30 +78,20 @@ class _LtWorkingViewState extends State<LtWorkingView> {
     if (widget.endPending && !old.endPending) WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
   }
 
+  void _follow(bool bottom) {
+    _atBottom = bottom;
+    final v = _s.live?.value;
+    _frozen = bottom || v == null ? null : v.rows.length + (v.partial.trim().isEmpty ? 0 : 1);
+  }
+
   void _consumeEndPending() {
     if (!mounted) return;
     widget.onEndPendingHandled?.call();
     unawaited(_onEnd());
   }
 
-  void _onSession() {
-    if (!identical(_live, _s.live)) {
-      _live?.removeListener(_follow);
-      _live = _s.live?..addListener(_follow);
-    }
-  }
-
-  void _follow() {
-    if (!_atBottom) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-    });
-  }
-
   @override
   void dispose() {
-    _s.removeListener(_onSession);
-    _live?.removeListener(_follow);
     _scroll.dispose();
     super.dispose();
   }
@@ -161,8 +155,8 @@ class _LtWorkingViewState extends State<LtWorkingView> {
                   child: FilledButton.icon(
                     key: const Key('lt-back-to-live'),
                     onPressed: () {
-                      setState(() => _atBottom = true);
-                      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+                      setState(() => _follow(true));
+                      _scroll.jumpTo(_scroll.position.minScrollExtent);
                     },
                     icon: const Icon(Icons.arrow_downward_rounded, size: 14),
                     label: Text(AppLocalizations.of(context).ltBackToLive),
@@ -235,16 +229,36 @@ class _LtWorkingViewState extends State<LtWorkingView> {
       );
     }
     final translating = v.targetLanguage.isNotEmpty && _s.showTranslation;
+    final rows = v.rows;
+    final partial = v.partial.trim().isEmpty ? 0 : 1;
+    final count = switch (_frozen) {
+      final f? when f < rows.length + partial => f,
+      _ => rows.length + partial,
+    };
+    // Newest first; keys keep each row's element (and any selection in it)
+    // when a new row shifts every index.
+    Map<int, int>? byId;
     return SelectionArea(
       child: ListView.builder(
         key: const Key('lt-transcript'),
         controller: _scroll,
+        reverse: true,
         padding: const EdgeInsets.fromLTRB(26, 20, 26, 180),
-        itemCount: v.rows.length + (v.partial.trim().isEmpty ? 0 : 1),
+        itemCount: count,
+        findChildIndexCallback: (key) {
+          if (key == _partialKey) return partial == 1 && count > rows.length ? 0 : null;
+          if (key is! ValueKey<int>) return null;
+          byId ??= {for (var j = 0; j < rows.length; j++) rows[j].id: j};
+          final j = byId![key.value];
+          return j == null || j >= count ? null : count - 1 - j;
+        },
         itemBuilder: (context, i) {
+          final j = count - 1 - i;
+          final Key key;
           final Widget block;
-          if (i < v.rows.length) {
-            final r = v.rows[i];
+          if (j < rows.length) {
+            final r = rows[j];
+            key = ValueKey<int>(r.id);
             block = LtBilingualBlock(
               original: r.text,
               translation: r.translation,
@@ -254,6 +268,7 @@ class _LtWorkingViewState extends State<LtWorkingView> {
               fontSize: size,
             );
           } else {
+            key = _partialKey;
             block = LtBilingualBlock(
               original: v.partial,
               pending: translating,
@@ -264,6 +279,7 @@ class _LtWorkingViewState extends State<LtWorkingView> {
             );
           }
           return Center(
+            key: key,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 820),
               child: Padding(padding: const EdgeInsets.only(bottom: 20), child: SizedBox(width: double.infinity, child: block)),
@@ -274,6 +290,8 @@ class _LtWorkingViewState extends State<LtWorkingView> {
     );
   }
 }
+
+const _partialKey = ValueKey<String>('lt-partial');
 
 class _Header extends StatelessWidget {
   const _Header({required this.session, required this.value, required this.onBack, required this.onTarget});
