@@ -40,6 +40,7 @@ final class SubtitleChannel {
     switch call.method {
     case "show":
       let wasVisible = panel.isVisible
+      if !wasVisible { panel.following = true }
       panel.update(call.arguments as? [String: Any] ?? [:])
       if !wasVisible {
         panel.present()
@@ -75,8 +76,15 @@ final class SubtitlePanel: NSPanel {
   private let openButton = StripButton()
   private let closeButton = StripButton()
   private let scroll = NSScrollView()
-  private let text = NSTextView()
+  // TextKit 1: TextKit 2 (the default from macOS 13) only estimates the
+  // height of text it has not laid out, so scrolling to the end of a long
+  // translation stopped short and the strip stopped following.
+  private let text = NSTextView(usingTextLayoutManager: false)
   private var placed = false
+
+  /// Whether the strip keeps the newest line in view; only the user's own
+  /// scrolling changes it, not text growing under a stale scroll position.
+  var following = true
 
   convenience init(send: @escaping (String) -> Void) {
     self.init(
@@ -174,6 +182,12 @@ final class SubtitlePanel: NSPanel {
     text.textContainer?.widthTracksTextView = true
     scroll.documentView = text
     root.addSubview(scroll)
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(userScrolled), name: NSScrollView.didLiveScrollNotification, object: scroll)
+  }
+
+  @objc private func userScrolled() {
+    following = scroll.contentView.bounds.maxY >= text.frame.height - 24
   }
 
   /// Bottom centre of the screen under the pointer, 120 pt above the Dock
@@ -232,11 +246,10 @@ final class SubtitlePanel: NSPanel {
     if !partial.isEmpty { add(partial + " ••", showTranslation ? small : large, gray) }
     if out.length == 0 { add(args["emptyHint"] as? String ?? "", small, gray) }
 
-    let clip = scroll.contentView
-    let atBottom = clip.bounds.maxY >= (text.frame.height - 24)
     text.textStorage?.setAttributedString(out)
+    if let container = text.textContainer { text.layoutManager?.ensureLayout(for: container) }
     text.sizeToFit()
-    if atBottom { text.scrollToEndOfDocument(nil) }
+    if following { text.scrollToEndOfDocument(nil) }
   }
 
   @objc private func pauseClicked() { send("pause") }
