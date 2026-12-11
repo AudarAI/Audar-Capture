@@ -224,7 +224,7 @@ const _desktopFileName = 'com.audarai.audar.desktop';
 List<List<String>> windowsUrlSchemeCommands(String exe) {
   const key = r'HKCU\Software\Classes\' + urlScheme;
   return [
-    ['add', key, '/ve', '/d', 'URL:Audar', '/f'],
+    ['add', key, '/ve', '/d', 'URL:Audar Capture', '/f'],
     ['add', key, '/v', 'URL Protocol', '/d', '', '/f'],
     ['add', '$key\\shell\\open\\command', '/ve', '/d', '"$exe" "%1"', '/f'],
   ];
@@ -234,7 +234,7 @@ List<List<String>> windowsUrlSchemeCommands(String exe) {
 String linuxDesktopEntry(String exe) => '''
 [Desktop Entry]
 Type=Application
-Name=Audar
+Name=Audar Capture
 Exec="$exe" %u
 Terminal=false
 NoDisplay=true

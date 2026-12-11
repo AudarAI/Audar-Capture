@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Audar
+Name=Audar Capture
 Comment=Voice dictation
 Exec=audar %u
 Terminal=false

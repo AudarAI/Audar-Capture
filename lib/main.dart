@@ -36,6 +36,6 @@ void _initLogging() {
     _log.error('uncaught error', e, st);
     return true;
   };
-  _log.info('Audar $appVersion starting on ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; '
+  _log.info('Audar Capture $appVersion starting on ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; '
       'logs in ${dir.path}');
 }

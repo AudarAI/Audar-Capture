@@ -10,7 +10,7 @@ import 'app_locale.dart';
 
 /// Packaged builds always talk to this origin; override it at build time with
 /// `--dart-define=AUDAR_API_BASE=https://…`.
-const defaultAudarApiBase = String.fromEnvironment('AUDAR_API_BASE', defaultValue: 'https://api.staging.audarai.com');
+const defaultAudarApiBase = String.fromEnvironment('AUDAR_API_BASE', defaultValue: 'https://api.audarai.com');
 
 /// Typed view over the `user-config` sections the app uses (SPEC C-2).
 class SettingsRepository extends ChangeNotifier implements ClipboardSettings {

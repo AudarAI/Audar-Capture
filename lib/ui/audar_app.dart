@@ -21,7 +21,6 @@ import 'pages/shortcuts_page.dart';
 import 'permissions_ui.dart';
 import 'theme/audar_theme.dart';
 import 'theme/tokens.dart';
-import 'widgets/components.dart';
 
 class AudarApp extends StatelessWidget {
   const AudarApp({super.key, required this.services});
@@ -165,15 +164,24 @@ class _HomeShellState extends State<HomeShell> {
                   padding: const EdgeInsets.fromLTRB(22, 22, 16, 18),
                   child: Row(
                     children: [
-                      const AudarLogo(size: 26),
-                      const SizedBox(width: 10),
-                      Text(
-                        l.appTitle,
-                        style: TextStyle(
-                          fontSize: AudarTokens.fsLg,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.3,
-                          color: c.ink,
+                      // The icon file has a transparent margin, so it is drawn
+                      // larger than the 26 px mark it shows.
+                      Image.asset('assets/app_icon.png', width: 32, height: 32, filterQuality: FilterQuality.medium),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            l.appTitle,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: AudarTokens.fsLg,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3,
+                              color: c.ink,
+                            ),
+                          ),
                         ),
                       ),
                     ],

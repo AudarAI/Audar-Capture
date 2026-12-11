@@ -6,7 +6,7 @@ import 'package:audar/platform/platform_services.dart';
 void main() {
   test('Windows registry commands register audar:// for the executable', () {
     final cmds = windowsUrlSchemeCommands(r'C:\Apps\Audar\audar.exe');
-    expect(cmds[0], ['add', r'HKCU\Software\Classes\audar', '/ve', '/d', 'URL:Audar', '/f']);
+    expect(cmds[0], ['add', r'HKCU\Software\Classes\audar', '/ve', '/d', 'URL:Audar Capture', '/f']);
     expect(cmds[1], ['add', r'HKCU\Software\Classes\audar', '/v', 'URL Protocol', '/d', '', '/f']);
     expect(cmds[2], [
       'add',

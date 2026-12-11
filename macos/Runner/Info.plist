@@ -40,8 +40,8 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Audar records your voice to transcribe dictation.</string>
+	<string>Audar Capture records your voice to transcribe dictation.</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Audar records system audio to transcribe meetings.</string>
+	<string>Audar Capture records system audio to transcribe meetings.</string>
 </dict>
 </plist>

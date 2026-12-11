@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Audar'**
+  /// **'Audar Capture'**
   String get appTitle;
 
   /// No description provided for @navHome.
@@ -504,7 +504,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Audar'**
+  /// **'Welcome to Audar Capture'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
@@ -834,13 +834,13 @@ abstract class AppLocalizations {
   /// No description provided for @permDiagResponsible.
   ///
   /// In en, this message translates to:
-  /// **'Launched by {app} (for example by flutter run): macOS checks {app}\'s permissions instead of Audar\'s. Grant them to {app}, or open the built Audar.app from Finder and connect with flutter attach.'**
+  /// **'Launched by {app} (for example by flutter run): macOS checks {app}\'s permissions instead of Audar Capture\'s. Grant them to {app}, or open the built Audar Capture.app from Finder and connect with flutter attach.'**
   String permDiagResponsible(String app);
 
   /// No description provided for @permDiagAdHoc.
   ///
   /// In en, this message translates to:
-  /// **'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Audar from the list (−) and add it again, or sign with your development team.'**
+  /// **'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Audar Capture from the list (−) and add it again, or sign with your development team.'**
   String get permDiagAdHoc;
 
   /// No description provided for @permDiagSandboxed.
@@ -876,19 +876,19 @@ abstract class AppLocalizations {
   /// No description provided for @trayQuit.
   ///
   /// In en, this message translates to:
-  /// **'Quit Audar'**
+  /// **'Quit Audar Capture'**
   String get trayQuit;
 
   /// No description provided for @trayTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Audar - AI Voice Assistant'**
+  /// **'Audar Capture - AI Voice Assistant'**
   String get trayTooltip;
 
   /// No description provided for @homeHotkeyInactive.
   ///
   /// In en, this message translates to:
-  /// **'The global shortcut is not active yet: grant Audar Accessibility access in System Settings › Privacy & Security.'**
+  /// **'The global shortcut is not active yet: grant Audar Capture Accessibility access in System Settings › Privacy & Security.'**
   String get homeHotkeyInactive;
 
   /// No description provided for @trayMicrophone.
@@ -1740,7 +1740,7 @@ abstract class AppLocalizations {
   /// No description provided for @mnDetectOpen.
   ///
   /// In en, this message translates to:
-  /// **'& open Audar'**
+  /// **'& open Audar Capture'**
   String get mnDetectOpen;
 
   /// No description provided for @mnSnoozeTitle.
@@ -1794,7 +1794,7 @@ abstract class AppLocalizations {
   /// No description provided for @ltTranscriptDesc.
   ///
   /// In en, this message translates to:
-  /// **'Read inside Audar. Best for in-person meetings.'**
+  /// **'Read inside Audar Capture. Best for in-person meetings.'**
   String get ltTranscriptDesc;
 
   /// No description provided for @ltSubtitleTitle.
@@ -2238,7 +2238,7 @@ abstract class AppLocalizations {
   /// No description provided for @cbSampleText.
   ///
   /// In en, this message translates to:
-  /// **'Hello from Audar — your clipboard history starts here.'**
+  /// **'Hello from Audar Capture — your clipboard history starts here.'**
   String get cbSampleText;
 
   /// No description provided for @cbSelectHint.
@@ -2424,7 +2424,7 @@ abstract class AppLocalizations {
   /// No description provided for @cbOpenApp.
   ///
   /// In en, this message translates to:
-  /// **'Open Audar Clipboard'**
+  /// **'Open Audar Capture Clipboard'**
   String get cbOpenApp;
 
   /// No description provided for @cbOpenPanel.

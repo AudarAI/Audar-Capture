@@ -1,4 +1,4 @@
-# Audar (Flutter): a clean-room reimplementation
+# Audar Capture (Flutter): a clean-room reimplementation
 
 This is a Flutter port of the observable behaviour of **Genspark Speakly 1.5.4809**, a macOS Electron voice-dictation client. It was built in three steps:
 
@@ -94,16 +94,16 @@ Original quirks are preserved on purpose and listed in `docs/ANALYSIS.md §7`. E
 
 ## macOS permissions while debugging
 
-`flutter run` starts `audar.app/Contents/MacOS/audar` directly, as a child of your terminal or IDE. macOS charges TCC permissions to the responsible process, so prompts and checks apply to **Terminal / VS Code / Android Studio**, not to Audar, and Audar never shows up in the list. Settings → Permissions shows this in a diagnostics card. You can either:
+`flutter run` starts `Audar Capture.app/Contents/MacOS/Audar Capture` directly, as a child of your terminal or IDE. macOS charges TCC permissions to the responsible process, so prompts and checks apply to **Terminal / VS Code / Android Studio**, not to Audar Capture, and Audar Capture never shows up in the list. Settings → Permissions shows this in a diagnostics card. You can either:
 
 - grant Microphone and Accessibility to the terminal or IDE you run from, or
 - launch the built app through LaunchServices and attach to it:
   ```bash
   flutter build macos --debug
-  open --stdout /tmp/audar.log build/macos/Build/Products/Debug/audar.app
+  open --stdout /tmp/audar.log "build/macos/Build/Products/Debug/Audar Capture.app"
   # the log contains "The Dart VM service is listening on http://127.0.0.1:…/"
   flutter attach -d macos --debug-url "$(grep -o 'http://127.0.0.1:[^ ]*' /tmp/audar.log | tail -1)"
   ```
   Then use **Open System Settings**: a panel appears under the System Settings window, and dragging its chip into the list adds this exact `.app`.
 
-Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Audar with **−** and drag it in again, or run `tccutil reset Accessibility com.audarai.audar`. Setting a development team in Xcode gives a stable signature.
+Debug builds are ad-hoc signed (`CODE_SIGN_IDENTITY = "-"`), so each rebuild changes the signature and an earlier grant stops matching, even though the switch still looks on. Remove Audar Capture with **−** and drag it in again, or run `tccutil reset Accessibility com.audarai.audar`. Setting a development team in Xcode gives a stable signature.

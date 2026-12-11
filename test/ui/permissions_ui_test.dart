@@ -141,7 +141,7 @@ void main() {
     expect(fake.opened, [PermissionKind.accessibility]);
     final (content, frame) = helper.shown.single;
     expect(content.kind, PermissionKind.accessibility);
-    expect(content.instruction, '将 Audar 拖到上方列表中即可允许辅助功能');
+    expect(content.instruction, '将 Audar Capture 拖到上方列表中即可允许辅助功能');
     expect(content.dragLabel, '拖动');
     expect(frame.width, 460);
 
@@ -168,7 +168,7 @@ void main() {
   });
 
   testWidgets('a clean launch shows no diagnostics', (tester) async {
-    final helper = FakeDragHelperPanel()..launch = const LaunchDiagnostics(bundlePath: '/Applications/Audar.app');
+    final helper = FakeDragHelperPanel()..launch = const LaunchDiagnostics(bundlePath: '/Applications/Audar Capture.app');
     final s = await pumpApp(tester, FakePermissions(), helper: helper);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

@@ -25,8 +25,8 @@ final class TrayController: NSObject, NSWindowDelegate {
     "show": "Show Window",
     "hide": "Hide Window",
     "openSettings": "Open Settings",
-    "quit": "Quit Audar",
-    "tooltip": "Audar - AI Voice Assistant",
+    "quit": "Quit Audar Capture",
+    "tooltip": "Audar Capture - AI Voice Assistant",
   ]
   private lazy var hint = TrayHintPopover { [weak self] in self?.openSettings() }
 

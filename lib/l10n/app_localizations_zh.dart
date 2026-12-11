@@ -10,7 +10,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Audar';
+  String get appTitle => 'Audar Capture';
 
   @override
   String get navHome => '首页';
@@ -225,7 +225,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audarSessionExpired => 'Audar 登录已过期，请重新登录。';
 
   @override
-  String get loginTitle => '欢迎使用 Audar';
+  String get loginTitle => '欢迎使用 Audar Capture';
 
   @override
   String get loginSubtitle => '语音转文字 AI 工具，随时待命的 AI 助手';
@@ -400,12 +400,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String permDiagResponsible(String app) {
-    return '由 $app 启动（例如 flutter run）：macOS 检查的是 $app 的权限，而不是 Audar 的。请给 $app 授权，或在 Finder 中打开构建出的 Audar.app，再用 flutter attach 连接。';
+    return '由 $app 启动（例如 flutter run）：macOS 检查的是 $app 的权限，而不是 Audar Capture 的。请给 $app 授权，或在 Finder 中打开构建出的 Audar Capture.app，再用 flutter attach 连接。';
   }
 
   @override
   String get permDiagAdHoc =>
-      '使用临时（ad-hoc）签名：每次重新构建签名都会变化，之前的授权会失效。请在列表中移除 Audar（−）后重新添加，或改用开发者团队签名。';
+      '使用临时（ad-hoc）签名：每次重新构建签名都会变化，之前的授权会失效。请在列表中移除 Audar Capture（−）后重新添加，或改用开发者团队签名。';
 
   @override
   String get permDiagSandboxed =>
@@ -426,14 +426,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trayOpenSettings => '打开设置';
 
   @override
-  String get trayQuit => '退出 Audar';
+  String get trayQuit => '退出 Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar - AI 语音助手';
+  String get trayTooltip => 'Audar Capture - AI 语音助手';
 
   @override
   String get homeHotkeyInactive =>
-      '全局快捷键尚未生效：请在“系统设置 › 隐私与安全性 › 辅助功能”中允许 Audar。';
+      '全局快捷键尚未生效：请在“系统设置 › 隐私与安全性 › 辅助功能”中允许 Audar Capture。';
 
   @override
   String get trayMicrophone => '选择麦克风';
@@ -878,7 +878,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mnDetectStart => '开始录制';
 
   @override
-  String get mnDetectOpen => '并打开 Audar';
+  String get mnDetectOpen => '并打开 Audar Capture';
 
   @override
   String get mnSnoozeTitle => '会议结束提醒静音';
@@ -907,7 +907,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ltTranscriptTitle => '文稿';
 
   @override
-  String get ltTranscriptDesc => '在 Audar 内阅读。适合面对面会议。';
+  String get ltTranscriptDesc => '在 Audar Capture 内阅读。适合面对面会议。';
 
   @override
   String get ltSubtitleTitle => '字幕';
@@ -1129,7 +1129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cbCopySample => '试试复制这段文字';
 
   @override
-  String get cbSampleText => '来自 Audar 的问候——你的剪贴板历史从这里开始。';
+  String get cbSampleText => '来自 Audar Capture 的问候——你的剪贴板历史从这里开始。';
 
   @override
   String get cbSelectHint => '选择一条记录后在此查看';
@@ -1240,7 +1240,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cbOpenApp => '打开 Audar 剪贴板';
+  String get cbOpenApp => '打开 Audar Capture 剪贴板';
 
   @override
   String get cbOpenPanel => '打开面板';
@@ -1357,7 +1357,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get appTitle => 'Audar';
+  String get appTitle => 'Audar Capture';
 
   @override
   String get navHome => '首頁';
@@ -1572,7 +1572,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get audarSessionExpired => 'Audar 登入已過期，請重新登入。';
 
   @override
-  String get loginTitle => '歡迎使用 Audar';
+  String get loginTitle => '歡迎使用 Audar Capture';
 
   @override
   String get loginSubtitle => '語音轉文字 AI 工具，隨時待命的 AI 助理';
@@ -1747,12 +1747,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String permDiagResponsible(String app) {
-    return '由 $app 啟動（例如 flutter run）：macOS 檢查的是 $app 的權限，而不是 Audar 的。請授權給 $app，或在 Finder 中開啟建置出的 Audar.app，再用 flutter attach 連線。';
+    return '由 $app 啟動（例如 flutter run）：macOS 檢查的是 $app 的權限，而不是 Audar Capture 的。請授權給 $app，或在 Finder 中開啟建置出的 Audar Capture.app，再用 flutter attach 連線。';
   }
 
   @override
   String get permDiagAdHoc =>
-      '使用臨時（ad-hoc）簽章：每次重新建置簽章都會改變，先前的授權會失效。請在列表中移除 Audar（−）後重新加入，或改用開發者團隊簽章。';
+      '使用臨時（ad-hoc）簽章：每次重新建置簽章都會改變，先前的授權會失效。請在列表中移除 Audar Capture（−）後重新加入，或改用開發者團隊簽章。';
 
   @override
   String get permDiagSandboxed =>
@@ -1773,14 +1773,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get trayOpenSettings => '開啟設定';
 
   @override
-  String get trayQuit => '結束 Audar';
+  String get trayQuit => '結束 Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar - AI 語音助手';
+  String get trayTooltip => 'Audar Capture - AI 語音助手';
 
   @override
   String get homeHotkeyInactive =>
-      '全域快速鍵尚未生效：請在「系統設定 › 隱私權與安全性 › 輔助使用」中允許 Audar。';
+      '全域快速鍵尚未生效：請在「系統設定 › 隱私權與安全性 › 輔助使用」中允許 Audar Capture。';
 
   @override
   String get trayMicrophone => '選擇麥克風';
@@ -2225,7 +2225,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get mnDetectStart => '開始錄製';
 
   @override
-  String get mnDetectOpen => '並開啟 Audar';
+  String get mnDetectOpen => '並開啟 Audar Capture';
 
   @override
   String get mnSnoozeTitle => '會議結束提醒靜音';
@@ -2254,7 +2254,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ltTranscriptTitle => '文稿';
 
   @override
-  String get ltTranscriptDesc => '在 Audar 內閱讀。適合面對面會議。';
+  String get ltTranscriptDesc => '在 Audar Capture 內閱讀。適合面對面會議。';
 
   @override
   String get ltSubtitleTitle => '字幕';
@@ -2476,7 +2476,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get cbCopySample => '試試複製這段文字';
 
   @override
-  String get cbSampleText => '來自 Audar 的問候——你的剪貼簿歷史從這裡開始。';
+  String get cbSampleText => '來自 Audar Capture 的問候——你的剪貼簿歷史從這裡開始。';
 
   @override
   String get cbSelectHint => '選取一筆紀錄後在此檢視';
@@ -2587,7 +2587,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get cbOpenApp => '打開 Audar 剪貼簿';
+  String get cbOpenApp => '打開 Audar Capture 剪貼簿';
 
   @override
   String get cbOpenPanel => '開啟面板';

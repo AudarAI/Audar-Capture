@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Audar';
+  String get appTitle => 'Audar Capture';
 
   @override
   String get navHome => 'Home';
@@ -230,7 +230,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Audar session has expired. Please sign in again.';
 
   @override
-  String get loginTitle => 'Welcome to Audar';
+  String get loginTitle => 'Welcome to Audar Capture';
 
   @override
   String get loginSubtitle =>
@@ -416,12 +416,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String permDiagResponsible(String app) {
-    return 'Launched by $app (for example by flutter run): macOS checks $app\'s permissions instead of Audar\'s. Grant them to $app, or open the built Audar.app from Finder and connect with flutter attach.';
+    return 'Launched by $app (for example by flutter run): macOS checks $app\'s permissions instead of Audar Capture\'s. Grant them to $app, or open the built Audar Capture.app from Finder and connect with flutter attach.';
   }
 
   @override
   String get permDiagAdHoc =>
-      'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Audar from the list (−) and add it again, or sign with your development team.';
+      'Ad-hoc signed: every rebuild changes the signature, so earlier grants stop working. Remove Audar Capture from the list (−) and add it again, or sign with your development team.';
 
   @override
   String get permDiagSandboxed =>
@@ -442,14 +442,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayOpenSettings => 'Open Settings';
 
   @override
-  String get trayQuit => 'Quit Audar';
+  String get trayQuit => 'Quit Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar - AI Voice Assistant';
+  String get trayTooltip => 'Audar Capture - AI Voice Assistant';
 
   @override
   String get homeHotkeyInactive =>
-      'The global shortcut is not active yet: grant Audar Accessibility access in System Settings › Privacy & Security.';
+      'The global shortcut is not active yet: grant Audar Capture Accessibility access in System Settings › Privacy & Security.';
 
   @override
   String get trayMicrophone => 'Select Microphone';
@@ -923,7 +923,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mnDetectStart => 'Start Recording';
 
   @override
-  String get mnDetectOpen => '& open Audar';
+  String get mnDetectOpen => '& open Audar Capture';
 
   @override
   String get mnSnoozeTitle => 'Mute meeting-end reminders for';
@@ -954,7 +954,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltTranscriptDesc =>
-      'Read inside Audar. Best for in-person meetings.';
+      'Read inside Audar Capture. Best for in-person meetings.';
 
   @override
   String get ltSubtitleTitle => 'Subtitle';
@@ -1189,7 +1189,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cbSampleText =>
-      'Hello from Audar — your clipboard history starts here.';
+      'Hello from Audar Capture — your clipboard history starts here.';
 
   @override
   String get cbSelectHint => 'Select a clip to see it here';
@@ -1301,7 +1301,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cbOpenApp => 'Open Audar Clipboard';
+  String get cbOpenApp => 'Open Audar Capture Clipboard';
 
   @override
   String get cbOpenPanel => 'Open panel';
