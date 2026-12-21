@@ -4,8 +4,7 @@ import FlutterMacOS
 import ScreenCaptureKit
 
 /// `audar/capture`: the clipboard manager's screenshot, scroll capture and
-/// screen recording (original `ScreenshotOverlay`, `CaptureEngineWindow` and
-/// the helper's `captureScreenshot`) — `NativeScreenCapture` in
+/// screen recording — `NativeScreenCapture` in
 /// lib/platform/screen_capture_native.dart.
 ///
 /// - `screenshot → {status}`: the system's interactive capture
@@ -540,7 +539,7 @@ private final class FrameStream: NSObject, SCStreamOutput, SCStreamDelegate {
 
 // MARK: - Scroll capture
 
-/// Scroll capture (the original's `ScrollSession`): the region is sampled
+/// Scroll capture: the region is sampled
 /// every 250 ms and each sample goes to Dart, which stitches it on an isolate
 /// (lib/core/clipboard/scroll_stitch.dart) and answers with the image height
 /// and whether to stop; a sample is skipped while the previous one is still

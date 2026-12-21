@@ -6,7 +6,7 @@ import FlutterMacOS
 
 /// `audar/permissions`: macOS privacy checks for lib/platform/system_permissions.dart.
 ///
-/// Replies carry the same payloads as the original native helper's acks
+/// Replies carry ack payloads
 /// (`{status}`, `{hasPermission}`, `{granted}`, `{supported}`); failures are
 /// FlutterErrors, which the Dart side treats like a failed ack.
 final class PermissionsChannel {
@@ -92,7 +92,7 @@ final class PermissionsChannel {
   private typealias TCCAccessPreflight = @convention(c) (CFString, CFDictionary?) -> Int32
   private typealias TCCAccessRequest = @convention(c) (CFString, CFDictionary?, @escaping (Bool) -> Void) -> Void
 
-  /// Private TCC.framework, opened once (as the original does).
+  /// Private TCC.framework, opened once.
   private static let tccHandle: UnsafeMutableRawPointer? = {
     let path = "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
     return dlopen(path, RTLD_LAZY | RTLD_LOCAL) ?? dlopen(path, RTLD_LAZY)
@@ -115,7 +115,7 @@ final class PermissionsChannel {
     return preflight("kTCCServiceAudioCapture" as CFString, nil) == 0 ? "granted" : "denied"
   }
 
-  /// Creates (and immediately destroys) a process tap like the original,
+  /// Creates (and immediately destroys) a process tap,
   /// then asks TCC directly. Creating a tap alone never prompts — the OS only
   /// asks once audio flows — so without the request the app neither prompts
   /// nor appears under "System Audio Recording Only" in System Settings.

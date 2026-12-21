@@ -2,7 +2,7 @@ import AVFoundation
 import Cocoa
 import FlutterMacOS
 
-/// `audar/tray`: the menu bar item (original `TrayManager`), close- and
+/// `audar/tray`: the menu bar item, close- and
 /// minimise-to-tray, and the one-time tray hint for lib/platform/app_tray.dart.
 ///
 /// Left click toggles the main window, right click (or ctrl-click) opens a
@@ -26,11 +26,11 @@ final class TrayController: NSObject, NSWindowDelegate {
     "hide": "Hide Window",
     "openSettings": "Open Settings",
     "quit": "Quit Audar Capture",
-    "tooltip": "Audar Capture - AI Voice Assistant",
+    "tooltip": "Audar Capture",
   ]
   private lazy var hint = TrayHintPopover { [weak self] in self?.openSettings() }
 
-  /// The original hides the Dock icon together with the window (`autoHideDockIcon`).
+  /// Hide the Dock icon together with the window (`autoHideDockIcon`).
   private var autoHideDockIcon = true
 
   init(window: NSWindow, messenger: FlutterBinaryMessenger) {
@@ -89,8 +89,12 @@ final class TrayController: NSObject, NSWindowDelegate {
   }
 
   private func updateIcon() {
-    let name = recording ? "mic.fill" : "mic"
-    let image = NSImage(systemSymbolName: name, accessibilityDescription: text("tooltip"))
+    // Idle: the Audar Capture mark (Assets.xcassets/StatusBarIcon, a template
+    // image). Recording or processing: the filled microphone, so the state stays
+    // obvious at a glance.
+    let image = recording
+      ? NSImage(systemSymbolName: "mic.fill", accessibilityDescription: text("tooltip"))
+      : NSImage(named: "StatusBarIcon") ?? NSImage(systemSymbolName: "mic", accessibilityDescription: text("tooltip"))
     image?.isTemplate = true
     statusItem?.button?.image = image
   }
@@ -106,8 +110,7 @@ final class TrayController: NSObject, NSWindowDelegate {
   }
 
   /// Show/Hide, Open Settings · Select Microphone ▸ · Time Saved, Word Count
-  /// (disabled) · Version (disabled) · Quit — the original order minus the
-  /// features this port does not have (dictionary, meeting notes, sync).
+  /// (disabled) · Version (disabled) · Quit.
   private func popUpMenu() {
     let menu = NSMenu()
     menu.autoenablesItems = false
@@ -226,7 +229,7 @@ final class TrayController: NSObject, NSWindowDelegate {
     if NSApp.activationPolicy() != policy { NSApp.setActivationPolicy(policy) }
   }
 
-  /// The close button hides to the tray (macOS always does, as in the original).
+  /// The close button hides to the tray (macOS always does).
   func windowShouldClose(_ sender: NSWindow) -> Bool {
     hideToTray()
     return false
@@ -247,8 +250,8 @@ struct TrayHintTexts {
   }
 }
 
-/// The one-time "still running in the menu bar" bubble (original
-/// `TrayHintWindow`: 300 pt wide, arrow at the tray icon, closes after 8 s).
+/// The one-time "still running in the menu bar" bubble (300 pt wide, arrow at
+/// the tray icon, closes after 8 s).
 final class TrayHintPopover: NSObject {
   static let width: CGFloat = 300
   static let autoClose: TimeInterval = 8

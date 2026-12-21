@@ -11,7 +11,7 @@ PRODUCT_NAME = Audar Capture
 PRODUCT_BUNDLE_IDENTIFIER = com.audarai.audar
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.audarai. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 AudarAI. All rights reserved.
 
 // ScreenCaptureKit (scroll capture, screen recording) arrived in macOS 12.3;
 // weak-linked so the app still launches on 12.0–12.2.

@@ -15,8 +15,8 @@ class AudioFrame {
   final double level;
 }
 
-/// Microphone capture. The original uses a native Opus encoder
-/// (24 kHz mono, 24 kbps, 60 ms frames); see SPEC §0 for what is ported.
+/// Microphone capture (24 kHz mono PCM16); see SPEC §0 for the native
+/// encoder status.
 abstract interface class AudioCapture {
   String get codec;
   Stream<AudioFrame> start({String? deviceId});
@@ -31,7 +31,7 @@ class InsertResult {
   const InsertResult.failed(this.errorCode, [this.reason]) : success = false;
   final bool success;
 
-  /// 1001 = focus changed while recognising (original native semantics).
+  /// 1001 = focus changed while recognising.
   final int errorCode;
   final String? reason;
 }
@@ -85,7 +85,7 @@ class FallbackInserter implements TextInserter {
 }
 
 /// Fallback inserter: copies the text to the clipboard and reports failure so
-/// the UI shows the result card (mirrors the original's result-popup path).
+/// the UI shows the result card.
 class ClipboardInserter implements TextInserter {
   @override
   Future<InsertResult> insert(String text) async {
@@ -95,8 +95,7 @@ class ClipboardInserter implements TextInserter {
 }
 
 /// Deterministic PCM16 source (quiet sine) for demos and tests where no
-/// native microphone plugin is present. 2048-sample chunks at 24 kHz, as in the
-/// original's PCM fallback.
+/// native microphone plugin is present. 2048-sample chunks at 24 kHz.
 class SyntheticPcmCapture implements AudioCapture {
   SyntheticPcmCapture({this.chunkSamples = 2048, this.sampleRate = 24000});
   final int chunkSamples;

@@ -65,8 +65,7 @@ class TlvFrameTooLarge implements Exception {
 /// Incremental decoder for a byte stream of TLV frames (SPEC P-5).
 ///
 /// Once an oversized length header is buffered, every subsequent [feed] throws
-/// again: the offending bytes are deliberately not discarded, matching the
-/// original client.
+/// again: the offending bytes are deliberately not discarded.
 class TlvStreamDecoder {
   TlvStreamDecoder([this.maxFrameLen = defaultMaxTlvFrameLen]);
 

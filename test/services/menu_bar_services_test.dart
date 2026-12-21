@@ -25,7 +25,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-  group('countWords (original XWordsCount, ignorePunctuation)', () {
+  group('countWords (ignorePunctuation)', () {
     test('documented examples', () {
       expect(countWords('Hello world'), 2);
       expect(countWords('你好世界'), 4);
@@ -63,7 +63,7 @@ void main() {
     stats.addListener(() => changes++);
     results.add((text: 'hello brave new world', durationMs: 1500));
     results.add((text: '你好世界', durationMs: 2500));
-    results.add((text: '', durationMs: 900)); // ignored, like the original
+    results.add((text: '', durationMs: 900)); // ignored
     results.add((text: 'x', durationMs: 0)); // ignored
     expect(stats.totalWords, 8);
     expect(stats.totalDurationSec, 4);

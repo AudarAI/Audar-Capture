@@ -5,7 +5,7 @@ import '../../platform/meeting_detect_native.dart';
 
 const _log = Logger('meeting-detect');
 
-/// Meeting clients the original native helper whitelists.
+/// Meeting clients on the allow-list.
 const meetingAppBundleIds = {
   'us.zoom.xos',
   'com.microsoft.teams',
@@ -58,8 +58,7 @@ class _Session {
   bool sustained = false;
 }
 
-/// Offers to record when a meeting app starts using the microphone (original
-/// `MeetingAppMonitorService` + `MainApp._handleMeetingStartDetectPopup`):
+/// Offers to record when a meeting app starts using the microphone:
 ///
 /// - each app holding the mic is a session (`bundleId@startMs`); a new pid
 ///   or a release followed by a new grab starts a new session;
@@ -102,7 +101,7 @@ class MeetingDetector {
   bool get supported => _supported;
 
   /// Whether a meeting app has held the microphone for [sustain] and still
-  /// does — the end-of-meeting signal (original sustained `detectedApps`).
+  /// does — the end-of-meeting signal.
   bool get meetingAppPresent => _present;
   Stream<bool> get meetingAppPresence => _presence.stream;
 

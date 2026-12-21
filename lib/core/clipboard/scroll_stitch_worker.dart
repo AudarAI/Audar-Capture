@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'scroll_stitch.dart';
 
-/// A [StitchEngine] on its own isolate (the original's `stitchWorker`): a
+/// A [StitchEngine] on its own isolate: a
 /// frame can take a pixel scan of the whole overlap, which must not stall the
 /// UI. Requests are answered in order.
 class ScrollStitchWorker {

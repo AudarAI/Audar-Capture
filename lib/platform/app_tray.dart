@@ -4,8 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// What the menu bar menu shows, already localised (original `tray.*`
-/// strings). The microphone list itself is enumerated natively when the menu
+/// What the menu bar menu shows, already localised. The microphone list itself is enumerated natively when the menu
 /// opens; only the selection travels from Dart.
 @immutable
 class TrayMenu {
@@ -79,7 +78,7 @@ class TrayHint {
 /// A microphone picked in the tray; an empty [id] means auto-detect.
 typedef TrayMicrophone = ({String id, String label});
 
-/// The menu bar item (original `TrayManager`). Show/Hide and Quit are handled
+/// The menu bar item. Show/Hide and Quit are handled
 /// natively; Dart supplies texts and state and reacts to the other items.
 abstract interface class AppTray {
   Future<void> setMenu(TrayMenu menu);

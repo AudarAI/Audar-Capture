@@ -192,7 +192,7 @@ class HotkeyConfigService {
         }
       }
     } catch (_) {
-      // The original ignores failures while scanning custom instructions.
+      // Failures while scanning custom instructions are ignored.
     }
     return const HotkeyValidation.ok();
   }

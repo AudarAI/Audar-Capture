@@ -4,7 +4,7 @@ import '../js_compat.dart';
 const hallucinationSpeaker = 'Hallucination';
 
 /// A meeting transcript segment. Fields stay loosely typed: the exporter
-/// coerces timestamps the way the original does (numeric strings accepted).
+/// coerces timestamps leniently (numeric strings accepted).
 class TranscriptSegment {
   const TranscriptSegment({this.speaker, this.text, this.start, this.end});
   final String? speaker;

@@ -2,13 +2,11 @@ import Cocoa
 import FlutterMacOS
 
 /// `audar/floatbar`: the recording capsule shown over other apps while
-/// Audar's own window is hidden or in the background (original FloatBar /
-/// `RecordingTipWindow`). Dart decides what it says and when it goes away
+/// Audar's own window is hidden or in the background. Dart decides what it says and when it goes away
 /// (`update {phase, label, text, level}`, `hide`); this side only draws it and keeps
 /// it off screen while the main window is frontmost, where the in-app FloatBar
 /// already shows the same state. While recording, `text` carries the live
-/// transcript, which replaces the status label (original
-/// `floatbar-middle-result`).
+/// transcript, which replaces the status label.
 final class FloatBarChannel {
   private let channel: FlutterMethodChannel
   private weak var mainWindow: NSWindow?
@@ -65,15 +63,14 @@ final class FloatBarChannel {
 }
 
 /// Borderless, non-activating, click-through capsule on every Space, centred
-/// at the bottom of the screen under the pointer. Drawn like the original HUD:
+/// at the bottom of the screen under the pointer. Drawn as a HUD:
 /// #1A1A1A fill, #606366 hairline, 16 pt corners, white type and waveform.
 final class FloatBarPanel: NSPanel {
   static let height: CGFloat = 36
-  /// The original capsule sits 2 pt above the bottom of a 100 pt tip window
-  /// whose top is 106 pt above the work-area floor: 106 − 100 + 2 = 8 pt.
+  /// The capsule sits 8 pt above the work-area floor.
   static let bottomGap: CGFloat = 8
   static let maxWidth: CGFloat = 420
-  /// Widest the live transcript gets (original middle result: 255 px).
+  /// Widest the live transcript gets (255 px).
   static let maxTranscriptWidth: CGFloat = 255
 
   private let background = NSView()

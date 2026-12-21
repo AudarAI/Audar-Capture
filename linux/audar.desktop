@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Audar Capture
-Comment=Voice dictation
+Comment=The voice interface for the AI era
 Exec=audar %u
 Terminal=false
 Categories=Utility;

@@ -33,8 +33,7 @@ class DragHelperContent {
 /// the display it is on (or of the display under the pointer).
 typedef DragHelperProbe = ({Rect? target, Rect workArea});
 
-/// The floating "drag the app into the list" panel (original
-/// `PermissionDragHelperWindow`). The native side only draws it and runs the
+/// The floating "drag the app into the list" panel. The native side only draws it and runs the
 /// drag; placement and closing are decided in Dart.
 abstract interface class DragHelperPanel {
   /// Null when no native panel exists (non-macOS, tests, missing plugin).

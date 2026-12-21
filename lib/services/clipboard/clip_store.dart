@@ -20,8 +20,7 @@ class _Row {
   int repCount;
 }
 
-/// Clipboard history on disk (original `ClipboardStore`, a SQLite table
-/// there): `clips.json` holds every entry's metadata and text, images live in
+/// Clipboard history on disk: `clips.json` holds every entry's metadata and text, images live in
 /// `images/<id>.png` (plus a ≤ 480 px `images/<id>.thumb.png` for lists), and
 /// the pasteboard flavours captured with a copy in `reps/<id>.bin`, so a
 /// paste restores rich text, files and images as they were copied.

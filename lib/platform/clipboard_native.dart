@@ -10,9 +10,8 @@ import '../core/clipboard/monitor_logic.dart';
 /// it (null when unknown).
 typedef ClipboardWriteResult = ({bool success, int? changeCount});
 
-/// The system clipboard as the clipboard manager sees it (original native
-/// helper `getClipboardChangeCount` / `readClipboardMultiFormat` /
-/// `writeClipboardMultiFormat` / `getActiveApplication`).
+/// The system clipboard as the clipboard manager sees it (change count,
+/// multi-format read and write, frontmost app).
 abstract interface class ClipboardSource {
   /// Whether images, rich text and files can be read and written (the
   /// macOS pasteboard); otherwise only plain text.
@@ -212,7 +211,7 @@ class PanelSignal extends PanelEvent {
   final String name;
 }
 
-/// The original's bottom-docked clipboard history panel: a non-activating
+/// The bottom-docked clipboard history panel: a non-activating
 /// strip over every app that takes the keyboard while shown, remembers the
 /// app that was frontmost when it opened, and pastes there.
 abstract interface class ClipboardPanel {

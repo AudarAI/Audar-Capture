@@ -84,12 +84,12 @@ class DictationController extends ValueNotifier<DictationStatus> {
   final DateTime Function() _clock;
   final String Function() _newSessionId;
 
-  final _askGenspark = StreamController<void>.broadcast();
+  final _askAudar = StreamController<void>.broadcast();
   final _results = StreamController<DictationResult>.broadcast();
   final List<({String text, DateTime at})> history = [];
 
-  /// Fires when a double-press opens Ask Genspark.
-  Stream<void> get askGenspark => _askGenspark.stream;
+  /// Fires when a double-press opens Ask Audar.
+  Stream<void> get askAudar => _askAudar.stream;
 
   /// Every non-empty recognition result, before it is inserted (stats).
   Stream<DictationResult> get results => _results.stream;
@@ -126,7 +126,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     if (last != null && now.difference(last) < DictationTiming.secondPress && settings().agentModeEnabled) {
       _holdTimer?.cancel();
       if (isRecording) unawaited(cancel());
-      _askGenspark.add(null);
+      _askAudar.add(null);
       return;
     }
     _keyDown = true;
@@ -302,7 +302,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     _stopTimer?.cancel();
     unawaited(_audioSub?.cancel());
     unawaited(_partialSub?.cancel());
-    unawaited(_askGenspark.close());
+    unawaited(_askAudar.close());
     unawaited(_results.close());
     super.dispose();
   }

@@ -48,7 +48,7 @@ void main() {
       expect(resolveAppLocale('zh-CN', 'en_US'), appLocaleZhHans);
       expect(resolveAppLocale('zh-TW', 'en_US'), appLocaleZhHant);
     });
-    test('system locale follows the original UI-locale rule', () {
+    test('system locale follows the UI-locale rule', () {
       expect(resolveAppLocale('', 'zh_CN'), appLocaleZhHans);
       expect(resolveAppLocale('', 'zh-Hans-CN'), appLocaleZhHans);
       expect(resolveAppLocale('', 'zh_TW'), appLocaleZhHant); // '_' accepted
@@ -83,7 +83,7 @@ void main() {
     });
   });
 
-  group('original i18n keys', () {
+  group('dotted i18n keys', () {
     for (final locale in AppLocalizations.supportedLocales) {
       test('all feature names and validation keys resolve in $locale', () {
         final l = lookupAppLocalizations(locale);
@@ -147,7 +147,7 @@ void main() {
     testWidgets('system zh_CN renders Simplified Chinese', (tester) async {
       final s = await pump(tester);
       expect(find.text('首页'), findsOneWidget);
-      expect(find.text('就绪'), findsOneWidget);
+      expect(find.text('用声音，做更多。'), findsOneWidget);
       expect(find.text('按住说话'), findsOneWidget);
       expect(find.textContaining('按住 Fn'), findsOneWidget);
       s.settings.store.flush();

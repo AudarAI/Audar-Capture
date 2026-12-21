@@ -10,11 +10,11 @@ import '../meetings/meeting_format.dart';
 import '../theme/tokens.dart';
 import 'lt_widgets.dart';
 
-/// "Microphone → English" (original `formatCaptureParams`).
+/// "Microphone → English".
 String ltCaptureLabel(AppLocalizations l, String target) =>
     target.isEmpty ? l.ltMicrophone : '${l.ltMicrophone} → ${ltLanguageName(target)}';
 
-/// The History block under the landing (original `LiveTranslationHistory`).
+/// The History block under the landing.
 class LtHistoryList extends StatelessWidget {
   const LtHistoryList({super.key, required this.history, required this.onOpen});
   final LtHistoryStore history;

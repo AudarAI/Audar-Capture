@@ -72,7 +72,7 @@ void main() {
           {'insertMethod': 'keyboard', 'selectMethod': 'ax'});
     });
     test('remote merge: strictly newer version, rules.default (singular), lower-cased level keys', () {
-      Map resp(Object cfg) => {'status': 0, 'data': {'speakly_config': cfg}};
+      Map resp(Object cfg) => {'status': 0, 'data': {'text_operation_config': cfg}};
       expect(mergeRemoteTextOperationConfig(local, resp({'version': 0})), isNull);
       expect(mergeRemoteTextOperationConfig(local, {'status': 1}), isNull);
       final merged = mergeRemoteTextOperationConfig(
@@ -107,7 +107,7 @@ void main() {
     test('L-3 UI locale normalisation', () {
       expect(normalizeUiLanguage('ZH-hk'), 'zh-TW');
       expect(normalizeUiLanguage('zh-SG'), 'zh-CN');
-      expect(normalizeUiLanguage('zh_TW'), 'en'); // only '-' splits, as in the original
+      expect(normalizeUiLanguage('zh_TW'), 'en'); // only '-' splits
       expect(normalizeUiLanguage('pt-PT'), 'pt-BR');
       expect(normalizeUiLanguage('EN-gb'), 'en');
       expect(normalizeUiLanguage('ja-jp'), 'ja-JP');
@@ -119,12 +119,12 @@ void main() {
       expect(addToRecentLanguages(['en', 'ja', 'fr', 'de', 'ko'], 'zh'), ['zh', 'en', 'ja', 'fr', 'de']);
     });
     test('M-13 deep links', () {
-      expect(deepLinkRoute('gensparkspeakly://auth/callback?session_id=x'), '/auth/callback');
-      expect(deepLinkRoute('gensparkspeakly:///auth/callback'), '/auth/callback');
-      expect(deepLinkRoute('gensparkspeakly://auth'), '/auth');
-      expect(deepLinkRoute('gensparkspeakly://adb2c/api/auth?code=1'), '/adb2c/api/auth');
+      expect(deepLinkRoute('audar://auth/callback?session_id=x'), '/auth/callback');
+      expect(deepLinkRoute('audar:///auth/callback'), '/auth/callback');
+      expect(deepLinkRoute('audar://auth'), '/auth');
+      expect(deepLinkRoute('audar://adb2c/api/auth?code=1'), '/adb2c/api/auth');
       expect(deepLinkRoute('https://evil/auth/callback'), isNull);
-      expect(deepLinkParams('gensparkspeakly://a/b?x=1&x=2&y=%2525'), {'x': '2', 'y': '%25'});
+      expect(deepLinkParams('audar://a/b?x=1&x=2&y=%2525'), {'x': '2', 'y': '%25'});
     });
     test('M-14 SSE frames', () {
       final r = parseSseFrames('data: {"type":"delta","data":{"t":"a"}}\n\ndata: [DONE]\n\ndata: nope\n\n'

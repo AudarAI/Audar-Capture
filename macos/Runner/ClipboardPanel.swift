@@ -2,8 +2,7 @@ import ApplicationServices
 import Cocoa
 import FlutterMacOS
 
-/// `audar/clipboard/panel`: the original's bottom-docked clipboard history
-/// panel (`ClipboardPanelWindow` + `renderer/clipboard-panel`) —
+/// `audar/clipboard/panel`: the bottom-docked clipboard history panel —
 /// `NativeClipboardPanel` in lib/platform/clipboard_native.dart.
 ///
 /// A full-width strip (8 pt inset, 260 pt tall) at the bottom of the screen
@@ -77,8 +76,7 @@ final class ClipboardPanelChannel {
     }
   }
 
-  /// Hide → activate the remembered app → 300 ms → Cmd+V (original
-  /// `ClipboardPaster._dispatchKeystroke`). Without Accessibility the
+  /// Hide → activate the remembered app → 300 ms → Cmd+V. Without Accessibility the
   /// keystroke cannot be posted, so the panel stays up and Dart says so.
   private func pasteToTarget(_ result: @escaping FlutterResult) {
     guard AXIsProcessTrusted() else {

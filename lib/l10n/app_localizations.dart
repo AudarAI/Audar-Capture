@@ -123,11 +123,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @askGensparkOpened.
+  /// No description provided for @askAudarOpened.
   ///
   /// In en, this message translates to:
-  /// **'Ask Genspark (double press)'**
-  String get askGensparkOpened;
+  /// **'Ask Audar (double press)'**
+  String get askAudarOpened;
 
   /// No description provided for @floatBarReady.
   ///
@@ -192,7 +192,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHint.
   ///
   /// In en, this message translates to:
-  /// **'Hold {key} (or the button below) to dictate; release to insert.'**
+  /// **'Hold {key} in any app to dictate.'**
   String homeHint(String key);
 
   /// No description provided for @holdToTalk.
@@ -234,13 +234,13 @@ abstract class AppLocalizations {
   /// No description provided for @history.
   ///
   /// In en, this message translates to:
-  /// **'History'**
+  /// **'Recent captures'**
   String get history;
 
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing dictated yet.'**
+  /// **'Nothing captured yet.'**
   String get historyEmpty;
 
   /// No description provided for @shortcutsTitle.
@@ -426,7 +426,7 @@ abstract class AppLocalizations {
   /// No description provided for @agentModeSetting.
   ///
   /// In en, this message translates to:
-  /// **'Double-press opens Ask Genspark'**
+  /// **'Double-press opens Ask Audar'**
   String get agentModeSetting;
 
   /// No description provided for @audarSection.
@@ -504,44 +504,44 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Audar Capture'**
+  /// **'Audar Capture'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'A voice-to-text AI tool and on-demand AI assistant'**
+  /// **'Voice Beyond Words.'**
   String get loginSubtitle;
 
   /// No description provided for @loginBrowserDesc.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your Audar account in the browser. If the browser is already signed in, it only takes one click.'**
+  /// **'Express yourself, capture ideas and get things done with your voice.'**
   String get loginBrowserDesc;
 
   /// No description provided for @loginWithBrowser.
   ///
   /// In en, this message translates to:
-  /// **'Log in with browser'**
+  /// **'Continue with AudarAI'**
   String get loginWithBrowser;
 
   /// No description provided for @loginSigningIn.
   ///
   /// In en, this message translates to:
-  /// **'Signing in…'**
+  /// **'Waiting for your browser…'**
   String get loginSigningIn;
-
-  /// No description provided for @loginBrowserHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The sign-in page has opened in your browser. Switch to your browser to finish signing in.'**
-  String get loginBrowserHint;
 
   /// No description provided for @loginReopen.
   ///
   /// In en, this message translates to:
   /// **'Reopen sign-in page'**
   String get loginReopen;
+
+  /// No description provided for @loginFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'By AudarAI'**
+  String get loginFooter;
 
   /// No description provided for @loginServer.
   ///
@@ -882,7 +882,7 @@ abstract class AppLocalizations {
   /// No description provided for @trayTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Audar Capture - AI Voice Assistant'**
+  /// **'Audar Capture'**
   String get trayTooltip;
 
   /// No description provided for @homeHotkeyInactive.
@@ -969,23 +969,17 @@ abstract class AppLocalizations {
   /// **'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.'**
   String get settingsAutoHideDockHint;
 
-  /// No description provided for @homeHeroLead.
+  /// No description provided for @homeHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Skip the keyboard, just'**
-  String get homeHeroLead;
+  /// **'Do more with your voice.'**
+  String get homeHeadline;
 
-  /// No description provided for @homeTryIt.
+  /// No description provided for @homeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Try it here'**
-  String get homeTryIt;
-
-  /// No description provided for @homeTryItHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold the button, speak, then let go. The text is inserted where your cursor is.'**
-  String get homeTryItHint;
+  /// **'Write, translate and capture ideas as naturally as you speak.'**
+  String get homeSubtitle;
 
   /// No description provided for @copy.
   ///

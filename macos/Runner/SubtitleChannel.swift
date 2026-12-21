@@ -1,10 +1,10 @@
 import Cocoa
 import FlutterMacOS
 
-/// `audar/live_translate/subtitle`: the original's floating subtitle window
-/// (`FloatingSubtitleWindow`) for Live Translation — a dark translucent strip
-/// over every app and Space showing the latest sentences (the original small
-/// and gray, the translation large and white), with the timer, Pause/Resume,
+/// `audar/live_translate/subtitle`: the floating subtitle window for Live
+/// Translation — a dark translucent strip over every app and Space showing
+/// the latest sentences (the source text small and gray, the translation
+/// large and white), with the timer, Pause/Resume,
 /// End, Open app and close.
 ///
 /// Dart → native: `show {lines: [{original, translation}], partial, paused,
@@ -12,7 +12,7 @@ import FlutterMacOS
 /// resumeLabel, endLabel, openAppLabel}` (also updates it), `hide`.
 /// Native → Dart: `pause`, `end`, `openApp`, `close`.
 ///
-/// Like the original, the main window gets out of the way when the strip
+/// The main window gets out of the way when the strip
 /// appears and comes back for End / Open app / close.
 final class SubtitleChannel {
   private let channel: FlutterMethodChannel
@@ -194,7 +194,7 @@ final class SubtitlePanel: NSPanel {
   }
 
   /// Bottom centre of the screen under the pointer, 120 pt above the Dock
-  /// (original placement); kept where the user moves it afterwards.
+  /// at first; kept where the user moves it afterwards.
   func present() {
     if !placed {
       let mouse = NSEvent.mouseLocation

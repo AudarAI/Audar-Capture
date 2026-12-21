@@ -110,7 +110,7 @@ void main() {
     expect(panel.shown, isEmpty);
   });
 
-  test('the panel model reports every System Settings jump, as the original shows the helper', () async {
+  test('the panel model reports every System Settings jump, so the helper is shown each time', () async {
     final opened = <PermissionKind>[];
     final m = PermissionsPanelModel(FakePermissions(microphone: PermissionState.denied), onSettingsOpened: opened.add)
       ..refresh();

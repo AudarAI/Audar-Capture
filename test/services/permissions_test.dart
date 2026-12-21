@@ -18,7 +18,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('rules', () {
-    test('kinds map to the original ids and System Settings panes', () {
+    test('kinds map to their ids and System Settings panes', () {
       expect(PermissionKind.values.map((k) => k.id), ['microphone', 'accessibility', 'system-audio', 'screen-recording']);
       expect(PermissionKind.systemAudio.settingsUrl.toString(),
           'x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture');
@@ -62,7 +62,7 @@ void main() {
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    test('maps native replies like the original bridge', () async {
+    test('maps native replies to permission states', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call);

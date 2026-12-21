@@ -3,9 +3,9 @@ import FlutterMacOS
 import Security
 
 /// `audar/permissions/helper` for lib/platform/permission_helper_panel.dart:
-/// the "drag the app into the list" panel (original `PermissionDragHelperWindow`)
+/// the "drag the app into the list" panel
 /// and launch diagnostics. Rects cross the channel in global points with a
-/// top-left origin (CoreGraphics / Electron convention); Dart decides placement.
+/// top-left origin (CoreGraphics convention); Dart decides placement.
 final class PermissionHelperChannel {
   private let channel: FlutterMethodChannel
   private lazy var panel = DragHelperPanel { [weak self] in

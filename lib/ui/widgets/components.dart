@@ -14,7 +14,7 @@ TextStyle monoCaps(AudarColors c, {Color? color}) => TextStyle(
   color: color ?? c.muted,
 );
 
-/// Scrollable page body: centred column capped at the original's 1040 px,
+/// Scrollable page body: centred column capped at 1040 px,
 /// with the page title (28 px, tight tracking), an optional subtitle and
 /// right-aligned actions.
 class AudarPage extends StatelessWidget {
@@ -263,7 +263,7 @@ class SettingsRow extends StatelessWidget {
   }
 }
 
-/// iOS-style toggle from the original (38×22, green when on).
+/// iOS-style toggle (38×22, green when on).
 class AudarSwitch extends StatelessWidget {
   const AudarSwitch({super.key, required this.value, this.onChanged});
   final bool value;
@@ -477,44 +477,22 @@ class IconTile extends StatelessWidget {
   }
 }
 
-/// The Audar mark: a rounded square with five level bars.
+/// The winged Audar Capture mark: black on light backgrounds, white in dark
+/// mode. The artwork is square with a small transparent margin.
 class AudarLogo extends StatelessWidget {
-  const AudarLogo({super.key, this.size = 24, this.color, this.barColor});
+  const AudarLogo({super.key, this.size = 24});
   final double size;
-  final Color? color;
-  final Color? barColor;
 
   @override
   Widget build(BuildContext context) {
-    final c = AudarColors.of(context);
-    return CustomPaint(size: Size.square(size), painter: _LogoPainter(color ?? c.ink, barColor ?? c.bg));
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Image.asset(
+      dark ? 'assets/branding/audarcapture_b2_mark_white_transparent.png'
+          : 'assets/branding/audarcapture_b2_mark_black_transparent.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'Audar Capture',
+    );
   }
-}
-
-class _LogoPainter extends CustomPainter {
-  _LogoPainter(this.color, this.barColor);
-  final Color color;
-  final Color barColor;
-
-  // Bar centres and half-heights on the original 80-unit grid.
-  static const _bars = [(17.67, 7.38), (29.13, 14.17), (40.39, 20.97), (51.65, 14.17), (63.11, 7.38)];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 80;
-    canvas.drawRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(18 * s)), Paint()..color = color);
-    final bar = Paint()..color = barColor;
-    for (final (x, half) in _bars) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB((x - 2.91) * s, (40 - half - 2.9) * s, (x + 2.91) * s, (40 + half + 2.9) * s),
-          Radius.circular(2.91 * s),
-        ),
-        bar,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LogoPainter old) => old.color != color || old.barColor != barColor;
 }

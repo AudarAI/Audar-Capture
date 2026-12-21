@@ -3,9 +3,9 @@ import CoreAudio
 import FlutterMacOS
 
 /// `audar/meetings/detect`: which other apps are recording from the
-/// microphone (original `startMeetingAppMonitor` / `meeting-app:mic-status`),
-/// the "Meeting Detected" popup (original `MeetingDetectWindow`) and the
-/// end-of-meeting countdown card (original `MeetingEndReminderWindow`).
+/// microphone,
+/// the "Meeting Detected" popup and the
+/// end-of-meeting countdown card.
 ///
 /// Dart → native: `start → {supported}`, `stop`,
 /// `showPopup {appName, bundleId, title, startLabel, subtitle, closeLabel}`, `hidePopup`,
@@ -193,7 +193,7 @@ enum MicProcesses {
   }
 }
 
-/// The original's 400×92 card in the top-right corner of the screen: app icon,
+/// A 400×92 card in the top-right corner of the screen: app icon,
 /// "Meeting Detected", the app name, a Start Recording button and a close
 /// button. It floats on every Space without taking focus, closes itself after
 /// 15 s (the countdown pauses while the pointer is over it) and shows the
@@ -202,8 +202,8 @@ final class MeetingDetectPopup: NSPanel {
   static let size = NSSize(width: 400, height: 92)
   static let autoClose: TimeInterval = 15
   static let tick: TimeInterval = 0.25
-  /// Gap to the right edge of the work area (the original card sits 40 px in,
-  /// the panel's 6 pt shadow inset makes up the rest).
+  /// Gap to the right edge of the work area (the card sits 40 px in; the
+  /// panel's 6 pt shadow inset makes up the rest).
   static let rightGap: CGFloat = 34
 
   private var onStart: () -> Void = {}
@@ -384,11 +384,11 @@ private final class ClickThroughButton: NSButton {
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
-/// The original's end-countdown card ("hard-stop" variant) in the same
+/// The end-countdown card ("hard-stop" variant) in the same
 /// top-right slot: title with the seconds left in red, subtitle, Stop now,
 /// Keep recording and a caret menu to mute reminders for a while. Dart owns
 /// the countdown and re-sends `seconds`; hovering reports `endHover` so the
-/// countdown can wait, as in the original.
+/// countdown can wait.
 final class MeetingEndPopup: NSPanel {
   static let size = NSSize(width: 400, height: 132)
 

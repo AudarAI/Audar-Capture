@@ -19,7 +19,7 @@ class NativeHotkey {
   String toString() => '$id$keyCodes${mouseButtons.isEmpty ? '' : '+mouse$mouseButtons'}';
 }
 
-/// The system-wide hotkey tap (original NativeHelper key monitoring).
+/// The system-wide hotkey tap.
 abstract interface class GlobalHotkeys {
   /// False when this runner has no tap at all (nothing to retry).
   bool get supported;

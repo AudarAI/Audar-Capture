@@ -71,7 +71,7 @@ void main() {
   testWidgets('home: hold-to-talk records, release inserts recognised text', (tester) async {
     scriptAudarRecognizer(server, text: 'hello from flutter');
     final services = await pumpApp(tester);
-    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Ready'), findsNothing, reason: 'the capsule shows only while dictating');
     expect(find.textContaining('Hold Fn'), findsOneWidget);
 
     final gesture = await tester.startGesture(tester.getCenter(find.byKey(const Key('hold-to-talk'))));

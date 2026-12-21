@@ -24,7 +24,7 @@ abstract final class WantsPartialResults {
 }
 
 /// Whether live partial transcripts are shown in the FloatBar (SPEC D-3).
-/// Arguments are loosely typed because the original applies JS truthiness.
+/// Arguments are loosely typed and follow JS truthiness.
 bool shouldShowDictationMiddleResult({Object? mode, Object? screenQueryActive, Object? settingEnabled}) {
   if (!jsTruthy(settingEnabled)) return false;
   if (jsTruthy(screenQueryActive)) return false;

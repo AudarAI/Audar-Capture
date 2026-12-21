@@ -8,7 +8,7 @@ import '../../core/log/logger.dart';
 
 const _log = Logger('live-translate-history');
 
-/// Translation targets (original `LANGUAGE_CATALOG`): the region-qualified
+/// Translation targets: the region-qualified
 /// value sent to the server and its name in its own script. `''` = Off.
 const ltTargetLanguages = [
   ('en-US', 'English'),
@@ -32,7 +32,7 @@ String ltLanguageName(String value) {
       value;
 }
 
-/// Transcript font steps and their primary size (original `TRANSCRIPT_FONT_SIZES`).
+/// Transcript font steps and their primary size.
 enum LtFontSize {
   xsmall(12),
   small(14),

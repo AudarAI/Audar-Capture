@@ -1,8 +1,8 @@
 // Differential test for scroll-capture stitching: the synthetic scroll
-// sessions recorded by tool/oracle/scroll_stitch_oracle.js (which ran the
-// ORIGINAL StitchEngine) are rebuilt here frame for frame, and the Dart port
-// must report the same status for every frame and build the same image.
-// Regenerate the fixture with tool/run_oracle.sh.
+// sessions recorded in test/fixtures/scroll_stitch_oracle.json are rebuilt
+// here frame for frame,
+// and the Dart implementation must report the same status for every frame and
+// build the same image.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:audar/core/clipboard/scroll_stitch.dart';
 
 // ------------------------------------------------------------ frames
-// Keep in step with the generator in scroll_stitch_oracle.js.
+// Must match the frame generator used to record the fixture.
 
 int _imul(int a, int b) => (a * b).toUnsigned(32);
 

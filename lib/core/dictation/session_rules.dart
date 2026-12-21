@@ -2,9 +2,8 @@ import 'dart:math' as math;
 
 import '../js_compat.dart';
 
-/// Timing constants of the hold-to-talk controller (evidence 01 §5.3).
+/// Timing constants of the hold-to-talk controller.
 abstract final class DictationTiming {
-  /// The original's comment says 300 ms; the shipped value is 10 ms.
   static const pressHold = Duration(milliseconds: 10);
   static const secondPress = Duration(milliseconds: 300);
   static const stopDelay = Duration(milliseconds: 200);

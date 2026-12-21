@@ -21,8 +21,8 @@ LanguageVariantGroup? languageVariantGroup(String base) {
   return null;
 }
 
-/// Picks a variant from a locale hint using *substring* tests, as the original
-/// does (so `ca-ES` → `en-CA`, `zh-Hant-HK` → `zh-TW`).
+/// Picks a variant from a locale hint using *substring* tests (so `ca-ES` →
+/// `en-CA`, `zh-Hant-HK` → `zh-TW`).
 String defaultVariantForBase(String base, String hint) {
   final g = languageVariantGroup(base);
   if (g == null) return '';
@@ -43,7 +43,7 @@ Map<String, String> buildDefaultOutputLanguageMap(String hint) => {
     };
 
 /// Saved choices win only when they are valid variants of their group.
-/// Like the original, a null map is a programming error.
+/// A null map is a programming error.
 Map<String, String> mergeOutputLanguageMap(Map<String, Object?>? saved, String hint) {
   if (saved == null) throw ArgumentError.notNull('saved');
   final out = buildDefaultOutputLanguageMap(hint);

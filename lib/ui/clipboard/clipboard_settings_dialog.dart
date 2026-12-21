@@ -10,7 +10,7 @@ import '../../services/clipboard/clipboard_manager.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
-/// Clipboard settings (original Settings › Clipboard Manager): on/off,
+/// Clipboard settings: on/off,
 /// history size, ignored apps, show on copy, clear all data.
 Future<void> showClipboardSettings(
   BuildContext context, {

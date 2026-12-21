@@ -43,8 +43,7 @@ abstract interface class ClipboardTexts {
   CaptureTexts get recording;
 }
 
-/// Clipboard Manager (original `ClipboardManagerService` + `ClipboardMonitor`
-/// + `ClipboardPaster`): while `clipboardManager.enabled`, every copy is
+/// Clipboard Manager: while `clipboardManager.enabled`, every copy is
 /// recorded in a [ClipStore], and the panel hotkey (⇧⌘V) opens the floating
 /// history panel, which pastes a clip into the app it opened over. The
 /// screenshot, scroll capture and screen recording hotkeys (⇧⌘A/S/R) put

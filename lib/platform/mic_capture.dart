@@ -19,7 +19,7 @@ class MicCaptureException implements Exception {
 }
 
 /// Real microphone via the `record` plugin: 24 kHz mono s16le PCM, the
-/// format the original's PCM fallback produces. On Linux this shells out to
+/// format the speech pipeline expects. On Linux this shells out to
 /// `parecord` (pulseaudio-utils / pipewire-pulse).
 class RecordMicCapture implements AudioCapture {
   RecordMicCapture({this.sampleRate = 24000});

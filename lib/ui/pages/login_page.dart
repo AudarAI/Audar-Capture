@@ -9,11 +9,10 @@ import '../../services/auth/audar_auth.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
-/// Shown instead of the app until signed in, modelled on the original's
-/// `renderer/login.html`: logo, welcome title, a card with the sign-in method,
-/// and a status area (spinner + browser hint, or the error). Audar only signs
-/// in through the browser, so the original's QR/Google/Apple tabs are omitted;
-/// its endpoint picker becomes the server line under the subtitle.
+/// Shown instead of the app until signed in: the winged mark, the product
+/// name, slogan and one-line description, a single sign-in button and a quiet
+/// footer. While the browser sign-in is open, the button shows progress and
+/// two links offer to reopen the page or cancel.
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key, required this.auth, required this.settings});
   final AudarAuth auth;
@@ -29,154 +28,128 @@ class LoginPage extends StatelessWidget {
         listenable: Listenable.merge([auth, settings]),
         builder: (context, _) {
           final signingIn = auth.status == AudarAuthStatus.signingIn;
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const AudarLogo(size: 104),
-                    const SizedBox(height: 20),
-                    Text(
-                      l.loginTitle,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600, letterSpacing: -0.5, color: c.ink),
+          return Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const AudarLogo(size: 120),
+                          const SizedBox(height: 28),
+                          Text(
+                            l.loginTitle,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.9,
+                              height: 1.1,
+                              color: c.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            l.loginSubtitle,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 20, letterSpacing: -0.2, height: 1.3, color: c.ink2),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            l.loginBrowserDesc,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 16, height: 1.55, color: c.muted),
+                          ),
+                          if (settings.audarApiBaseEditable) ...[
+                            const SizedBox(height: 18),
+                            _ServerChip(settings: settings, enabled: !signingIn),
+                          ],
+                          const SizedBox(height: 40),
+                          _signInButton(context, l, c, signingIn),
+                          const SizedBox(height: 14),
+                          SizedBox(height: 44, child: Center(child: _status(l, c, signingIn))),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l.loginSubtitle,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, height: 1.5, color: c.muted),
-                    ),
-                    if (settings.audarApiBaseEditable) ...[
-                      const SizedBox(height: 10),
-                      _ServerChip(settings: settings, enabled: !signingIn),
-                    ],
-                    const SizedBox(height: 18),
-                    _card(context, l, c, signingIn),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 28),
+                child: Text(
+                  l.loginFooter,
+                  key: const Key('login-footer'),
+                  style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2),
+                ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 
-  Widget _card(BuildContext context, AppLocalizations l, AudarColors c, bool signingIn) {
-    final error = auth.lastError;
-    return Container(
-      key: const Key('login-card'),
-      width: 560,
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 18),
-      decoration: BoxDecoration(
-        color: c.bg,
-        border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8))],
+  Widget _signInButton(BuildContext context, AppLocalizations l, AudarColors c, bool signingIn) => SizedBox(
+    width: 320,
+    height: 50,
+    child: FilledButton(
+      key: const Key('login-browser'),
+      onPressed: signingIn ? null : () => unawaited(auth.signIn()),
+      style: FilledButton.styleFrom(
+        backgroundColor: c.ink,
+        foregroundColor: c.bg,
+        disabledBackgroundColor: c.ink.withValues(alpha: 0.82),
+        disabledForegroundColor: c.bg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: -0.1),
       ),
-      child: Column(
-        children: [
-          Text(
-            l.loginBrowserDesc,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AudarTokens.fsBase, height: 1.6, color: c.muted),
-          ),
-          const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const Key('login-browser'),
-                onPressed: signingIn ? null : () => unawaited(auth.signIn()),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
-                  textStyle: Theme.of(context).textTheme.labelLarge!
-                      .copyWith(fontSize: 17, fontWeight: FontWeight.w500),
-                ),
-                child: Text(l.loginWithBrowser),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (signingIn)
-            _signingIn(l, c)
-          else if (error != null)
-            Container(
-              key: const Key('login-error'),
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: c.rec.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
-              ),
-              child: Text(
-                error.code == ErrorCode.authExpired && error.message == 'session expired'
-                    ? l.audarSessionExpired
-                    : l.audarSignInFailed(error.message.isEmpty ? '${error.code}' : error.message),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.rec),
-              ),
+      child: signingIn
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.bg)),
+                const SizedBox(width: 12),
+                Text(l.loginSigningIn),
+              ],
             )
-          else
-            const SizedBox(height: 24),
+          : Text(l.loginWithBrowser),
+    ),
+  );
+
+  /// Below the button: reopen / cancel while signing in, or the last error.
+  Widget _status(AppLocalizations l, AudarColors c, bool signingIn) {
+    final error = auth.lastError;
+    if (signingIn) {
+      return Row(
+        key: const Key('login-pending'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _LinkButton(key: const Key('login-reopen'), label: l.loginReopen, onTap: () => unawaited(auth.reopenSignIn())),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text('·', style: TextStyle(fontSize: AudarTokens.fsLg, color: c.muted2)),
+          ),
+          _LinkButton(key: const Key('login-cancel'), label: l.cancel, onTap: auth.cancelSignIn),
         ],
-      ),
+      );
+    }
+    if (error == null) return const SizedBox.shrink();
+    return Text(
+      error.code == ErrorCode.authExpired && error.message == 'session expired'
+          ? l.audarSessionExpired
+          : l.audarSignInFailed(error.message.isEmpty ? '${error.code}' : error.message),
+      key: const Key('login-error'),
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.rec),
     );
   }
-
-  Widget _signingIn(AppLocalizations l, AudarColors c) => Column(
-    key: const Key('login-pending'),
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.ink)),
-          const SizedBox(width: 10),
-          Text(
-            l.loginSigningIn,
-            style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
-        child: Column(
-          children: [
-            Text(
-              l.loginBrowserHint,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.ink),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _LinkButton(
-                  key: const Key('login-reopen'),
-                  label: l.loginReopen,
-                  onTap: () => unawaited(auth.reopenSignIn()),
-                ),
-                const SizedBox(width: 16),
-                _LinkButton(key: const Key('login-cancel'), label: l.cancel, onTap: auth.cancelSignIn),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
 }
 
-/// Underlined text action (`.browser-hint-btn`).
+/// Quiet text action under the sign-in button.
 class _LinkButton extends StatelessWidget {
   const _LinkButton({super.key, required this.label, required this.onTap});
   final String label;
@@ -188,24 +161,17 @@ class _LinkButton extends StatelessWidget {
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        foregroundColor: c.ink,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        foregroundColor: c.muted,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: AudarTokens.fsBase,
-          fontWeight: FontWeight.w400,
-          decoration: TextDecoration.underline,
-        ),
-      ),
+      child: Text(label, style: const TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w400)),
     );
   }
 }
 
-/// "Server: host ▾" pill (the original's `.ep-trigger`). Settings are behind
+/// "Server: host ▾" pill. Settings are behind
 /// the login, so this is where the Audar API origin is changed before signing in.
 /// Development builds only; packaged builds don't show it.
 class _ServerChip extends StatelessWidget {

@@ -1,7 +1,6 @@
 import '../js_compat.dart';
 
-/// Word count used for usage statistics: the original's
-/// `XWordsCount({ignorePunctuation: true})` from `du-node-utils` (SPEC T-3).
+/// Word count used for usage statistics, ignoring punctuation (SPEC T-3).
 ///
 /// Every CJK character (ideographs, kana, Hangul) is one word; CJK
 /// punctuation is skipped. The rest is split on whitespace and each token
@@ -27,7 +26,7 @@ int countWords(String text) {
 
 final _ws = RegExp(r'\s+');
 
-/// Same class as the original (no `u` flag, so it works on UTF-16 units).
+/// Same class (no `u` flag, so it works on UTF-16 units).
 final _nonWord = RegExp(
     r'[^\wÀ-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿݐ-ݿࢠ-ࣿ'
     r'ऀ-ॿ฀-๿ﭐ-﷿ﹰ-﻿]');
@@ -53,7 +52,7 @@ bool _isCjk(int c) =>
     (c >= 0x30A0 && c <= 0x30FF) ||
     (c >= 0xAC00 && c <= 0xD7AF);
 
-/// Typing speed the original compares dictation against.
+/// Typing speed that dictation is compared against.
 const typingSpeedWpm = 40;
 
 /// "Time saved" in whole minutes: typing time at 40 wpm minus the time spent

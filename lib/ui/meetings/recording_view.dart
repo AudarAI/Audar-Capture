@@ -41,7 +41,7 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
 
   void _back() {
     final r = widget.recorder;
-    // Like the original, leaving a live recording ends it.
+    // Leaving a live recording ends it.
     if (r.phase == MeetingRecPhase.recording || r.phase == MeetingRecPhase.paused) {
       unawaited(r.stop());
       return;
@@ -483,7 +483,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
   }
 }
 
-/// No speech for a while: count down, then stop (original "hard stop" card).
+/// No speech for a while: count down, then stop.
 class _AutoEndCard extends StatelessWidget {
   const _AutoEndCard({required this.seconds, required this.onStop, required this.onKeep, required this.onSnooze});
   final int seconds;

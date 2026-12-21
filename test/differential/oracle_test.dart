@@ -1,6 +1,5 @@
-// Differential tests: replay the inputs recorded by tool/oracle/oracle.js
-// (which ran the ORIGINAL Speakly JS modules) against the Dart port, and
-// require identical outputs. Regenerate the fixture with tool/run_oracle.sh.
+// Differential tests: replay the inputs recorded in test/fixtures/oracle.json
+// against the Dart implementation, and require identical outputs.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -150,7 +149,7 @@ ClipboardReadResult readOf(Object? v) {
   );
 }
 
-/// The monitor driven by a recorded op script (see `clip.monitor` in oracle.js).
+/// The monitor driven by a recorded op script (`clip.monitor` suite).
 List<Object?> runMonitorOps(List ops) {
   final logic = ClipboardMonitorLogic(now: () => DateTime.fromMillisecondsSinceEpoch(0));
   return [
@@ -263,7 +262,9 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
         channels: (a[2] as num).toInt(),
         frameDurationMs: a[3] as num,
         preSkip48k: (a[4] as num).toInt(),
-        serial: serial));
+        serial: serial,
+        // The recorded fixtures carry this vendor string.
+        vendor: 'genspark-flow'));
   },
   'ogg.parse': (a) {
     final r = parseOggOpus(unhex(a[0] as String));

@@ -9,8 +9,7 @@ enum MeetingEndReason {
 
 enum MeetingEndAction { none, remind, stop }
 
-/// When to offer to end a meeting recording (original `MeetingEndDetector`,
-/// the no-content detector and `MainApp`'s v3 end countdown):
+/// When to offer to end a meeting recording:
 ///
 /// - **no content**: nothing transcribed for 60 s;
 /// - **app release**: a meeting app was seen on the microphone during this
@@ -59,7 +58,7 @@ class MeetingEndWatcher {
   }
 
   /// A new recording; [enabled] is `preferences.meetingAutoEndEnabled` (read
-  /// once, like the original), [hasMeetingApp] the current detector state.
+  /// once), [hasMeetingApp] the current detector state.
   void start(DateTime now, {required bool enabled, required bool hasMeetingApp}) {
     _enabled = enabled;
     _lastActivity = now;

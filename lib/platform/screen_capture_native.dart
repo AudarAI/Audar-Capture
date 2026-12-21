@@ -31,8 +31,7 @@ enum CaptureStatus {
 /// `stop`.
 typedef CaptureTexts = Map<String, String>;
 
-/// The clipboard manager's screen captures (original `ScreenshotOverlay` /
-/// `CaptureEngineWindow`). Each puts its result on the clipboard, where the
+/// The clipboard manager's screen captures. Each puts its result on the clipboard, where the
 /// monitor records it like any copy.
 abstract interface class ScreenCapture {
   bool get supported;

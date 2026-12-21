@@ -6,7 +6,7 @@ import 'live_translate_session.dart';
 import 'live_translator.dart';
 
 /// Shows the session's idle end countdown on the floating end card shared
-/// with Meeting Notes (original `_showEndCountdown('live-translate')`).
+/// with Meeting Notes.
 class LtEndPresenter {
   LtEndPresenter({required this.platform, required this.session, required this.texts}) {
     session.addListener(_sync);
@@ -65,7 +65,7 @@ typedef SubtitleTexts = ({String emptyHint, String pause, String resume, String 
 
 /// Mirrors the session into the floating subtitle window while it is in
 /// subtitle mode, and routes the window's buttons back. "End" asks the
-/// window to confirm ([endPending]), as the original does.
+/// window to confirm ([endPending]).
 class LtSubtitlePresenter {
   LtSubtitlePresenter({required this.panel, required this.session, required this.texts, required this.fontScale}) {
     session.addListener(_sync);

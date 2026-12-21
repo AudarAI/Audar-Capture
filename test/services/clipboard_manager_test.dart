@@ -159,7 +159,7 @@ void main() {
       settings.clipboardEnabled = true;
       expect(m.isRunning, isTrue);
       expect(hotkey, isNotNull);
-      // The first poll takes whatever is on the clipboard (GenClipboard).
+      // The first poll takes whatever is on the clipboard.
       await m.pollOnce();
       expect(m.clips.single.textContent, 'ignored');
       settings.clipboardEnabled = false;

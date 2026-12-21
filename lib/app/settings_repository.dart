@@ -157,7 +157,7 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
 
   // live translation
   /// Translation target (`recordingPreferences.targetLanguage`, e.g. `zh-CN`);
-  /// `''` = off, the original's default.
+  /// `''` = off (the default).
   String get liveTranslateTarget => store.get('recordingPreferences', 'targetLanguage').trim();
   set liveTranslateTarget(String v) => _set('recordingPreferences', 'targetLanguage', v.trim());
 
@@ -192,8 +192,7 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   bool get clipboardShowOnCopy => store.getBool('clipboardManager', 'showOnCopy', false);
   set clipboardShowOnCopy(bool v) => _set('clipboardManager', 'showOnCopy', v);
 
-  /// The Clipboard page shows its history as cards rather than list + detail
-  /// (the original keeps this in `localStorage['clipboard-page-view']`).
+  /// The Clipboard page shows its history as cards rather than list + detail.
   bool get clipboardGridView => store.get('clipboardManager', 'pageView') == 'grid';
   set clipboardGridView(bool v) => _set('clipboardManager', 'pageView', v ? 'grid' : 'list');
 }

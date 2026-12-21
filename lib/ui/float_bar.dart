@@ -5,8 +5,8 @@ import '../services/dictation/dictation_controller.dart';
 import 'strings.dart';
 import 'theme/tokens.dart';
 
-/// The recording capsule shown while dictating (mirrors the original FloatBar:
-/// a dark 36 px capsule with a white waveform, "thinking" state and status text).
+/// The recording capsule shown while dictating: a dark 36 px capsule with a
+/// white waveform, "thinking" state and status text.
 class FloatBar extends StatelessWidget {
   const FloatBar({super.key, required this.status});
   final DictationStatus status;
@@ -95,7 +95,7 @@ String floatBarLabel(AppLocalizations l, DictationStatus status) => switch (stat
 };
 
 /// Nine 3 px white bars whose heights follow the input level, tallest just
-/// right of centre; each bar eases to its new height like the original
+/// right of centre; each bar eases to its new height
 /// (`.wave-bar { transition: height .15s }`).
 class Waveform extends StatelessWidget {
   const Waveform({super.key, required this.level, this.color = AudarTokens.hudInk});

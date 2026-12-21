@@ -109,7 +109,7 @@ String clipPreviewLine(ClipMeta clip) {
   return (clip.textContent ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
-/// Relative age as the original shows it: just now, then minutes, hours,
+/// Relative age: just now, then minutes, hours,
 /// days (under 30) and 30-day months.
 enum AgeUnit { justNow, minutes, hours, days, months }
 

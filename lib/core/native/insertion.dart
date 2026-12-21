@@ -1,10 +1,10 @@
 import 'text_operation_rules.dart';
 
-/// Keystroke chunking for `insertMethod: keyboard` (evidence 04 §2.4).
+/// Keystroke chunking for `insertMethod: keyboard`.
 const keyboardChunkUnits = 250;
 const keyboardChunkGap = Duration(milliseconds: 5);
 
-/// Clipboard paste timings (evidence 04 §2.5).
+/// Clipboard paste timings.
 const pasteModifierLead = Duration(milliseconds: 10);
 const pasteRestoreDelay = Duration(milliseconds: 200);
 const verifyRereadDelay = Duration(milliseconds: 50);
@@ -50,8 +50,8 @@ class RestorePasteboard extends PasteStep {
 const _macKeyV = 9, _macKeyCommand = 55;
 
 /// Save → set string → Cmd↓, 10 ms, V↓, V↑, Cmd↑ → 200 ms → restore.
-/// The original restores every saved type into ONE item, so multi-item
-/// clipboards come back merged; platform implementations should note that.
+/// Every saved type is restored into ONE item, so multi-item clipboards come
+/// back merged; platform implementations should note that.
 List<PasteStep> clipboardPastePlan(String text) => [
       const SavePasteboard(),
       SetPasteboardString(text),
@@ -82,9 +82,9 @@ class VerifyResult {
   bool get passed => verdict == VerifyVerdict.pass;
 }
 
-/// Post-insert verification decision (evidence 04 §2.4 step 5).
+/// Post-insert verification decision.
 ///
-/// Note the original's mismatch, preserved here: only the exact string
+/// Note the deliberate mismatch: only the exact string
 /// `"failure"` makes an undetermined result fail, while the JS validator only
 /// accepts `"fail"`; so a configured `"fail"` behaves like `"success"`.
 VerifyResult verifyInsertion({

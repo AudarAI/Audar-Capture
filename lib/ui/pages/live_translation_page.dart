@@ -13,7 +13,7 @@ import '../live_translate/working_view.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
-/// Live Translation (original `LiveTranslationPage`): the landing (mode,
+/// Live Translation: the landing (mode,
 /// source, target, Start, History), the running session, and a saved
 /// session. Ending a session opens what was saved; an empty one returns to
 /// the landing.

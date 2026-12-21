@@ -22,7 +22,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
-  String get askGensparkOpened => 'Ask Genspark（双击触发）';
+  String get askAudarOpened => 'Ask Audar（双击触发）';
 
   @override
   String get floatBarReady => '就绪';
@@ -58,7 +58,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String homeHint(String key) {
-    return '按住 $key（或下方按钮）开始听写，松开即插入文字。';
+    return '在任意应用中按住 $key 即可听写。';
   }
 
   @override
@@ -80,10 +80,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultCardSubtitle => '无法输入到当前应用，文字已复制到剪贴板。';
 
   @override
-  String get history => '历史记录';
+  String get history => '最近记录';
 
   @override
-  String get historyEmpty => '还没有听写记录。';
+  String get historyEmpty => '还没有记录。';
 
   @override
   String get shortcutsTitle => '快捷键';
@@ -180,7 +180,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dictationEnabled => '启用听写';
 
   @override
-  String get agentModeSetting => '双击打开 Ask Genspark';
+  String get agentModeSetting => '双击打开 Ask Audar';
 
   @override
   String get audarSection => 'Audar 语音服务';
@@ -225,25 +225,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audarSessionExpired => 'Audar 登录已过期，请重新登录。';
 
   @override
-  String get loginTitle => '欢迎使用 Audar Capture';
+  String get loginTitle => 'Audar Capture';
 
   @override
-  String get loginSubtitle => '语音转文字 AI 工具，随时待命的 AI 助手';
+  String get loginSubtitle => '声音，不止于言。';
 
   @override
-  String get loginBrowserDesc => '在浏览器中用 Audar 账号登录；如果浏览器已经登录，一键即可完成。';
+  String get loginBrowserDesc => '用声音表达自我、记录灵感、完成工作。';
 
   @override
-  String get loginWithBrowser => '用浏览器授权登录';
+  String get loginWithBrowser => '使用 AudarAI 继续';
 
   @override
-  String get loginSigningIn => '登录中…';
-
-  @override
-  String get loginBrowserHint => '登录授权页已在浏览器中打开，请切换到浏览器完成登录。';
+  String get loginSigningIn => '正在等待浏览器…';
 
   @override
   String get loginReopen => '重新打开授权页';
+
+  @override
+  String get loginFooter => 'AudarAI 出品';
 
   @override
   String get loginServer => '服务器';
@@ -429,7 +429,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trayQuit => '退出 Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar Capture - AI 语音助手';
+  String get trayTooltip => 'Audar Capture';
 
   @override
   String get homeHotkeyInactive =>
@@ -482,13 +482,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '隐藏 Dock 图标后，仅能通过菜单栏图标访问应用。如果菜单栏图标不可见，请在系统设置中手动开启。';
 
   @override
-  String get homeHeroLead => '放下键盘，只需';
+  String get homeHeadline => '用声音，做更多。';
 
   @override
-  String get homeTryIt => '在这里试试';
-
-  @override
-  String get homeTryItHint => '按住按钮说话，松开后文字会插入到光标所在位置。';
+  String get homeSubtitle => '像说话一样自然地写作、翻译和记录想法。';
 
   @override
   String get copy => '复制';
@@ -1369,7 +1366,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get navSettings => '設定';
 
   @override
-  String get askGensparkOpened => 'Ask Genspark（按兩下觸發）';
+  String get askAudarOpened => 'Ask Audar（按兩下觸發）';
 
   @override
   String get floatBarReady => '就緒';
@@ -1405,7 +1402,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String homeHint(String key) {
-    return '按住 $key（或下方按鈕）開始聽寫，放開即插入文字。';
+    return '在任何應用程式中按住 $key 即可聽寫。';
   }
 
   @override
@@ -1427,10 +1424,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get resultCardSubtitle => '無法輸入到目前的應用程式，文字已複製到剪貼簿。';
 
   @override
-  String get history => '歷史紀錄';
+  String get history => '最近紀錄';
 
   @override
-  String get historyEmpty => '還沒有聽寫紀錄。';
+  String get historyEmpty => '還沒有紀錄。';
 
   @override
   String get shortcutsTitle => '快捷鍵';
@@ -1527,7 +1524,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dictationEnabled => '啟用聽寫';
 
   @override
-  String get agentModeSetting => '按兩下開啟 Ask Genspark';
+  String get agentModeSetting => '按兩下開啟 Ask Audar';
 
   @override
   String get audarSection => 'Audar 語音服務';
@@ -1572,25 +1569,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get audarSessionExpired => 'Audar 登入已過期，請重新登入。';
 
   @override
-  String get loginTitle => '歡迎使用 Audar Capture';
+  String get loginTitle => 'Audar Capture';
 
   @override
-  String get loginSubtitle => '語音轉文字 AI 工具，隨時待命的 AI 助理';
+  String get loginSubtitle => '聲音，不止於言。';
 
   @override
-  String get loginBrowserDesc => '在瀏覽器中用 Audar 帳號登入；如果瀏覽器已經登入，一鍵即可完成。';
+  String get loginBrowserDesc => '用聲音表達自我、記錄靈感、完成工作。';
 
   @override
-  String get loginWithBrowser => '用瀏覽器授權登入';
+  String get loginWithBrowser => '使用 AudarAI 繼續';
 
   @override
-  String get loginSigningIn => '登入中…';
-
-  @override
-  String get loginBrowserHint => '登入授權頁已在瀏覽器中開啟，請切換到瀏覽器完成登入。';
+  String get loginSigningIn => '正在等待瀏覽器…';
 
   @override
   String get loginReopen => '重新開啟授權頁';
+
+  @override
+  String get loginFooter => 'AudarAI 出品';
 
   @override
   String get loginServer => '伺服器';
@@ -1776,7 +1773,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get trayQuit => '結束 Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar Capture - AI 語音助手';
+  String get trayTooltip => 'Audar Capture';
 
   @override
   String get homeHotkeyInactive =>
@@ -1829,13 +1826,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '隱藏 Dock 圖示後，僅能透過選單列圖示存取應用程式。如果選單列圖示不可見，請在系統設定中手動開啟。';
 
   @override
-  String get homeHeroLead => '放下鍵盤，只需';
+  String get homeHeadline => '用聲音，做更多。';
 
   @override
-  String get homeTryIt => '在這裡試試';
-
-  @override
-  String get homeTryItHint => '按住按鈕說話，放開後文字會插入到游標所在位置。';
+  String get homeSubtitle => '像說話一樣自然地寫作、翻譯和記錄想法。';
 
   @override
   String get copy => '複製';

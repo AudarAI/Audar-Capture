@@ -14,8 +14,8 @@ import '../dictation/dictation_controller.dart';
 const _log = Logger('hotkeys');
 
 /// Features the tap drives, with their toggle mode (null = hold-to-talk).
-/// Hands-free (no wake) is folded into hands-free: without the original's
-/// confirm/undo card the two behaved the same (see AppServices).
+/// Hands-free (no wake) is folded into hands-free: without a confirm/undo
+/// card the two behave the same (see AppServices).
 const _voiceFeatures = <String, String?>{
   'dictation': null,
   'handsFree': VoiceMode.handsFree,
@@ -23,7 +23,7 @@ const _voiceFeatures = <String, String?>{
 
 /// Registers the voice hotkeys (Fn by default on mac) with the native tap and
 /// routes its triggers to [DictationController]. Native ids are
-/// `<nativeIdPrefix>#<binding index>`, as in the original.
+/// `<nativeIdPrefix>#<binding index>`.
 ///
 /// The tap needs Accessibility; until it starts, [start] retries every
 /// [retryInterval], so granting the permission takes effect without a restart.

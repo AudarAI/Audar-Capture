@@ -34,7 +34,7 @@ String audioContentType(String path) {
 /// Extensions offered by the import dialog.
 const importableExtensions = ['m4a', 'mp3', 'mp4', 'wav', 'ogg', 'opus', 'flac', 'aac', 'mov', 'avi', 'mkv', 'webm'];
 
-/// Imported files are refused above 1 GB, like the original.
+/// Imported files are refused above 1 GB.
 const maxImportBytes = 1024 * 1024 * 1024;
 
 enum ImportStage { uploading, creating, failed }

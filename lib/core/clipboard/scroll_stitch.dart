@@ -1,9 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-/// Scroll-capture stitching, a straight port of the original's
-/// `services/ClipboardManager/scrollStitch/*` (itself ported from
-/// GenClipboard `scroll_capture.rs`). Checked against the original by
+/// Scroll-capture stitching. Checked against recorded sessions by
 /// test/differential/scroll_stitch_oracle_test.dart.
 ///
 /// Frames are raw 4-byte pixels (the first three channels are compared, so
@@ -622,7 +620,7 @@ class _PlaneBuffer {
   void clear() => plane = null;
 }
 
-/// Anchor-based scroll stitcher (the original's `StitchEngine`).
+/// Anchor-based scroll stitcher.
 ///
 /// Every displacement is measured against the last frame actually appended,
 /// not the previous frame, so a reverse scroll or a bounce never duplicates

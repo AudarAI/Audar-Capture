@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Material theme dressed in the original's tokens: system font, ink primary
+/// Material theme built from the app's tokens: system font, ink primary
 /// buttons, hairline outlines and the dark #171717 tooltips/snackbars.
 ThemeData audarTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? AudarColors.dark : AudarColors.light;

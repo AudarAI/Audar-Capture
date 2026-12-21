@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import '../js_compat.dart';
 
-const opusTagsVendor = 'genspark-flow';
+const opusTagsVendor = 'audar-capture';
 const _oggMagic = [0x4F, 0x67, 0x67, 0x53]; // "OggS"
 const _flagBos = 0x02;
 const _flagEos = 0x04;
@@ -81,8 +81,8 @@ Uint8List buildOggPage(List<int> data, int serial, int sequence, int granule, in
   return page;
 }
 
-/// Wraps raw Opus packets in an Ogg Opus file (SPEC A-2). [serial] replaces the
-/// original's random stream serial so output is reproducible.
+/// Wraps raw Opus packets in an Ogg Opus file (SPEC A-2). [serial] is the
+/// stream serial, passed in so output is reproducible.
 Uint8List buildOggOpusFile(
   List<List<int>> packets, {
   int sampleRate = 24000,
@@ -90,11 +90,12 @@ Uint8List buildOggOpusFile(
   num frameDurationMs = 120,
   int preSkip48k = 312,
   required int serial,
+  String vendor = opusTagsVendor,
 }) {
   final out = BytesBuilder(copy: false);
   var seq = 0;
   out.add(buildOggPage(buildOpusHead(channels, sampleRate, preSkip48k), serial, seq++, 0, _flagBos));
-  out.add(buildOggPage(buildOpusTags(), serial, seq++, 0, 0));
+  out.add(buildOggPage(buildOpusTags(vendor), serial, seq++, 0, 0));
   final step = jsRound(48000 * frameDurationMs / 1000).toInt();
   var granule = preSkip48k;
   for (var i = 0; i < packets.length; i++) {

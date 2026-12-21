@@ -1,7 +1,6 @@
 enum LtIdleAction { none, remind, stop }
 
-/// When to offer to end a Live Translation session (original
-/// `LiveTranslateIdleDetector` + `MainApp`'s v3 end countdown):
+/// When to offer to end a Live Translation session:
 ///
 /// - armed by the first transcript activity — opening silence never reminds;
 /// - no activity for [idle] (30 s) shows the countdown card ([countdown],

@@ -16,7 +16,7 @@ import '../clipboard/clipboard_texts.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
-/// The Clipboard page (original `ClipboardPage`): search and type filters
+/// The Clipboard page: search and type filters
 /// over the history in one of two views, kept across launches: a list grouped
 /// Pinned / Today / Yesterday / Earlier with the selected clip shown on the
 /// right (Copy, Copy as plain text, Pin, Delete), or a grid of thumbnail cards.
@@ -284,7 +284,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
                           ),
                   )
                 : LayoutBuilder(
-              // At most 45% of the module, as in the original, so a narrow
+              // At most 45% of the module, so a narrow
               // window still leaves the detail room for its actions.
               builder: (context, split) => Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -579,8 +579,8 @@ class _ClipList extends StatelessWidget {
   }
 }
 
-/// List / grid switch at the end of the search row (original
-/// `clipboard-page-view-*`): two icon buttons in a tinted track.
+/// List / grid switch at the end of the search row: two icon buttons in a
+/// tinted track.
 class _ViewToggle extends StatelessWidget {
   const _ViewToggle({required this.grid, required this.onChanged});
   final bool grid;
@@ -632,7 +632,7 @@ class _ViewToggle extends StatelessWidget {
   }
 }
 
-/// Grid view (original `ClipboardGrid`): large-thumbnail cards, as many
+/// Grid view: large-thumbnail cards, as many
 /// columns of at least 168 px as fit; hovering a card shows Copy / Pin /
 /// Delete. There is no detail pane in this view.
 class _ClipGrid extends StatelessWidget {
@@ -755,7 +755,7 @@ class _GridCardState extends State<_GridCard> {
       );
     } else if (clip.hasImage) {
       // The small thumbnail is made in the background; until then (or if it
-      // was never made) the original stands in.
+      // was never made) the full-size image stands in.
       thumb = Image.file(
         widget.thumbFile(clip.id),
         fit: BoxFit.cover,

@@ -3,10 +3,10 @@ import 'dart:async';
 import '../../platform/meeting_detect_native.dart';
 import 'meeting_recorder.dart';
 
-/// Shows the recorder's end reminder as the floating card (original
-/// `MeetingEndReminderWindow`, top-right, visible over the meeting app) and
+/// Shows the recorder's end reminder as the floating card (top-right, visible
+/// over the meeting app) and
 /// routes its buttons back. Stop now — and a countdown that runs out — also
-/// bring Audar's window forward, as in the original.
+/// bring Audar's window forward.
 class MeetingEndPresenter {
   MeetingEndPresenter({required this.platform, required this.recorder, required this.texts}) {
     recorder.addListener(_sync);

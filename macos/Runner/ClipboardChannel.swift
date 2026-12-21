@@ -2,16 +2,13 @@ import Cocoa
 import FlutterMacOS
 
 /// `audar/clipboard`: the pasteboard side of the clipboard manager
-/// (`NativeClipboardSource` in lib/platform/clipboard_native.dart), after
-/// the original helper's `getClipboardChangeCount`,
-/// `readClipboardMultiFormat`, `writeClipboardMultiFormat` and
-/// `getActiveApplication`.
+/// (`NativeClipboardSource` in lib/platform/clipboard_native.dart).
 ///
 /// - `changeCount → {changeCount}`
 /// - `read → {changeCount, kind, text?, html?, filePaths?, imagePng?,
 ///   formats: [{format, data}]}` where kind is `concealed` (password
 ///   managers' marker types), `file_path`, `html`, `text`, `image`,
-///   `oversize` or `empty`. Classification order as in the original: marker
+///   `oversize` or `empty`. Classification order: marker
 ///   types, file URLs, then HTML and text — unless the copy is an image whose
 ///   text/HTML is blank (browsers' "Copy Image") — then the image (PNG, JPEG
 ///   size-checked, TIFF converted to PNG). `formats` holds every flavour of

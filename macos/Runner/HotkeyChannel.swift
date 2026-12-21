@@ -3,8 +3,7 @@ import Cocoa
 import FlutterMacOS
 
 /// `audar/hotkeys`: the global hotkey tap for lib/platform/global_hotkeys.dart
-/// (original NativeHelper `startKeyMonitoring` / `updateHotkeys` /
-/// `setFnKeySuppression`, see docs/ANALYSIS.md "Hotkey tap").
+/// (key monitoring, hotkey updates and Fn-key suppression).
 ///
 /// Triggers are sent back as `hotkeyTriggered {hotkeyId, eventType, timestamp}`
 /// with `eventType` `pressed` | `released` and epoch-ms timestamps.
@@ -150,7 +149,7 @@ final class KeyMonitor {
   }
 
   /// Replaces the registrations, clears pressed/triggered state and turns Fn
-  /// suppression on whenever a chord contains Fn (as the original does).
+  /// suppression on whenever a chord contains Fn.
   func update(_ next: [String: Set<Int>]) {
     lock.lock()
     defer { lock.unlock() }

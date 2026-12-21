@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// The recording capsule drawn over other apps (original FloatBar window).
+/// The recording capsule drawn over other apps.
 /// The native side keeps it off screen while Audar's window is in front.
 abstract interface class FloatBarPanel {
   /// [phase] is a `DictationPhase` name; [label] is already localised.

@@ -5,10 +5,12 @@ import 'package:crypto/crypto.dart';
 
 import '../js_compat.dart';
 
-/// Request signer for the `GS-Genspark-Auth` header (SPEC M-5).
+/// Request signer for the legacy `gs-v{n}-…` signed-header scheme (SPEC M-5).
+/// Not used by the Audar Capture runtime, which authenticates with Audar
+/// tokens; kept only for its existing tests.
 ///
-/// The original ships its secret key inside the app. This port never bundles a
-/// key: callers must inject one (from secure config), or skip signing.
+/// No key is bundled: callers must inject one (from secure config), or skip
+/// signing.
 class ApiSigner {
   const ApiSigner({required this.accessKey, required this.secretKey, DateTime Function()? clock})
       : _clock = clock ?? DateTime.now;
@@ -72,7 +74,7 @@ String _b64url(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
 
 enum IsLoginAction { keep, accept, invalidate }
 
-/// Lenient `/api/is_login` interpretation (SPEC M-11). Note the original's
+/// Lenient `/api/is_login` interpretation (SPEC M-11). Note the
 /// precedence: `{status:0, data:{is_login:false}}` is *accepted*.
 ({IsLoginAction action, Object? data}) interpretIsLoginResponse({required bool httpOk, Object? body}) {
   if (!httpOk) return (action: IsLoginAction.keep, data: null);
@@ -95,9 +97,9 @@ String? extractSessionId(Iterable<String> setCookieHeaders) {
   return null;
 }
 
-const deepLinkScheme = 'gensparkspeakly';
+const deepLinkScheme = 'audar';
 
-/// Route path of a `gensparkspeakly://` URL, e.g. `/auth/callback` (SPEC M-13).
+/// Route path of an `audar://` URL, e.g. `/auth/callback` (SPEC M-13).
 /// Returns null for other schemes.
 String? deepLinkRoute(String url) {
   final Uri uri;
@@ -115,7 +117,7 @@ String? deepLinkRoute(String url) {
 }
 
 /// Query parameters of a deep link (decoded once; last duplicate wins).
-/// Unlike the original, values are not decoded a second time.
+/// Values are not decoded a second time.
 Map<String, String> deepLinkParams(String url) {
   try {
     return Uri.parse(url).queryParameters;

@@ -22,7 +22,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get askGensparkOpened => 'Ask Genspark (double press)';
+  String get askAudarOpened => 'Ask Audar (double press)';
 
   @override
   String get floatBarReady => 'Ready';
@@ -58,7 +58,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeHint(String key) {
-    return 'Hold $key (or the button below) to dictate; release to insert.';
+    return 'Hold $key in any app to dictate.';
   }
 
   @override
@@ -81,10 +81,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not type into the focused app; the text is on your clipboard.';
 
   @override
-  String get history => 'History';
+  String get history => 'Recent captures';
 
   @override
-  String get historyEmpty => 'Nothing dictated yet.';
+  String get historyEmpty => 'Nothing captured yet.';
 
   @override
   String get shortcutsTitle => 'Shortcuts';
@@ -183,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dictationEnabled => 'Dictation enabled';
 
   @override
-  String get agentModeSetting => 'Double-press opens Ask Genspark';
+  String get agentModeSetting => 'Double-press opens Ask Audar';
 
   @override
   String get audarSection => 'Audar speech service';
@@ -230,28 +230,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Audar session has expired. Please sign in again.';
 
   @override
-  String get loginTitle => 'Welcome to Audar Capture';
+  String get loginTitle => 'Audar Capture';
 
   @override
-  String get loginSubtitle =>
-      'A voice-to-text AI tool and on-demand AI assistant';
+  String get loginSubtitle => 'Voice Beyond Words.';
 
   @override
-  String get loginBrowserDesc =>
-      'Sign in with your Audar account in the browser. If the browser is already signed in, it only takes one click.';
+  String get loginBrowserDesc => 'Express yourself, capture ideas and get things done with your voice.';
 
   @override
-  String get loginWithBrowser => 'Log in with browser';
+  String get loginWithBrowser => 'Continue with AudarAI';
 
   @override
-  String get loginSigningIn => 'Signing in…';
-
-  @override
-  String get loginBrowserHint =>
-      'The sign-in page has opened in your browser. Switch to your browser to finish signing in.';
+  String get loginSigningIn => 'Waiting for your browser…';
 
   @override
   String get loginReopen => 'Reopen sign-in page';
+
+  @override
+  String get loginFooter => 'By AudarAI';
 
   @override
   String get loginServer => 'Server';
@@ -445,7 +442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayQuit => 'Quit Audar Capture';
 
   @override
-  String get trayTooltip => 'Audar Capture - AI Voice Assistant';
+  String get trayTooltip => 'Audar Capture';
 
   @override
   String get homeHotkeyInactive =>
@@ -500,14 +497,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'After hiding the Dock icon, you can only access the app from the menu bar icon. If the menu bar icon is not visible, please enable it in System Settings.';
 
   @override
-  String get homeHeroLead => 'Skip the keyboard, just';
+  String get homeHeadline => 'Do more with your voice.';
 
   @override
-  String get homeTryIt => 'Try it here';
-
-  @override
-  String get homeTryItHint =>
-      'Hold the button, speak, then let go. The text is inserted where your cursor is.';
+  String get homeSubtitle => 'Write, translate and capture ideas as naturally as you speak.';
 
   @override
   String get copy => 'Copy';

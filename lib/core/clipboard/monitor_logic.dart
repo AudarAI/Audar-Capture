@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 
-/// What a clip holds (original `clipboard_clips.content_type`).
+/// What a clip holds.
 enum ClipContentType {
   text('text'),
   html('html'),
@@ -13,7 +13,7 @@ enum ClipContentType {
   const ClipContentType(this.wire);
   final String wire;
 
-  /// GenClipboard `ContentType::parse`: unknown values are text.
+  /// Unknown values are text.
   static ClipContentType parse(Object? v) =>
       values.firstWhere((t) => t.wire == v, orElse: () => ClipContentType.text);
 }
@@ -88,7 +88,7 @@ class MonitorDecision {
   bool get ingest => clip != null;
 }
 
-/// `sha256(prefix + content)` with the original's prefixes (`text:`,
+/// `sha256(prefix + content)` with per-type prefixes (`text:`,
 /// `html:`, `image:`, `filepath:`). Strings hash as UTF-8.
 String computeContentHash(ClipContentType type, Object content) {
   final prefix = type == ClipContentType.filePath ? 'filepath:' : '${type.wire}:';
@@ -127,8 +127,7 @@ bool isIgnoredApp(String? sourceApp, String ignoredApps) {
   });
 }
 
-/// Ingest state machine of the clipboard monitor (original
-/// `ClipboardMonitorLogic`, itself from GenClipboard):
+/// Ingest state machine of the clipboard monitor:
 ///
 /// - Two-phase commit: a poll records the change count as pending; only
 ///   decisions that fully consume the change commit it, so retry branches

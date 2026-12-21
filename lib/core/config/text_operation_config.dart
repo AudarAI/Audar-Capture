@@ -63,13 +63,13 @@ Map<String, String>? validateTextOperationOptions(Object? raw) {
   return out.isEmpty ? null : out;
 }
 
-/// Merges a `GET /api/speakly/config` response into [local]. Returns null when
+/// Merges a remote text-operation config response into [local]. Returns null when
 /// the response is unusable or not strictly newer. Remote uses `rules.default`
 /// (singular) while the local shape uses `defaults`.
 TextOperationConfig? mergeRemoteTextOperationConfig(TextOperationConfig local, Object? response) {
   if (response is! Map || response['status'] != 0) return null;
   final data = response['data'];
-  final remote = data is Map ? data['speakly_config'] : null;
+  final remote = data is Map ? data['text_operation_config'] : null;
   if (remote is! Map) return null;
   final rv = remote['version'] is num ? remote['version'] as num : 0;
   if (rv <= local.version) return null;

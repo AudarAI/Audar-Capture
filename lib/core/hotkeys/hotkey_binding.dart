@@ -52,7 +52,7 @@ List<int> bindingCodes(HotkeyBinding b) =>
     _dedup([...b.keyCodes, ...b.mouseButtons.map(mouseButtonToCode)])..sort();
 
 /// Set equality, except that differing *raw* lengths are unequal even when the
-/// de-duplicated sets match (`[1,1]` ≠ `[1]`), as in the original.
+/// de-duplicated sets match (`[1,1]` ≠ `[1]`).
 bool codeSetsEqual(List<int> a, List<int> b) {
   if (a.length != b.length) return false;
   final sa = _dedup(a)..sort();

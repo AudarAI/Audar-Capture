@@ -1,9 +1,9 @@
 import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 
-/// Translates the original client's dotted i18n keys (feature names, mouse
-/// labels, validation errors) through the generated localizations. Unknown
-/// keys fall back to the key itself, like the original's `t()`.
+/// Translates dotted i18n keys (feature names, mouse labels, validation
+/// errors) through the generated localizations. Unknown keys fall back to the
+/// key itself.
 String trKey(AppLocalizations l, String key, [Map<String, String> params = const {}]) => switch (key) {
       'settings.shortcuts.voiceTrigger.title' => l.featureDictation,
       'settings.shortcuts.voiceTrigger.agentMode' => l.featureHandsFree,
@@ -27,7 +27,7 @@ String trKey(AppLocalizations l, String key, [Map<String, String> params = const
       _ => key,
     };
 
-/// Localized message for an error, keyed by the original `errorMsgKey`;
+/// Localized message for an error, keyed by its `errorMsgKey`;
 /// falls back to the English default message.
 String localizedError(AppLocalizations l, ErrorResponse e) => switch (e.errorMsgKey) {
       'error.voice.no_audio' => l.errNoAudio,

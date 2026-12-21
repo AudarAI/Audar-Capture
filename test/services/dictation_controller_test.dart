@@ -167,11 +167,11 @@ void main() {
     });
   });
 
-  test('D-1: double press within 300 ms opens Ask Genspark (agent mode only)', () {
+  test('D-1: double press within 300 ms opens Ask Audar (agent mode only)', () {
     fakeAsync((async) {
       final c = make(async);
       var asks = 0;
-      c.askGenspark.listen((_) => asks++);
+      c.askAudar.listen((_) => asks++);
       c.dictationPressed();
       async.elapse(const Duration(milliseconds: 5));
       c.dictationReleased();
@@ -182,7 +182,7 @@ void main() {
 
       final off = make(async, settings: const DictationSettings(agentModeEnabled: false));
       var asks2 = 0;
-      off.askGenspark.listen((_) => asks2++);
+      off.askAudar.listen((_) => asks2++);
       off.dictationPressed();
       async.elapse(const Duration(milliseconds: 5));
       off.dictationReleased();

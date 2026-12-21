@@ -86,7 +86,7 @@ class TrayPresenter {
     unawaited(tray.setRecording(busy));
   }
 
-  /// Once ever, like the original `_maybeShowTrayHint`.
+  /// Shown once ever.
   void _maybeShowHint() {
     if (settings.hasSeenTrayHint) return;
     settings.hasSeenTrayHint = true;
@@ -115,8 +115,7 @@ class TrayPresenter {
 }
 
 /// Mirrors the dictation state onto the native capsule shown over other apps
-/// (SPEC GH-6), including the live transcript while recording (original
-/// `floatbar-middle-result`). Final states stay up for [linger], then it hides.
+/// (SPEC GH-6), including the live transcript while recording. Final states stay up for [linger], then it hides.
 class FloatBarPresenter {
   FloatBarPresenter({
     required this.panel,

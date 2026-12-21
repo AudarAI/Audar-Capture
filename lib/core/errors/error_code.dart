@@ -112,7 +112,7 @@ int? mapErrorToCode(String message, [bool fallbackToInternal = true]) {
   return fallbackToInternal ? ErrorCode.internalError : null;
 }
 
-/// Note the original's quirk, kept here: an unmatched message with
+/// Note: an unmatched message with
 /// [fallbackToInternal] = false yields code 0 ("Success").
 ErrorResponse createErrorResponse(String? message, [Map<String, Object?>? details, bool fallbackToInternal = true]) {
   final msg = message ?? '';

@@ -120,7 +120,8 @@ void main() {
 
   testWidgets('signed out, only the login page shows; signing in opens the app; signing out returns', (tester) async {
     final s = await pumpApp(tester, signedIn: false);
-    expect(find.text('Welcome to Audar Capture'), findsOneWidget);
+    expect(find.text('Voice Beyond Words.'), findsOneWidget);
+    expect(find.text('By AudarAI'), findsOneWidget);
     expect(find.text('Settings'), findsNothing);
 
     await tester.tap(find.byKey(const Key('login-browser')));

@@ -15,7 +15,7 @@ const _baseToUiLocale = {
 };
 
 /// Locale string → supported UI locale. Only `-` separates subtags here, so
-/// `zh_TW` falls back to `en` exactly like the original; HK/MO map to zh-TW.
+/// `zh_TW` falls back to `en`; HK/MO map to zh-TW.
 String normalizeUiLanguage(String locale) {
   final lower = locale.toLowerCase();
   for (final l in supportedUiLocales) {

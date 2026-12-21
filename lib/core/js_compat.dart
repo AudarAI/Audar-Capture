@@ -1,8 +1,8 @@
 /// Small helpers that reproduce JavaScript semantics where Dart differs.
 ///
-/// The original client is JavaScript; several observable behaviours depend on
-/// JS-specific rules (what counts as whitespace, `Number()` coercion,
-/// truthiness). Keeping them in one place makes the ports explicit.
+/// Several behaviours follow JS-specific rules (what counts as whitespace,
+/// `Number()` coercion, truthiness). Keeping them in one place makes that
+/// explicit.
 library;
 
 /// Marker for a JavaScript `undefined` that must stay distinct from `null`.

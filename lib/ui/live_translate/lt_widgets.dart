@@ -5,7 +5,7 @@ import '../../services/live_translate/live_translate_session.dart';
 import '../../services/live_translate/lt_models.dart';
 import '../theme/tokens.dart';
 
-/// One sentence (original `TranscriptBlock`): the original as the small gray
+/// One sentence: the original as the small gray
 /// top line, the translation as the large bottom line. Without a
 /// translation the original takes the large line; while one is on its way
 /// (or the sentence is still being spoken) the bottom line is a blinking
@@ -344,7 +344,7 @@ class LtFontSizeButton extends StatelessWidget {
   }
 }
 
-/// Display options (original `SettingsSheet`): show original / translation.
+/// Display options: show original / translation.
 class LtDisplayButton extends StatelessWidget {
   const LtDisplayButton({super.key, required this.session});
   final LiveTranslateSession session;

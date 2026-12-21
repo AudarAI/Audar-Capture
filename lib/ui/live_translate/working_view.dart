@@ -12,7 +12,7 @@ import '../theme/tokens.dart';
 import 'lt_dialogs.dart';
 import 'lt_widgets.dart';
 
-/// The running session (original `WorkingView`, realtime mode): header with
+/// The running session: header with
 /// the language chip, the bilingual transcript, and the floating toolbar
 /// (timer, pause, end, font size, display options, subtitles).
 class LtWorkingView extends StatefulWidget {

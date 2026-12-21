@@ -25,8 +25,7 @@ class MemoryConfigBackend implements ConfigBackend {
   }
 }
 
-/// Plain JSON file. Unlike the original (which "encrypts" with a key embedded
-/// in the binary), nothing pretends to be secret here.
+/// Plain JSON file; nothing here pretends to be secret.
 class JsonFileConfigBackend implements ConfigBackend {
   JsonFileConfigBackend(this.file);
   final File file;
@@ -53,7 +52,7 @@ class JsonFileConfigBackend implements ConfigBackend {
   }
 }
 
-/// Sectioned string key/value settings with the original's coercion rules
+/// Sectioned string key/value settings with string coercion rules
 /// (SPEC C-1): every value is stored as a string, writes are cached in memory
 /// and flushed after [flushDelay].
 class UserConfigStore {

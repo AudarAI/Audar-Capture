@@ -122,7 +122,7 @@ void main() {
       expect(v('', '', role: 'AXStaticText').passed, isFalse);
       expect(v('', '', fb: 'success').passed, isTrue);
       expect(v('', '', fb: 'failure').passed, isFalse);
-      // The original's quirk: the JS-allowed "fail" is NOT "failure", so it passes.
+      // Quirk: the validator-allowed "fail" is NOT "failure", so it passes.
       expect(v('', '', fb: 'fail').passed, isTrue);
     });
   });

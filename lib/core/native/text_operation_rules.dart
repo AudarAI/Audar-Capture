@@ -32,7 +32,7 @@ const nativePlatformKey = 'darwin';
 
 /// Rule lookup keys, most specific first: `darwin:<bundle>:<role>:<url>`,
 /// `darwin:<bundle>:<role>`, `darwin:<bundle>`, `darwin`. All lower-cased;
-/// level3 only when every component is non-empty (evidence 04 §2.3).
+/// level3 only when every component is non-empty.
 List<(String level, String key)> textOperationLookupKeys({String bundleId = '', String role = '', String url = ''}) {
   final b = bundleId.toLowerCase(), r = role.toLowerCase(), u = url.toLowerCase();
   return [

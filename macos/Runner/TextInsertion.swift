@@ -4,7 +4,7 @@ import FlutterMacOS
 
 /// Synthetic input shared by the inserter and the hotkey tap: every event we
 /// post comes from this private source, and the tap passes events carrying its
-/// state id straight through (original "PASSING THROUGH" check).
+/// state id straight through.
 enum SimulatedInput {
   static let source = CGEventSource(stateID: .privateState)
   static var stateID: Int64 { Int64(source?.sourceStateID.rawValue ?? 0) }
@@ -21,8 +21,7 @@ enum SimulatedInput {
 }
 
 /// `audar/native` `insertText {text}` for `NativeBridge` in
-/// lib/platform/platform_services.dart: the original helper's clipboard paste
-/// path (evidence 04 §2.5). Save every pasteboard type, set the string,
+/// lib/platform/platform_services.dart: the clipboard paste path. Save every pasteboard type, set the string,
 /// Cmd↓ · 10 ms · V↓ V↑ · Cmd↑, wait 200 ms, restore.
 ///
 /// Replies `{success}` or `{success:false, data:{errorCode, reason}}`. It
@@ -103,7 +102,7 @@ final class TextInsertionChannel {
     return out
   }
 
-  /// Like the original, every saved type goes back into one item, so
+  /// Every saved type goes back into one item, so
   /// multi-item clipboards come back merged.
   private static func restore(_ board: NSPasteboard, _ saved: [(NSPasteboard.PasteboardType, Data)]) {
     board.clearContents()

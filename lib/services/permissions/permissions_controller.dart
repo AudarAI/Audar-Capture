@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/permissions/permission_rules.dart';
 import '../../platform/system_permissions.dart';
 
-/// State behind Settings › Permissions (original `PermissionsPanel`).
+/// State behind Settings › Permissions.
 ///
 /// Each row is fetched independently so its spinner stops as soon as its own
 /// check returns; `null` means "still loading".
@@ -14,7 +14,7 @@ class PermissionsPanelModel extends ChangeNotifier {
   final SystemPermissions permissions;
 
   /// Called after System Settings was opened for a kind, to show the drag
-  /// helper (original `permissionDragHelper.show(kind)`).
+  /// helper.
   final void Function(PermissionKind kind)? onSettingsOpened;
 
   final Map<PermissionKind, PermissionState?> _rows = {for (final k in PermissionKind.values) k: null};
@@ -94,7 +94,7 @@ class PermissionsPanelModel extends ChangeNotifier {
   }
 }
 
-/// State behind the missing-permission banner (original `PermissionBanner`):
+/// State behind the missing-permission banner:
 /// microphone and accessibility only. It re-checks every [pollInterval] while
 /// something is missing and stops polling once both are granted.
 class PermissionBannerModel extends ChangeNotifier {

@@ -5,8 +5,8 @@ import '../meetings/meeting_format.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
-/// "End this session?" with Cancel / End Session (original
-/// `QuitConfirmDialog`, also used for the empty-session confirm).
+/// "End this session?" with Cancel / End Session (also used for the
+/// empty-session confirm).
 Future<bool> showLtConfirm(BuildContext context, {required String message}) async {
   final l = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
@@ -23,7 +23,7 @@ Future<bool> showLtConfirm(BuildContext context, {required String message}) asyn
   return ok ?? false;
 }
 
-/// The End dialog (original `EndSessionDialog`): the transcript is always
+/// The End dialog: the transcript is always
 /// saved; "Generate AI notes" (on by default) also makes notes in
 /// [notesLanguage], which defaults to the session's target language.
 Future<({bool notes, String notesLanguage})?> showLtEndDialog(BuildContext context, {required String targetLanguage}) =>

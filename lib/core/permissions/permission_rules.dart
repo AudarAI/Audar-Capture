@@ -1,8 +1,8 @@
 /// System-permission vocabulary and decision rules (SPEC §8b, PM-1..PM-6).
 ///
-/// Mirrors the original's `PermissionService`, `nativeBridgeStatus`,
-/// `screenQueryPermission` and the action rules of the Settings › Permissions
-/// panel and the missing-permission banner. Pure logic, no platform calls.
+/// Covers the permission service, native bridge status, screen-query
+/// permission and the action rules of the Settings › Permissions panel and
+/// the missing-permission banner. Pure logic, no platform calls.
 library;
 
 /// The four macOS privacy slots the app surfaces, in panel order.
@@ -14,7 +14,7 @@ enum PermissionKind {
 
   const PermissionKind(this.id, this.privacyAnchor);
 
-  /// Wire id used by the original IPC (`openAppPermissionSettings(kind)`).
+  /// Wire id of the permission kind (`openAppPermissionSettings(kind)`).
   final String id;
 
   /// Anchor of the Privacy & Security sub-pane.
@@ -34,7 +34,7 @@ enum PermissionKind {
   }
 }
 
-/// TCC authorisation state, as reported by the original's `PermissionState`.
+/// TCC authorisation state.
 enum PermissionState {
   granted('granted'),
   denied('denied'),
@@ -54,7 +54,7 @@ enum PermissionState {
   }
 }
 
-/// Error text the original bridge reports when the native helper is absent.
+/// Error text reported when the native helper is absent.
 const nativeNotLoadedError = 'Native library not loaded';
 
 /// A native-helper acknowledgement: `{success, data, error}`.
@@ -114,10 +114,10 @@ enum BannerSeverity { warning, error }
 class MicBannerLine {
   const MicBannerLine({required this.messageKey, this.buttonKey, required this.severity});
 
-  /// Original i18n key of the message.
+  /// i18n key of the message.
   final String messageKey;
 
-  /// Original i18n key of the button, or null when there is nothing to do.
+  /// i18n key of the button, or null when there is nothing to do.
   final String? buttonKey;
   final BannerSeverity severity;
 }

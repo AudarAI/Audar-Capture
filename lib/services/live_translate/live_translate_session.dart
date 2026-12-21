@@ -27,8 +27,7 @@ typedef NotesRequester = Future<String?> Function(MeetingDraft draft);
 /// How a session ended.
 enum LtEndResult { saved, empty }
 
-/// One Live Translation session (original `LiveTranslationPage` +
-/// `useRecordingSession` in live-transcript mode):
+/// One Live Translation session:
 ///
 /// mic → [LiveTranslator] (sentences + translations on screen) and a 16 kHz
 /// WAV kept until the end → End saves the transcript to [history]; with
@@ -96,8 +95,7 @@ class LiveTranslateSession extends ChangeNotifier {
   /// Shown as floating subtitles instead of in the window.
   bool subtitleMode = false;
 
-  /// Display options of the transcript and the subtitles (not persisted,
-  /// as in the original).
+  /// Display options of the transcript and the subtitles (not persisted).
   bool showOriginal = true;
   bool showTranslation = true;
 
@@ -234,7 +232,7 @@ class LiveTranslateSession extends ChangeNotifier {
         _writer?.add(_resampler!.convert(f.data));
         live?.addAudio(f.data);
         level = f.level;
-        // The original's raw-RMS 0.01 is −40 dB, i.e. 1/3 on this dB scale.
+        // A raw RMS of 0.01 is −40 dB, i.e. 1/3 on this dB scale.
         if (!speechHeard && f.level >= 1 / 3 && (live?.value.isEmpty ?? true)) speechHeard = true;
       },
       onError: (Object e, StackTrace st) {

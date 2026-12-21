@@ -64,7 +64,7 @@ abstract interface class MeetingDetectPlatform {
   /// screen shows the end reminder itself).
   bool get hasNativePopups;
 
-  /// The floating end-of-meeting card (original `MeetingEndReminderWindow`),
+  /// The floating end-of-meeting card,
   /// shown or updated with [seconds] left; Dart owns the countdown.
   Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds});
   Future<void> hideEndReminder();

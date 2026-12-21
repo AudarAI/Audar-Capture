@@ -15,7 +15,7 @@ typedef SubtitleState = ({
   bool paused,
   int elapsedSeconds,
 
-  /// Relative to the standard size (original `transcriptFontScale`).
+  /// Relative to the standard size.
   double fontScale,
   bool showOriginal,
   bool showTranslation,
@@ -28,7 +28,7 @@ typedef SubtitleState = ({
 
 enum SubtitleAction { pause, end, openApp, close }
 
-/// The original's floating subtitle window: a translucent strip above every
+/// The floating subtitle window: a translucent strip above every
 /// app showing the latest sentences, with pause, end, open app and close.
 abstract interface class SubtitlePanel {
   /// Whether this platform can float a window over other apps.

@@ -35,7 +35,7 @@ class SseEvent {
 
 enum ProxyKind { direct, http, https, socks4, socks5 }
 
-/// First entry of an Electron/PAC `resolveProxy` result (SPEC M-15).
+/// First entry of a PAC-style `resolveProxy` result (SPEC M-15).
 ({ProxyKind kind, String? host, int? port}) parseProxyResult(String raw) {
   final first = raw.split(';').first.trim();
   final m = RegExp(r'^(PROXY|HTTPS|SOCKS|SOCKS4|SOCKS5)\s+(.+):(\d+)$', caseSensitive: false).firstMatch(first);

@@ -62,7 +62,7 @@ String uniquePath(Directory dir, String name) {
   return path;
 }
 
-/// Same rule as the original exporter: `\/:*?"<>|` and CR/LF/tab become
+/// Same rule as the meeting exporter: `\/:*?"<>|` and CR/LF/tab become
 /// spaces, whitespace collapses, at most 120 characters; [fallback] if empty.
 String sanitizeFilename(String name, String fallback) {
   final s = name.replaceAll(RegExp(r'[\\/:*?"<>|\r\n\t]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();

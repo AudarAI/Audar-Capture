@@ -6,10 +6,9 @@ import '../core/permissions/permission_rules.dart';
 import 'platform_services.dart';
 
 /// OS privacy permissions (microphone, accessibility, system audio, screen
-/// recording). Only macOS gates these; elsewhere everything reads as granted,
-/// as in the original.
+/// recording). Only macOS gates these; elsewhere everything reads as granted.
 abstract interface class SystemPermissions {
-  /// Whether the permission UI applies at all (the original hides it off macOS).
+  /// Whether the permission UI applies at all.
   bool get gated;
 
   Future<PermissionState> checkMicrophone();
@@ -59,7 +58,7 @@ class UngatedPermissions implements SystemPermissions {
 
 /// macOS implementation over the `audar/permissions` method channel
 /// (`macos/Runner/PermissionsChannel.swift`). Every reply is a native-helper
-/// style ack payload and goes through the same mapping as the original, so a
+/// style ack payload and goes through the same mapping, so a
 /// missing plugin degrades exactly like a missing native library.
 class NativeSystemPermissions implements SystemPermissions {
   NativeSystemPermissions({MethodChannel? channel, UrlOpener? opener})
@@ -69,7 +68,7 @@ class NativeSystemPermissions implements SystemPermissions {
   final MethodChannel _channel;
   final UrlOpener _opener;
 
-  /// The original platform default: the permission UI is macOS-only.
+  /// The platform default: the permission UI is macOS-only.
   static SystemPermissions forCurrentPlatform({UrlOpener? opener}) =>
       Platform.isMacOS ? NativeSystemPermissions(opener: opener) : const UngatedPermissions();
 

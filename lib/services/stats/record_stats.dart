@@ -10,7 +10,7 @@ import '../dictation/dictation_controller.dart';
 const _log = Logger('stats');
 
 /// Lifetime voice usage behind the tray's "Time Saved" and "Word Count" items
-/// (original `RecordStatsService`, local accumulation only). Persisted in the
+/// (local accumulation only). Persisted in the
 /// `stats` section of user-config.
 class RecordStats extends ChangeNotifier {
   RecordStats(this._store, Stream<DictationResult> results) {
@@ -28,7 +28,7 @@ class RecordStats extends ChangeNotifier {
   int get sessionCount => _store.getInt(_section, 'sessionCount', 0);
   int get timeSaved => timeSavedMinutes(totalWords: totalWords, totalDurationSec: totalDurationSec);
 
-  /// Adds one session; the original only counts sessions with text and a duration.
+  /// Adds one session; only sessions with text and a duration count.
   void record(String text, int durationMs) {
     if (text.isEmpty || durationMs <= 0) return;
     final words = countWords(text);

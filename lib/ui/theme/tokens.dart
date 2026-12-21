@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens of the original main window (`renderer/assets/tokens-*.css`):
-/// a quiet monochrome palette with hairline borders, ink-coloured primary
+/// Design tokens of the main window: a quiet monochrome palette with hairline borders, ink-coloured primary
 /// actions and a single green "on" colour for switches.
 @immutable
 class AudarColors extends ThemeExtension<AudarColors> {
