@@ -565,6 +565,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mnCloudFetchFailed => '无法连接服务器，仅显示本地项目，我们会持续重试。';
 
   @override
+  String mnCloudFetchRefused(String reason) {
+    return '无法加载笔记：$reason';
+  }
+
+  @override
   String get mnRecordingStatus => '录音中...';
 
   @override
@@ -1907,6 +1912,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnCloudFetchFailed => '無法連接伺服器，目前僅顯示本機項目，我們會持續嘗試。';
+
+  @override
+  String mnCloudFetchRefused(String reason) {
+    return '無法載入筆記：$reason';
+  }
 
   @override
   String get mnRecordingStatus => '錄音中...';

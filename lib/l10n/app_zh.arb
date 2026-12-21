@@ -187,6 +187,7 @@
   "mnUnfinished": "未完成的录音",
   "mnRetry": "重试",
   "mnCloudFetchFailed": "无法连接服务器，仅显示本地项目，我们会持续重试。",
+  "mnCloudFetchRefused": "无法加载笔记：{reason}",
   "mnRecordingStatus": "录音中...",
   "mnUploadingStatus": "上传中...",
   "mnGeneratingNotes": "正在生成笔记...",

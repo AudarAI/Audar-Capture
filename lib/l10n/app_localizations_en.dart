@@ -583,6 +583,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t reach the server. Showing local items only — we\'ll keep trying.';
 
   @override
+  String mnCloudFetchRefused(String reason) {
+    return 'Couldn\'t load your notes: $reason';
+  }
+
+  @override
   String get mnRecordingStatus => 'Recording...';
 
   @override

@@ -224,6 +224,35 @@ void main() {
     await finish(tester, s);
   });
 
+  testWidgets('when the server answers with an error, the banner gives its reason', (tester) async {
+    http.on('GET /v1/speech/meetings', (_, _) => FakeAudarHttp.fail(503, 'Meetings are temporarily unavailable'));
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    expect(find.byKey(const Key('meetings-fetch-failed')), findsOneWidget);
+    expect(find.text("Couldn't load your notes: Meetings are temporarily unavailable"), findsOneWidget);
+    expect(find.textContaining("Couldn't reach the server"), findsNothing, reason: 'the server was reached');
+    await finish(tester, s);
+  });
+
+  testWidgets('a long server reason fits the banner and keeps Retry', (tester) async {
+    http.on('GET /v1/speech/meetings', (_, _) => FakeAudarHttp.fail(500, 'Internal error: ${'x' * 400}'));
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    expect(tester.takeException(), isNull, reason: 'no layout overflow');
+    expect(find.descendant(of: find.byKey(const Key('meetings-fetch-failed')), matching: find.text('Retry')),
+        findsOneWidget);
+    await finish(tester, s);
+  });
+
+  testWidgets('when the server cannot be reached, the banner says so', (tester) async {
+    http.networkError = const SocketException('Connection refused');
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    expect(find.byKey(const Key('meetings-fetch-failed')), findsOneWidget);
+    expect(find.textContaining("Couldn't reach the server"), findsOneWidget);
+    await finish(tester, s);
+  });
+
   testWidgets('recording: live transcript, pause, end, upload, back to the list', (tester) async {
     final server = FakeAudarServer();
     scriptLiveServer(server);

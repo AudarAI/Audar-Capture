@@ -1131,6 +1131,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reach the server. Showing local items only — we\'ll keep trying.'**
   String get mnCloudFetchFailed;
 
+  /// No description provided for @mnCloudFetchRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your notes: {reason}'**
+  String mnCloudFetchRefused(String reason);
+
   /// No description provided for @mnRecordingStatus.
   ///
   /// In en, this message translates to:
