@@ -187,6 +187,7 @@
   "mnUnfinished": "未完成的錄音",
   "mnRetry": "重試",
   "mnCloudFetchFailed": "無法連接伺服器，目前僅顯示本機項目，我們會持續嘗試。",
+  "mnCloudFetchRefused": "無法載入筆記：{reason}",
   "mnRecordingStatus": "錄音中...",
   "mnUploadingStatus": "上傳中...",
   "mnGeneratingNotes": "正在產生筆記...",

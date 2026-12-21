@@ -85,6 +85,11 @@ class MeetingListController extends ChangeNotifier {
 
   /// The last fetch failed (drafts are still shown).
   bool fetchFailed = false;
+
+  /// When the last fetch failed because the server answered with an error,
+  /// its reason (e.g. "Account pending approval"); null when the server could
+  /// not be reached or the fetch did not fail.
+  String? fetchRefusal;
   String query = '';
   final List<MeetingImport> imports = [];
 
@@ -116,10 +121,15 @@ class MeetingListController extends ChangeNotifier {
       meetings = r.meetings;
       total = r.total;
       fetchFailed = false;
+      fetchRefusal = null;
     } catch (e) {
       if (gen != _generation || _disposed) return;
       _log.warn('list failed: $e');
       fetchFailed = true;
+      // Status 0 is MeetingsApi's "no answer" (network or transport failure).
+      fetchRefusal = e is AudarApiException && e.status != 0
+          ? (e.message.isNotEmpty ? e.message : 'HTTP ${e.status}')
+          : null;
     } finally {
       if (gen == _generation && !_disposed) {
         loading = false;

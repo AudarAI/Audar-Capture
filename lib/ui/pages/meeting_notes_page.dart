@@ -320,7 +320,18 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(l.mnCloudFetchFailed, style: TextStyle(color: c.warn, fontSize: AudarTokens.fsSm)),
+                        Flexible(
+                          child: Text(
+                            // The server answered: say why, not that it was unreachable.
+                            switch (_list.fetchRefusal) {
+                              final reason? => l.mnCloudFetchRefused(reason),
+                              null => l.mnCloudFetchFailed,
+                            },
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: c.warn, fontSize: AudarTokens.fsSm),
+                          ),
+                        ),
                         TextButton(onPressed: () => unawaited(_list.refresh()), child: Text(l.mnRetry)),
                       ],
                     ),
