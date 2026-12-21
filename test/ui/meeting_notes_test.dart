@@ -6,6 +6,7 @@ import 'package:audar/app/app_services.dart';
 import 'package:audar/core/config/user_config.dart';
 import 'package:audar/core/hotkeys/blacklist.dart';
 import 'package:audar/platform/file_dialogs.dart';
+import 'package:audar/services/auth/audar_auth.dart';
 import 'package:audar/services/meetings/meeting_drafts.dart';
 import 'package:audar/ui/audar_app.dart';
 
@@ -108,6 +109,67 @@ void main() {
     expect(find.byKey(const Key('login-browser')), findsOneWidget);
     expect(find.text('Meeting Notes'), findsNothing);
     expect(http.routesCalled.where((r) => r.contains('/meetings')), isEmpty);
+    await finish(tester, s);
+  });
+
+  testWidgets('a 403 on the list (account pending approval) stops loading instead of looping', (tester) async {
+    // Seen against the real API: the token is valid, but /meetings answers 403
+    // until the account is approved. MeetingsApi force-refreshes the token on a
+    // 403; the token save notifies AudarAuth's listeners, and that must not
+    // restart the list fetch, or the two feed each other forever.
+    var refreshes = 0;
+    http
+      ..on('GET /v1/speech/meetings', (_, _) => FakeAudarHttp.fail(403, 'Account pending approval'))
+      ..on('POST /v1/auth/refresh', (_, _) {
+        // Bounded so the bug, if present, ends (by signing the user out)
+        // rather than spinning the test forever.
+        if (++refreshes > 20) return FakeAudarHttp.fail(400, 'too many refreshes');
+        return FakeAudarHttp.ok({'access_token': 'at-${refreshes + 1}', 'expires_in': 300, 'refresh_token': 'rt-1'});
+      });
+    final services = AppServices.create(
+      backend: MemoryConfigBackend({
+        'audarAuth': {
+          'credentials':
+              AudarCredentials(accessToken: 'at-1', refreshToken: 'rt-1', expiresAt: DateTime(2100)).toJson(),
+        },
+      }),
+      audarHttp: http.request,
+      audarConnector: FakeAudarServer().connect,
+      capture: FakeCapture(),
+      meetingCapture: FakeCapture(),
+      meetingUploader: FakeUploader().call,
+      meetingsDir: dir,
+      fileDialogs: dialogs,
+      platform: HotkeyPlatform.mac,
+      systemLocale: 'en_US',
+      clock: () => tester.binding.clock.now(),
+    );
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(AudarApp(services: services));
+    await openMeetings(tester);
+    await tester.pump(const Duration(seconds: 1));
+
+    final listCalls = http.routesCalled.where((r) => r == 'GET /v1/speech/meetings').length;
+    expect(services.audarAuth.status, AudarAuthStatus.signedIn, reason: 'a 403 must not end the session');
+    expect(refreshes, 1, reason: 'one forced refresh for the one list attempt, got $refreshes');
+    expect(listCalls, 2, reason: 'the attempt and its retry after the refresh, got $listCalls');
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const Key('meetings-fetch-failed')), findsOneWidget);
+    expect(find.byKey(const Key('meetings-empty')), findsOneWidget);
+    await finish(tester, services);
+  });
+
+  testWidgets('a token refresh while the page is open does not reload the list', (tester) async {
+    final s = await pumpApp(tester);
+    await openMeetings(tester);
+    final before = http.routesCalled.where((r) => r == 'GET /v1/speech/meetings').length;
+    expect(before, greaterThan(0));
+    // Profile and balance arrive, the token is rotated: still the same session.
+    await s.audarAuth.fetchAccount();
+    await tester.pump();
+    expect(http.routesCalled.where((r) => r == 'GET /v1/speech/meetings').length, before);
     await finish(tester, s);
   });
 

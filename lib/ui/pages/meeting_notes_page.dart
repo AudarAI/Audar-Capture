@@ -41,10 +41,13 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
   MeetingRecorder get _recorder => widget.services.meetingRecorder;
   AudarAuth get _auth => widget.services.audarAuth;
 
+  /// Last auth status seen by [_onAuth], to tell a sign-in from a token refresh.
+  late bool _wasSignedIn = _auth.status == AudarAuthStatus.signedIn;
+
   @override
   void initState() {
     super.initState();
-    if (_auth.status == AudarAuthStatus.signedIn) unawaited(_list.refresh());
+    if (_wasSignedIn) unawaited(_list.refresh());
     _auth.addListener(_onAuth);
     _recorder.addListener(_onRecorder);
     // A finished upload goes back to the list, where the note shows as processing.
@@ -79,8 +82,14 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     }
   }
 
+  /// Reloads the list on sign-in only. AudarAuth also notifies on every token
+  /// refresh and profile update; reloading on those restarts any fetch in
+  /// flight, and a list call that forces a token refresh (the API answering
+  /// 401/403, e.g. an account pending approval) would then loop forever.
   void _onAuth() {
-    if (_auth.status == AudarAuthStatus.signedIn) unawaited(_list.refresh());
+    final signedIn = _auth.status == AudarAuthStatus.signedIn;
+    if (signedIn && !_wasSignedIn) unawaited(_list.refresh());
+    _wasSignedIn = signedIn;
   }
 
   @override
