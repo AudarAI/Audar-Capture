@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:audar/ui/float_bar.dart' show isTooShort;
 import 'package:audar/core/dictation/middle_result_gate.dart';
 import 'package:audar/core/dictation/session_rules.dart';
 import 'package:audar/core/errors/error_code.dart';
@@ -209,6 +210,78 @@ void main() {
       expect(c.value.error!.errorCode, ErrorCode.voiceCancelledBySystem);
       expect(inserter.inserted, isEmpty);
       expect(sessions.single.cancelled, isTrue);
+    });
+  });
+
+  test('a click or tap too short to be speech shows a hint, then clears', () {
+    fakeAsync((async) {
+      final c = make(async);
+      c.dictationPressed();
+      async.elapse(const Duration(milliseconds: 150));
+      c.dictationReleased();
+      async.elapse(const Duration(milliseconds: 300));
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.cancelled);
+      expect(isTooShort(c.value), isTrue, reason: 'shown as "Hold while you speak", not "Cancelled"');
+      async.elapse(const Duration(milliseconds: 2500));
+      expect(c.value.phase, DictationPhase.idle);
+    });
+  });
+
+  test('a real cancel says Cancelled, and finished states return to idle', () {
+    fakeAsync((async) {
+      final c = make(async);
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 1));
+      unawaited(c.cancel());
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.cancelled);
+      expect(isTooShort(c.value), isFalse);
+      async.elapse(const Duration(milliseconds: 2500));
+      expect(c.value.phase, DictationPhase.idle);
+
+      // Done clears too.
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 2));
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.done);
+      async.elapse(const Duration(milliseconds: 2500));
+      expect(c.value.phase, DictationPhase.idle);
+    });
+  });
+
+  test('errors stay longer; a new dictation is not cleared by an old timer', () {
+    fakeAsync((async) {
+      text = null;
+      final c = make(async);
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 2));
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(c.value.phase, DictationPhase.error);
+      async.elapse(const Duration(seconds: 3));
+      expect(c.value.phase, DictationPhase.error, reason: 'still readable after 3 s');
+      // Start again before the error's timer fires.
+      c.togglePressed(VoiceMode.handsFree);
+      async.flushMicrotasks();
+      async.elapse(const Duration(seconds: 4));
+      expect(c.value.phase, DictationPhase.recording);
+    });
+  });
+
+  test('the result card stays until the next dictation', () {
+    fakeAsync((async) {
+      text = 'keep me';
+      inserter.result = const InsertResult.failed(1001, 'focus changed');
+      final c = make(async);
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 2));
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 30));
+      expect(c.value.phase, DictationPhase.popup);
     });
   });
 

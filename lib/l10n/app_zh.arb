@@ -14,6 +14,7 @@
   "floatBarInserted": "已插入",
   "floatBarCopied": "已复制，请粘贴到需要的位置",
   "floatBarCancelled": "已取消",
+  "floatBarHoldHint": "说话时请按住",
   "floatBarError": "出错了",
   "floatBarSemantics": "悬浮条：{label}",
 

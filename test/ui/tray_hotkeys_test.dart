@@ -175,6 +175,8 @@ void main() {
     expect(floatBar.log.where((e) => e.startsWith('recording')).length, lessThan(5));
     await tester.pump(const Duration(milliseconds: 1500));
     expect(floatBar.log.last, 'hide');
+    // Let the finished status return to idle.
+    await tester.pump(const Duration(seconds: 3));
     await finish(services);
   });
 
@@ -209,6 +211,8 @@ void main() {
     expect(floatBar.log.last, 'done:Inserted');
     expect(floatBar.texts.last, '');
     await tester.pump(const Duration(milliseconds: 1500));
+    // Let the finished status return to idle.
+    await tester.pump(const Duration(seconds: 3));
     await finish(services);
   });
 
@@ -258,6 +262,8 @@ void main() {
     expect(services.settings.selectedMicrophone, '');
     expect(services.settings.selectedMicrophoneLabel, '');
     await tester.pump(const Duration(seconds: 2));
+    // Let the finished status return to idle.
+    await tester.pump(const Duration(seconds: 3));
     await finish(services);
   });
 

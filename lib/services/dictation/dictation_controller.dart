@@ -72,6 +72,8 @@ class DictationController extends ValueNotifier<DictationStatus> {
     required this.contextProvider,
     DateTime Function()? clock,
     String Function()? newSessionId,
+    this.settleAfter = const Duration(milliseconds: 2500),
+    this.errorSettleAfter = const Duration(seconds: 6),
   })  : _clock = clock ?? DateTime.now,
         _newSessionId = newSessionId ?? _defaultSessionId,
         super(const DictationStatus());
@@ -94,7 +96,14 @@ class DictationController extends ValueNotifier<DictationStatus> {
   /// Every non-empty recognition result, before it is inserted (stats).
   Stream<DictationResult> get results => _results.stream;
 
-  Timer? _holdTimer, _stopTimer;
+  /// How long a finished, cancelled or too-short result stays on screen
+  /// before the status returns to idle.
+  final Duration settleAfter;
+
+  /// The same for errors, which take longer to read.
+  final Duration errorSettleAfter;
+
+  Timer? _holdTimer, _stopTimer, _settleTimer;
   DateTime? _lastPressAt;
   int _pressedAtMs = 0, _releasedAtMs = 0;
   DateTime? _sessionCreatedAt;
@@ -168,6 +177,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
 
   // ---------------------------------------------------------------- session
   Future<void> _startRecording(String mode) async {
+    _settleTimer?.cancel();
     value = DictationStatus(phase: DictationPhase.opening, mode: mode);
     final sid = _newSessionId();
     final session = _session = createSession(sid, capture.codec);
@@ -293,6 +303,20 @@ class DictationController extends ValueNotifier<DictationStatus> {
     _session = null;
     unawaited(s?.dispose());
     value = status;
+    // Results go back to idle by themselves, so Home doesn't keep showing an
+    // old "Cancelled" or error. A result card (paste failed) stays: its text
+    // may still be needed.
+    _settleTimer?.cancel();
+    final linger = switch (status.phase) {
+      DictationPhase.done || DictationPhase.cancelled => settleAfter,
+      DictationPhase.error => errorSettleAfter,
+      _ => null,
+    };
+    if (linger != null) {
+      _settleTimer = Timer(linger, () {
+        if (identical(value, status)) value = const DictationStatus();
+      });
+    }
   }
 
   @override
@@ -300,6 +324,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     _holdTimer?.cancel();
     _noAudioTimer?.cancel();
     _stopTimer?.cancel();
+    _settleTimer?.cancel();
     unawaited(_audioSub?.cancel());
     unawaited(_partialSub?.cancel());
     unawaited(_askAudar.close());
