@@ -154,7 +154,7 @@ class _ClipboardPageState extends State<ClipboardPage> {
                 ? (box.maxWidth - AudarTokens.contentMaxWidth) / 2
                 : 28.0;
             return Padding(
-              padding: EdgeInsets.fromLTRB(side, 28, side, 20),
+              padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -444,7 +444,21 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    return Center(
+    // Centred when there is room; scrolls instead of overflowing in a short
+    // window.
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Center(child: _body(context, l, c)),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, AppLocalizations l, AudarColors c) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AudarTokens.s4),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Column(

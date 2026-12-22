@@ -2636,6 +2636,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get cbDone;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Match system'**
+  String get themeSystem;
+
+  /// No description provided for @appearanceTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance: {mode}'**
+  String appearanceTooltip(String mode);
+
+  /// No description provided for @sidebarHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide sidebar'**
+  String get sidebarHide;
+
+  /// No description provided for @sidebarShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sidebar'**
+  String get sidebarShow;
+
+  /// No description provided for @accountMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountMenu;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get setupTitle;
 }
 
 class _AppLocalizationsDelegate

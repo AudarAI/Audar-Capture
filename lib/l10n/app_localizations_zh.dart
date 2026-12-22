@@ -1352,6 +1352,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cbDone => '完成';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String appearanceTooltip(String mode) {
+    return '外观：$mode';
+  }
+
+  @override
+  String get sidebarHide => '隐藏侧边栏';
+
+  @override
+  String get sidebarShow => '显示侧边栏';
+
+  @override
+  String get accountMenu => '账户';
+
+  @override
+  String get setupTitle => '完成设置';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2701,4 +2727,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cbDone => '完成';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get themeSystem => '跟隨系統';
+
+  @override
+  String appearanceTooltip(String mode) {
+    return '外觀：$mode';
+  }
+
+  @override
+  String get sidebarHide => '隱藏側邊欄';
+
+  @override
+  String get sidebarShow => '顯示側邊欄';
+
+  @override
+  String get accountMenu => '帳戶';
+
+  @override
+  String get setupTitle => '完成設定';
 }
