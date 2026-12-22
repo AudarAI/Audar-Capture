@@ -33,7 +33,7 @@ class AudarPage extends StatelessWidget {
     builder: (context, box) {
       final side = contentSidePadding(box.maxWidth);
       return ListView(
-        padding: EdgeInsets.fromLTRB(side, AudarTokens.s10, side, AudarTokens.s10 + AudarTokens.s4),
+        padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, AudarTokens.s10 + AudarTokens.s4),
         children: [
           PageHeader(title: title, subtitle: subtitle, actions: actions),
           ...children,

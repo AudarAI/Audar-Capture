@@ -61,7 +61,7 @@ class _LogsPageState extends State<LogsPage> {
       builder: (context, box) {
         final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
         return Padding(
-          padding: EdgeInsets.fromLTRB(side, 28, side, 24),
+          padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

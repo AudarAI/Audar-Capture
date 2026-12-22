@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app/app_services.dart';
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
+import '../platform/window_chrome.dart';
 import '../services/auth/audar_auth.dart';
 import '../services/meetings/meeting_recorder.dart';
 import 'meetings/meeting_format.dart';
@@ -48,6 +50,13 @@ class AudarApp extends StatelessWidget {
       },
       theme: audarTheme(Brightness.light),
       darkTheme: audarTheme(Brightness.dark),
+      // Tint the native title bar like the sidebar, in the theme in use.
+      builder: (context, child) {
+        unawaited(
+          WindowChrome.sync(mode: services.settings.theme, color: AudarColors.of(context).chrome),
+        );
+        return child!;
+      },
       // Nothing is usable signed out: the login page replaces the whole app
       // (global hotkeys are gated too, see AppServices).
       home: ListenableBuilder(
@@ -75,6 +84,7 @@ class _HomeShellState extends State<HomeShell> {
   static const _settingsIndex = 5;
   static const _logsIndex = 6;
   int _index = 0;
+  bool _collapsed = false;
   StreamSubscription<void>? _traySettings;
   StreamSubscription<Object?>? _meetingStart;
   StreamSubscription<void>? _subtitleFocus;
@@ -110,6 +120,8 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => _index = _meetingsIndex);
   }
 
+  void _go(int index) => setState(() => _index = index);
+
   @override
   void dispose() {
     unawaited(_traySettings?.cancel());
@@ -139,85 +151,147 @@ class _HomeShellState extends State<HomeShell> {
       ),
       const LogsPage(),
     ];
+    // Workspaces up top; Settings sits with the setup card at the foot, and
+    // Logs are reached from the account menu.
     final nav = [
-      (Icons.home_outlined, Icons.home_rounded, l.navHome),
-      (Icons.sticky_note_2_outlined, Icons.sticky_note_2_rounded, l.navMeetingNotes),
-      (Icons.g_translate_outlined, Icons.g_translate_rounded, l.navLiveTranslation),
-      (Icons.content_paste_outlined, Icons.content_paste_rounded, l.navClipboard),
-      (Icons.keyboard_outlined, Icons.keyboard_rounded, l.navShortcuts),
-      (Icons.settings_outlined, Icons.settings_rounded, l.navSettings),
-      (Icons.receipt_long_outlined, Icons.receipt_long_rounded, l.navLogs),
+      (LucideIcons.house, l.navHome),
+      (LucideIcons.notebookPen, l.navMeetingNotes),
+      (LucideIcons.languages, l.navLiveTranslation),
+      (LucideIcons.clipboardList, l.navClipboard),
+      (LucideIcons.keyboard, l.navShortcuts),
     ];
     final c = AudarColors.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final rail = _collapsed;
+    final width = rail ? 68.0 : AudarTokens.sidebarWidth;
+    Widget navItem(int i, IconData icon, String label) => _NavItem(
+      icon: icon,
+      label: label,
+      rail: rail,
+      selected: _index == i,
+      onTap: () => _go(i),
+      trailing: switch (i) {
+        _meetingsIndex => _RecordingBadge(recorder: s.meetingRecorder, rail: rail),
+        _liveTranslationIndex => _LiveTranslateBadge(session: s.liveTranslate, rail: rail),
+        _ => null,
+      },
+    );
     return Scaffold(
-      body: Row(
+      backgroundColor: c.chrome,
+      body: Column(
         children: [
-          Container(
-            width: AudarTokens.sidebarWidth,
-            decoration: BoxDecoration(
-              color: c.bg,
-              border: Border(right: BorderSide(color: c.hairline)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          _TopBar(
+            services: s,
+            collapsed: rail,
+            onToggleSidebar: () => setState(() => _collapsed = !_collapsed),
+            onSettings: () => _go(_settingsIndex),
+            onLogs: () => _go(_logsIndex),
+          ),
+          Expanded(
+            child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 22, 16, 18),
-                  child: Row(
-                    children: [
-                      const AudarLogo(size: 30),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l.appTitle,
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: AudarTokens.fsLg,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.3,
-                              color: c.ink,
+                AnimatedContainer(
+                  duration: reduceMotion ? Duration.zero : AudarTokens.slow,
+                  curve: AudarTokens.ease,
+                  width: width,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: width,
+                      maxWidth: width,
+                      // Scrolls only when the window is too short for it all;
+                      // otherwise the setup card and Settings sit at the foot.
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _Brand(rail: rail),
+                                for (final (i, (icon, label)) in nav.indexed) navItem(i, icon, label),
+                                const Spacer(),
+                                const SizedBox(height: AudarTokens.s4),
+                                PermissionBanner(
+                                  permissions: s.permissions,
+                                  collapsed: rail,
+                                  onExpand: () => setState(() => _collapsed = false),
+                                ),
+                                const SizedBox(height: AudarTokens.s3),
+                                navItem(_settingsIndex, LucideIcons.settings, l.navSettings),
+                                const SizedBox(height: AudarTokens.s3),
+                              ],
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-                for (final (i, (icon, selectedIcon, label)) in nav.indexed) ...[
-                  if (i == _logsIndex)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      child: Divider(height: 1, color: c.hairline),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 0, 10, 10),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: c.bg,
+                        borderRadius: BorderRadius.circular(AudarTokens.radiusSheet),
+                        border: Border.all(color: c.hairline),
+                        boxShadow: [
+                          BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.5), blurRadius: 3, offset: const Offset(0, 1)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AudarTokens.radiusSheet),
+                        // Pages switch instantly, like native panes: a fade
+                        // would leave the page invisible while macOS throttles
+                        // frames for a window in the background.
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: AudarTokens.s6),
+                          child: pages[_index],
+                        ),
+                      ),
                     ),
-                  _NavItem(
-                    icon: icon,
-                    selectedIcon: selectedIcon,
-                    label: label,
-                    selected: _index == i,
-                    onTap: () => setState(() => _index = i),
-                    trailing: switch (i) {
-                      _meetingsIndex => _RecordingBadge(recorder: s.meetingRecorder),
-                      _liveTranslationIndex => _LiveTranslateBadge(session: s.liveTranslate),
-                      _ => null,
-                    },
                   ),
-                ],
-                const Spacer(),
-                _SidebarAccount(auth: s.audarAuth, onTap: () => setState(() => _index = _settingsIndex)),
+                ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The app mark and name at the top of the sidebar; the mark alone on the rail.
+class _Brand extends StatelessWidget {
+  const _Brand({required this.rail});
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = AudarColors.of(context);
+    if (rail) {
+      return const Padding(padding: EdgeInsets.fromLTRB(0, 6, 0, 22), child: Center(child: AudarLogo(size: 26)));
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 6, 16, 22),
+      child: Row(
+        children: [
+          const AudarLogo(size: 28),
+          const SizedBox(width: 10),
           Expanded(
-            child: ColoredBox(
-              color: c.bg,
-              child: Column(
-                children: [
-                  Expanded(child: pages[_index]),
-                  PermissionBanner(permissions: s.permissions),
-                ],
+            child: Text(
+              l.appTitle,
+              maxLines: 1,
+              overflow: TextOverflow.fade,
+              softWrap: false,
+              style: TextStyle(
+                fontFamily: AudarTokens.display,
+                fontSize: AudarTokens.fsLg + 2,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                color: c.ink,
               ),
             ),
           ),
@@ -227,143 +301,88 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Sidebar entry (34 px, chip radius, `--panel-2` when selected).
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.trailing,
+/// The bar across the top of the window, on the canvas: the sidebar toggle
+/// on the left, appearance and the account on the right.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.services,
+    required this.collapsed,
+    required this.onToggleSidebar,
+    required this.onSettings,
+    required this.onLogs,
   });
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget? trailing;
+  final AppServices services;
+  final bool collapsed;
+  final VoidCallback onToggleSidebar;
+  final VoidCallback onSettings;
+  final VoidCallback onLogs;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-      child: Material(
-        color: selected ? c.panel2 : Colors.transparent,
-        borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
-        child: InkWell(
-          onTap: onTap,
-          hoverColor: c.panelHover,
-          borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
-          child: Container(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              children: [
-                Icon(selected ? selectedIcon : icon, size: 19, color: selected ? c.ink : c.muted),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: AudarTokens.fsBase,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? c.ink : c.ink2,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
+    final settings = services.settings;
+    final (themeIcon, themeLabel, nextTheme) = switch (settings.theme) {
+      'light' => (LucideIcons.sun, l.themeLight, 'dark'),
+      'dark' => (LucideIcons.moon, l.themeDark, 'system'),
+      _ => (LucideIcons.sunMoon, l.themeSystem, 'light'),
+    };
+    Widget iconButton({required Key key, required String tooltip, required IconData icon, required VoidCallback onPressed}) =>
+        IconButton(
+          key: key,
+          tooltip: tooltip,
+          onPressed: onPressed,
+          iconSize: 19,
+          style: IconButton.styleFrom(
+            foregroundColor: c.ink2,
+            hoverColor: c.chromeHover,
+            minimumSize: const Size(36, 36),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
           ),
+          icon: AnimatedSwitcher(
+            duration: AudarTokens.state,
+            transitionBuilder: (child, a) => RotationTransition(
+              turns: Tween(begin: 0.8, end: 1.0).animate(a),
+              child: FadeTransition(opacity: a, child: child),
+            ),
+            child: Icon(icon, key: ValueKey(icon)),
+          ),
+        );
+    return SizedBox(
+      height: 52,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          children: [
+            iconButton(
+              key: const Key('sidebar-toggle'),
+              tooltip: collapsed ? l.sidebarShow : l.sidebarHide,
+              icon: LucideIcons.panelLeft,
+              onPressed: onToggleSidebar,
+            ),
+            const Spacer(),
+            iconButton(
+              key: const Key('theme-toggle'),
+              tooltip: l.appearanceTooltip(themeLabel),
+              icon: themeIcon,
+              onPressed: () => settings.theme = nextTheme,
+            ),
+            const SizedBox(width: 4),
+            _AccountMenu(auth: services.audarAuth, onSettings: onSettings, onLogs: onLogs),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Red dot and timer next to "Meeting Notes" while a meeting records.
-class _RecordingBadge extends StatelessWidget {
-  const _RecordingBadge({required this.recorder});
-  final MeetingRecorder recorder;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AudarColors.of(context);
-    return ListenableBuilder(
-      listenable: recorder,
-      builder: (context, _) {
-        if (!recorder.isActive) return const SizedBox.shrink();
-        final paused = recorder.phase == MeetingRecPhase.paused;
-        return Row(
-          key: const Key('nav-recording'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: paused ? c.muted2 : c.rec, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              formatRecordingTime(recorder.elapsed),
-              style: TextStyle(
-                fontSize: AudarTokens.fsXs,
-                color: c.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Green dot and timer next to "Live Translation" while a session runs.
-class _LiveTranslateBadge extends StatelessWidget {
-  const _LiveTranslateBadge({required this.session});
-  final LiveTranslateSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AudarColors.of(context);
-    return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) {
-        if (!session.isActive) return const SizedBox.shrink();
-        return Row(
-          key: const Key('nav-live-translate'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: session.isPaused ? c.muted2 : c.ok, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              formatRecordingTime(session.elapsed),
-              style: TextStyle(
-                fontSize: AudarTokens.fsXs,
-                color: c.muted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Account button at the foot of the sidebar (`.sb-user`): opens Settings.
-class _SidebarAccount extends StatelessWidget {
-  const _SidebarAccount({required this.auth, required this.onTap});
+/// The account, top right: who is signed in, the balance, Settings, Logs and
+/// sign out.
+class _AccountMenu extends StatelessWidget {
+  const _AccountMenu({required this.auth, required this.onSettings, required this.onLogs});
   final AudarAuth auth;
-  final VoidCallback onTap;
+  final VoidCallback onSettings;
+  final VoidCallback onLogs;
 
   @override
   Widget build(BuildContext context) {
@@ -373,74 +392,302 @@ class _SidebarAccount extends StatelessWidget {
       listenable: auth,
       builder: (context, _) {
         final a = auth.account;
-        final signedIn = auth.status == AudarAuthStatus.signedIn;
-        final name = signedIn
-            ? [a?.displayName, a?.email].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => 'Audar')
-            : l.audarSignIn;
+        final email = a?.email ?? '';
+        final name =
+            [a?.displayName, a?.email].whereType<String>().firstWhere((x) => x.isNotEmpty, orElse: () => 'Audar');
         final balance = a?.balance;
-        final plan = signedIn && balance != null ? '${balance.toStringAsFixed(2)} ${a!.currency}'.trim() : 'Audar';
-        return Container(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.hairline)),
+        final initial = name.characters.first.toUpperCase();
+        final seed = email.isNotEmpty ? email : name;
+        Widget item(IconData icon, String label, VoidCallback onPressed) => MenuItemButton(
+          onPressed: onPressed,
+          leadingIcon: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(icon, size: 17, color: c.muted)),
+          style: ButtonStyle(
+            minimumSize: const WidgetStatePropertyAll(Size(296, 38)),
+            padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2)),
+            ),
+            backgroundColor: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.hovered) || s.contains(WidgetState.focused) ? c.panel2 : null,
+            ),
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            foregroundColor: WidgetStatePropertyAll(c.ink),
+            textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500)),
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              key: const Key('sidebar-account'),
-              onTap: onTap,
-              hoverColor: c.panel2,
-              borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: signedIn ? c.ink : c.panel2,
-                        borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
-                      ),
-                      child: signedIn
-                          ? Text(
-                              name.characters.first.toUpperCase(),
-                              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: AudarTokens.fsMd),
-                            )
-                          : Icon(Icons.person_outline_rounded, size: 17, color: c.muted),
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+          child: Text(label),
+        );
+        return MenuAnchor(
+          alignmentOffset: const Offset(-268, 8),
+          style: MenuStyle(
+            padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+                side: BorderSide(color: c.hairlineStrong),
+              ),
+            ),
+          ),
+          menuChildren: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Row(
+                children: [
+                  _Avatar(initial: initial, seed: seed, size: 44),
+                  const SizedBox(width: 14),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 210),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AudarTokens.fsLg,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                            color: c.ink,
                           ),
-                          const SizedBox(height: 1),
+                        ),
+                        if (email.isNotEmpty && email != name)
                           Text(
-                            plan,
+                            email,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: AudarTokens.fsXs,
-                              fontWeight: FontWeight.w500,
-                              color: c.muted2,
+                            style: TextStyle(fontSize: AudarTokens.fsSm + 0.5, color: c.muted),
+                          ),
+                        if (balance != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              l.audarBalance('${balance.toStringAsFixed(2)} ${a!.currency}'.trim()),
+                              style: TextStyle(
+                                fontSize: AudarTokens.fsSm + 0.5,
+                                color: c.muted,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                    Icon(Icons.chevron_right_rounded, size: 16, color: c.muted2),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 13, color: c.hairline),
+            item(LucideIcons.settings, l.navSettings, onSettings),
+            item(LucideIcons.scrollText, l.navLogs, onLogs),
+            Divider(height: 13, color: c.hairline),
+            item(LucideIcons.logOut, l.audarSignOut, auth.signOut),
+          ],
+          builder: (context, controller, _) => Tooltip(
+            message: l.accountMenu,
+            child: Hoverable(
+              cursor: SystemMouseCursors.click,
+              builder: (context, hovered) => GestureDetector(
+                key: const Key('sidebar-account'),
+                onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                child: AnimatedContainer(
+                  duration: AudarTokens.fast,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: controller.isOpen || hovered ? c.chromeHover : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+                  ),
+                  child: _Avatar(initial: initial, seed: seed, size: 28),
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// A round initial on a muted colour chosen from the account, so the same
+/// person always gets the same colour.
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.initial, required this.seed, required this.size});
+  final String initial;
+  final String seed;
+  final double size;
+
+  static const _palette = [
+    Color(0xFF6E56CF),
+    Color(0xFF2F7D6D),
+    Color(0xFFC2603D),
+    Color(0xFF3B6FB6),
+    Color(0xFF9A4F7C),
+    Color(0xFF7A6A2E),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colour = _palette[seed.codeUnits.fold<int>(0, (h, u) => (h * 31 + u) & 0x7fffffff) % _palette.length];
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
+      child: Text(
+        initial,
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * 0.42, height: 1),
+      ),
+    );
+  }
+}
+
+/// Sidebar entry: icon and label, or the icon alone (with a tooltip) when the
+/// sidebar is a rail.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.rail,
+    this.trailing,
+  });
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool rail;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    Widget tile(bool hovered) => AnimatedContainer(
+      duration: AudarTokens.fast,
+      height: 40,
+      padding: EdgeInsets.symmetric(horizontal: rail ? 0 : 12),
+      decoration: BoxDecoration(
+        color: selected ? c.chromeSelected : (hovered ? c.chromeHover : Colors.transparent),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+      ),
+      child: rail
+          ? Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(icon, size: 19, color: selected ? c.ink : c.ink2),
+                if (trailing != null) Positioned(top: 7, right: 9, child: trailing!),
+              ],
+            )
+          : Row(
+              children: [
+                Icon(icon, size: 19, color: selected ? c.ink : c.ink2),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AudarTokens.fsMd,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: c.ink,
+                      letterSpacing: -0.15,
+                    ),
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+    );
+    final item = Hoverable(
+      cursor: SystemMouseCursors.click,
+      builder: (context, hovered) =>
+          GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: tile(hovered)),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(rail ? 12 : 12, 0, rail ? 12 : 12, 3),
+      child: rail ? Tooltip(message: label, preferBelow: false, child: item) : item,
+    );
+  }
+}
+
+/// Orange dot (the microphone is live) and timer next to "Meeting Notes"
+/// while a meeting records; the dot alone on the rail.
+class _RecordingBadge extends StatelessWidget {
+  const _RecordingBadge({required this.recorder, required this.rail});
+  final MeetingRecorder recorder;
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    return ListenableBuilder(
+      listenable: recorder,
+      builder: (context, _) {
+        if (!recorder.isActive) return const SizedBox.shrink();
+        final paused = recorder.phase == MeetingRecPhase.paused;
+        return _LiveBadge(
+          key: const Key('nav-recording'),
+          color: paused ? c.muted2 : c.rec,
+          time: formatRecordingTime(recorder.elapsed),
+          rail: rail,
+        );
+      },
+    );
+  }
+}
+
+/// Orange dot and timer next to "Live Translation" while a session runs.
+class _LiveTranslateBadge extends StatelessWidget {
+  const _LiveTranslateBadge({required this.session, required this.rail});
+  final LiveTranslateSession session;
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        if (!session.isActive) return const SizedBox.shrink();
+        return _LiveBadge(
+          key: const Key('nav-live-translate'),
+          color: session.isPaused ? c.muted2 : c.rec,
+          time: formatRecordingTime(session.elapsed),
+          rail: rail,
+        );
+      },
+    );
+  }
+}
+
+class _LiveBadge extends StatelessWidget {
+  const _LiveBadge({super.key, required this.color, required this.time, required this.rail});
+  final Color color;
+  final String time;
+  final bool rail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    final dot = Container(
+      width: 7,
+      height: 7,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 6)],
+      ),
+    );
+    if (rail) return dot;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        dot,
+        const SizedBox(width: 5),
+        Text(
+          time,
+          style: TextStyle(fontSize: AudarTokens.fsXs, color: c.muted, fontFeatures: const [FontFeature.tabularFigures()]),
+        ),
+      ],
     );
   }
 }

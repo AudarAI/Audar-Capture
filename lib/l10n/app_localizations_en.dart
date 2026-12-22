@@ -1417,4 +1417,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cbDone => 'Done';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'Match system';
+
+  @override
+  String appearanceTooltip(String mode) {
+    return 'Appearance: $mode';
+  }
+
+  @override
+  String get sidebarHide => 'Hide sidebar';
+
+  @override
+  String get sidebarShow => 'Show sidebar';
+
+  @override
+  String get accountMenu => 'Account';
+
+  @override
+  String get setupTitle => 'Finish setup';
 }

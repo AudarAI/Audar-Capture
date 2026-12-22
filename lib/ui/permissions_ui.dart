@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/permissions/permission_rules.dart';
 import '../l10n/app_localizations.dart';
@@ -139,41 +140,69 @@ class _DiagnosticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final style = TextStyle(color: c.warn, fontSize: AudarTokens.fsBase, height: 1.45);
+    final style = TextStyle(color: c.muted, fontSize: AudarTokens.fsSm + 0.5, height: 1.5);
+    Widget bullet(String text) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8, right: 8),
+          child: Container(width: 4, height: 4, decoration: BoxDecoration(color: c.muted2, shape: BoxShape.circle)),
+        ),
+        Expanded(child: Text(text, style: style)),
+      ],
+    );
     return Container(
       key: const Key('permission-diagnostics'),
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AudarTokens.s3),
+      padding: const EdgeInsets.all(AudarTokens.s4),
       decoration: BoxDecoration(
-        color: c.warnBg,
-        border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+        color: c.panel,
+        border: Border.all(color: c.hairline),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
         children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline_rounded, size: 16, color: c.warn),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(l.permDiagTitle, style: style.copyWith(fontWeight: FontWeight.w600)),
-              ),
-            ],
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(color: c.warnBg, borderRadius: BorderRadius.circular(8)),
+            child: Icon(Icons.info_outline_rounded, size: 16, color: c.warn),
           ),
-          if (d.responsibleApp case final app?) Text('• ${l.permDiagResponsible(app)}', style: style),
-          if (d.sandboxed) Text('• ${l.permDiagSandboxed}', style: style),
-          if (d.adHocSigned) Text('• ${l.permDiagAdHoc}', style: style),
-          if (d.bundlePath.isNotEmpty)
-            SelectableText(
-              l.permDiagBundle(d.bundlePath),
-              style: style.copyWith(
-                fontSize: AudarTokens.fsSm,
-                fontFamily: AudarTokens.mono,
-                fontFamilyFallback: AudarTokens.monoFallback,
-              ),
+          const SizedBox(width: AudarTokens.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    l.permDiagTitle,
+                    style: style.copyWith(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+                  ),
+                ),
+                if (d.responsibleApp case final app?) bullet(l.permDiagResponsible(app)),
+                if (d.sandboxed) bullet(l.permDiagSandboxed),
+                if (d.adHocSigned) bullet(l.permDiagAdHoc),
+                if (d.bundlePath.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(color: c.bg2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
+                    child: SelectableText(
+                      l.permDiagBundle(d.bundlePath),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsSm,
+                        color: c.muted,
+                        fontFamily: AudarTokens.mono,
+                        fontFamilyFallback: AudarTokens.monoFallback,
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -201,21 +230,32 @@ class _PermissionRow extends StatelessWidget {
         PermissionState.unknown => (c.muted, l.permStatusUnknown),
       };
       final action = panelAction(kind, state);
+      // Actions sit in a fixed column so every status pill lines up.
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           StatusPill(color: color, label: label, labelKey: Key('permission-status-${kind.id}')),
-          if (action != null) ...[
-            const SizedBox(width: 12),
-            OutlinedButton(
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 200,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: action == null
+                  ? null
+                  : OutlinedButton(
               key: Key('permission-action-${kind.id}'),
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 14)),
               onPressed: model.busy == kind ? null : () => unawaited(model.grant(kind)),
               child: model.busy == kind
                   ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.muted))
-                  : Text(action == PermissionAction.grant ? l.permActionGrant : l.permActionOpenSettings),
+                  : Text(
+                      action == PermissionAction.grant ? l.permActionGrant : l.permActionOpenSettings,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                    ),
             ),
-          ],
+          ),
         ],
       );
     }
@@ -231,9 +271,19 @@ class _PermissionRow extends StatelessWidget {
 /// Warning shown under every page while the microphone or accessibility
 /// permission is missing. Re-checks on resume and every 5 s while visible.
 class PermissionBanner extends StatefulWidget {
-  const PermissionBanner({super.key, required this.permissions, this.pollInterval = const Duration(seconds: 5)});
+  const PermissionBanner({
+    super.key,
+    required this.permissions,
+    this.pollInterval = const Duration(seconds: 5),
+    this.collapsed = false,
+    this.onExpand,
+  });
   final SystemPermissions permissions;
   final Duration pollInterval;
+
+  /// The sidebar is a rail: show one icon that expands it.
+  final bool collapsed;
+  final VoidCallback? onExpand;
 
   @override
   State<PermissionBanner> createState() => _PermissionBannerState();
@@ -277,68 +327,123 @@ class _PermissionBannerState extends State<PermissionBanner> {
       final l = AppLocalizations.of(context);
       final c = AudarColors.of(context);
       final mic = micBannerLine(_model.microphone);
-      final warning = (mic?.severity ?? BannerSeverity.error) == BannerSeverity.warning;
-      final fg = warning ? c.warn : c.danger;
-      final bg = warning ? c.warnBg : c.dangerBg;
-      Widget line(Key key, IconData icon, String text, String? button, VoidCallback onPressed) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          children: [
-            Icon(icon, size: 15, color: fg),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(color: fg, fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500),
-              ),
+      final micTone = (mic?.severity ?? BannerSeverity.error) == BannerSeverity.warning
+          ? NoticeTone.warning
+          : NoticeTone.danger;
+      if (widget.collapsed) {
+        final (fg, bg, _) = AudarNotice.toneStyle(c, micTone);
+        return Center(
+          child: Tooltip(
+            message: l.setupTitle,
+            child: IconButton(
+              key: const Key('permission-banner'),
+              onPressed: widget.onExpand,
+              style: IconButton.styleFrom(backgroundColor: bg),
+              icon: Icon(LucideIcons.circleAlert, size: 18, color: fg),
             ),
-            if (button != null)
-              TextButton(
-                key: key,
-                onPressed: onPressed,
-                style: TextButton.styleFrom(
-                  foregroundColor: fg,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  textStyle: const TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600),
-                ),
-                child: Text(button),
-              ),
-          ],
-        ),
-      );
-      return Material(
-        key: const Key('permission-banner'),
-        color: c.bg,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-          decoration: BoxDecoration(
-            color: bg,
-            border: Border.all(color: fg.withValues(alpha: 0.3)),
-            borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
           ),
+        );
+      }
+      Widget row({
+        required NoticeTone tone,
+        required IconData icon,
+        required String message,
+        Widget? action,
+      }) {
+        final (fg, bg, _) = AudarNotice.toneStyle(c, tone);
+        // The action sits under the whole row so its label never wraps.
+        return Padding(
+          padding: const EdgeInsets.only(top: AudarTokens.s3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+                    child: Icon(icon, size: 13, color: fg),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(message, style: TextStyle(fontSize: AudarTokens.fsSm, height: 1.4, color: c.ink2)),
+                    ),
+                  ),
+                ],
+              ),
+              if (action != null) Padding(padding: const EdgeInsets.only(top: AudarTokens.s2), child: action),
+            ],
+          ),
+        );
+      }
+
+      final micButton = switch (mic?.buttonKey) {
+        'permissions.microphone.grant' => l.bannerGrant,
+        'permissions.microphone.openSettings' => l.bannerOpenSettings,
+        _ => null,
+      };
+      // A setup checklist at the foot of the sidebar, not a strip under every
+      // page. The bar shows how many of the two required permissions are done.
+      final done = (mic == null ? 1 : 0) + (_model.accessibility ? 1 : 0);
+      return Container(
+        key: const Key('permission-banner'),
+        margin: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+        decoration: BoxDecoration(
+          color: c.bg,
+          border: Border.all(color: c.hairline),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+          boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.5), blurRadius: 3, offset: const Offset(0, 1))],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Text(
+                l.setupTitle,
+                style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: c.ink),
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: done / 2),
+                  duration: AudarTokens.slow,
+                  curve: AudarTokens.ease,
+                  builder: (context, v, _) =>
+                      LinearProgressIndicator(value: v, minHeight: 5, color: c.ink, backgroundColor: c.panel2),
+                ),
+              ),
               if (mic != null)
-                line(
-                  const Key('banner-mic-action'),
-                  mic.messageKey.endsWith('restricted') ? Icons.lock_outline_rounded : Icons.mic_none_rounded,
-                  _micMessage(l, mic.messageKey),
-                  switch (mic.buttonKey) {
-                    'permissions.microphone.grant' => l.bannerGrant,
-                    'permissions.microphone.openSettings' => l.bannerOpenSettings,
-                    _ => null,
-                  },
-                  () => unawaited(_model.requestMicrophone()),
+                row(
+                  tone: micTone,
+                  icon: mic.messageKey.endsWith('restricted') ? LucideIcons.lock : LucideIcons.mic,
+                  message: _micMessage(l, mic.messageKey),
+                  action: micButton == null
+                      ? null
+                      : CompactButton(
+                          key: const Key('banner-mic-action'),
+                          label: micButton,
+                          primary: true,
+                          onPressed: () => unawaited(_model.requestMicrophone()),
+                        ),
                 ),
               if (!_model.accessibility)
-                line(
-                  const Key('banner-accessibility-action'),
-                  Icons.accessibility_new_rounded,
-                  l.bannerAccessibility,
-                  l.bannerOpenSettings,
-                  () => unawaited(_model.requestAccessibility()),
+                row(
+                  tone: NoticeTone.warning,
+                  icon: LucideIcons.accessibility,
+                  message: l.bannerAccessibility,
+                  action: CompactButton(
+                    key: const Key('banner-accessibility-action'),
+                    label: l.bannerOpenSettings,
+                    onPressed: () => unawaited(_model.requestAccessibility()),
+                  ),
                 ),
             ],
           ),

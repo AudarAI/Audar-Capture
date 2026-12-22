@@ -437,5 +437,13 @@
   "cbKbdSearch": "搜尋",
   "cbFiles": "{count} 個檔案",
   "cbReduce": "縮減",
-  "cbDone": "完成"
+  "cbDone": "完成",
+  "themeLight": "淺色",
+  "themeDark": "深色",
+  "themeSystem": "跟隨系統",
+  "appearanceTooltip": "外觀：{mode}",
+  "sidebarHide": "隱藏側邊欄",
+  "sidebarShow": "顯示側邊欄",
+  "accountMenu": "帳戶",
+  "setupTitle": "完成設定"
 }

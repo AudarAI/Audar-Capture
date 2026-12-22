@@ -471,5 +471,14 @@
   "cbFiles": "{count} files",
   "@cbFiles": {"placeholders": {"count": {"type": "int"}}},
   "cbReduce": "Reduce",
-  "cbDone": "Done"
+  "cbDone": "Done",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Match system",
+  "appearanceTooltip": "Appearance: {mode}",
+  "@appearanceTooltip": {"placeholders": {"mode": {"type": "String"}}},
+  "sidebarHide": "Hide sidebar",
+  "sidebarShow": "Show sidebar",
+  "accountMenu": "Account",
+  "setupTitle": "Finish setup"
 }
