@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/app_services.dart';
 import '../../core/dictation/middle_result_gate.dart';
@@ -11,6 +10,7 @@ import '../../services/dictation/dictation_controller.dart';
 import '../float_bar.dart';
 import '../strings.dart';
 import '../theme/tokens.dart';
+import '../widgets/components.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.services});
@@ -32,10 +32,10 @@ class HomePage extends StatelessWidget {
       valueListenable: dictation,
       builder: (context, status, _) => LayoutBuilder(
         builder: (context, box) {
-          final side = math.max(32.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
+          final side = contentSidePadding(box.maxWidth);
           final recent = dictation.history.take(recentLimit).toList();
           return ListView(
-            padding: EdgeInsets.fromLTRB(side, 56, side, 48),
+            padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, AudarTokens.s10 + AudarTokens.s4),
             children: [
               const _Hero(),
               if (services.globalHotkeys case final g?)
@@ -44,38 +44,67 @@ class HomePage extends StatelessWidget {
                   builder: (context, active, _) => active
                       ? const SizedBox.shrink()
                       : Padding(
-                          padding: const EdgeInsets.only(top: 20),
-                          child: _Notice(text: l.homeHotkeyInactive, textKey: const Key('hotkey-inactive')),
+                          padding: const EdgeInsets.only(top: AudarTokens.s6),
+                          child: AudarNotice(
+                            tone: NoticeTone.warning,
+                            icon: LucideIcons.keyboard,
+                            message: l.homeHotkeyInactive,
+                            messageKey: const Key('hotkey-inactive'),
+                          ),
                         ),
                 ),
-              const SizedBox(height: 36),
+              const SizedBox(height: AudarTokens.s6),
               _VoicePanel(controller: dictation, status: status, keyLabel: keyLabel),
               if (status.text != null && status.phase == DictationPhase.popup) ...[
                 const SizedBox(height: 16),
                 _ResultCard(text: status.text!),
               ],
-              const SizedBox(height: 52),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    l.history,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.3, color: c.ink),
-                  ),
-                  if (recent.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    Text('${dictation.history.length}', style: TextStyle(fontSize: AudarTokens.fsLg, color: c.muted2)),
+              const SizedBox(height: AudarTokens.s10),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AudarTokens.s2),
+                child: Row(
+                  children: [
+                    Text(
+                      l.history,
+                      style: TextStyle(
+                        fontFamily: AudarTokens.display,
+                        fontSize: AudarTokens.fsLg + 1,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                        color: c.ink,
+                      ),
+                    ),
+                    if (recent.isNotEmpty) ...[
+                      const SizedBox(width: AudarTokens.s2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                        decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(999)),
+                        child: Text(
+                          '${dictation.history.length}',
+                          style: TextStyle(
+                            fontSize: AudarTokens.fsSm,
+                            fontWeight: FontWeight.w600,
+                            color: c.muted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (recent.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(l.historyEmpty, style: TextStyle(fontSize: 15, color: c.muted)),
                 ),
-              for (final (i, h) in recent.indexed) _EntryRow(text: h.text, at: h.at, last: i == recent.length - 1),
+              ),
+              Container(
+                decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
+                clipBehavior: Clip.antiAlias,
+                child: recent.isEmpty
+                    ? EmptyState(icon: LucideIcons.audioLines, message: l.historyEmpty)
+                    : Column(
+                        children: [
+                          for (final (i, h) in recent.indexed)
+                            _EntryRow(text: h.text, at: h.at, last: i == recent.length - 1),
+                        ],
+                      ),
+              ),
             ],
           );
         },
@@ -92,32 +121,34 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final size = MediaQuery.sizeOf(context).width > 1100 ? 44.0 : 36.0;
+    final size = MediaQuery.sizeOf(context).width > 1100 ? AudarTokens.fsDisplayLg : 30.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l.homeHeadline,
           style: TextStyle(
+            fontFamily: AudarTokens.display,
             fontSize: size,
             fontWeight: FontWeight.w600,
-            letterSpacing: size * -0.025,
+            letterSpacing: -0.9,
             height: 1.1,
             color: c.ink,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AudarTokens.s2),
         Text(
           l.homeSubtitle,
-          style: TextStyle(fontSize: 17, height: 1.5, letterSpacing: -0.1, color: c.muted),
+          style: TextStyle(fontSize: AudarTokens.fsLg + 1, height: 1.5, letterSpacing: -0.1, color: c.muted),
         ),
       ],
     );
   }
 }
 
-/// The central voice area: the talk controls, a quiet shortcut hint, and the
-/// capsule with the live transcript only while dictation is in progress.
+/// The capture deck: a round microphone you hold, its label and hint, and
+/// hands-free; the live capsule and transcript appear under it while
+/// dictation is in progress.
 class _VoicePanel extends StatelessWidget {
   const _VoicePanel({required this.controller, required this.status, required this.keyLabel});
   final DictationController controller;
@@ -129,32 +160,87 @@ class _VoicePanel extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
     final active = status.phase != DictationPhase.idle;
-    final showPartial = status.partial.isNotEmpty && status.phase == DictationPhase.recording;
-    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(24));
-    const buttonText = TextStyle(fontSize: 15, fontWeight: FontWeight.w500);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(28, 40, 28, 32),
-      decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(24)),
+    final live = status.phase == DictationPhase.recording;
+    final showPartial = status.partial.isNotEmpty && live;
+    const pill = StadiumBorder();
+    const buttonText = TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600);
+    return AnimatedContainer(
+      duration: AudarTokens.slow,
+      curve: AudarTokens.ease,
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+      decoration: BoxDecoration(
+        color: c.panel,
+        border: Border.all(color: live ? c.rec.withValues(alpha: 0.35) : Colors.transparent),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard + 4),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            children: [
+              _CaptureOrb(controller: controller, live: live),
+              const SizedBox(width: AudarTokens.s5),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.holdToTalk,
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsLg + 1,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                        color: c.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(l.homeHint(keyLabel), style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AudarTokens.s3),
+              if (controller.isRecording) ...[
+                TextButton(
+                  onPressed: controller.cancel,
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 36), shape: pill, textStyle: buttonText),
+                  child: Text(l.cancel),
+                ),
+                const SizedBox(width: AudarTokens.s2),
+              ],
+              OutlinedButton.icon(
+                key: const Key('hands-free'),
+                onPressed: status.phase == DictationPhase.thinking
+                    ? null
+                    : () => controller.togglePressed(VoiceMode.handsFree),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.fromLTRB(13, 0, 16, 0),
+                  shape: pill,
+                  textStyle: buttonText,
+                ),
+                icon: Icon(controller.isRecording ? LucideIcons.square : LucideIcons.audioLines, size: 16),
+                label: Text(controller.isRecording ? l.stopHandsFree : l.handsFree),
+              ),
+            ],
+          ),
           AnimatedSize(
             duration: AudarTokens.state,
+            curve: AudarTokens.ease,
             alignment: Alignment.topCenter,
             child: active
                 ? Padding(
-                    padding: const EdgeInsets.only(bottom: 28),
+                    padding: const EdgeInsets.only(top: AudarTokens.s5),
                     child: Column(
                       children: [
                         Center(child: FloatBar(status: status)),
                         if (showPartial)
                           Padding(
-                            padding: const EdgeInsets.only(top: 18),
+                            padding: const EdgeInsets.only(top: AudarTokens.s4),
                             child: Text(
                               status.partial,
                               key: const Key('partial-text'),
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 17, color: c.ink2, height: 1.5),
+                              style: TextStyle(fontSize: AudarTokens.fsLg + 1, color: c.ink2, height: 1.5),
                             ),
                           ),
                       ],
@@ -162,71 +248,146 @@ class _VoicePanel extends StatelessWidget {
                   )
                 : const SizedBox(width: double.infinity),
           ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _HoldToTalkButton(controller: controller, label: l.holdToTalk, shape: pill, textStyle: buttonText),
-              OutlinedButton.icon(
-                key: const Key('hands-free'),
-                onPressed: status.phase == DictationPhase.thinking
-                    ? null
-                    : () => controller.togglePressed(VoiceMode.handsFree),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.fromLTRB(18, 0, 22, 0),
-                  shape: pill,
-                  textStyle: buttonText,
-                ),
-                icon: Icon(controller.isRecording ? Icons.stop_rounded : Icons.graphic_eq_rounded, size: 18),
-                label: Text(controller.isRecording ? l.stopHandsFree : l.handsFree),
-              ),
-              if (controller.isRecording)
-                TextButton(
-                  onPressed: controller.cancel,
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48), shape: pill, textStyle: buttonText),
-                  child: Text(l.cancel),
-                ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          Text(
-            l.homeHint(keyLabel),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted),
-          ),
         ],
       ),
     );
   }
 }
 
-class _HoldToTalkButton extends StatelessWidget {
-  const _HoldToTalkButton({required this.controller, required this.label, required this.shape, required this.textStyle});
+/// The round microphone: hold it to dictate. Ink at rest; the live-mic
+/// orange with a breathing ring while it records (still when the system asks
+/// for reduced motion).
+class _CaptureOrb extends StatefulWidget {
+  const _CaptureOrb({required this.controller, required this.live});
   final DictationController controller;
-  final String label;
-  final OutlinedBorder shape;
-  final TextStyle textStyle;
+  final bool live;
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (_) => controller.dictationPressed(),
-    onPointerUp: (_) => controller.dictationReleased(),
-    onPointerCancel: (_) => controller.dictationReleased(),
-    child: FilledButton.icon(
-      key: const Key('hold-to-talk'),
-      onPressed: () {},
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.fromLTRB(18, 0, 22, 0),
-        shape: shape,
-        textStyle: textStyle,
+  State<_CaptureOrb> createState() => _CaptureOrbState();
+}
+
+class _CaptureOrbState extends State<_CaptureOrb> with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  bool _hover = false;
+  bool _down = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_CaptureOrb old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final animate = widget.live && !MediaQuery.disableAnimationsOf(context);
+    if (animate && !_pulse.isAnimating) {
+      _pulse.repeat();
+    } else if (!animate && _pulse.isAnimating) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = AudarColors.of(context);
+    final live = widget.live;
+    final fill = live ? c.rec : c.ink;
+    const size = 56.0;
+    return Semantics(
+      button: true,
+      label: l.holdToTalk,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: Listener(
+          key: const Key('hold-to-talk'),
+          onPointerDown: (_) {
+            setState(() => _down = true);
+            widget.controller.dictationPressed();
+          },
+          onPointerUp: (_) {
+            setState(() => _down = false);
+            widget.controller.dictationReleased();
+          },
+          onPointerCancel: (_) {
+            setState(() => _down = false);
+            widget.controller.dictationReleased();
+          },
+          child: SizedBox.square(
+            dimension: size + 20,
+            child: AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, child) => CustomPaint(
+                painter: _RingPainter(progress: _pulse.value, color: c.rec, visible: live),
+                child: child,
+              ),
+              child: Center(
+                child: AnimatedScale(
+                  scale: _down ? 0.94 : (_hover ? 1.04 : 1),
+                  duration: AudarTokens.fast,
+                  curve: AudarTokens.ease,
+                  child: AnimatedContainer(
+                    duration: AudarTokens.state,
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: fill.withValues(alpha: live ? 0.45 : 0.18), blurRadius: live ? 18 : 10, offset: const Offset(0, 4)),
+                      ],
+                    ),
+                    child: Icon(LucideIcons.mic, size: 24, color: live ? Colors.white : c.bg),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
-      icon: const Icon(Icons.mic_rounded, size: 18),
-      label: Text(label),
-    ),
-  );
+    );
+  }
+}
+
+/// Two rings that grow out of the orb and fade, one after the other.
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress, required this.color, required this.visible});
+  final double progress;
+  final Color color;
+  final bool visible;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!visible) return;
+    final center = size.center(Offset.zero);
+    for (final offset in [0.0, 0.5]) {
+      final t = (progress + offset) % 1;
+      final radius = 28 + 10 * t;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = color.withValues(alpha: 0.35 * (1 - t));
+      canvas.drawCircle(center, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.visible != visible || old.color != color;
 }
 
 /// Text that could not be inserted and was copied instead.
@@ -240,8 +401,12 @@ class _ResultCard extends StatelessWidget {
     final c = AudarColors.of(context);
     return Container(
       key: const Key('result-card'),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(18)),
+      padding: const EdgeInsets.all(AudarTokens.s4),
+      decoration: BoxDecoration(
+        color: c.panel,
+        border: Border.all(color: c.hairline),
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -254,9 +419,9 @@ class _ResultCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText(text, style: TextStyle(fontSize: 15, color: c.ink, height: 1.5)),
+                SelectableText(text, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink, height: 1.55)),
                 const SizedBox(height: 6),
-                Text(l.resultCardSubtitle, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted)),
+                Text(l.resultCardSubtitle, style: TextStyle(fontSize: AudarTokens.fsSm + 0.5, color: c.muted)),
               ],
             ),
           ),
@@ -289,24 +454,23 @@ class _EntryRowState extends State<_EntryRow> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.fromLTRB(12, 14, 6, 14),
+        duration: AudarTokens.fast,
+        padding: const EdgeInsets.fromLTRB(20, 16, 10, 16),
         decoration: BoxDecoration(
-          color: _hover ? c.panel : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: widget.last || _hover ? null : Border(bottom: BorderSide(color: c.hairline)),
+          color: _hover ? c.panel2.withValues(alpha: 0.6) : Colors.transparent,
+          border: widget.last ? null : Border(bottom: BorderSide(color: c.hairlineStrong.withValues(alpha: c.hairlineStrong.a * 0.6))),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 72,
+              width: 84,
               child: Padding(
-                padding: const EdgeInsets.only(top: 1),
+                padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   time,
                   style: TextStyle(
-                    fontSize: AudarTokens.fsMd,
+                    fontSize: AudarTokens.fsSm + 0.5,
                     color: c.muted,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -319,7 +483,7 @@ class _EntryRowState extends State<_EntryRow> {
                 widget.text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 15, height: 1.45, color: c.ink),
+                style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.ink),
               ),
             ),
             const SizedBox(width: 12),
@@ -330,7 +494,7 @@ class _EntryRowState extends State<_EntryRow> {
                 tooltip: l.copy,
                 visualDensity: VisualDensity.compact,
                 iconSize: 15,
-                icon: const Icon(Icons.copy_rounded),
+                icon: const Icon(LucideIcons.copy),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: widget.text));
                   if (context.mounted) {
@@ -341,39 +505,6 @@ class _EntryRowState extends State<_EntryRow> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Inline warning (`--warn` tint).
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text, this.textKey});
-  final String text;
-  final Key? textKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AudarColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: c.warnBg,
-        border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.warning_amber_rounded, size: 16, color: c.warn),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              text,
-              key: textKey,
-              style: TextStyle(fontSize: AudarTokens.fsBase, color: c.warn, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
       ),
     );
   }
