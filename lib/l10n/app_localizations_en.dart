@@ -236,7 +236,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubtitle => 'Voice Beyond Words.';
 
   @override
-  String get loginBrowserDesc => 'Express yourself, capture ideas and get things done with your voice.';
+  String get loginBrowserDesc =>
+      'Express yourself, capture ideas and get things done with your voice.';
 
   @override
   String get loginWithBrowser => 'Continue with AudarAI';
@@ -500,7 +501,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadline => 'Do more with your voice.';
 
   @override
-  String get homeSubtitle => 'Write, translate and capture ideas as naturally as you speak.';
+  String get homeSubtitle =>
+      'Write, translate and capture ideas as naturally as you speak.';
 
   @override
   String get copy => 'Copy';
@@ -1443,4 +1445,368 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupTitle => 'Finish setup';
+
+  @override
+  String get seTitle => 'Speech engine';
+
+  @override
+  String get seSubtitle => 'Choose where your dictation is turned into text.';
+
+  @override
+  String get seCloud => 'Audar Cloud';
+
+  @override
+  String get seCloudHint =>
+      'Works on any Mac with nothing to install. Your audio is sent to Audar to be transcribed.';
+
+  @override
+  String get seLocal => 'On this Mac';
+
+  @override
+  String get seLocalHint =>
+      'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation works offline.';
+
+  @override
+  String get sePrivate => 'Private';
+
+  @override
+  String get seLocalUnsupported =>
+      'Needs a Mac with Apple silicon and macOS 14 or later.';
+
+  @override
+  String get seLocalScope =>
+      'Used for dictation. Meeting Notes and Live Translation keep using Audar Cloud.';
+
+  @override
+  String edgeModelMeta(String size) {
+    return 'Arabic and English · $size · by AudarAI';
+  }
+
+  @override
+  String get edgeStatusNotInstalled => 'Not installed';
+
+  @override
+  String get edgeStatusDownloading => 'Downloading';
+
+  @override
+  String get edgeStatusPaused => 'Paused';
+
+  @override
+  String get edgeStatusSettingUp => 'Setting up';
+
+  @override
+  String get edgeStatusStopped => 'Not loaded';
+
+  @override
+  String get edgeStatusStarting => 'Loading';
+
+  @override
+  String get edgeStatusReady => 'Ready';
+
+  @override
+  String get edgeStatusFailed => 'Needs attention';
+
+  @override
+  String get edgeStatusUnsupported => 'Not available';
+
+  @override
+  String get edgeCheckChip => 'Apple silicon';
+
+  @override
+  String edgeCheckMemory(String size) {
+    return '$size memory';
+  }
+
+  @override
+  String edgeCheckDisk(String size) {
+    return '$size free';
+  }
+
+  @override
+  String edgeNeeds(String size) {
+    return 'Needs about $size of disk space and 2 GB of memory while loaded.';
+  }
+
+  @override
+  String get edgeLowMemory =>
+      'This Mac has less than 8 GB of memory, so other apps may slow down while the model is loaded.';
+
+  @override
+  String get edgeDownload => 'Download model';
+
+  @override
+  String get edgeDetails => 'Model details';
+
+  @override
+  String edgeStep(int n) {
+    return 'Step $n of 3';
+  }
+
+  @override
+  String get edgeStepDownload => 'Downloading the model';
+
+  @override
+  String get edgeStepSetup => 'Setting up the speech runtime';
+
+  @override
+  String get edgeStepLoad => 'Loading the model';
+
+  @override
+  String edgeProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String edgeSpeed(String speed) {
+    return '$speed/s';
+  }
+
+  @override
+  String edgeEtaMinutes(int n) {
+    return 'about $n min left';
+  }
+
+  @override
+  String get edgeEtaSeconds => 'less than a minute left';
+
+  @override
+  String get edgeStarting => 'Getting the download ready…';
+
+  @override
+  String get edgeSetupTool => 'Getting the installer';
+
+  @override
+  String get edgeSetupPython => 'Installing Python for the model';
+
+  @override
+  String get edgeSetupPackages => 'Installing PyTorch, MLX and other packages';
+
+  @override
+  String edgeSetupPackage(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String get edgeSetupCheck => 'Checking the installation';
+
+  @override
+  String get edgeSetupFinish => 'Finishing up';
+
+  @override
+  String get edgeLoadingHint => 'The first load takes up to a minute.';
+
+  @override
+  String get edgePause => 'Pause';
+
+  @override
+  String get edgeResume => 'Resume';
+
+  @override
+  String get edgeCancel => 'Cancel';
+
+  @override
+  String get edgePausedHint => 'Paused. Resume to continue where it stopped.';
+
+  @override
+  String get edgeReadyActive => 'Ready. Dictation is transcribed on this Mac.';
+
+  @override
+  String get edgeReadyInactive =>
+      'Installed. Choose On this Mac above to use it for dictation.';
+
+  @override
+  String get edgeStoppedHint =>
+      'Installed but not loaded. It loads when On this Mac is chosen.';
+
+  @override
+  String get edgeLoad => 'Load';
+
+  @override
+  String get edgeUnload => 'Unload';
+
+  @override
+  String get edgeLanguage => 'Recognition language';
+
+  @override
+  String get edgeLanguageHint =>
+      'Arabic only is the most accurate for Arabic speech.';
+
+  @override
+  String get edgeModeAuto => 'Arabic and English';
+
+  @override
+  String get edgeModeAr => 'Arabic';
+
+  @override
+  String get edgeModeEn => 'English';
+
+  @override
+  String get edgeModeGulf => 'Gulf Arabic (conversational)';
+
+  @override
+  String get edgeQuality => 'Accuracy';
+
+  @override
+  String get edgeQualityHint =>
+      'Faster gives text sooner and may make more mistakes.';
+
+  @override
+  String get edgeQualityBest => 'Best';
+
+  @override
+  String get edgeQualityFast => 'Faster';
+
+  @override
+  String get edgeFallback => 'Use Audar Cloud when the model isn\'t available';
+
+  @override
+  String get edgeFallbackHint =>
+      'Otherwise dictation waits for the model, or shows an error.';
+
+  @override
+  String get edgeTry => 'Try it on a file';
+
+  @override
+  String get edgeTryHint =>
+      'Transcribe a WAV or FLAC recording of up to five minutes.';
+
+  @override
+  String get edgeTryButton => 'Choose file…';
+
+  @override
+  String get edgeTryWorking => 'Transcribing…';
+
+  @override
+  String get edgeTryEmpty => 'No speech was recognised in that file.';
+
+  @override
+  String get edgeTryFailed =>
+      'That file couldn\'t be transcribed. Use a WAV or FLAC recording of up to five minutes.';
+
+  @override
+  String get edgeTryFileTypes => 'Audio';
+
+  @override
+  String edgeVersion(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String edgeOnDisk(String size) {
+    return '$size on disk';
+  }
+
+  @override
+  String edgeMemory(String size) {
+    return '$size memory';
+  }
+
+  @override
+  String get edgeCheckUpdates => 'Check for updates';
+
+  @override
+  String get edgeChecking => 'Checking…';
+
+  @override
+  String get edgeUpToDate => 'Up to date';
+
+  @override
+  String edgeUpdate(String size) {
+    return 'Update ($size)';
+  }
+
+  @override
+  String get edgeUpdateAvailable => 'A new version of the model is available.';
+
+  @override
+  String get edgeShowInFinder => 'Show in Finder';
+
+  @override
+  String get edgeRemove => 'Remove…';
+
+  @override
+  String get edgeRemoveTitle => 'Remove the on-device model?';
+
+  @override
+  String edgeRemoveMessage(String size) {
+    return 'This deletes the model and its runtime from this Mac and frees $size. Dictation will use Audar Cloud.';
+  }
+
+  @override
+  String get edgeRemoveConfirm => 'Remove';
+
+  @override
+  String get edgeInstallTitle => 'Download the on-device model?';
+
+  @override
+  String edgeInstallMessage(String model, String runtime) {
+    return 'Audar-ASR-V2-Edge ($model) and the runtime it needs (about $runtime) are downloaded from Hugging Face and installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.';
+  }
+
+  @override
+  String get edgeInstallTime =>
+      'On a typical connection this takes 10 to 20 minutes. You can keep using Audar Capture meanwhile.';
+
+  @override
+  String get edgeLicenseAgree => 'I agree to the AudarAI Community License.';
+
+  @override
+  String get edgeLicenseRead => 'Read the license';
+
+  @override
+  String get edgeInstallConfirm => 'Download';
+
+  @override
+  String get edgeErrNetworkTitle => 'The download stopped';
+
+  @override
+  String get edgeErrNetwork =>
+      'Hugging Face couldn\'t be reached. Check your connection; the download continues from where it stopped.';
+
+  @override
+  String get edgeErrUnavailableTitle => 'The model isn\'t available right now';
+
+  @override
+  String get edgeErrUnavailable =>
+      'Hugging Face didn\'t offer the model for download. Try again later.';
+
+  @override
+  String get edgeErrIntegrityTitle => 'A file arrived damaged';
+
+  @override
+  String get edgeErrIntegrity =>
+      'A downloaded file didn\'t match its checksum and was deleted. Try again to download it again.';
+
+  @override
+  String get edgeErrDiskTitle => 'Not enough disk space';
+
+  @override
+  String get edgeErrDisk => 'Free up some space on this Mac, then try again.';
+
+  @override
+  String get edgeErrRuntimeTitle => 'The speech runtime couldn\'t be set up';
+
+  @override
+  String get edgeErrRuntime =>
+      'Installing the runtime failed. Try again, or look at the install log.';
+
+  @override
+  String get edgeErrServerTitle => 'The model didn\'t load';
+
+  @override
+  String get edgeErrServer =>
+      'The model stopped while loading. Try again, or look at the log.';
+
+  @override
+  String get edgeErrUnknownTitle => 'Something went wrong';
+
+  @override
+  String get edgeErrUnknown =>
+      'Try again. If it keeps happening, look at the log.';
+
+  @override
+  String get edgeRetry => 'Try again';
+
+  @override
+  String get edgeViewLog => 'View log';
 }

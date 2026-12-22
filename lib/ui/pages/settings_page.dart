@@ -5,14 +5,17 @@ import 'package:flutter/material.dart';
 import '../../app/app_locale.dart';
 import '../../app/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../platform/file_dialogs.dart';
 import '../../platform/permission_helper_panel.dart';
 import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
+import '../../services/edge/edge_model_manager.dart';
 import '../../services/permissions/drag_helper.dart';
 import '../meetings/meeting_format.dart';
 import '../permissions_ui.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
+import 'speech_engine_section.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
@@ -23,7 +26,13 @@ class SettingsPage extends StatelessWidget {
     this.dragHelper,
     this.launchDiagnostics = const NoPermissionHelper(),
     this.hasTray = false,
+    this.edge,
+    this.fileDialogs = const NativeFileDialogs(),
   });
+
+  /// The on-device model; null hides the speech engine choice.
+  final EdgeModelManager? edge;
+  final FileDialogs fileDialogs;
   final SettingsRepository settings;
   final AudarAuth audarAuth;
   final SystemPermissions permissions;
@@ -128,6 +137,7 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           PermissionsPanel(permissions: permissions, dragHelper: dragHelper, launchDiagnostics: launchDiagnostics),
+          if (edge != null) SpeechEngineSection(settings: settings, edge: edge!, fileDialogs: fileDialogs),
           GroupLabel(l.audarSection),
           SettingsCard(
             children: [

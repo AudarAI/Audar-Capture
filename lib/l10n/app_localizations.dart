@@ -2684,6 +2684,636 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish setup'**
   String get setupTitle;
+
+  /// No description provided for @seTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech engine'**
+  String get seTitle;
+
+  /// No description provided for @seSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where your dictation is turned into text.'**
+  String get seSubtitle;
+
+  /// No description provided for @seCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud'**
+  String get seCloud;
+
+  /// No description provided for @seCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Works on any Mac with nothing to install. Your audio is sent to Audar to be transcribed.'**
+  String get seCloudHint;
+
+  /// No description provided for @seLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On this Mac'**
+  String get seLocal;
+
+  /// No description provided for @seLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation works offline.'**
+  String get seLocalHint;
+
+  /// No description provided for @sePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get sePrivate;
+
+  /// No description provided for @seLocalUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a Mac with Apple silicon and macOS 14 or later.'**
+  String get seLocalUnsupported;
+
+  /// No description provided for @seLocalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for dictation. Meeting Notes and Live Translation keep using Audar Cloud.'**
+  String get seLocalScope;
+
+  /// No description provided for @edgeModelMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and English · {size} · by AudarAI'**
+  String edgeModelMeta(String size);
+
+  /// No description provided for @edgeStatusNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get edgeStatusNotInstalled;
+
+  /// No description provided for @edgeStatusDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get edgeStatusDownloading;
+
+  /// No description provided for @edgeStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get edgeStatusPaused;
+
+  /// No description provided for @edgeStatusSettingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up'**
+  String get edgeStatusSettingUp;
+
+  /// No description provided for @edgeStatusStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not loaded'**
+  String get edgeStatusStopped;
+
+  /// No description provided for @edgeStatusStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get edgeStatusStarting;
+
+  /// No description provided for @edgeStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get edgeStatusReady;
+
+  /// No description provided for @edgeStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get edgeStatusFailed;
+
+  /// No description provided for @edgeStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get edgeStatusUnsupported;
+
+  /// No description provided for @edgeCheckChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple silicon'**
+  String get edgeCheckChip;
+
+  /// No description provided for @edgeCheckMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} memory'**
+  String edgeCheckMemory(String size);
+
+  /// No description provided for @edgeCheckDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free'**
+  String edgeCheckDisk(String size);
+
+  /// No description provided for @edgeNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs about {size} of disk space and 2 GB of memory while loaded.'**
+  String edgeNeeds(String size);
+
+  /// No description provided for @edgeLowMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'This Mac has less than 8 GB of memory, so other apps may slow down while the model is loaded.'**
+  String get edgeLowMemory;
+
+  /// No description provided for @edgeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model'**
+  String get edgeDownload;
+
+  /// No description provided for @edgeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Model details'**
+  String get edgeDetails;
+
+  /// No description provided for @edgeStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of 3'**
+  String edgeStep(int n);
+
+  /// No description provided for @edgeStepDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the model'**
+  String get edgeStepDownload;
+
+  /// No description provided for @edgeStepSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up the speech runtime'**
+  String get edgeStepSetup;
+
+  /// No description provided for @edgeStepLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model'**
+  String get edgeStepLoad;
+
+  /// No description provided for @edgeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String edgeProgress(String done, String total);
+
+  /// No description provided for @edgeSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}/s'**
+  String edgeSpeed(String speed);
+
+  /// No description provided for @edgeEtaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'about {n} min left'**
+  String edgeEtaMinutes(int n);
+
+  /// No description provided for @edgeEtaSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute left'**
+  String get edgeEtaSeconds;
+
+  /// No description provided for @edgeStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the download ready…'**
+  String get edgeStarting;
+
+  /// No description provided for @edgeSetupTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the installer'**
+  String get edgeSetupTool;
+
+  /// No description provided for @edgeSetupPython.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing Python for the model'**
+  String get edgeSetupPython;
+
+  /// No description provided for @edgeSetupPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing PyTorch, MLX and other packages'**
+  String get edgeSetupPackages;
+
+  /// No description provided for @edgeSetupPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {name}'**
+  String edgeSetupPackage(String name);
+
+  /// No description provided for @edgeSetupCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the installation'**
+  String get edgeSetupCheck;
+
+  /// No description provided for @edgeSetupFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing up'**
+  String get edgeSetupFinish;
+
+  /// No description provided for @edgeLoadingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first load takes up to a minute.'**
+  String get edgeLoadingHint;
+
+  /// No description provided for @edgePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get edgePause;
+
+  /// No description provided for @edgeResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get edgeResume;
+
+  /// No description provided for @edgeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get edgeCancel;
+
+  /// No description provided for @edgePausedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused. Resume to continue where it stopped.'**
+  String get edgePausedHint;
+
+  /// No description provided for @edgeReadyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Dictation is transcribed on this Mac.'**
+  String get edgeReadyActive;
+
+  /// No description provided for @edgeReadyInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed. Choose On this Mac above to use it for dictation.'**
+  String get edgeReadyInactive;
+
+  /// No description provided for @edgeStoppedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed but not loaded. It loads when On this Mac is chosen.'**
+  String get edgeStoppedHint;
+
+  /// No description provided for @edgeLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get edgeLoad;
+
+  /// No description provided for @edgeUnload.
+  ///
+  /// In en, this message translates to:
+  /// **'Unload'**
+  String get edgeUnload;
+
+  /// No description provided for @edgeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition language'**
+  String get edgeLanguage;
+
+  /// No description provided for @edgeLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic only is the most accurate for Arabic speech.'**
+  String get edgeLanguageHint;
+
+  /// No description provided for @edgeModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and English'**
+  String get edgeModeAuto;
+
+  /// No description provided for @edgeModeAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get edgeModeAr;
+
+  /// No description provided for @edgeModeEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get edgeModeEn;
+
+  /// No description provided for @edgeModeGulf.
+  ///
+  /// In en, this message translates to:
+  /// **'Gulf Arabic (conversational)'**
+  String get edgeModeGulf;
+
+  /// No description provided for @edgeQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get edgeQuality;
+
+  /// No description provided for @edgeQualityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster gives text sooner and may make more mistakes.'**
+  String get edgeQualityHint;
+
+  /// No description provided for @edgeQualityBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get edgeQualityBest;
+
+  /// No description provided for @edgeQualityFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get edgeQualityFast;
+
+  /// No description provided for @edgeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Audar Cloud when the model isn\'t available'**
+  String get edgeFallback;
+
+  /// No description provided for @edgeFallbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise dictation waits for the model, or shows an error.'**
+  String get edgeFallbackHint;
+
+  /// No description provided for @edgeTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it on a file'**
+  String get edgeTry;
+
+  /// No description provided for @edgeTryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe a WAV or FLAC recording of up to five minutes.'**
+  String get edgeTryHint;
+
+  /// No description provided for @edgeTryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file…'**
+  String get edgeTryButton;
+
+  /// No description provided for @edgeTryWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get edgeTryWorking;
+
+  /// No description provided for @edgeTryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was recognised in that file.'**
+  String get edgeTryEmpty;
+
+  /// No description provided for @edgeTryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That file couldn\'t be transcribed. Use a WAV or FLAC recording of up to five minutes.'**
+  String get edgeTryFailed;
+
+  /// No description provided for @edgeTryFileTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get edgeTryFileTypes;
+
+  /// No description provided for @edgeVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v}'**
+  String edgeVersion(String v);
+
+  /// No description provided for @edgeOnDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on disk'**
+  String edgeOnDisk(String size);
+
+  /// No description provided for @edgeMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} memory'**
+  String edgeMemory(String size);
+
+  /// No description provided for @edgeCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get edgeCheckUpdates;
+
+  /// No description provided for @edgeChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get edgeChecking;
+
+  /// No description provided for @edgeUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get edgeUpToDate;
+
+  /// No description provided for @edgeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ({size})'**
+  String edgeUpdate(String size);
+
+  /// No description provided for @edgeUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of the model is available.'**
+  String get edgeUpdateAvailable;
+
+  /// No description provided for @edgeShowInFinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Finder'**
+  String get edgeShowInFinder;
+
+  /// No description provided for @edgeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove…'**
+  String get edgeRemove;
+
+  /// No description provided for @edgeRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the on-device model?'**
+  String get edgeRemoveTitle;
+
+  /// No description provided for @edgeRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the model and its runtime from this Mac and frees {size}. Dictation will use Audar Cloud.'**
+  String edgeRemoveMessage(String size);
+
+  /// No description provided for @edgeRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get edgeRemoveConfirm;
+
+  /// No description provided for @edgeInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the on-device model?'**
+  String get edgeInstallTitle;
+
+  /// No description provided for @edgeInstallMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar-ASR-V2-Edge ({model}) and the runtime it needs (about {runtime}) are downloaded from Hugging Face and installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.'**
+  String edgeInstallMessage(String model, String runtime);
+
+  /// No description provided for @edgeInstallTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On a typical connection this takes 10 to 20 minutes. You can keep using Audar Capture meanwhile.'**
+  String get edgeInstallTime;
+
+  /// No description provided for @edgeLicenseAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the AudarAI Community License.'**
+  String get edgeLicenseAgree;
+
+  /// No description provided for @edgeLicenseRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the license'**
+  String get edgeLicenseRead;
+
+  /// No description provided for @edgeInstallConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get edgeInstallConfirm;
+
+  /// No description provided for @edgeErrNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The download stopped'**
+  String get edgeErrNetworkTitle;
+
+  /// No description provided for @edgeErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face couldn\'t be reached. Check your connection; the download continues from where it stopped.'**
+  String get edgeErrNetwork;
+
+  /// No description provided for @edgeErrUnavailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The model isn\'t available right now'**
+  String get edgeErrUnavailableTitle;
+
+  /// No description provided for @edgeErrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face didn\'t offer the model for download. Try again later.'**
+  String get edgeErrUnavailable;
+
+  /// No description provided for @edgeErrIntegrityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A file arrived damaged'**
+  String get edgeErrIntegrityTitle;
+
+  /// No description provided for @edgeErrIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'A downloaded file didn\'t match its checksum and was deleted. Try again to download it again.'**
+  String get edgeErrIntegrity;
+
+  /// No description provided for @edgeErrDiskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough disk space'**
+  String get edgeErrDiskTitle;
+
+  /// No description provided for @edgeErrDisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Free up some space on this Mac, then try again.'**
+  String get edgeErrDisk;
+
+  /// No description provided for @edgeErrRuntimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech runtime couldn\'t be set up'**
+  String get edgeErrRuntimeTitle;
+
+  /// No description provided for @edgeErrRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing the runtime failed. Try again, or look at the install log.'**
+  String get edgeErrRuntime;
+
+  /// No description provided for @edgeErrServerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The model didn\'t load'**
+  String get edgeErrServerTitle;
+
+  /// No description provided for @edgeErrServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The model stopped while loading. Try again, or look at the log.'**
+  String get edgeErrServer;
+
+  /// No description provided for @edgeErrUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get edgeErrUnknownTitle;
+
+  /// No description provided for @edgeErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it keeps happening, look at the log.'**
+  String get edgeErrUnknown;
+
+  /// No description provided for @edgeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get edgeRetry;
+
+  /// No description provided for @edgeViewLog.
+  ///
+  /// In en, this message translates to:
+  /// **'View log'**
+  String get edgeViewLog;
 }
 
 class _AppLocalizationsDelegate

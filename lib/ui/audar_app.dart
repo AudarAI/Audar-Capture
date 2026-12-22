@@ -148,6 +148,8 @@ class _HomeShellState extends State<HomeShell> {
         dragHelper: s.dragHelper,
         launchDiagnostics: s.launchDiagnostics,
         hasTray: s.tray is! NoAppTray,
+        edge: s.edge,
+        fileDialogs: s.fileDialogs,
       ),
       const LogsPage(),
     ];

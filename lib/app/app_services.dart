@@ -39,7 +39,9 @@ import '../services/meetings/meeting_end_presenter.dart';
 import '../services/meetings/meeting_drafts.dart';
 import '../services/meetings/meeting_recorder.dart';
 import '../services/meetings/meetings_api.dart';
+import '../services/edge/edge_model_manager.dart';
 import '../services/stt/audar_stt_session.dart';
+import '../services/stt/edge_stt_session.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/strings.dart';
 import 'app_locale.dart';
@@ -73,6 +75,7 @@ class AppServices {
     required this.liveTranslateEndPresenter,
     required this.subtitlePresenter,
     required this.clipboard,
+    required this.edge,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -137,6 +140,9 @@ class AppServices {
   /// Clipboard history and its floating panel.
   final ClipboardManager clipboard;
 
+  /// The on-device speech model: install, load, update, remove.
+  final EdgeModelManager edge;
+
   /// Meeting to open in Meeting Notes (set by Live Translation's AI notes).
   final ValueNotifier<String?> meetingToOpen = ValueNotifier(null);
 
@@ -159,6 +165,8 @@ class AppServices {
 
   static Directory defaultClipboardDir() => Directory('${_home()}/.audar/clipboard');
 
+  static Directory defaultEdgeDir() => Directory('${_home()}/.audar/on-device');
+
   factory AppServices.create({
     ConfigBackend? backend,
     AudarHttp? audarHttp,
@@ -176,6 +184,7 @@ class AppServices {
     ScreenCapture? screenCapture,
     FileOpener? fileOpener,
     Directory? clipboardDir,
+    EdgeModelManager? edge,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
@@ -214,18 +223,36 @@ class AppServices {
       http: audarHttp,
     );
     late final ClipboardManager clipboard;
+    final mic = capture ?? RecordMicCapture();
+    final edgeModel = edge ?? EdgeModelManager(root: defaultEdgeDir());
+    // Cloud unless the on-device engine is chosen and usable; when it is not
+    // installed or broke, fall back to the cloud only if the user allowed it.
+    bool useEdge() {
+      if (settings.speechEngine != 'edge') return false;
+      if (!settings.edgeCloudFallback) return true;
+      final p = edgeModel.phase;
+      return edgeModel.isInstalled && p != EdgePhase.failed && p != EdgePhase.settingUp;
+    }
+
     final dictation = DictationController(
-      capture: capture ?? RecordMicCapture(),
+      capture: mic,
       // Dictation pastes through the clipboard; that is not a user copy.
       inserter: _UnrecordedInserter(inserter ?? FallbackInserter.forCurrentPlatform(), () => clipboard),
       // Settings are read per utterance, so changes need no restart.
-      createSession: (sid, codec) => AudarSttSession(
-            tokens: audarTokens,
-            connector: audarConnector ?? IoAudarSocket.connect,
-            wsBase: settings.audarWsBase,
-            codec: codec,
-            language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
-          ),
+      createSession: (sid, codec) => useEdge()
+          ? EdgeSttSession(
+              endpoint: edgeModel.ensureRunning,
+              readyEndpoint: () => edgeModel.endpoint,
+              sampleRate: mic is RecordMicCapture ? mic.sampleRate : 24000,
+              options: EdgeSttOptions(mode: settings.edgeMode, beams: settings.edgeQuality == 'fast' ? 1 : 4),
+            )
+          : AudarSttSession(
+              tokens: audarTokens,
+              connector: audarConnector ?? IoAudarSocket.connect,
+              wsBase: settings.audarWsBase,
+              codec: codec,
+              language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+            ),
       clock: clock,
       settings: () => DictationSettings(
         dictationEnabled: settings.dictationEnabled,
@@ -423,6 +450,11 @@ class AppServices {
       },
     );
     unawaited(meetingDetector.sync());
+    // Keep the model loaded exactly while the on-device engine is chosen.
+    void syncEdge() => edgeModel.wantRunning = settings.speechEngine == 'edge';
+    syncEdge();
+    settings.addListener(syncEdge);
+    unawaited(edgeModel.init());
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
         settings: settings,
@@ -446,6 +478,7 @@ class AppServices {
         liveTranslateEndPresenter: ltEndPresenter,
         subtitlePresenter: subtitlePresenter,
         clipboard: clipboard,
+        edge: edgeModel,
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
@@ -458,6 +491,7 @@ class AppServices {
     liveTranslateEndPresenter.dispose();
     subtitlePresenter.dispose();
     clipboard.dispose();
+    edge.dispose();
     liveTranslate.dispose();
     liveTranslateHistory.dispose();
     meetingToOpen.dispose();
