@@ -133,29 +133,34 @@ class SettingsPage extends StatelessWidget {
             children: [
               _AudarAccountTile(auth: audarAuth),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                 child: Row(
                   spacing: 12,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (settings.audarApiBaseEditable)
                       Expanded(
                         flex: 3,
-                        child: TextFormField(
-                          key: const Key('audar-api-base'),
-                          initialValue: settings.audarApiBase,
-                          style: const TextStyle(fontSize: AudarTokens.fsBase),
-                          decoration: InputDecoration(labelText: l.audarApiBase),
-                          onFieldSubmitted: (v) => settings.audarApiBase = v,
+                        child: _LabeledField(
+                          label: l.audarApiBase,
+                          child: TextFormField(
+                            key: const Key('audar-api-base'),
+                            initialValue: settings.audarApiBase,
+                            style: const TextStyle(fontSize: AudarTokens.fsBase),
+                            onFieldSubmitted: (v) => settings.audarApiBase = v,
+                          ),
                         ),
                       ),
                     Expanded(
                       flex: 2,
-                      child: TextFormField(
-                        key: const Key('audar-language'),
-                        initialValue: settings.audarLanguage,
-                        style: const TextStyle(fontSize: AudarTokens.fsBase),
-                        decoration: InputDecoration(labelText: l.audarLanguage),
-                        onFieldSubmitted: (v) => settings.audarLanguage = v,
+                      child: _LabeledField(
+                        label: l.audarLanguage,
+                        child: TextFormField(
+                          key: const Key('audar-language'),
+                          initialValue: settings.audarLanguage,
+                          style: const TextStyle(fontSize: AudarTokens.fsBase),
+                          onFieldSubmitted: (v) => settings.audarLanguage = v,
+                        ),
                       ),
                     ),
                   ],
@@ -176,6 +181,33 @@ class SettingsPage extends StatelessWidget {
   );
 }
 
+/// A small label above an input, like a native form.
+class _LabeledField extends StatelessWidget {
+  const _LabeledField({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 6),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
 /// Sign-in state of the Audar account, with the matching action.
 class _AudarAccountTile extends StatelessWidget {
   const _AudarAccountTile({required this.auth});
@@ -189,10 +221,7 @@ class _AudarAccountTile extends StatelessWidget {
       width: 34,
       height: 34,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: filled ? c.ink : c.panel2,
-        borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
-      ),
+      decoration: BoxDecoration(color: filled ? c.ink : c.panel2, shape: BoxShape.circle),
       child: child,
     );
     switch (auth.status) {

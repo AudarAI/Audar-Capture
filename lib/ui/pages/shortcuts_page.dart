@@ -75,12 +75,8 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
       children: [
         for (final (id, title) in groups) ...[
           GroupLabel(title),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 32),
-            child: Column(
-              spacing: 8,
-              children: [for (final f in hotkeyFeatures.where((f) => _group(f) == id)) _featureRow(l, f)],
-            ),
+          SettingsCard(
+            children: [for (final f in hotkeyFeatures.where((f) => _group(f) == id)) _featureRow(l, f)],
           ),
         ],
       ],
@@ -117,19 +113,19 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      constraints: const BoxConstraints(minHeight: 58),
-      decoration: BoxDecoration(
-        color: c.panel,
-        border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AudarTokens.s4, vertical: 11),
+      constraints: const BoxConstraints(minHeight: 54),
       child: Row(
         children: [
           Expanded(
             child: Text(
               title,
-              style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink),
+              style: TextStyle(
+                fontSize: AudarTokens.fsBase + 0.5,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -0.05,
+                color: c.ink,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -169,8 +165,9 @@ class _KbdPill extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
         hoverColor: c.panelHover,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 4, 4, 4),
+        child: Container(
+          height: 28,
+          padding: const EdgeInsets.fromLTRB(10, 0, 4, 0),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -213,7 +210,8 @@ class _AddPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
       hoverColor: c.panel2,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        height: 28,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           border: Border.all(color: c.hairlineStrong),
           borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2),
