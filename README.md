@@ -142,11 +142,13 @@ or pull request.
 ## License
 
 Audar Capture is intended to be released under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The licence will be added once
-the rights review of the existing code is complete. Until a `LICENSE` file is present, no licence
-is granted. See [docs/PROVENANCE.md](docs/PROVENANCE.md) for the project's history.
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The licence will be added before
+the first public release. Until a `LICENSE` file is present, no licence is granted.
 
-Third-party packages are distributed under their own licences.
+- Dart packages are used under their own licences; see `pubspec.yaml` and `pubspec.lock`.
+- The platform runner files in `macos/`, `windows/` and `linux/` come from the Flutter project
+  template (© The Flutter Authors, BSD 3-Clause licence).
+- The Audar Capture logo and icons are AudarAI assets.
 
 ## About AudarAI
 

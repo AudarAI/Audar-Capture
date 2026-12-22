@@ -92,7 +92,7 @@ void main() {
   });
 
   for (final s in scenarios) {
-    test('matches the original: ${s['name']}', () {
+    test('matches the recorded session: ${s['name']}', () {
       final spec = (s['spec'] as Map).cast<String, Object?>();
       final offsets = (s['offsets'] as List).cast<int>();
       final expected = (s['statuses'] as List).cast<Map<String, Object?>>();

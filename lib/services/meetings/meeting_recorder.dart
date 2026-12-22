@@ -138,7 +138,7 @@ class MeetingRecorder extends ChangeNotifier {
       unawaited(() async {
         try {
           final bytes = await d.file.length();
-          // Like the original: a stub under 45 KB is not worth keeping.
+          // A stub under 45 KB is not worth keeping.
           if (bytes < minRecoverableBytes) {
             await drafts.remove(d.id);
             return;
