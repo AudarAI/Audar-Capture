@@ -96,6 +96,8 @@ void main() {
     expect(socket.texts.first, {'type': 'start'});
     expect(socket.audioBytes, greaterThan(0));
     await tester.pump(const Duration(milliseconds: 1500)); // floating bar lingers, then hides
+    // Let the finished status return to idle.
+    await tester.pump(const Duration(seconds: 3));
     finish(services);
   });
 

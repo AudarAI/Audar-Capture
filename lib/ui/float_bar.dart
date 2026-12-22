@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/errors/error_code.dart';
 import '../l10n/app_localizations.dart';
 import '../services/dictation/dictation_controller.dart';
 import 'strings.dart';
@@ -24,6 +25,7 @@ class FloatBar extends StatelessWidget {
       DictationPhase.thinking => (Icons.auto_awesome_rounded, AudarTokens.hudInk),
       DictationPhase.done => (Icons.check_rounded, c.ok),
       DictationPhase.popup => (Icons.content_paste_rounded, AudarTokens.hudInk),
+      DictationPhase.cancelled when isTooShort(status) => (Icons.mic_none_rounded, AudarTokens.hudInk),
       DictationPhase.cancelled => (Icons.close_rounded, AudarTokens.hudMuted),
       DictationPhase.error => (Icons.error_outline_rounded, const Color(0xFFFF8A65)),
     };
@@ -90,9 +92,14 @@ String floatBarLabel(AppLocalizations l, DictationStatus status) => switch (stat
   DictationPhase.thinking => l.floatBarThinking,
   DictationPhase.done => l.floatBarInserted,
   DictationPhase.popup => l.floatBarCopied,
+  DictationPhase.cancelled when isTooShort(status) => l.floatBarHoldHint,
   DictationPhase.cancelled => l.floatBarCancelled,
   DictationPhase.error => status.error == null ? l.floatBarError : localizedError(l, status.error!),
 };
+
+/// A press too short to be speech (a click on the mic, a tap of the key):
+/// shown as a hint to hold, not as "Cancelled".
+bool isTooShort(DictationStatus status) => status.error?.errorCode == ErrorCode.voiceCancelledBySystem;
 
 /// Nine 3 px white bars whose heights follow the input level, tallest just
 /// right of centre; each bar eases to its new height

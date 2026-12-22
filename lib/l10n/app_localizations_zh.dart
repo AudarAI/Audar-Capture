@@ -46,6 +46,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get floatBarCancelled => '已取消';
 
   @override
+  String get floatBarHoldHint => '说话时请按住';
+
+  @override
   String get floatBarError => '出错了';
 
   @override
@@ -1764,6 +1767,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get floatBarCancelled => '已取消';
+
+  @override
+  String get floatBarHoldHint => '說話時請按住';
 
   @override
   String get floatBarError => '發生錯誤';

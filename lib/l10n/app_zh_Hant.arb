@@ -14,6 +14,7 @@
   "floatBarInserted": "已插入",
   "floatBarCopied": "已複製，請貼上到需要的位置",
   "floatBarCancelled": "已取消",
+  "floatBarHoldHint": "說話時請按住",
   "floatBarError": "發生錯誤",
   "floatBarSemantics": "懸浮列：{label}",
 

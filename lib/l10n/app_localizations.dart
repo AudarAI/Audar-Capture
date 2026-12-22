@@ -171,6 +171,12 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get floatBarCancelled;
 
+  /// No description provided for @floatBarHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold while you speak'**
+  String get floatBarHoldHint;
+
   /// No description provided for @floatBarError.
   ///
   /// In en, this message translates to:

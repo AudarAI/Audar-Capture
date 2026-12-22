@@ -46,6 +46,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get floatBarCancelled => 'Cancelled';
 
   @override
+  String get floatBarHoldHint => 'Hold while you speak';
+
+  @override
   String get floatBarError => 'Error';
 
   @override
