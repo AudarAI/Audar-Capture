@@ -169,6 +169,29 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   String get audarLanguage => store.get('connection', 'audarLanguage').trim();
   set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());
 
+  // speech engine
+  /// Who transcribes dictation: `cloud` (Audar) or `edge` (the on-device
+  /// model on this Mac).
+  String get speechEngine => store.get('speech', 'engine') == 'edge' ? 'edge' : 'cloud';
+  set speechEngine(String v) => _set('speech', 'engine', v == 'edge' ? 'edge' : 'cloud');
+
+  /// On-device recognition language: `auto`, `ar`, `en` or `emirati`.
+  String get edgeMode {
+    final v = store.get('speech', 'edgeMode');
+    return const {'auto', 'ar', 'en', 'emirati'}.contains(v) ? v : 'auto';
+  }
+
+  set edgeMode(String v) => _set('speech', 'edgeMode', v);
+
+  /// On-device accuracy: `best` (beam 4) or `fast` (beam 1).
+  String get edgeQuality => store.get('speech', 'edgeQuality') == 'fast' ? 'fast' : 'best';
+  set edgeQuality(String v) => _set('speech', 'edgeQuality', v == 'fast' ? 'fast' : 'best');
+
+  /// Use Audar Cloud when the on-device model can't be used (off by default:
+  /// someone who chose on-device may not want audio to leave the Mac).
+  bool get edgeCloudFallback => store.getBool('speech', 'edgeCloudFallback', false);
+  set edgeCloudFallback(bool v) => _set('speech', 'edgeCloudFallback', v);
+
   // clipboard manager
   /// Clipboard history on/off (`clipboardManager.enabled`, off by default).
   @override

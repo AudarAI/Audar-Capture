@@ -1378,6 +1378,351 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupTitle => '完成设置';
+
+  @override
+  String get seTitle => '语音引擎';
+
+  @override
+  String get seSubtitle => '选择将听写转换为文字的位置。';
+
+  @override
+  String get seCloud => 'Audar 云端';
+
+  @override
+  String get seCloudHint => '适用于任何 Mac，无需安装。音频会发送到 Audar 进行转写。';
+
+  @override
+  String get seLocal => '在这台 Mac 上';
+
+  @override
+  String get seLocalHint => 'Audar-ASR-V2-Edge 在你的 Mac 上运行。音频不会离开设备，离线也能听写。';
+
+  @override
+  String get sePrivate => '私密';
+
+  @override
+  String get seLocalUnsupported => '需要搭载 Apple 芯片且运行 macOS 14 或更高版本的 Mac。';
+
+  @override
+  String get seLocalScope => '用于听写。会议纪要和实时翻译仍使用 Audar 云端。';
+
+  @override
+  String edgeModelMeta(String size) {
+    return '阿拉伯语和英语 · $size · AudarAI 出品';
+  }
+
+  @override
+  String get edgeStatusNotInstalled => '未安装';
+
+  @override
+  String get edgeStatusDownloading => '正在下载';
+
+  @override
+  String get edgeStatusPaused => '已暂停';
+
+  @override
+  String get edgeStatusSettingUp => '正在设置';
+
+  @override
+  String get edgeStatusStopped => '未加载';
+
+  @override
+  String get edgeStatusStarting => '正在加载';
+
+  @override
+  String get edgeStatusReady => '就绪';
+
+  @override
+  String get edgeStatusFailed => '需要处理';
+
+  @override
+  String get edgeStatusUnsupported => '不可用';
+
+  @override
+  String get edgeCheckChip => 'Apple 芯片';
+
+  @override
+  String edgeCheckMemory(String size) {
+    return '$size 内存';
+  }
+
+  @override
+  String edgeCheckDisk(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String edgeNeeds(String size) {
+    return '需要约 $size 磁盘空间，加载时占用约 2 GB 内存。';
+  }
+
+  @override
+  String get edgeLowMemory => '这台 Mac 的内存少于 8 GB，加载模型时其他应用可能会变慢。';
+
+  @override
+  String get edgeDownload => '下载模型';
+
+  @override
+  String get edgeDetails => '模型详情';
+
+  @override
+  String edgeStep(int n) {
+    return '第 $n 步，共 3 步';
+  }
+
+  @override
+  String get edgeStepDownload => '正在下载模型';
+
+  @override
+  String get edgeStepSetup => '正在设置语音运行环境';
+
+  @override
+  String get edgeStepLoad => '正在加载模型';
+
+  @override
+  String edgeProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String edgeSpeed(String speed) {
+    return '$speed/秒';
+  }
+
+  @override
+  String edgeEtaMinutes(int n) {
+    return '约剩 $n 分钟';
+  }
+
+  @override
+  String get edgeEtaSeconds => '不到一分钟';
+
+  @override
+  String get edgeStarting => '正在准备下载…';
+
+  @override
+  String get edgeSetupTool => '正在获取安装工具';
+
+  @override
+  String get edgeSetupPython => '正在为模型安装 Python';
+
+  @override
+  String get edgeSetupPackages => '正在安装 PyTorch、MLX 等组件';
+
+  @override
+  String edgeSetupPackage(String name) {
+    return '正在下载 $name';
+  }
+
+  @override
+  String get edgeSetupCheck => '正在检查安装';
+
+  @override
+  String get edgeSetupFinish => '即将完成';
+
+  @override
+  String get edgeLoadingHint => '首次加载最多需要一分钟。';
+
+  @override
+  String get edgePause => '暂停';
+
+  @override
+  String get edgeResume => '继续';
+
+  @override
+  String get edgeCancel => '取消';
+
+  @override
+  String get edgePausedHint => '已暂停。继续后会从中断处接着下载。';
+
+  @override
+  String get edgeReadyActive => '就绪。听写将在这台 Mac 上转写。';
+
+  @override
+  String get edgeReadyInactive => '已安装。在上方选择“在这台 Mac 上”即可用于听写。';
+
+  @override
+  String get edgeStoppedHint => '已安装但未加载。选择“在这台 Mac 上”时会自动加载。';
+
+  @override
+  String get edgeLoad => '加载';
+
+  @override
+  String get edgeUnload => '卸载内存';
+
+  @override
+  String get edgeLanguage => '识别语言';
+
+  @override
+  String get edgeLanguageHint => '仅阿拉伯语对阿拉伯语语音最准确。';
+
+  @override
+  String get edgeModeAuto => '阿拉伯语和英语';
+
+  @override
+  String get edgeModeAr => '阿拉伯语';
+
+  @override
+  String get edgeModeEn => '英语';
+
+  @override
+  String get edgeModeGulf => '海湾阿拉伯语（口语）';
+
+  @override
+  String get edgeQuality => '准确度';
+
+  @override
+  String get edgeQualityHint => '“更快”出字更早，但错误可能更多。';
+
+  @override
+  String get edgeQualityBest => '最佳';
+
+  @override
+  String get edgeQualityFast => '更快';
+
+  @override
+  String get edgeFallback => '模型不可用时使用 Audar 云端';
+
+  @override
+  String get edgeFallbackHint => '否则听写会等待模型，或显示错误。';
+
+  @override
+  String get edgeTry => '用文件试一试';
+
+  @override
+  String get edgeTryHint => '转写一段不超过五分钟的 WAV 或 FLAC 录音。';
+
+  @override
+  String get edgeTryButton => '选择文件…';
+
+  @override
+  String get edgeTryWorking => '正在转写…';
+
+  @override
+  String get edgeTryEmpty => '该文件中没有识别到语音。';
+
+  @override
+  String get edgeTryFailed => '无法转写该文件。请使用不超过五分钟的 WAV 或 FLAC 录音。';
+
+  @override
+  String get edgeTryFileTypes => '音频';
+
+  @override
+  String edgeVersion(String v) {
+    return '版本 $v';
+  }
+
+  @override
+  String edgeOnDisk(String size) {
+    return '占用磁盘 $size';
+  }
+
+  @override
+  String edgeMemory(String size) {
+    return '内存 $size';
+  }
+
+  @override
+  String get edgeCheckUpdates => '检查更新';
+
+  @override
+  String get edgeChecking => '正在检查…';
+
+  @override
+  String get edgeUpToDate => '已是最新';
+
+  @override
+  String edgeUpdate(String size) {
+    return '更新（$size）';
+  }
+
+  @override
+  String get edgeUpdateAvailable => '模型有新版本可用。';
+
+  @override
+  String get edgeShowInFinder => '在访达中显示';
+
+  @override
+  String get edgeRemove => '移除…';
+
+  @override
+  String get edgeRemoveTitle => '移除本地模型？';
+
+  @override
+  String edgeRemoveMessage(String size) {
+    return '这会从这台 Mac 删除模型及其运行环境，释放 $size。听写将改用 Audar 云端。';
+  }
+
+  @override
+  String get edgeRemoveConfirm => '移除';
+
+  @override
+  String get edgeInstallTitle => '下载本地模型？';
+
+  @override
+  String edgeInstallMessage(String model, String runtime) {
+    return '将从 Hugging Face 下载 Audar-ASR-V2-Edge（$model）及其所需的运行环境（约 $runtime），并安装到你的 Audar 文件夹。不会更改 Mac 上的其他内容，可随时移除。';
+  }
+
+  @override
+  String get edgeInstallTime => '在一般网络下需要 10 到 20 分钟，期间可以继续使用 Audar Capture。';
+
+  @override
+  String get edgeLicenseAgree => '我同意 AudarAI 社区许可协议。';
+
+  @override
+  String get edgeLicenseRead => '阅读许可协议';
+
+  @override
+  String get edgeInstallConfirm => '下载';
+
+  @override
+  String get edgeErrNetworkTitle => '下载已中断';
+
+  @override
+  String get edgeErrNetwork => '无法连接 Hugging Face。请检查网络连接；下载会从中断处继续。';
+
+  @override
+  String get edgeErrUnavailableTitle => '模型暂时不可用';
+
+  @override
+  String get edgeErrUnavailable => 'Hugging Face 目前未提供该模型下载。请稍后再试。';
+
+  @override
+  String get edgeErrIntegrityTitle => '有文件已损坏';
+
+  @override
+  String get edgeErrIntegrity => '一个下载的文件与校验值不符，已被删除。请重试以重新下载。';
+
+  @override
+  String get edgeErrDiskTitle => '磁盘空间不足';
+
+  @override
+  String get edgeErrDisk => '请在这台 Mac 上释放一些空间后重试。';
+
+  @override
+  String get edgeErrRuntimeTitle => '无法设置语音运行环境';
+
+  @override
+  String get edgeErrRuntime => '安装运行环境失败。请重试，或查看安装日志。';
+
+  @override
+  String get edgeErrServerTitle => '模型未能加载';
+
+  @override
+  String get edgeErrServer => '模型在加载时停止了。请重试，或查看日志。';
+
+  @override
+  String get edgeErrUnknownTitle => '出了点问题';
+
+  @override
+  String get edgeErrUnknown => '请重试。如果仍然出现，请查看日志。';
+
+  @override
+  String get edgeRetry => '重试';
+
+  @override
+  String get edgeViewLog => '查看日志';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2753,4 +3098,349 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get setupTitle => '完成設定';
+
+  @override
+  String get seTitle => '語音引擎';
+
+  @override
+  String get seSubtitle => '選擇將聽寫轉換為文字的位置。';
+
+  @override
+  String get seCloud => 'Audar 雲端';
+
+  @override
+  String get seCloudHint => '適用于任何 Mac，無需安裝。音頻會發送到 Audar 進行轉寫。';
+
+  @override
+  String get seLocal => '在這台 Mac 上';
+
+  @override
+  String get seLocalHint => 'Audar-ASR-V2-Edge 在你的 Mac 上運行。音頻不會离开設備，离線也能聽寫。';
+
+  @override
+  String get sePrivate => '私密';
+
+  @override
+  String get seLocalUnsupported => '需要搭載 Apple 晶片且執行 macOS 14 或更新版本的 Mac。';
+
+  @override
+  String get seLocalScope => '用于聽寫。會議紀要和實時翻譯仍使用 Audar 雲端。';
+
+  @override
+  String edgeModelMeta(String size) {
+    return '阿拉伯語和英語 · $size · AudarAI 出品';
+  }
+
+  @override
+  String get edgeStatusNotInstalled => '未安裝';
+
+  @override
+  String get edgeStatusDownloading => '正在下載';
+
+  @override
+  String get edgeStatusPaused => '已暫停';
+
+  @override
+  String get edgeStatusSettingUp => '正在設置';
+
+  @override
+  String get edgeStatusStopped => '未加載';
+
+  @override
+  String get edgeStatusStarting => '正在加載';
+
+  @override
+  String get edgeStatusReady => '就緒';
+
+  @override
+  String get edgeStatusFailed => '需要處理';
+
+  @override
+  String get edgeStatusUnsupported => '不可用';
+
+  @override
+  String get edgeCheckChip => 'Apple 晶片';
+
+  @override
+  String edgeCheckMemory(String size) {
+    return '$size 記憶體';
+  }
+
+  @override
+  String edgeCheckDisk(String size) {
+    return '可用 $size';
+  }
+
+  @override
+  String edgeNeeds(String size) {
+    return '需要約 $size 磁碟空間，載入時佔用約 2 GB 記憶體。';
+  }
+
+  @override
+  String get edgeLowMemory => '這台 Mac 的記憶體少於 8 GB，載入模型時其他應用程式可能會變慢。';
+
+  @override
+  String get edgeDownload => '下載模型';
+
+  @override
+  String get edgeDetails => '模型詳情';
+
+  @override
+  String edgeStep(int n) {
+    return '第 $n 步，共 3 步';
+  }
+
+  @override
+  String get edgeStepDownload => '正在下載模型';
+
+  @override
+  String get edgeStepSetup => '正在設置語音運行環境';
+
+  @override
+  String get edgeStepLoad => '正在加載模型';
+
+  @override
+  String edgeProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String edgeSpeed(String speed) {
+    return '$speed/秒';
+  }
+
+  @override
+  String edgeEtaMinutes(int n) {
+    return '約剩 $n 分鐘';
+  }
+
+  @override
+  String get edgeEtaSeconds => '不到一分鐘';
+
+  @override
+  String get edgeStarting => '正在準備下載…';
+
+  @override
+  String get edgeSetupTool => '正在獲取安裝工具';
+
+  @override
+  String get edgeSetupPython => '正在為模型安裝 Python';
+
+  @override
+  String get edgeSetupPackages => '正在安裝 PyTorch、MLX 等組件';
+
+  @override
+  String edgeSetupPackage(String name) {
+    return '正在下載 $name';
+  }
+
+  @override
+  String get edgeSetupCheck => '正在檢查安裝';
+
+  @override
+  String get edgeSetupFinish => '即將完成';
+
+  @override
+  String get edgeLoadingHint => '首次加載最多需要一分鐘。';
+
+  @override
+  String get edgePause => '暫停';
+
+  @override
+  String get edgeResume => '繼續';
+
+  @override
+  String get edgeCancel => '取消';
+
+  @override
+  String get edgePausedHint => '已暫停。繼續後會從中斷處接著下載。';
+
+  @override
+  String get edgeReadyActive => '就緒。聽寫將在這台 Mac 上轉寫。';
+
+  @override
+  String get edgeReadyInactive => '已安裝。在上方選擇“在這台 Mac 上”即可用于聽寫。';
+
+  @override
+  String get edgeStoppedHint => '已安裝但未加載。選擇“在這台 Mac 上”時會自動加載。';
+
+  @override
+  String get edgeLoad => '加載';
+
+  @override
+  String get edgeUnload => '釋放記憶體';
+
+  @override
+  String get edgeLanguage => '識別語言';
+
+  @override
+  String get edgeLanguageHint => '仅阿拉伯語对阿拉伯語語音最準確。';
+
+  @override
+  String get edgeModeAuto => '阿拉伯語和英語';
+
+  @override
+  String get edgeModeAr => '阿拉伯語';
+
+  @override
+  String get edgeModeEn => '英語';
+
+  @override
+  String get edgeModeGulf => '海灣阿拉伯語（口語）';
+
+  @override
+  String get edgeQuality => '準確度';
+
+  @override
+  String get edgeQualityHint => '“更快”出字更早，但錯誤可能更多。';
+
+  @override
+  String get edgeQualityBest => '最佳';
+
+  @override
+  String get edgeQualityFast => '更快';
+
+  @override
+  String get edgeFallback => '模型不可用時使用 Audar 雲端';
+
+  @override
+  String get edgeFallbackHint => '否則聽寫會等待模型，或顯示錯誤。';
+
+  @override
+  String get edgeTry => '用文件試一試';
+
+  @override
+  String get edgeTryHint => '轉寫一段不超過五分鐘的 WAV 或 FLAC 錄音。';
+
+  @override
+  String get edgeTryButton => '選擇文件…';
+
+  @override
+  String get edgeTryWorking => '正在轉寫…';
+
+  @override
+  String get edgeTryEmpty => '該文件中沒有識別到語音。';
+
+  @override
+  String get edgeTryFailed => '無法轉寫該文件。請使用不超過五分鐘的 WAV 或 FLAC 錄音。';
+
+  @override
+  String get edgeTryFileTypes => '音頻';
+
+  @override
+  String edgeVersion(String v) {
+    return '版本 $v';
+  }
+
+  @override
+  String edgeOnDisk(String size) {
+    return '佔用磁碟 $size';
+  }
+
+  @override
+  String edgeMemory(String size) {
+    return '記憶體 $size';
+  }
+
+  @override
+  String get edgeCheckUpdates => '檢查更新';
+
+  @override
+  String get edgeChecking => '正在檢查…';
+
+  @override
+  String get edgeUpToDate => '已是最新';
+
+  @override
+  String edgeUpdate(String size) {
+    return '更新（$size）';
+  }
+
+  @override
+  String get edgeUpdateAvailable => '模型有新版本可用。';
+
+  @override
+  String get edgeShowInFinder => '在 Finder 中顯示';
+
+  @override
+  String get edgeRemove => '移除…';
+
+  @override
+  String get edgeRemoveTitle => '移除本地模型？';
+
+  @override
+  String edgeRemoveMessage(String size) {
+    return '這會從這台 Mac 刪除模型及其運行環境，釋放 $size。聽寫將改用 Audar 雲端。';
+  }
+
+  @override
+  String get edgeRemoveConfirm => '移除';
+
+  @override
+  String get edgeInstallTitle => '下載本地模型？';
+
+  @override
+  String edgeInstallMessage(String model, String runtime) {
+    return '將從 Hugging Face 下載 Audar-ASR-V2-Edge（$model）及其所需的運行環境（約 $runtime），並安裝到你的 Audar 文件夾。不會更改 Mac 上的其他內容，可隨時移除。';
+  }
+
+  @override
+  String get edgeInstallTime => '在一般網絡下需要 10 到 20 分鐘，期間可以繼續使用 Audar Capture。';
+
+  @override
+  String get edgeLicenseAgree => '我同意 AudarAI 社區許可協議。';
+
+  @override
+  String get edgeLicenseRead => '閱讀許可協議';
+
+  @override
+  String get edgeInstallConfirm => '下載';
+
+  @override
+  String get edgeErrNetworkTitle => '下載已中斷';
+
+  @override
+  String get edgeErrNetwork => '無法連接 Hugging Face。請檢查網絡連接；下載會從中斷處繼續。';
+
+  @override
+  String get edgeErrUnavailableTitle => '模型暫時不可用';
+
+  @override
+  String get edgeErrUnavailable => 'Hugging Face 目前未提供該模型下載。請稍後再試。';
+
+  @override
+  String get edgeErrIntegrityTitle => '有文件已損壞';
+
+  @override
+  String get edgeErrIntegrity => '一个下載的文件與校驗值不符，已被刪除。請重試以重新下載。';
+
+  @override
+  String get edgeErrDiskTitle => '磁碟空間不足';
+
+  @override
+  String get edgeErrDisk => '請在這台 Mac 上釋放一些空間後重試。';
+
+  @override
+  String get edgeErrRuntimeTitle => '無法設置語音運行環境';
+
+  @override
+  String get edgeErrRuntime => '安裝運行環境失敗。請重試，或查看安裝日誌。';
+
+  @override
+  String get edgeErrServerTitle => '模型未能加載';
+
+  @override
+  String get edgeErrServer => '模型在加載時停止了。請重試，或查看日誌。';
+
+  @override
+  String get edgeErrUnknownTitle => '出了點問題';
+
+  @override
+  String get edgeErrUnknown => '請重試。如果仍然出現，請查看日誌。';
+
+  @override
+  String get edgeRetry => '重試';
+
+  @override
+  String get edgeViewLog => '查看日誌';
 }
