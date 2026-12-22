@@ -162,9 +162,9 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                     },
                     itemBuilder: (context) => [
                       if (d?.stage == MeetingStage.done && d!.segments.isNotEmpty)
-                        PopupMenuItem(value: 'regenerate', enabled: !_ctl.generating, child: Text(l.mnRegenerateNotes)),
-                      if (d?.note != null) PopupMenuItem(value: 'copy', child: Text(l.copy)),
-                      PopupMenuItem(
+                        PopupMenuItem(height: 32, value: 'regenerate', enabled: !_ctl.generating, child: Text(l.mnRegenerateNotes)),
+                      if (d?.note != null) PopupMenuItem(height: 32, value: 'copy', child: Text(l.copy)),
+                      PopupMenuItem(height: 32, 
                         value: 'delete',
                         child: Text(l.mnDelete, style: TextStyle(color: c.danger)),
                       ),
@@ -265,27 +265,14 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
     switch (d.stage) {
       case MeetingStage.failed:
         return [
-          Container(
+          AudarNotice(
             key: const Key('meeting-detail-failed'),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: c.dangerBg,
-              borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.error_outline_rounded, color: c.danger),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    [l.mnProcessingFailed, ?d.errorDetail].join(' — '),
-                    style: TextStyle(color: c.danger, fontSize: AudarTokens.fsMd),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                FilledButton(onPressed: () => unawaited(_ctl.retryProcessing()), child: Text(l.mnRetry)),
-              ],
-            ),
+            tone: NoticeTone.danger,
+            icon: Icons.error_outline_rounded,
+            message: [l.mnProcessingFailed, ?d.errorDetail].join(' — '),
+            actions: [
+              FilledButton(onPressed: () => unawaited(_ctl.retryProcessing()), child: Text(l.mnRetry)),
+            ],
           ),
         ];
       case MeetingStage.uploading || MeetingStage.processing:
