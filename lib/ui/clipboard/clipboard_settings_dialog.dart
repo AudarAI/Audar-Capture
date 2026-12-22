@@ -128,6 +128,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
           child: SingleChildScrollView(
             child: SettingsCard(
               margin: EdgeInsets.zero,
+              flat: true,
               children: [
                 SettingsRow(
                   title: l.cbEnabled,
@@ -154,6 +155,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         onSubmitted: (_) => unawaited(_applyMaxClips()),
+                        style: const TextStyle(fontSize: AudarTokens.fsBase),
                         decoration: const InputDecoration(isDense: true),
                       ),
                     ),
@@ -166,6 +168,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                     key: const Key('cb-ignored-apps'),
                     controller: _ignored,
                     onChanged: (v) => s.clipboardIgnoredApps = v,
+                    style: const TextStyle(fontSize: AudarTokens.fsBase),
                     decoration: const InputDecoration(isDense: true, hintText: '1Password, Keychain Access, …'),
                   ),
                 ),
@@ -194,7 +197,7 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
           ),
         ),
         actions: [
-          TextButton(
+          FilledButton(
             key: const Key('cb-settings-done'),
             onPressed: () async {
               await _applyMaxClips();
