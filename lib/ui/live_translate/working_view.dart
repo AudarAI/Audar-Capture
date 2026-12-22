@@ -9,6 +9,7 @@ import '../../services/live_translate/live_translator.dart';
 import '../../services/live_translate/lt_models.dart';
 import '../meetings/meeting_format.dart';
 import '../theme/tokens.dart';
+import '../widgets/components.dart';
 import 'lt_dialogs.dart';
 import 'lt_widgets.dart';
 
@@ -363,22 +364,20 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = AudarColors.of(context);
     final text = switch (value) {
       LiveTranslation(status: LiveStatus.reconnecting) => l.ltReconnecting,
       LiveTranslation(errorCode: ErrorCode.quotaExceeded) => l.ltUnavailableQuota,
       _ => l.ltUnavailableAuth,
     };
-    return Container(
-      key: const Key('lt-status-banner'),
-      margin: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: c.warnBg,
-        border: Border.all(color: c.warnBorder),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+    final reconnecting = value.status == LiveStatus.reconnecting;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      child: AudarNotice(
+        key: const Key('lt-status-banner'),
+        tone: reconnecting ? NoticeTone.warning : NoticeTone.danger,
+        icon: reconnecting ? Icons.wifi_tethering_error_rounded : null,
+        message: text,
       ),
-      child: Text(text, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.warn)),
     );
   }
 }
