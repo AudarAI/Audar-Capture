@@ -280,16 +280,10 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                       child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
                     )
                   else if (empty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 40),
-                      child: Column(
-                        children: [
-                          Icon(Icons.inbox_outlined, size: 28, color: c.muted2),
-                          const SizedBox(height: 8),
-                          Text(_list.query.isEmpty ? l.mnNoNotesYet : l.mnNoMatchingNotes,
-                              key: const Key('meetings-empty'), style: TextStyle(color: c.muted)),
-                        ],
-                      ),
+                    EmptyState(
+                      icon: _list.query.isEmpty ? Icons.sticky_note_2_outlined : Icons.search_off_rounded,
+                      message: _list.query.isEmpty ? l.mnNoNotesYet : l.mnNoMatchingNotes,
+                      messageKey: const Key('meetings-empty'),
                     ),
                   for (final m in _list.meetings)
                     _NoteRow(
@@ -320,15 +314,18 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 child: Center(
                   child: Container(
                     key: const Key('meetings-fetch-failed'),
-                    padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
                     decoration: BoxDecoration(
-                      color: c.warnBg,
-                      border: Border.all(color: c.warnBorder),
+                      color: c.bg,
+                      border: Border.all(color: c.hairlineStrong),
                       borderRadius: BorderRadius.circular(999),
+                      boxShadow: AudarTokens.raised(c),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        Icon(Icons.cloud_off_rounded, size: 15, color: c.warn),
+                        const SizedBox(width: 8),
                         Flexible(
                           child: Text(
                             // The server answered: say why, not that it was unreachable.
@@ -338,10 +335,11 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                             },
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.warn, fontSize: AudarTokens.fsSm),
+                            style: TextStyle(color: c.ink2, fontSize: AudarTokens.fsSm + 0.5, fontWeight: FontWeight.w500),
                           ),
                         ),
-                        TextButton(onPressed: () => unawaited(_list.refresh()), child: Text(l.mnRetry)),
+                        const SizedBox(width: 4),
+                        CompactButton(label: l.mnRetry, onPressed: () => unawaited(_list.refresh())),
                       ],
                     ),
                   ),
@@ -366,10 +364,8 @@ class _ActionCard extends StatelessWidget {
     final c = AudarColors.of(context);
     return Material(
       color: c.panel,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: c.hairline),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         hoverColor: c.panelHover,
@@ -415,12 +411,16 @@ class _ActiveRecordingCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: c.dangerBg,
-        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+        color: c.panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: c.hairlineStrong),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+        ),
         child: InkWell(
           key: const Key('meeting-active'),
           onTap: onOpen,
-          borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+          hoverColor: c.panelHover,
+          borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -433,9 +433,9 @@ class _ActiveRecordingCard extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w600, color: c.ink)),
                 ),
                 Text('${l.mnRecordingStatus}  ${formatRecordingTime(recorder.elapsed)}',
-                    style: TextStyle(color: c.danger, fontFeatures: const [FontFeature.tabularFigures()])),
+                    style: TextStyle(color: c.rec, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 18, color: c.danger),
+                Icon(Icons.chevron_right_rounded, size: 18, color: c.muted),
               ],
             ),
           ),
@@ -625,7 +625,7 @@ class _NoteRow extends StatelessWidget {
             icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.muted),
             onSelected: (_) => onDelete(),
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
+              PopupMenuItem(height: 32, value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
             ],
           ),
       ],
@@ -687,7 +687,7 @@ class _DraftRow extends StatelessWidget {
             icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.muted),
             onSelected: (_) => onDelete(),
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
+              PopupMenuItem(height: 32, value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
             ],
           ),
         ],
