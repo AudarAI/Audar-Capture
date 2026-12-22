@@ -263,8 +263,7 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
         frameDurationMs: a[3] as num,
         preSkip48k: (a[4] as num).toInt(),
         serial: serial,
-        // The recorded fixtures carry this vendor string.
-        vendor: 'genspark-flow'));
+        vendor: fixtureOggVendor));
   },
   'ogg.parse': (a) {
     final r = parseOggOpus(unhex(a[0] as String));
@@ -459,6 +458,27 @@ final Map<String, Object? Function(List<Object?> a)> adapters = {
         : 'clipboardManager.time.${_ageKeys[unit]}|${jsonEncode({'count': '$n'})}';
   },
 };
+
+/// The encoder name written into the OpusTags header when the fixtures were
+/// recorded. It is read back from the first recorded Ogg file so the replay
+/// builds byte-identical pages.
+final String fixtureOggVendor = () {
+  final suites = (jsonDecode(File('test/fixtures/oracle.json').readAsStringSync()) as Map)['suites'] as Map;
+  final hex = ((suites['ogg.build'] as List).first as Map)['out']['\$hex'] as String;
+  final bytes = unhex(hex);
+  final tags = ascii.encode('OpusTags');
+  for (var i = 0; i + tags.length + 4 <= bytes.length; i++) {
+    var hit = true;
+    for (var j = 0; j < tags.length && hit; j++) {
+      hit = bytes[i + j] == tags[j];
+    }
+    if (!hit) continue;
+    final at = i + tags.length;
+    final len = bytes[at] | bytes[at + 1] << 8 | bytes[at + 2] << 16 | bytes[at + 3] << 24;
+    return ascii.decode(bytes.sublist(at + 4, at + 4 + len));
+  }
+  throw StateError('no OpusTags header in the ogg.build fixture');
+}();
 
 void main() {
   final fixture = File('test/fixtures/oracle.json');

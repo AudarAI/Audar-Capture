@@ -23,7 +23,6 @@ class TextOperationConfig {
           'com.brave.Browser',
           'com.vivaldi.Vivaldi',
           'com.operasoftware.Opera',
-          'ai.mainfunc.genspark.browser.beta',
           'com.openai.atlas',
         ],
         postInsertDelayMs: 5000,
