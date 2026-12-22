@@ -167,7 +167,7 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
         ),
         const SizedBox(height: 28),
         SettingsCard(
-          margin: const EdgeInsets.only(bottom: 28),
+          margin: const EdgeInsets.only(bottom: AudarTokens.s3),
           children: [
             SettingsRow(
               title: l.ltSourceLabel,
@@ -187,20 +187,20 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
             ),
           ],
         ),
-        SizedBox(
-          height: 48,
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
           child: FilledButton.icon(
             key: const Key('lt-start'),
             onPressed: signedIn ? () => unawaited(_start()) : null,
             style: FilledButton.styleFrom(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
-              textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
             ),
-            icon: const Icon(Icons.mic_none_rounded, size: 18),
+            icon: const Icon(Icons.mic_none_rounded, size: 17),
             label: Text(l.ltStartSession),
           ),
         ),
-        const SizedBox(height: 36),
+        const SizedBox(height: AudarTokens.s8),
         LtHistoryList(history: s.liveTranslateHistory, onOpen: (id) => setState(() => _detailId = id)),
       ],
     );
@@ -230,10 +230,11 @@ class _ModeCard extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: Material(
-        color: c.bg,
+        // Filled like every card; the chosen mode gets an ink ring.
+        color: c.panel,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-          side: BorderSide(color: selected ? c.ink2 : c.hairline, width: 1.5),
+          side: BorderSide(color: selected ? c.accent : Colors.transparent, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -247,10 +248,10 @@ class _ModeCard extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: selected ? c.ink : c.panel2,
-                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
+                    color: selected ? c.accent : c.panel2,
+                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
                   ),
-                  child: Icon(icon, size: 16, color: selected ? c.bg : c.ink),
+                  child: Icon(icon, size: 16, color: selected ? c.onAccent : c.ink2),
                 ),
                 const SizedBox(width: 14),
                 Expanded(

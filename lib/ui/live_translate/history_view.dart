@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/live_translate/lt_models.dart';
 import '../meetings/meeting_format.dart';
 import '../theme/tokens.dart';
+import '../widgets/components.dart';
 import 'lt_widgets.dart';
 
 /// "Microphone → English".
@@ -34,12 +35,16 @@ class LtHistoryList extends StatelessWidget {
             Text(l.ltHistory, style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
             const SizedBox(height: 12),
             if (records.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(l.ltHistoryEmpty,
-                    key: const Key('lt-history-empty'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted2)),
+              Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: c.hairline),
+                  borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+                ),
+                child: EmptyState(
+                  icon: Icons.translate_rounded,
+                  message: l.ltHistoryEmpty,
+                  messageKey: const Key('lt-history-empty'),
+                ),
               )
             else
               for (final r in records)

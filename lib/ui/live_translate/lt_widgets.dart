@@ -160,25 +160,27 @@ class LtLanguageChip extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final (code, name) in items)
-          PopupMenuItem(value: code, height: 34, child: Text(name, style: const TextStyle(fontSize: AudarTokens.fsBase))),
+          PopupMenuItem(value: code, height: 32, child: Text(name, style: const TextStyle(fontSize: AudarTokens.fsBase))),
       ],
+      // Drawn like AudarDropdown so every select on the page matches.
       child: Container(
-        height: 30,
-        padding: const EdgeInsets.only(left: 12, right: 8),
+        height: AudarTokens.control - 2,
+        padding: const EdgeInsets.only(left: 11, right: 7),
         decoration: BoxDecoration(
           color: c.bg,
           border: Border.all(color: c.hairlineStrong),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
+          boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.4), blurRadius: 1, offset: const Offset(0, 1))],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               '$prefix${current.isEmpty ? l.ltLanguageOff : ltLanguageName(current)}',
-              style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: AudarTokens.fsBase, color: c.ink, fontWeight: FontWeight.w500),
             ),
-            const SizedBox(width: 4),
-            Icon(Icons.expand_more_rounded, size: 16, color: c.muted2),
+            const SizedBox(width: 6),
+            Icon(Icons.unfold_more_rounded, size: 15, color: c.muted),
           ],
         ),
       ),
@@ -296,7 +298,7 @@ class LtFontSizeButton extends StatelessWidget {
       offset: const Offset(0, -80),
       onSelected: onChanged,
       itemBuilder: (context) => [
-        PopupMenuItem(
+        PopupMenuItem(height: 32, 
           enabled: false,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -358,13 +360,13 @@ class LtDisplayButton extends StatelessWidget {
       position: PopupMenuPosition.over,
       offset: const Offset(0, -110),
       itemBuilder: (context) => [
-        CheckedPopupMenuItem(
+        CheckedPopupMenuItem(height: 32, 
           key: const Key('lt-show-original'),
           value: 0,
           checked: session.showOriginal,
           child: Text(l.ltShowOriginal),
         ),
-        CheckedPopupMenuItem(
+        CheckedPopupMenuItem(height: 32, 
           key: const Key('lt-show-translation'),
           value: 1,
           checked: session.showTranslation,
@@ -433,12 +435,12 @@ class LtIdleCard extends StatelessWidget {
                 icon: const Icon(Icons.expand_more_rounded, size: 18),
                 onSelected: onSnooze,
                 itemBuilder: (context) => [
-                  PopupMenuItem(enabled: false, child: Text(l.mnSnoozeTitle)),
+                  PopupMenuItem(height: 32, enabled: false, child: Text(l.mnSnoozeTitle)),
                   const PopupMenuDivider(),
-                  PopupMenuItem(value: 15, child: Text(l.mnSnoozeMinutes(15))),
-                  PopupMenuItem(value: 30, child: Text(l.mnSnoozeMinutes(30))),
-                  PopupMenuItem(value: 60, child: Text(l.mnSnoozeHour)),
-                  PopupMenuItem(value: 24 * 60, child: Text(l.mnSnoozeDay)),
+                  PopupMenuItem(height: 32, value: 15, child: Text(l.mnSnoozeMinutes(15))),
+                  PopupMenuItem(height: 32, value: 30, child: Text(l.mnSnoozeMinutes(30))),
+                  PopupMenuItem(height: 32, value: 60, child: Text(l.mnSnoozeHour)),
+                  PopupMenuItem(height: 32, value: 24 * 60, child: Text(l.mnSnoozeDay)),
                 ],
               ),
             ],
