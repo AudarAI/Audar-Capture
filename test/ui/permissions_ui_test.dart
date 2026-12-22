@@ -99,6 +99,9 @@ void main() {
             of: find.byKey(const Key('permission-action-screen-recording')), matching: find.text('Open System Settings')),
         findsOneWidget);
 
+    // The roomier Settings layout puts this row below a 1400 px window.
+    await tester.ensureVisible(find.byKey(const Key('permission-action-screen-recording')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('permission-action-screen-recording')));
     await tester.pumpAndSettle();
     expect(fake.calls, ['open:screen-recording']);
