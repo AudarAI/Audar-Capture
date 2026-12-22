@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/settings_repository.dart';
@@ -369,13 +370,10 @@ class _EnableCard extends StatelessWidget {
     final c = AudarColors.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        border: Border.all(color: c.hairline),
-        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-      ),
+      decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
       child: Row(
         children: [
-          const IconTile(Icons.content_paste_rounded, size: 44),
+          IconTile(LucideIcons.clipboardList, size: 44, background: c.bg),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -465,7 +463,7 @@ class _EmptyState extends StatelessWidget {
           key: const Key('cb-empty'),
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.content_paste_rounded, size: 36, color: c.muted2),
+            Icon(LucideIcons.clipboardList, size: 34, color: c.muted2),
             const SizedBox(height: 14),
             Text(l.cbEmptyTitle, style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
             const SizedBox(height: 6),
