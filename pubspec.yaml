@@ -20,6 +20,7 @@ dependencies:
   app_links: ^7.2.2
   record: ^7.1.2
   file_selector: ^1.1.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
@@ -33,3 +34,15 @@ flutter:
   assets:
     - assets/branding/audarcapture_b2_mark_black_transparent.png
     - assets/branding/audarcapture_b2_mark_white_transparent.png
+    # SIL Open Font License, shipped with the font as it requires.
+    - assets/fonts/Figtree-OFL.txt
+  fonts:
+    # Headings and figures; the UI text stays the system font.
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-Bold.ttf
+          weight: 700
