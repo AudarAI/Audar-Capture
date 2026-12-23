@@ -103,7 +103,7 @@ void main() {
     expect(s.settings.speechEngine, 'edge');
     expect(edge.phase, EdgePhase.ready);
     expect(find.text('Ready'), findsOneWidget);
-    expect(find.text('Ready. Dictation is transcribed on this Mac.'), findsOneWidget);
+    expect(find.text('Ready. Dictation and meetings are transcribed on this Mac.'), findsOneWidget);
     expect(find.byKey(const Key('edge-mode')), findsOneWidget);
     expect(s.dictation.createSession('sid', 'pcm'), isA<EdgeSttSession>());
 

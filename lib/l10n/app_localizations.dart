@@ -2700,7 +2700,7 @@ abstract class AppLocalizations {
   /// No description provided for @seSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose where your dictation is turned into text.'**
+  /// **'Choose where your dictation and meetings are turned into text.'**
   String get seSubtitle;
 
   /// No description provided for @seCloud.
@@ -2724,7 +2724,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation works offline.'**
+  /// **'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation and meeting transcripts work offline.'**
   String get seLocalHint;
 
   /// No description provided for @sePrivate.
@@ -2742,7 +2742,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalScope.
   ///
   /// In en, this message translates to:
-  /// **'Used for dictation. Meeting Notes and Live Translation keep using Audar Cloud.'**
+  /// **'Used for dictation and Meeting Notes transcripts. AI notes and Live Translation keep using Audar Cloud.'**
   String get seLocalScope;
 
   /// No description provided for @edgeModelMeta.
@@ -2970,13 +2970,13 @@ abstract class AppLocalizations {
   /// No description provided for @edgeReadyActive.
   ///
   /// In en, this message translates to:
-  /// **'Ready. Dictation is transcribed on this Mac.'**
+  /// **'Ready. Dictation and meetings are transcribed on this Mac.'**
   String get edgeReadyActive;
 
   /// No description provided for @edgeReadyInactive.
   ///
   /// In en, this message translates to:
-  /// **'Installed. Choose On this Mac above to use it for dictation.'**
+  /// **'Installed. Choose On this Mac above to use it for dictation and meetings.'**
   String get edgeReadyInactive;
 
   /// No description provided for @edgeStoppedHint.
@@ -3180,7 +3180,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeRemoveMessage.
   ///
   /// In en, this message translates to:
-  /// **'This deletes the model and its runtime from this Mac and frees {size}. Dictation will use Audar Cloud.'**
+  /// **'This deletes the model, its runtime and speaker labels from this Mac and frees {size}. Dictation and meetings will use Audar Cloud.'**
   String edgeRemoveMessage(String size);
 
   /// No description provided for @edgeRemoveConfirm.
@@ -3320,6 +3320,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View log'**
   String get edgeViewLog;
+
+  /// No description provided for @mnSpeakerYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get mnSpeakerYou;
+
+  /// No description provided for @mnSpeakerOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get mnSpeakerOthers;
+
+  /// No description provided for @mnOnThisMac.
+  ///
+  /// In en, this message translates to:
+  /// **'On this Mac'**
+  String get mnOnThisMac;
+
+  /// No description provided for @mnSpeakersLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting speaker labels ready. Lines will show who spoke in a moment.'**
+  String get mnSpeakersLoading;
+
+  /// No description provided for @mnSpeakersFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker labels aren\'t available for this meeting, so lines show You or Others.'**
+  String get mnSpeakersFallback;
+
+  /// No description provided for @mnSpeakersNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines show You or Others. To tell everyone apart, add speaker labels in Settings › Speech engine.'**
+  String get mnSpeakersNotInstalled;
+
+  /// No description provided for @mnSystemAudioNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your microphone is being recorded. Allow System Audio Recording to include the other people on the call.'**
+  String get mnSystemAudioNotAllowed;
+
+  /// No description provided for @mnSystemAudioFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'System audio stopped, so only your microphone is being recorded now.'**
+  String get mnSystemAudioFailed;
+
+  /// No description provided for @mnSystemAudioUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your microphone is being recorded. Including the other people on a call needs macOS 14.4 or later.'**
+  String get mnSystemAudioUnsupported;
+
+  /// No description provided for @mnOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get mnOpenSettings;
+
+  /// No description provided for @mnFinishingOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing the last lines on this Mac.'**
+  String get mnFinishingOnDevice;
+
+  /// No description provided for @mnOnDeviceNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'This meeting was transcribed on this Mac, so it has a transcript but no AI notes. AI notes are written by Audar Cloud.'**
+  String get mnOnDeviceNoNotes;
+
+  /// No description provided for @mnPolishing.
+  ///
+  /// In en, this message translates to:
+  /// **'Improving accuracy: {done} of {total} lines'**
+  String mnPolishing(int done, int total);
+
+  /// No description provided for @mnInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The app closed during this recording. Everything up to then was saved.'**
+  String get mnInterrupted;
+
+  /// No description provided for @mnRecordSystemAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the other people on calls'**
+  String get mnRecordSystemAudio;
+
+  /// No description provided for @mnRecordSystemAudioDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds what your Mac plays, such as a Zoom or Meet call, to meeting recordings. Needs the System Audio Recording permission.'**
+  String get mnRecordSystemAudioDesc;
+
+  /// No description provided for @spkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker labels'**
+  String get spkTitle;
+
+  /// No description provided for @spkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tells people apart in meetings transcribed on this Mac, with {model}. It runs on this Mac too, and only while an on-device meeting is recording.'**
+  String spkDesc(String model);
+
+  /// No description provided for @spkNeedsEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the on-device model first.'**
+  String get spkNeedsEdge;
+
+  /// No description provided for @spkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'About {download} to download and {disk} on disk.'**
+  String spkSize(String download, String disk);
+
+  /// No description provided for @spkInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Add speaker labels'**
+  String get spkInstall;
+
+  /// No description provided for @spkStageDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the speaker model'**
+  String get spkStageDownload;
+
+  /// No description provided for @spkStagePackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing its components'**
+  String get spkStagePackages;
+
+  /// No description provided for @spkStageConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the model'**
+  String get spkStageConvert;
+
+  /// No description provided for @spkStageCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking it works (the first start takes about a minute)'**
+  String get spkStageCheck;
+
+  /// No description provided for @spkReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Meetings recorded on this Mac show who spoke.'**
+  String get spkReady;
+
+  /// No description provided for @spkRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Labelling speakers in the current meeting.'**
+  String get spkRunning;
+
+  /// No description provided for @spkStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get spkStarting;
+
+  /// No description provided for @spkFailedInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker labels couldn\'t be added.'**
+  String get spkFailedInstall;
+
+  /// No description provided for @spkFailedStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker labels couldn\'t start. Meetings show You or Others until it works again.'**
+  String get spkFailedStart;
+
+  /// No description provided for @spkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get spkRemove;
+
+  /// No description provided for @spkRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove speaker labels?'**
+  String get spkRemoveTitle;
+
+  /// No description provided for @spkRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the speaker model and its components from this Mac and frees {size}. Meetings on this Mac will show You or Others.'**
+  String spkRemoveMessage(String size);
 }
 
 class _AppLocalizationsDelegate

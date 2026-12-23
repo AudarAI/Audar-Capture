@@ -149,6 +149,7 @@ class _HomeShellState extends State<HomeShell> {
         launchDiagnostics: s.launchDiagnostics,
         hasTray: s.tray is! NoAppTray,
         edge: s.edge,
+        speakers: s.speakers,
         fileDialogs: s.fileDialogs,
       ),
       const LogsPage(),

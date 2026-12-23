@@ -1453,7 +1453,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seTitle => 'Speech engine';
 
   @override
-  String get seSubtitle => 'Choose where your dictation is turned into text.';
+  String get seSubtitle =>
+      'Choose where your dictation and meetings are turned into text.';
 
   @override
   String get seCloud => 'Audar Cloud';
@@ -1467,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation works offline.';
+      'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation and meeting transcripts work offline.';
 
   @override
   String get sePrivate => 'Private';
@@ -1478,7 +1479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seLocalScope =>
-      'Used for dictation. Meeting Notes and Live Translation keep using Audar Cloud.';
+      'Used for dictation and Meeting Notes transcripts. AI notes and Live Translation keep using Audar Cloud.';
 
   @override
   String edgeModelMeta(String size) {
@@ -1611,11 +1612,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edgePausedHint => 'Paused. Resume to continue where it stopped.';
 
   @override
-  String get edgeReadyActive => 'Ready. Dictation is transcribed on this Mac.';
+  String get edgeReadyActive =>
+      'Ready. Dictation and meetings are transcribed on this Mac.';
 
   @override
   String get edgeReadyInactive =>
-      'Installed. Choose On this Mac above to use it for dictation.';
+      'Installed. Choose On this Mac above to use it for dictation and meetings.';
 
   @override
   String get edgeStoppedHint =>
@@ -1732,7 +1734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String edgeRemoveMessage(String size) {
-    return 'This deletes the model and its runtime from this Mac and frees $size. Dictation will use Audar Cloud.';
+    return 'This deletes the model, its runtime and speaker labels from this Mac and frees $size. Dictation and meetings will use Audar Cloud.';
   }
 
   @override
@@ -1812,4 +1814,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edgeViewLog => 'View log';
+
+  @override
+  String get mnSpeakerYou => 'You';
+
+  @override
+  String get mnSpeakerOthers => 'Others';
+
+  @override
+  String get mnOnThisMac => 'On this Mac';
+
+  @override
+  String get mnSpeakersLoading =>
+      'Getting speaker labels ready. Lines will show who spoke in a moment.';
+
+  @override
+  String get mnSpeakersFallback =>
+      'Speaker labels aren\'t available for this meeting, so lines show You or Others.';
+
+  @override
+  String get mnSpeakersNotInstalled =>
+      'Lines show You or Others. To tell everyone apart, add speaker labels in Settings › Speech engine.';
+
+  @override
+  String get mnSystemAudioNotAllowed =>
+      'Only your microphone is being recorded. Allow System Audio Recording to include the other people on the call.';
+
+  @override
+  String get mnSystemAudioFailed =>
+      'System audio stopped, so only your microphone is being recorded now.';
+
+  @override
+  String get mnSystemAudioUnsupported =>
+      'Only your microphone is being recorded. Including the other people on a call needs macOS 14.4 or later.';
+
+  @override
+  String get mnOpenSettings => 'Open Settings';
+
+  @override
+  String get mnFinishingOnDevice => 'Finishing the last lines on this Mac.';
+
+  @override
+  String get mnOnDeviceNoNotes =>
+      'This meeting was transcribed on this Mac, so it has a transcript but no AI notes. AI notes are written by Audar Cloud.';
+
+  @override
+  String mnPolishing(int done, int total) {
+    return 'Improving accuracy: $done of $total lines';
+  }
+
+  @override
+  String get mnInterrupted =>
+      'The app closed during this recording. Everything up to then was saved.';
+
+  @override
+  String get mnRecordSystemAudio => 'Record the other people on calls';
+
+  @override
+  String get mnRecordSystemAudioDesc =>
+      'Adds what your Mac plays, such as a Zoom or Meet call, to meeting recordings. Needs the System Audio Recording permission.';
+
+  @override
+  String get spkTitle => 'Speaker labels';
+
+  @override
+  String spkDesc(String model) {
+    return 'Tells people apart in meetings transcribed on this Mac, with $model. It runs on this Mac too, and only while an on-device meeting is recording.';
+  }
+
+  @override
+  String get spkNeedsEdge => 'Install the on-device model first.';
+
+  @override
+  String spkSize(String download, String disk) {
+    return 'About $download to download and $disk on disk.';
+  }
+
+  @override
+  String get spkInstall => 'Add speaker labels';
+
+  @override
+  String get spkStageDownload => 'Downloading the speaker model';
+
+  @override
+  String get spkStagePackages => 'Installing its components';
+
+  @override
+  String get spkStageConvert => 'Preparing the model';
+
+  @override
+  String get spkStageCheck =>
+      'Checking it works (the first start takes about a minute)';
+
+  @override
+  String get spkReady => 'Ready. Meetings recorded on this Mac show who spoke.';
+
+  @override
+  String get spkRunning => 'Labelling speakers in the current meeting.';
+
+  @override
+  String get spkStarting => 'Starting…';
+
+  @override
+  String get spkFailedInstall => 'Speaker labels couldn\'t be added.';
+
+  @override
+  String get spkFailedStart =>
+      'Speaker labels couldn\'t start. Meetings show You or Others until it works again.';
+
+  @override
+  String get spkRemove => 'Remove';
+
+  @override
+  String get spkRemoveTitle => 'Remove speaker labels?';
+
+  @override
+  String spkRemoveMessage(String size) {
+    return 'This deletes the speaker model and its components from this Mac and frees $size. Meetings on this Mac will show You or Others.';
+  }
 }

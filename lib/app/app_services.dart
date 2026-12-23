@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/widgets.dart' show Locale;
@@ -18,7 +19,9 @@ import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
 import '../platform/screen_capture_native.dart';
+import '../platform/system_audio_capture.dart';
 import '../platform/system_permissions.dart';
+import '../core/permissions/permission_rules.dart' show PermissionState;
 import '../services/dictation/dictation_controller.dart';
 import '../services/hotkeys/global_hotkey_service.dart';
 import '../services/permissions/drag_helper.dart';
@@ -34,12 +37,16 @@ import '../services/live_translate/live_translator.dart';
 import '../services/live_translate/lt_models.dart';
 import '../services/live_translate/lt_presenters.dart';
 import '../services/meetings/live_transcriber.dart';
+import '../services/meetings/local_meetings.dart';
 import '../services/meetings/meeting_detector.dart';
+import '../services/meetings/on_device/meeting_polisher.dart';
+import '../services/meetings/on_device/on_device_transcriber.dart';
 import '../services/meetings/meeting_end_presenter.dart';
 import '../services/meetings/meeting_drafts.dart';
 import '../services/meetings/meeting_recorder.dart';
 import '../services/meetings/meetings_api.dart';
 import '../services/edge/edge_model_manager.dart';
+import '../services/edge/speaker_model_manager.dart';
 import '../services/stt/audar_stt_session.dart';
 import '../services/stt/edge_stt_session.dart';
 import '../l10n/app_localizations.dart';
@@ -76,6 +83,9 @@ class AppServices {
     required this.subtitlePresenter,
     required this.clipboard,
     required this.edge,
+    required this.speakers,
+    required this.localMeetings,
+    required this.meetingPolisher,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -143,6 +153,14 @@ class AppServices {
   /// The on-device speech model: install, load, update, remove.
   final EdgeModelManager edge;
 
+  /// Speaker labels for on-device meetings (an add-on to [edge]).
+  final SpeakerModelManager speakers;
+
+  /// Meetings recorded and transcribed on this Mac, and the pass that
+  /// re-transcribes their lines at full quality when the app is idle.
+  final LocalMeetingStore localMeetings;
+  final MeetingPolisher meetingPolisher;
+
   /// Meeting to open in Meeting Notes (set by Live Translation's AI notes).
   final ValueNotifier<String?> meetingToOpen = ValueNotifier(null);
 
@@ -185,6 +203,8 @@ class AppServices {
     FileOpener? fileOpener,
     Directory? clipboardDir,
     EdgeModelManager? edge,
+    SpeakerModelManager? speakers,
+    SystemAudioCapture? systemAudio,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
@@ -324,13 +344,44 @@ class AppServices {
       uploader: meetingUploader,
     );
     final meetingDrafts = MeetingDraftStore(meetingsDir ?? defaultMeetingsDir());
+    final localMeetings = LocalMeetingStore(Directory('${(meetingsDir ?? defaultMeetingsDir()).path}/local'));
+    unawaited(localMeetings.load());
+    final speakerModel = speakers ?? SpeakerModelManager(edge: edgeModel);
+    // One keep-alive connection to the local model for meeting lines.
+    final meetingAsrClient = HttpClient()..idleTimeout = const Duration(seconds: 30);
+    Future<String> onDeviceText(Uint8List pcm, {required int beams, required bool fast}) async {
+      final r = await edgeTranscribePcm(meetingAsrClient, await edgeModel.ensureRunning(), pcm,
+          sampleRate: 16000, mode: settings.edgeMode, beams: beams, fast: fast);
+      return r['text'] as String? ?? '';
+    }
+
     // Its own recorder instance: a meeting and a dictation can overlap. Live
     // Translation shares it (it never runs alongside a meeting).
     final meetingMic = meetingCapture ?? RecordMicCapture();
+    late final MeetingPolisher polisher;
     final meetingRecorder = MeetingRecorder(
       capture: meetingMic,
       api: meetingsApi,
       drafts: meetingDrafts,
+      systemAudio: systemAudio ?? NativeSystemAudioCapture.forCurrentPlatform(),
+      recordSystemAudio: () => settings.meetingRecordSystemAudio,
+      systemAudioAllowed: () async {
+        var state = await perms.checkSystemAudio();
+        // Asks once; after a refusal macOS answers at once without asking.
+        if (state != PermissionState.granted) state = await perms.requestSystemAudio();
+        return state == PermissionState.granted;
+      },
+      // Same choice as dictation: Settings › Speech engine.
+      onDevice: useEdge,
+      local: localMeetings,
+      onDeviceTranscriber: (onSegment) => OnDeviceMeetingTranscriber(
+        // Live lines use the quick single-beam pass; the full-quality pass
+        // runs after the meeting (see MeetingPolisher).
+        asr: (pcm, {required fast}) => onDeviceText(pcm, beams: 1, fast: true),
+        diarizer: speakerModel.connector,
+        onSegment: onSegment,
+      ),
+      onLocalSaved: (_) => polisher.poke(),
       liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
         tokens: audarTokens,
         connector: audarConnector ?? IoAudarSocket.connect,
@@ -345,6 +396,13 @@ class AppServices {
       setSnoozedUntil: (until) => settings.meetingAutoEndSnoozeUntil = until,
       clock: clock,
     );
+    polisher = MeetingPolisher(
+      store: localMeetings,
+      asr: (pcm) => onDeviceText(pcm, beams: 4, fast: false),
+      idle: () =>
+          !meetingRecorder.isActive && !dictation.isRecording && !dictation.isProcessing && edgeModel.endpoint != null,
+      enabled: () => settings.edgeQuality == 'best',
+    )..start();
     final ltDir = liveTranslateDir ?? defaultLiveTranslateDir();
     final ltHistory = LtHistoryStore(Directory('${ltDir.path}/history'));
     final liveTranslate = LiveTranslateSession(
@@ -451,10 +509,15 @@ class AppServices {
     );
     unawaited(meetingDetector.sync());
     // Keep the model loaded exactly while the on-device engine is chosen.
-    void syncEdge() => edgeModel.wantRunning = settings.speechEngine == 'edge';
+    void syncEdge() {
+      edgeModel.wantRunning = settings.speechEngine == 'edge';
+      polisher.poke();
+    }
+
     syncEdge();
     settings.addListener(syncEdge);
-    unawaited(edgeModel.init());
+    edgeModel.addListener(polisher.poke);
+    unawaited(edgeModel.init().then((_) => speakerModel.init()));
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
         settings: settings,
@@ -479,6 +542,9 @@ class AppServices {
         subtitlePresenter: subtitlePresenter,
         clipboard: clipboard,
         edge: edgeModel,
+        speakers: speakerModel,
+        localMeetings: localMeetings,
+        meetingPolisher: polisher,
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);
@@ -491,6 +557,8 @@ class AppServices {
     liveTranslateEndPresenter.dispose();
     subtitlePresenter.dispose();
     clipboard.dispose();
+    meetingPolisher.dispose();
+    speakers.dispose();
     edge.dispose();
     liveTranslate.dispose();
     liveTranslateHistory.dispose();
@@ -498,6 +566,7 @@ class AppServices {
     await meetingDetector.dispose();
     meetingRecorder.dispose();
     meetingDrafts.dispose();
+    localMeetings.dispose();
     trayPresenter?.dispose();
     floatBarPresenter?.dispose();
     stats.dispose();

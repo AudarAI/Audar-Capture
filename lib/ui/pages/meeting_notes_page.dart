@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_services.dart';
+import '../../core/permissions/permission_rules.dart' show PermissionKind;
 import '../../l10n/app_localizations.dart';
 import '../../services/auth/audar_auth.dart';
 import '../../services/meetings/meeting_drafts.dart';
@@ -33,6 +34,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     api: widget.services.meetingsApi,
     drafts: widget.services.meetingDrafts,
     recorder: _recorder,
+    local: widget.services.localMeetings,
   );
   late _View _view = _recorder.isBusy ? _View.recording : _View.list;
   String? _detailId;
@@ -162,6 +164,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 recorder: _recorder,
                 // On macOS the end reminder floats over the meeting app instead.
                 showEndCard: !widget.services.meetingDetector.platform.hasNativePopups,
+                onOpenSystemAudioSettings: () =>
+                    unawaited(widget.services.permissions.openSettings(PermissionKind.systemAudio)),
                 onExit: () {
                   setState(() => _view = _View.list);
                   unawaited(_list.refresh(silent: true));
@@ -170,6 +174,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
             _View.detail => MeetingDetailView(
                 key: ValueKey(_detailId),
                 api: widget.services.meetingsApi,
+                local: widget.services.localMeetings,
+                polishing: () => widget.services.settings.edgeQuality == 'best',
                 id: _detailId!,
                 fileDialogs: widget.services.fileDialogs,
                 defaultNotesLanguage: widget.services.settings.meetingNotesLanguage,
@@ -223,7 +229,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
       listenable: _list,
       builder: (context, _) {
         final drafts = _list.visibleDrafts;
-        final empty = _list.meetings.isEmpty && drafts.isEmpty && _list.imports.isEmpty;
+        final rows = _list.allMeetings;
+        final empty = rows.isEmpty && drafts.isEmpty && _list.imports.isEmpty;
         return Stack(
           children: [
             NotificationListener<ScrollNotification>(
@@ -274,7 +281,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                       onRetry: _recorder.isBusy ? null : () => unawaited(_list.retryDraft(d.id)),
                       onDelete: () => unawaited(_discardDraft(d.id)),
                     ),
-                  if (_list.loading && _list.meetings.isEmpty)
+                  if (_list.loading && rows.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
                       child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
@@ -285,7 +292,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                       message: _list.query.isEmpty ? l.mnNoNotesYet : l.mnNoMatchingNotes,
                       messageKey: const Key('meetings-empty'),
                     ),
-                  for (final m in _list.meetings)
+                  for (final m in rows)
                     _NoteRow(
                       meeting: m,
                       onOpen: () => setState(() {
@@ -600,14 +607,20 @@ class _NoteRow extends StatelessWidget {
       MeetingStage.failed => l.mnProcessingFailed,
       MeetingStage.done => null,
     };
+    final onDevice = m.sourceType == 'on-device';
     final meta = [
       if (m.createdAt != null) formatListTime(context, m.createdAt!),
       if (m.durationSeconds case final d? when d > 0) formatRecordingTime(Duration(seconds: d.round())),
+      if (onDevice) l.mnOnThisMac,
       ?status,
     ].join(' · ');
     return _RowShell(
       key: Key('meeting-row-${m.id}'),
-      icon: m.sourceType == 'upload' ? Icons.audio_file_outlined : Icons.description_outlined,
+      icon: switch (m.sourceType) {
+        'upload' => Icons.audio_file_outlined,
+        'on-device' => Icons.laptop_mac_outlined,
+        _ => Icons.description_outlined,
+      },
       title: m.title.trim().isEmpty ? l.mnNewNote : m.title,
       meta: meta,
       metaColor: m.stage == MeetingStage.failed ? c.danger : null,

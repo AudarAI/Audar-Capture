@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:audar/platform/meeting_detect_native.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_audio_capture.dart';
 
 import 'fake_audar_server.dart';
 
@@ -190,4 +191,39 @@ class FakeDetectPlatform implements MeetingDetectPlatform {
   Stream<MeetingEndChoice> get endChoices => end.stream;
   @override
   Future<void> showMainWindow() async => mainWindowShown++;
+}
+
+/// System audio for tests: [feed] pushes 16 kHz samples, [fail] breaks it.
+class FakeSystemAudio implements SystemAudioCapture {
+  FakeSystemAudio({this.supported = true});
+
+  @override
+  final bool supported;
+  StreamController<Uint8List>? ctl;
+  int starts = 0, stops = 0;
+
+  @override
+  Stream<Uint8List> start() {
+    starts++;
+    return (ctl = StreamController<Uint8List>()).stream;
+  }
+
+  /// [ms] of 16 kHz s16le at a constant sample value.
+  void feed(int ms, {int sample = 500}) {
+    final b = ByteData(16 * ms * 2);
+    for (var i = 0; i < 16 * ms; i++) {
+      b.setInt16(i * 2, sample, Endian.little);
+    }
+    ctl?.add(b.buffer.asUint8List());
+  }
+
+  void fail() => ctl?.addError(StateError('the tap stopped'));
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    final c = ctl;
+    ctl = null;
+    await c?.close();
+  }
 }

@@ -171,6 +171,8 @@ class MeetingDetail {
     this.segments = const [],
     this.note,
     this.speakers = const {},
+    this.sides = const {},
+    this.onDevice = false,
   });
 
   factory MeetingDetail.fromJson(Map<String, Object?> j) => MeetingDetail(
@@ -197,19 +199,60 @@ class MeetingDetail {
   /// Diarization label → name the user gave it.
   final Map<String, String> speakers;
 
+  /// Speaker label → where their voice came from (on-device meetings).
+  final Map<String, SpeakerSide> sides;
+
+  /// Recorded and transcribed on this Mac; it has no AI notes.
+  final bool onDevice;
+
   String get id => summary.id;
   String get title => summary.title;
   MeetingStage get stage => summary.stage;
 
-  MeetingDetail copyWith({MeetingSummary? summary, MeetingNote? note, Map<String, String>? speakers}) => MeetingDetail(
+  MeetingDetail copyWith({MeetingSummary? summary, MeetingNote? note, Map<String, String>? speakers, List<MeetingSegment>? segments}) => MeetingDetail(
         summary: summary ?? this.summary,
         errorDetail: errorDetail,
         personalNotes: personalNotes,
         hasAudio: hasAudio,
-        segments: segments,
+        segments: segments ?? this.segments,
         note: note ?? this.note,
         speakers: speakers ?? this.speakers,
+        sides: sides,
+        onDevice: onDevice,
       );
+}
+
+/// Whether a speaker's voice came from this Mac's microphone (someone in the
+/// room) or from what the Mac played (someone on the call).
+enum SpeakerSide { room, call }
+
+enum SpeakerNameKind { you, others, numbered }
+
+/// What to call a speaker nobody has named.
+typedef DefaultSpeakerName = ({SpeakerNameKind kind, int n});
+
+/// Default names for on-device speaker labels, given in the order they first
+/// spoke: `you` / `others` (no speaker model) are "You" / "Others"; the one
+/// speaker heard through the microphone is "You" when there is exactly one;
+/// everyone else is "Speaker 1", "Speaker 2"… in order of appearance.
+Map<String, DefaultSpeakerName> defaultSpeakerNames(Iterable<String> labelsInOrder, Map<String, SpeakerSide> sides) {
+  final labels = <String>[];
+  for (final l in labelsInOrder) {
+    if (!labels.contains(l)) labels.add(l);
+  }
+  final room = labels.where((l) => l != 'you' && l != 'others' && sides[l] == SpeakerSide.room).toList();
+  final you = room.length == 1 ? room.single : null;
+  final out = <String, DefaultSpeakerName>{};
+  var n = 0;
+  for (final l in labels) {
+    out[l] = switch (l) {
+      'you' => (kind: SpeakerNameKind.you, n: 0),
+      'others' => (kind: SpeakerNameKind.others, n: 0),
+      _ when l == you => (kind: SpeakerNameKind.you, n: 0),
+      _ => (kind: SpeakerNameKind.numbered, n: ++n),
+    };
+  }
+  return out;
 }
 
 /// `SPEAKER_00` / `speaker_0` → "Speaker 1"; a user-given name wins.
