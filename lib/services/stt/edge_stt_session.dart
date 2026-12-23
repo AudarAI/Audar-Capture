@@ -146,52 +146,16 @@ class EdgeSttSession implements RecognitionSession {
     );
   }
 
-  Future<Map<String, Object?>> _transcribe(Uri base, Uint8List pcm, {required bool fast}) async {
-    final samples = Int16List.sublistView(pcm, 0, pcm.length ~/ 2 * 2);
-    final wav = encodeWav([samples], sampleRate: sampleRate, channels: 1);
-    final boundary = 'audar${DateTime.now().microsecondsSinceEpoch}';
-    final body = BytesBuilder(copy: false);
-    void field(String name, String value) => body.add(utf8.encode(
-        '--$boundary\r\nContent-Disposition: form-data; name="$name"\r\n\r\n$value\r\n'));
-    field('mode', options.mode);
-    field('beam', fast ? '1' : '${options.beams}');
-    field('fast', fast ? 'true' : 'false');
-    field('timestamps', 'false');
-    field('itn', 'true');
-    body.add(utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="file"; filename="dictation.wav"\r\n'
-        'Content-Type: audio/wav\r\n\r\n'));
-    body.add(wav);
-    body.add(utf8.encode('\r\n--$boundary--\r\n'));
-    final bytes = body.takeBytes();
-
-    final deadline = DateTime.now().add(const Duration(seconds: 120));
-    while (true) {
-      if (_cancelled) throw SttError(ErrorCode.voiceCancelledByUser);
-      final HttpClientResponse res;
-      final String text;
-      try {
-        final req = await _client.postUrl(base.resolve('/v1/audio/transcriptions'));
-        req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
-        req.contentLength = bytes.length;
-        req.add(bytes);
-        res = await req.close().timeout(const Duration(seconds: 120));
-        text = await utf8.decodeStream(res);
-      } catch (e) {
-        if (_cancelled) throw SttError(ErrorCode.voiceCancelledByUser);
-        throw SttError(ErrorCode.connectionFailed, 'The on-device model stopped responding.');
-      }
-      if (res.statusCode == 503 && DateTime.now().isBefore(deadline)) {
-        // Still loading.
-        await Future<void>.delayed(const Duration(milliseconds: 500));
-        continue;
-      }
-      if (res.statusCode == 422) throw SttError(ErrorCode.voiceInvalidFormat, 'The recording could not be read.');
-      if (res.statusCode != 200) {
-        throw SttError(ErrorCode.voiceRecognitionFailed, 'On-device recognition failed (HTTP ${res.statusCode}).');
-      }
-      return (jsonDecode(text) as Map).cast<String, Object?>();
-    }
-  }
+  Future<Map<String, Object?>> _transcribe(Uri base, Uint8List pcm, {required bool fast}) => edgeTranscribePcm(
+        _client,
+        base,
+        pcm,
+        sampleRate: sampleRate,
+        mode: options.mode,
+        beams: fast ? 1 : options.beams,
+        fast: fast,
+        cancelled: () => _cancelled,
+      );
 
   @override
   Future<void> cancel() async {
@@ -203,6 +167,66 @@ class EdgeSttSession implements RecognitionSession {
   Future<void> dispose() async {
     _client.close(force: true);
     await _partials.close();
+  }
+}
+
+/// Transcribes 16-bit mono [pcm] with the model at [base] and returns its
+/// JSON answer (`text`, `raw_text`, `lang`). Waits while the model is still
+/// loading (503), up to two minutes; [cancelled] stops it early.
+Future<Map<String, Object?>> edgeTranscribePcm(
+  HttpClient client,
+  Uri base,
+  Uint8List pcm, {
+  required int sampleRate,
+  required String mode,
+  required int beams,
+  required bool fast,
+  bool Function()? cancelled,
+}) async {
+  bool stop() => cancelled?.call() ?? false;
+  final samples = Int16List.sublistView(pcm, 0, pcm.length ~/ 2 * 2);
+  final wav = encodeWav([samples], sampleRate: sampleRate, channels: 1);
+  final boundary = 'audar${DateTime.now().microsecondsSinceEpoch}';
+  final body = BytesBuilder(copy: false);
+  void field(String name, String value) =>
+      body.add(utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="$name"\r\n\r\n$value\r\n'));
+  field('mode', mode);
+  field('beam', '$beams');
+  field('fast', fast ? 'true' : 'false');
+  field('timestamps', 'false');
+  field('itn', 'true');
+  body.add(utf8.encode('--$boundary\r\nContent-Disposition: form-data; name="file"; filename="audio.wav"\r\n'
+      'Content-Type: audio/wav\r\n\r\n'));
+  body.add(wav);
+  body.add(utf8.encode('\r\n--$boundary--\r\n'));
+  final bytes = body.takeBytes();
+
+  final deadline = DateTime.now().add(const Duration(seconds: 120));
+  while (true) {
+    if (stop()) throw SttError(ErrorCode.voiceCancelledByUser);
+    final HttpClientResponse res;
+    final String text;
+    try {
+      final req = await client.postUrl(base.resolve('/v1/audio/transcriptions'));
+      req.headers.contentType = ContentType('multipart', 'form-data', parameters: {'boundary': boundary});
+      req.contentLength = bytes.length;
+      req.add(bytes);
+      res = await req.close().timeout(const Duration(seconds: 120));
+      text = await utf8.decodeStream(res);
+    } catch (e) {
+      if (stop()) throw SttError(ErrorCode.voiceCancelledByUser);
+      throw SttError(ErrorCode.connectionFailed, 'The on-device model stopped responding.');
+    }
+    if (res.statusCode == 503 && DateTime.now().isBefore(deadline)) {
+      // Still loading.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      continue;
+    }
+    if (res.statusCode == 422) throw SttError(ErrorCode.voiceInvalidFormat, 'The recording could not be read.');
+    if (res.statusCode != 200) {
+      throw SttError(ErrorCode.voiceRecognitionFailed, 'On-device recognition failed (HTTP ${res.statusCode}).');
+    }
+    return (jsonDecode(text) as Map).cast<String, Object?>();
   }
 }
 

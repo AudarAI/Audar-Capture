@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../core/audio/pcm_resampler.dart';
+import '../../core/audio/two_track_mixer.dart';
 import '../../core/errors/error_code.dart';
 import '../../core/log/logger.dart';
 import '../../platform/platform_services.dart';
+import '../../platform/system_audio_capture.dart';
 import '../stt/audar_stt_session.dart' show AudarApiException, audarSampleRate;
 import '../stt/recognition_session.dart' show SttError;
 import 'live_transcriber.dart';
+import 'local_meetings.dart';
 import 'meeting_end.dart';
 import 'meeting_drafts.dart';
 import 'meetings_api.dart';
@@ -22,23 +24,53 @@ enum MeetingFailure { microphone, noAudio, tooLarge, upload, network, auth, quot
 
 /// Builds the live transcriber for one recording; [elapsedMs] is the
 /// recording position used to time-stamp sentences.
-typedef LiveTranscriberFactory = MeetingLiveTranscriber Function(int Function() elapsedMs);
+typedef LiveTranscriberFactory = MeetingTranscriber Function(int Function() elapsedMs);
 
-/// Records a meeting and hands it to the Audar Meeting Notes pipeline:
+/// Builds the on-device transcriber for one recording; it reports each
+/// finished line to [onSegment].
+typedef OnDeviceTranscriberFactory = MeetingTranscriber Function(void Function(LiveSegment segment) onSegment);
+
+/// Whether what the Mac plays is part of the recording right now.
+enum SystemAudioState {
+  /// Turned off in Settings, or nothing recording.
+  off,
+
+  /// This Mac can't (before macOS 14.4).
+  unsupported,
+
+  /// The System Audio Recording permission is missing.
+  notAllowed,
+  capturing,
+
+  /// It stopped working mid-meeting; the microphone carries on.
+  failed,
+}
+
+/// Records a meeting: the microphone and, when allowed, what the Mac plays
+/// (the other people on a call), mixed into one 16 kHz track.
 ///
-/// mic → 16 kHz WAV on disk (a [MeetingDraft]) + live preview transcript →
-/// stop → `POST /meetings` → PUT the WAV → `POST /meetings/{id}/start`.
+/// Cloud meetings: mix → WAV on disk (a [MeetingDraft]) + live preview
+/// transcript → stop → `POST /meetings` → PUT the WAV →
+/// `POST /meetings/{id}/start`. The server then transcribes (with speakers)
+/// and writes the notes; the detail screen polls for them. A recording whose
+/// upload fails stays a draft that can be retried or discarded, and one
+/// interrupted by a crash is recovered as such a draft on the next launch.
 ///
-/// The server then transcribes (with speakers) and writes the notes; the
-/// detail screen polls for them. A recording whose upload fails stays a draft
-/// that can be retried or discarded, and one interrupted by a crash is
-/// recovered as such a draft on the next launch.
+/// On-device meetings ([onDevice]): the transcript with speakers is made live
+/// on this Mac and saved with the recording in [local]; nothing is uploaded.
 class MeetingRecorder extends ChangeNotifier {
   MeetingRecorder({
     required this.capture,
     required this.api,
     required this.drafts,
     required this.liveTranscriber,
+    this.systemAudio = const NoSystemAudio(),
+    this.recordSystemAudio,
+    this.systemAudioAllowed,
+    this.onDevice,
+    this.onDeviceTranscriber,
+    this.local,
+    this.onLocalSaved,
     this.microphoneId,
     this.notesLanguage,
     this.inputSampleRate = 24000,
@@ -57,6 +89,20 @@ class MeetingRecorder extends ChangeNotifier {
   final MeetingsApi api;
   final MeetingDraftStore drafts;
   final LiveTranscriberFactory liveTranscriber;
+
+  /// What the Mac plays; [recordSystemAudio] (the setting) turns it on and
+  /// [systemAudioAllowed] checks the permission when a recording starts.
+  final SystemAudioCapture systemAudio;
+  final bool Function()? recordSystemAudio;
+  final Future<bool> Function()? systemAudioAllowed;
+
+  /// Read when a recording starts: transcribe it on this Mac.
+  final bool Function()? onDevice;
+  final OnDeviceTranscriberFactory? onDeviceTranscriber;
+  final LocalMeetingStore? local;
+
+  /// An on-device meeting was saved (its local id).
+  final void Function(String id)? onLocalSaved;
   final String? Function()? microphoneId;
 
   /// `auto` or a language code; read when the meeting is created.
@@ -109,11 +155,22 @@ class MeetingRecorder extends ChangeNotifier {
 
   /// Draft being recorded or uploaded.
   String? draftId;
-  MeetingLiveTranscriber? live;
+  MeetingTranscriber? live;
+
+  /// The on-device meeting being recorded (its local id), if this one is.
+  String? localId;
+  bool get isOnDevice => localId != null;
+
+  SystemAudioState systemAudioState = SystemAudioState.off;
 
   WavFileWriter? _writer;
-  PcmResampler? _resampler;
+
+  /// On-device meetings keep the call apart from the microphone ([_writer]).
+  WavFileWriter? _systemWriter;
+  bool _heardSystem = false;
+  TwoTrackMixer? _mixer;
   StreamSubscription<AudioFrame>? _audioSub;
+  StreamSubscription<Uint8List>? _systemSub;
   Timer? _ticker;
   Duration _accumulated = Duration.zero;
   DateTime? _runningSince;
@@ -166,26 +223,55 @@ class MeetingRecorder extends ChangeNotifier {
     _runningSince = null;
     _set(MeetingRecPhase.starting);
     final now = _clock();
-    final id = 'm${now.millisecondsSinceEpoch}';
-    draftId = id;
-    final file = drafts.fileFor(id);
+    final store = local, onDeviceLive = onDeviceTranscriber;
+    final onDeviceNow = (onDevice?.call() ?? false) && store != null && onDeviceLive != null;
+    live?.dispose();
     try {
-      _writer = await WavFileWriter.create(file, sampleRate: audarSampleRate);
+      if (onDeviceNow) {
+        final m = await store.begin(at: now, title: title);
+        localId = m.id;
+        draftId = null;
+        _writer = await WavFileWriter.create(store.trackFile(m.id, 'mic'), sampleRate: audarSampleRate);
+        _systemWriter = await WavFileWriter.create(store.trackFile(m.id, 'system'), sampleRate: audarSampleRate);
+        _heardSystem = false;
+        final id = m.id;
+        late final MeetingTranscriber t;
+        t = onDeviceLive((seg) => store.addSegment(
+              id,
+              LocalSegment(
+                startMs: seg.startMs,
+                endMs: seg.endMs ?? seg.startMs,
+                text: seg.text,
+                speaker: seg.speaker,
+                track: seg.track,
+              ),
+              sides: t.value.sides,
+            ));
+        live = t;
+      } else {
+        localId = null;
+        final id = 'm${now.millisecondsSinceEpoch}';
+        draftId = id;
+        final file = drafts.fileFor(id);
+        _writer = await WavFileWriter.create(file, sampleRate: audarSampleRate);
+        drafts.put(MeetingDraft(id: id, path: file.path, createdAt: now, title: title, notesLanguage: notesLanguage?.call() ?? 'auto'));
+        live = liveTranscriber(() => elapsed.inMilliseconds);
+      }
     } catch (e, st) {
-      _log.error('cannot create ${file.path}', e, st);
+      _log.error('cannot create the recording file', e, st);
+      if (localId case final id?) await store?.delete(id);
+      localId = null;
       _fail(MeetingFailure.microphone, '$e');
       return;
     }
-    drafts.put(MeetingDraft(id: id, path: file.path, createdAt: now, title: title, notesLanguage: notesLanguage?.call() ?? 'auto'));
-    live?.dispose();
-    live = liveTranscriber(() => elapsed.inMilliseconds)
+    live!
       ..addListener(_onLiveActivity)
       ..start();
     _openCapture();
     _runningSince = _clock();
     end.start(_clock(), enabled: autoEndEnabled?.call() ?? false, hasMeetingApp: _meetingAppPresent);
     _ticker = Timer.periodic(tickEvery, (_) => _tick());
-    _log.info('meeting recording $id started');
+    _log.info('meeting recording ${localId ?? draftId} started${isOnDevice ? ' (on this Mac)' : ''}');
     _set(MeetingRecPhase.recording);
   }
 
@@ -254,11 +340,20 @@ class MeetingRecorder extends ChangeNotifier {
   }
 
   void _openCapture() {
-    _resampler = PcmResampler(inputSampleRate, audarSampleRate);
+    final mixer = _mixer = TwoTrackMixer(micRate: inputSampleRate);
+    _openSystemAudio(mixer);
     _audioSub = capture.start(deviceId: microphoneId?.call()).listen(
       (f) {
-        _writer?.add(_resampler!.convert(f.data));
-        live?.addAudio(f.data);
+        final audio = mixer.addMic(f.data);
+        if (_systemWriter case final sys?) {
+          // On this Mac: the two tracks stay apart, sample-aligned.
+          _writer?.add(audio.mic);
+          sys.add(audio.system ?? Uint8List(audio.mic.length));
+          if (audio.system != null) _heardSystem = true;
+        } else {
+          _writer?.add(audio.mix);
+        }
+        live?.addAudio(audio);
         level = f.level;
       },
       onError: (Object e, StackTrace st) {
@@ -269,10 +364,53 @@ class MeetingRecorder extends ChangeNotifier {
     );
   }
 
+  /// Adds what the Mac plays to the recording, when the setting is on and
+  /// macOS allows it. The microphone carries on alone otherwise.
+  void _openSystemAudio(TwoTrackMixer mixer) {
+    if (!(recordSystemAudio?.call() ?? false)) {
+      systemAudioState = SystemAudioState.off;
+      return;
+    }
+    if (!systemAudio.supported) {
+      systemAudioState = SystemAudioState.unsupported;
+      return;
+    }
+    unawaited(() async {
+      final allowed = await (systemAudioAllowed?.call() ?? Future.value(true)).catchError((_) => false);
+      // The recording may have paused or stopped meanwhile.
+      if (!identical(_mixer, mixer) || _audioSub == null) return;
+      if (!allowed) {
+        systemAudioState = SystemAudioState.notAllowed;
+        notifyListeners();
+        return;
+      }
+      systemAudioState = SystemAudioState.capturing;
+      _systemSub = systemAudio.start().listen(
+        mixer.addSystem,
+        onError: (Object e, StackTrace st) {
+          _log.warn('system audio stopped; continuing with the microphone', e, st);
+          mixer.dropSystem();
+          unawaited(_systemSub?.cancel());
+          _systemSub = null;
+          systemAudioState = SystemAudioState.failed;
+          notifyListeners();
+        },
+      );
+      notifyListeners();
+    }());
+  }
+
   void _closeCapture() {
     unawaited(_audioSub?.cancel());
     _audioSub = null;
     unawaited(capture.stop());
+    if (_systemSub != null) {
+      unawaited(_systemSub!.cancel());
+      _systemSub = null;
+      unawaited(systemAudio.stop());
+    }
+    _mixer?.dropSystem();
+    _mixer = null;
     level = 0;
   }
 
@@ -308,6 +446,16 @@ class MeetingRecorder extends ChangeNotifier {
     final writer = _writer!;
     _writer = null;
     await writer.close();
+    final sys = _systemWriter;
+    _systemWriter = null;
+    if (sys != null) {
+      await sys.close();
+      if (!_heardSystem) await sys.file.delete().catchError((Object _) => sys.file);
+    }
+    if (localId case final id?) {
+      await _finishLocal(id, writer, captureError);
+      return;
+    }
     final id = draftId!;
     final transcript = live?.value.segments.map((s) => s.text).join('\n') ?? '';
     var draft = drafts.byId(id)!.copyWith(
@@ -327,6 +475,31 @@ class MeetingRecorder extends ChangeNotifier {
     await _upload(draft);
   }
 
+  /// Saves an on-device meeting; there is nothing to upload.
+  Future<void> _finishLocal(String id, WavFileWriter writer, Object? captureError) async {
+    final store = local!;
+    _log.info('on-device meeting $id stopped: ${writer.duration.inSeconds}s, ${live?.value.segments.length ?? 0} lines');
+    if (writer.dataBytes < audarSampleRate * 2) {
+      await store.delete(id);
+      localId = null;
+      _fail(captureError != null ? MeetingFailure.microphone : MeetingFailure.noAudio, captureError?.toString());
+      return;
+    }
+    await store.finish(
+      id,
+      durationMs: writer.duration.inMilliseconds,
+      title: title.trim(),
+      personalNotes: personalNotes,
+      sides: live?.value.sides,
+    );
+    localId = null;
+    live?.dispose();
+    live = null;
+    _set(MeetingRecPhase.idle);
+    _created.add('$localMeetingPrefix$id');
+    onLocalSaved?.call(id);
+  }
+
   /// Throws the recording away.
   Future<void> discard() async {
     if (!isActive) return;
@@ -338,8 +511,12 @@ class MeetingRecorder extends ChangeNotifier {
     live = null;
     await _writer?.close();
     _writer = null;
+    await _systemWriter?.close();
+    _systemWriter = null;
     if (draftId case final id?) await drafts.remove(id);
+    if (localId case final id?) await local?.delete(id);
     draftId = null;
+    localId = null;
     _set(MeetingRecPhase.idle);
   }
 
@@ -445,7 +622,7 @@ class MeetingRecorder extends ChangeNotifier {
   void dispose() {
     _ticker?.cancel();
     unawaited(_audioSub?.cancel());
-    if (isActive) unawaited(capture.stop());
+    if (isActive) _closeCapture();
     unawaited(_writer?.close());
     live?.dispose();
     unawaited(_created.close());

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:audar/core/audio/two_track_mixer.dart';
 import 'package:audar/core/errors/error_code.dart';
 import 'package:audar/services/meetings/live_transcriber.dart';
 import 'package:audar/services/stt/audar_stt_session.dart';
@@ -21,7 +22,10 @@ void main() {
         language: 'en',
       );
 
-  Uint8List pcm(int ms) => Uint8List(48 * ms); // 24 kHz s16le silence
+  MeetingAudio pcm(int ms) {
+    final silence = Uint8List(32 * ms); // 16 kHz s16le
+    return MeetingAudio(mix: silence, mic: silence);
+  }
 
   setUp(() {
     server = FakeAudarServer()..onConnect = (s) => s.ready();
@@ -29,7 +33,7 @@ void main() {
     elapsed = 0;
   });
 
-  test('sends start after ready, streams 16 kHz audio and time-stamps sentences', () {
+  test('sends start after ready, streams the 16 kHz mix and time-stamps sentences', () {
     fakeAsync((async) {
       final live = make()..start();
       async.flushMicrotasks();
@@ -39,7 +43,7 @@ void main() {
       expect(live.value.status, LiveStatus.live);
 
       live.addAudio(pcm(300));
-      expect(s.audioBytes, 300 * 32); // resampled to 16 kHz
+      expect(s.audioBytes, 300 * 32, reason: 'the 16 kHz mix goes out as it is');
 
       elapsed = 4200;
       s.partial('hello', segment: 0);

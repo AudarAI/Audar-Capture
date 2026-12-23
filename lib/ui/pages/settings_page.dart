@@ -10,6 +10,7 @@ import '../../platform/permission_helper_panel.dart';
 import '../../platform/system_permissions.dart';
 import '../../services/auth/audar_auth.dart';
 import '../../services/edge/edge_model_manager.dart';
+import '../../services/edge/speaker_model_manager.dart';
 import '../../services/permissions/drag_helper.dart';
 import '../meetings/meeting_format.dart';
 import '../permissions_ui.dart';
@@ -27,11 +28,15 @@ class SettingsPage extends StatelessWidget {
     this.launchDiagnostics = const NoPermissionHelper(),
     this.hasTray = false,
     this.edge,
+    this.speakers,
     this.fileDialogs = const NativeFileDialogs(),
   });
 
   /// The on-device model; null hides the speech engine choice.
   final EdgeModelManager? edge;
+
+  /// Speaker labels for on-device meetings (shown with [edge]).
+  final SpeakerModelManager? speakers;
   final FileDialogs fileDialogs;
   final SettingsRepository settings;
   final AudarAuth audarAuth;
@@ -134,10 +139,21 @@ class SettingsPage extends StatelessWidget {
                   onChanged: (v) => settings.meetingAutoEndEnabled = v,
                 ),
               ),
+              SettingsRow(
+                key: const Key('meeting-system-audio'),
+                title: l.mnRecordSystemAudio,
+                description: l.mnRecordSystemAudioDesc,
+                onTap: () => settings.meetingRecordSystemAudio = !settings.meetingRecordSystemAudio,
+                control: AudarSwitch(
+                  value: settings.meetingRecordSystemAudio,
+                  onChanged: (v) => settings.meetingRecordSystemAudio = v,
+                ),
+              ),
             ],
           ),
           PermissionsPanel(permissions: permissions, dragHelper: dragHelper, launchDiagnostics: launchDiagnostics),
-          if (edge != null) SpeechEngineSection(settings: settings, edge: edge!, fileDialogs: fileDialogs),
+          if (edge != null)
+            SpeechEngineSection(settings: settings, edge: edge!, speakers: speakers, fileDialogs: fileDialogs),
           GroupLabel(l.audarSection),
           SettingsCard(
             children: [

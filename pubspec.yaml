@@ -36,6 +36,9 @@ flutter:
     - assets/branding/audarcapture_b2_mark_white_transparent.png
     # SIL Open Font License, shipped with the font as it requires.
     - assets/fonts/Figtree-OFL.txt
+    # On-device speaker labels: the local service and its pinned packages.
+    - assets/on_device/speaker_service.py
+    - assets/on_device/speaker-requirements.txt
   fonts:
     # Headings and figures; the UI text stays the system font.
     - family: Figtree

@@ -35,6 +35,9 @@
 		5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */; };
 		5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */; };
 		5E7A11F42F00A0010000C045 /* SubtitleChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */; };
+		5EA0D289D23F0824128B2F33 /* AudioPlayerChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA0D2955D9DC9F81818E811 /* AudioPlayerChannel.swift */; };
+		5EA0D226F2A74DE452E6B438 /* MeetingMicChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA0D20CA6A3A4506513270E /* MeetingMicChannel.swift */; };
+		5EA0D1061C80317FA3B1799D /* SystemAudioChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA0D13E46685257BDD640FB /* SystemAudioChannel.swift */; };
 		5E7A11F62F00A0010000C045 /* ClipboardChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */; };
 		5E7A11F82F00A0010000C045 /* ClipboardPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */; };
 		5E7A11FA2F00A0010000C045 /* ScreenCaptureChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A11F92F00A0010000C045 /* ScreenCaptureChannel.swift */; };
@@ -96,6 +99,9 @@
 		5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatBarPanel.swift; sourceTree = "<group>"; };
 		5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingDetectChannel.swift; sourceTree = "<group>"; };
 		5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleChannel.swift; sourceTree = "<group>"; };
+		5EA0D2955D9DC9F81818E811 /* AudioPlayerChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerChannel.swift; sourceTree = "<group>"; };
+		5EA0D20CA6A3A4506513270E /* MeetingMicChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingMicChannel.swift; sourceTree = "<group>"; };
+		5EA0D13E46685257BDD640FB /* SystemAudioChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAudioChannel.swift; sourceTree = "<group>"; };
 		5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardChannel.swift; sourceTree = "<group>"; };
 		5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardPanel.swift; sourceTree = "<group>"; };
 		5E7A11F92F00A0010000C045 /* ScreenCaptureChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureChannel.swift; sourceTree = "<group>"; };
@@ -195,6 +201,9 @@
 				5E7A110B2F00A0010000C045 /* FloatBarPanel.swift */,
 				5E7A11F12F00A0010000C045 /* MeetingDetectChannel.swift */,
 				5E7A11F32F00A0010000C045 /* SubtitleChannel.swift */,
+				5EA0D2955D9DC9F81818E811 /* AudioPlayerChannel.swift */,
+				5EA0D20CA6A3A4506513270E /* MeetingMicChannel.swift */,
+				5EA0D13E46685257BDD640FB /* SystemAudioChannel.swift */,
 				5E7A11F72F00A0010000C045 /* ClipboardPanel.swift */,
 				5E7A11F52F00A0010000C045 /* ClipboardChannel.swift */,
 				5E7A11F92F00A0010000C045 /* ScreenCaptureChannel.swift */,
@@ -393,6 +402,9 @@
 				5E7A110C2F00A0010000C045 /* FloatBarPanel.swift in Sources */,
 				5E7A11F22F00A0010000C045 /* MeetingDetectChannel.swift in Sources */,
 				5E7A11F42F00A0010000C045 /* SubtitleChannel.swift in Sources */,
+				5EA0D289D23F0824128B2F33 /* AudioPlayerChannel.swift in Sources */,
+				5EA0D226F2A74DE452E6B438 /* MeetingMicChannel.swift in Sources */,
+				5EA0D1061C80317FA3B1799D /* SystemAudioChannel.swift in Sources */,
 				5E7A11F82F00A0010000C045 /* ClipboardPanel.swift in Sources */,
 				5E7A11F62F00A0010000C045 /* ClipboardChannel.swift in Sources */,
 				5E7A11FA2F00A0010000C045 /* ScreenCaptureChannel.swift in Sources */,
