@@ -229,26 +229,36 @@ private final class SystemAudioTap {
       NSLog("[SystemAudio] first buffer: %d buffer(s), %d bytes, %d channel(s) each, format %@",
             list.count, Int(list.first?.mDataByteSize ?? 0), Int(list.first?.mNumberChannels ?? 0), format.description)
     }
-    guard let source = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: input, deallocator: nil),
-          source.frameLength > 0 else {
+    // The aggregate device also carries the output device's own input
+    // streams (voice processing elsewhere adds some): the tap is the last
+    // buffer with the tap's channel count.
+    let list = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
+    guard let index = list.indices.last(where: { list[$0].mNumberChannels == format.channelCount }) else {
       if !loggedUnreadable {
         loggedUnreadable = true
-        NSLog("[SystemAudio] a buffer did not match the tap format; skipping such buffers")
+        NSLog("[SystemAudio] no buffer with the tap's %d channels; skipping", format.channelCount)
       }
       return
     }
-    let capacity = AVAudioFrameCount(Double(source.frameLength) * outputFormat.sampleRate / format.sampleRate) + 32
+    var single = AudioBufferList(mNumberBuffers: 1, mBuffers: list[index])
+    let frames = Int(list[index].mDataByteSize) / Int(format.streamDescription.pointee.mBytesPerFrame)
+    guard frames > 0 else { return }
+    let capacity = AVAudioFrameCount(Double(frames) * outputFormat.sampleRate / format.sampleRate) + 32
     guard let out = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { return }
-    var given = false
     var error: NSError?
-    converter.convert(to: out, error: &error) { _, status in
-      if given {
-        status.pointee = .noDataNow
-        return nil
+    withUnsafePointer(to: &single) { ptr in
+      guard let source = AVAudioPCMBuffer(pcmFormat: format, bufferListNoCopy: ptr, deallocator: nil),
+            source.frameLength > 0 else { return }
+      var given = false
+      converter.convert(to: out, error: &error) { _, status in
+        if given {
+          status.pointee = .noDataNow
+          return nil
+        }
+        given = true
+        status.pointee = .haveData
+        return source
       }
-      given = true
-      status.pointee = .haveData
-      return source
     }
     if let error {
       if !loggedConversion {

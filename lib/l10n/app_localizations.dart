@@ -3518,6 +3518,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This deletes the speaker model and its components from this Mac and frees {size}. Meetings on this Mac will show You or Others.'**
   String spkRemoveMessage(String size);
+
+  /// No description provided for @mnSpeakerYouNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (You)'**
+  String mnSpeakerYouNamed(String name);
+
+  /// No description provided for @mnSpeakerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 speaker} other{{n} speakers}}'**
+  String mnSpeakerCount(int n);
+
+  /// No description provided for @mnSearchTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the transcript'**
+  String get mnSearchTranscript;
+
+  /// No description provided for @mnRenameSpeakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename speakers'**
+  String get mnRenameSpeakers;
+
+  /// No description provided for @mnPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get mnPlay;
+
+  /// No description provided for @mnLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get mnLive;
 }
 
 class _AppLocalizationsDelegate

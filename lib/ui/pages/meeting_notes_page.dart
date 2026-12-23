@@ -104,6 +104,12 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     super.dispose();
   }
 
+  /// The signed-in person's name, for "Name (You)" in transcripts.
+  String? get _youName => [_auth.account?.displayName, _auth.credentials?.displayName]
+      .whereType<String>()
+      .where((n) => n.trim().isNotEmpty)
+      .firstOrNull;
+
   void _newNote() {
     if (widget.services.liveTranslate.isActive) {
       ScaffoldMessenger.of(context)
@@ -166,6 +172,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 showEndCard: !widget.services.meetingDetector.platform.hasNativePopups,
                 onOpenSystemAudioSettings: () =>
                     unawaited(widget.services.permissions.openSettings(PermissionKind.systemAudio)),
+                youName: _youName,
                 onExit: () {
                   setState(() => _view = _View.list);
                   unawaited(_list.refresh(silent: true));
@@ -176,6 +183,8 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 api: widget.services.meetingsApi,
                 local: widget.services.localMeetings,
                 polishing: () => widget.services.settings.edgeQuality == 'best',
+                youName: _youName,
+                clipPlayer: widget.services.clipPlayer,
                 id: _detailId!,
                 fileDialogs: widget.services.fileDialogs,
                 defaultNotesLanguage: widget.services.settings.meetingNotesLanguage,

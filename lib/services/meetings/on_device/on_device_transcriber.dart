@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -23,87 +24,169 @@ String wordsOrEmpty(String text) {
   return RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(t) ? t : '';
 }
 
-/// Speaker labels when the speaker model is not available.
+/// Speaker labels without the speaker model.
 const youLabel = 'you';
 const othersLabel = 'others';
 
-/// The live transcript of a meeting recorded on this Mac, with speakers.
+/// Which recorded track a line came from.
+const micTrack = 'mic';
+const systemTrack = 'system';
+
+/// One recorded track and the turns cut from it.
+class _Lane {
+  _Lane(this.track, {required this.label, required this.minSpeechDb, required this.floorRise});
+
+  final String track;
+
+  /// Speaker of every turn when the speaker model does not label this lane.
+  final String label;
+
+  /// Below this nothing counts as speech, whatever the noise floor.
+  final double minSpeechDb;
+
+  /// How fast the noise floor follows louder sound (dB per frame).
+  final double floorRise;
+
+  final audio = PcmWindow();
+  final seg = TurnSegmenter();
+
+  /// Level (dB) of each 80 ms frame, from frame [energyBase].
+  final energy = <double>[];
+  int energyBase = 0;
+  int _fill = 0;
+  double _sum = 0;
+  double floor = -60;
+
+  /// The speaker model labels this lane's turns.
+  bool diarized = false;
+  int diarizedFrames = 0;
+
+  /// Audio waiting for the speaker model.
+  final held = <Uint8List>[];
+
+  DateTime lastPartial = DateTime.fromMillisecondsSinceEpoch(0);
+
+  int get measuredFrames => energyBase + energy.length;
+
+  double? energyAt(int frame) {
+    final i = frame - energyBase;
+    return i >= 0 && i < energy.length ? energy[i] : null;
+  }
+
+  /// Adds samples; returns how many whole frames completed.
+  int measure(Int16List s) {
+    var done = 0;
+    for (var i = 0; i < s.length; i++) {
+      final v = s[i] / 32768;
+      _sum += v * v;
+      if (++_fill == frameSamples) {
+        energy.add(_sum <= 0 ? -120 : 10 * math.log(_sum / frameSamples) / math.ln10);
+        _fill = 0;
+        _sum = 0;
+        done++;
+      }
+    }
+    return done;
+  }
+
+  /// Level-based voice detection for [frame].
+  bool levelSpeech(int frame) {
+    final db = energyAt(frame);
+    if (db == null) return false;
+    // The floor follows quiet frames at once and loud ones slowly.
+    floor = db < floor ? db : math.min(floor + floorRise, db);
+    return db > minSpeechDb && db > floor + 12;
+  }
+
+  /// Drops audio and levels no turn can still need.
+  void trim(int frame) {
+    final keep = math.max(0, frame - 2);
+    audio.trimBefore(keep * frameSamples);
+    final drop = keep - energyBase;
+    if (drop > 0 && drop <= energy.length) {
+      energy.removeRange(0, drop);
+      energyBase = keep;
+    }
+  }
+}
+
+/// The live transcript of a meeting recorded on this Mac.
 ///
-/// Audio goes to the speaker model (who speaks when, ~1 s behind) and into a
-/// short buffer. Turns cut from the speaker frames are transcribed by the
-/// on-device speech model as soon as they end; while someone is still
-/// talking, a quick pass over their turn so far is shown as the partial.
-///
-/// Without the speaker model (not installed, or it fails mid-meeting) a
-/// level-based voice detector cuts the turns and the two recorded tracks
-/// tell "You" (the microphone) from "Others" (what the Mac played).
+/// The microphone (echo-cancelled) and what the Mac plays are transcribed
+/// separately: turns on the microphone are you, turns in the system audio
+/// are the people on the call. The speaker model (when installed) tells the
+/// people on the call apart; in a meeting without call audio it labels the
+/// voices in the room instead. Each turn is transcribed by the on-device
+/// model as soon as it ends, and the turn still being spoken is shown as a
+/// partial that is refreshed as it grows.
 class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
   OnDeviceMeetingTranscriber({
     required this.asr,
     this.diarizer,
     this.onSegment,
-    this.partialEvery = const Duration(milliseconds: 1200),
+    this.partialEvery = const Duration(milliseconds: 600),
     this.diarizerWait = const Duration(seconds: 90),
     this.finishTimeout = const Duration(seconds: 60),
-    TurnSegmenter? segmenter,
-  })  : _segmenter = segmenter ?? TurnSegmenter(),
-        super(const LiveTranscript());
+    this.laneDecisionFrames = 12,
+  }) : super(const LiveTranscript());
 
   final OnDeviceAsr asr;
 
   /// Opens the speaker model session; null when it is not installed.
   final DiarizerConnector? diarizer;
 
-  /// Every finished line, in order, as soon as it has its text.
+  /// Every finished line, as soon as it has its text.
   final void Function(LiveSegment segment)? onSegment;
+
+  /// Partials are refreshed at most this often (and never more than about
+  /// two thirds of the time the model is busy).
   final Duration partialEvery;
 
-  /// How long audio is held for a speaker model that is still loading before
-  /// falling back to "You" / "Others".
+  /// How long audio is held for a speaker model that is still loading.
   final Duration diarizerWait;
   final Duration finishTimeout;
 
-  final TurnSegmenter _segmenter;
-  final _audio = PcmWindow();
+  /// The speaker model goes on the system track if call audio shows up
+  /// within this many frames (1 s), else on the microphone (in person).
+  final int laneDecisionFrames;
 
-  /// Per 80 ms frame since the start: mix level and whether system audio was active.
-  final _energy = <({double db, bool system})>[];
-  int _energyBase = 0; // session frame of _energy[0]
-  int _frameFill = 0;
-  double _frameSum = 0, _frameSysSum = 0;
-  bool _hasSystem = false;
+  final _mic = _Lane(micTrack, label: youLabel, minSpeechDb: -50, floorRise: 0.05);
+
+  /// A microphone turn this quiet at its loudest is room noise or what is
+  /// left of the call's echo, not someone speaking into it: measured speech
+  /// peaks at -25..-9 dBFS, leftover echo and noise at about -40.
+  static const _micTurnPeakDb = -35.0;
+
+  /// When the first audio arrived, to time how fast lines appear.
+  DateTime? _audioStart;
+  final _sys = _Lane(systemTrack, label: othersLabel, minSpeechDb: -85, floorRise: 0.02);
+  bool _sawSystem = false;
+  _Lane? _diarLane;
 
   // speaker model
   DiarizerSession? _session;
   StreamSubscription<DiarizerFrames>? _framesSub;
-  final _held = <Uint8List>[]; // audio waiting for the speaker model
   bool _useDiarizer = false;
   Timer? _diarizerTimer;
-  int _diarized = 0; // frames received from the speaker model
-
-  // level-based fallback
-  double _noiseFloor = -60;
-
-  /// Level of the system track when nobody on the call is talking (it is
-  /// digital, so usually near silence); speech is judged against it.
-  double _systemFloor = -100;
 
   // transcription
-  final _finals = <Turn>[];
+  final _finals = <(_Lane, Turn)>[];
   bool _working = false;
   Future<void>? _partialJob;
-  DateTime _lastPartial = DateTime.fromMillisecondsSinceEpoch(0);
-
-  /// Wait before the next partial: at least [partialEvery], and twice what
-  /// the last one took, so a long monologue never keeps the model more than
-  /// about a third busy with partials.
   Duration _partialGap = Duration.zero;
-  final _votes = <String, int>{};
+
+  /// Recent call-side lines, to drop the microphone's echo of them when
+  /// echo cancellation was not available.
+  final _recentCall = <(int, int, Set<String>)>[];
 
   bool _started = false, _paused = false, _stopping = false, _closed = false;
   Completer<void>? _drained;
 
   bool get _wantsDiarizer => diarizer != null;
+  bool get _fallenBack => value.labels == SpeakerLabels.youAndOthers;
+
+  /// The lanes wait (their audio held) until the speaker model's lane is known.
+  bool get _undecided => _diarLane == null && _wantsDiarizer && !_fallenBack;
 
   @override
   void start() {
@@ -119,7 +202,7 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     });
     try {
       final session = await diarizer!();
-      if (_closed || value.labels == SpeakerLabels.youAndOthers) {
+      if (_closed || _fallenBack) {
         unawaited(session.close());
         return;
       }
@@ -129,20 +212,27 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
       _framesSub = session.frames.listen(_onFrames, onError: (Object e) => _fallBack('$e'), onDone: () {
         if (!_stopping && !_closed) _fallBack('the speaker model stopped');
       });
-      for (final pcm in _held) {
-        session.add(pcm);
-      }
-      _held.clear();
       value = value.copyWith(labels: SpeakerLabels.speakers);
       _log.info('speaker model connected');
+      _flushHeld();
     } catch (e) {
       _fallBack('$e');
     }
   }
 
+  /// Sends the speaker model's lane's held audio once both are known.
+  void _flushHeld() {
+    final lane = _diarLane, s = _session;
+    if (lane == null || s == null || !lane.diarized) return;
+    for (final pcm in lane.held) {
+      s.add(pcm);
+    }
+    lane.held.clear();
+  }
+
   /// Carries on with "You" / "Others" from the frames not yet labelled.
   void _fallBack(String why) {
-    if (_closed || value.labels == SpeakerLabels.youAndOthers) return;
+    if (_closed || _fallenBack) return;
     _log.warn('speaker labels fall back to You / Others: $why');
     _diarizerTimer?.cancel();
     _useDiarizer = false;
@@ -151,12 +241,16 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     unawaited(_framesSub?.cancel());
     _framesSub = null;
     unawaited(s?.close());
-    _held.clear();
     value = value.copyWith(labels: SpeakerLabels.youAndOthers, speakerModelFailed: true);
-    // Label the frames already measured but never diarized.
-    for (var f = _diarized; f < _energyBase + _energy.length; f++) {
-      _feedLevel(f);
+    for (final l in [_mic, _sys]) {
+      l.held.clear();
+      final from = l.diarized ? l.diarizedFrames : l.seg.frame;
+      l.diarized = false;
+      for (var f = from; f < l.measuredFrames; f++) {
+        _feedLevel(l, f);
+      }
     }
+    _diarLane ??= _sys;
     _afterFrames();
   }
 
@@ -164,80 +258,67 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   @override
   void addAudio(MeetingAudio audio) {
-    if (!_started || _paused || _stopping || _closed || audio.mix.isEmpty) return;
-    if (audio.system != null) _hasSystem = true;
-    _audio.add(audio.mix);
-    _measure(audio);
-    if (_useDiarizer) {
-      _session?.add(audio.mix);
-    } else if (_wantsDiarizer && value.labels == SpeakerLabels.loading) {
-      _held.add(audio.mix);
-    }
+    if (!_started || _paused || _stopping || _closed || audio.mic.isEmpty) return;
+    _audioStart ??= DateTime.now();
+    final sys = audio.system;
+    // Call audio is being captured (it may well be silent for now).
+    if (sys != null) _sawSystem = true;
+    _ingest(_mic, audio.mic);
+    _ingest(_sys, sys ?? Uint8List(audio.mic.length));
+    _decideLane();
     _maybePartial();
   }
 
-  /// Splits the audio into 80 ms frames: mix level and system activity.
-  void _measure(MeetingAudio a) {
-    final mix = pcm16Samples(a.mix);
-    final sys = a.system == null ? null : pcm16Samples(a.system!);
-    for (var i = 0; i < mix.length; i++) {
-      final m = mix[i] / 32768;
-      _frameSum += m * m;
-      if (sys != null) {
-        final v = sys[i] / 32768;
-        _frameSysSum += v * v;
+  void _ingest(_Lane lane, Uint8List pcm) {
+    lane.audio.add(pcm);
+    final before = lane.measuredFrames;
+    final done = lane.measure(pcm16Samples(pcm));
+    if (_undecided || lane.diarized) {
+      // Labelled by the speaker model, or waiting to know which lane it takes.
+      if (_useDiarizer && lane.diarized) {
+        _session!.add(pcm);
+      } else {
+        lane.held.add(pcm);
       }
-      if (++_frameFill == frameSamples) {
-        double db(double sum) => sum <= 0 ? -120 : 10 * math.log(sum / frameSamples) / math.ln10;
-        final sysDb = db(_frameSysSum);
-        // Follows quiet frames at once and loud ones slowly, like the voice
-        // detector: a call's level varies with the person and their mic.
-        _systemFloor = sysDb < _systemFloor ? sysDb : math.min(_systemFloor + 0.02, sysDb);
-        _energy.add((db: db(_frameSum), system: sys != null && sysDb > _systemFloor + _systemSpeechAbove && sysDb > _systemMinDb));
-        _frameFill = 0;
-        _frameSum = 0;
-        _frameSysSum = 0;
-        if (!_useDiarizer && !(_wantsDiarizer && value.labels == SpeakerLabels.loading)) {
-          _feedLevel(_energyBase + _energy.length - 1);
-          _afterFrames();
-        }
-      }
+      return;
     }
+    for (var f = before; f < before + done; f++) {
+      _feedLevel(lane, f);
+    }
+    if (done > 0) _afterFrames();
   }
 
-  /// Speaker probabilities summing above this mean someone is speaking.
-  static const _speechTotal = 0.5;
-
-  /// System audio this far above its quiet level, and above [_systemMinDb],
-  /// is someone talking on the call.
-  static const _systemSpeechAbove = 15.0;
-  static const _systemMinDb = -85.0;
-
-  ({double db, bool system})? _energyAt(int frame) {
-    final i = frame - _energyBase;
-    return i >= 0 && i < _energy.length ? _energy[i] : null;
+  /// After the first second: the speaker model takes the call audio if there
+  /// is any, else the microphone (an in-person meeting).
+  void _decideLane({bool now = false}) {
+    if (!_undecided || (!now && _mic.measuredFrames < laneDecisionFrames)) return;
+    final lane = _diarLane = _sawSystem ? _sys : _mic;
+    lane.diarized = true;
+    _log.info('speaker model listens to the ${lane.track} track');
+    final other = lane == _mic ? _sys : _mic;
+    other.held.clear();
+    for (var f = other.seg.frame; f < other.measuredFrames; f++) {
+      _feedLevel(other, f);
+    }
+    _flushHeld();
+    _afterFrames();
   }
 
-  /// Level-based voice detection for one frame.
-  void _feedLevel(int frame) {
-    final e = _energyAt(frame);
-    if (e == null) return;
-    // The floor follows quiet frames quickly and loud ones slowly.
-    _noiseFloor = e.db < _noiseFloor ? e.db : math.min(_noiseFloor + 0.05, e.db);
-    final speech = e.db > -50 && e.db > _noiseFloor + 12;
-    final label = !speech ? null : (_hasSystem ? (e.system ? othersLabel : youLabel) : youLabel);
-    _addTurns(_segmenter.add(FrameInfo(speaker: label, systemActive: e.system), energyDb: e.db));
+  void _feedLevel(_Lane lane, int frame) {
+    final speech = lane.levelSpeech(frame);
+    _addTurns(lane, lane.seg.add(FrameInfo(speaker: speech ? lane.label : null, systemActive: lane == _sys),
+        energyDb: lane.energyAt(frame) ?? -120));
   }
 
   void _onFrames(DiarizerFrames f) {
+    final lane = _diarLane;
+    if (lane == null || !lane.diarized) return;
     for (var k = 0; k < f.probs.length; k++) {
       final frame = f.start + k;
-      if (frame < _diarized) continue;
-      _diarized = frame + 1;
+      if (frame < lane.diarizedFrames) continue;
+      lane.diarizedFrames = frame + 1;
       // Someone is speaking when the slots together say so, even if no
-      // single slot is sure who: with an unfamiliar voice the model spreads
-      // it across slots, and the words must not be lost. The likeliest slot
-      // is the speaker.
+      // single slot is sure who; the likeliest slot is the speaker.
       final row = f.probs[k];
       var best = 0;
       var total = 0.0;
@@ -245,55 +326,51 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
         total += row[s];
         if (row[s] > row[best]) best = s;
       }
-      final e = _energyAt(frame);
-      _addTurns(_segmenter.add(
-        FrameInfo(speaker: total > _speechTotal ? 'speaker_$best' : null, systemActive: e?.system ?? false),
-        energyDb: e?.db ?? -120,
+      _addTurns(lane, lane.seg.add(
+        FrameInfo(speaker: total > _speechTotal ? 'speaker_$best' : null, systemActive: lane == _sys),
+        energyDb: lane.energyAt(frame) ?? -120,
       ));
     }
     _afterFrames();
   }
 
-  void _addTurns(List<Turn> turns) {
+  /// Speaker probabilities summing above this mean someone is speaking.
+  static const _speechTotal = 0.5;
+
+  void _addTurns(_Lane lane, List<Turn> turns) {
+    if (turns.isEmpty) return;
     for (final t in turns) {
-      _finals.add(t);
-      if (t.speaker != youLabel && t.speaker != othersLabel) {
-        _votes[t.speaker] = (_votes[t.speaker] ?? 0) + (t.fromSystem ? t.speechFrames : -t.speechFrames);
-      }
+      _finals.add((lane, t));
     }
+    // Both lanes feed one queue, first finished first.
+    _finals.sort((a, b) => a.$2.end.compareTo(b.$2.end));
   }
 
   void _afterFrames() {
-    _trim();
-    if (_finals.isNotEmpty) unawaited(_work());
-    final open = _segmenter.open;
-    if (open == null && value.partial.isNotEmpty && !_working) {
-      value = value.copyWith(partial: '', clearPartialStart: true, clearPartialSpeaker: true);
+    for (final l in [_mic, _sys]) {
+      if (_undecided || (l.diarized && !_useDiarizer)) continue; // still held
+      var keep = l.diarized ? l.diarizedFrames : l.seg.frame;
+      final open = l.seg.open;
+      if (open != null) keep = math.min(keep, open.start);
+      for (final (fl, t) in _finals) {
+        if (fl == l) keep = math.min(keep, t.start);
+      }
+      l.trim(keep);
     }
-  }
-
-  /// Drops audio and levels no turn can still need.
-  void _trim() {
-    final open = _segmenter.open;
-    var keepFrame = _segmenter.frame;
-    if (open != null) keepFrame = math.min(keepFrame, open.start);
-    if (_finals.isNotEmpty) keepFrame = math.min(keepFrame, _finals.first.start);
-    keepFrame = math.max(0, keepFrame - 2);
-    _audio.trimBefore(keepFrame * frameSamples);
-    final drop = keepFrame - _energyBase;
-    if (drop > 0 && drop <= _energy.length) {
-      _energy.removeRange(0, drop);
-      _energyBase = keepFrame;
+    if (_finals.isNotEmpty) unawaited(_work());
+    if (_mic.seg.open == null && _sys.seg.open == null && value.partial.isNotEmpty && !_working) {
+      value = value.copyWith(partial: '', clearPartialStart: true, clearPartialSpeaker: true);
     }
   }
 
   // ---------------------------------------------------------- transcription
 
-  /// Audio of frames [start, end) with a little margin.
-  Uint8List _turnAudio(int start, int end) {
+  Uint8List _turnAudio(_Lane lane, Turn t) {
     const pad = 2; // 160 ms
-    return _audio.slice(math.max(0, start - pad) * frameSamples, (end + pad) * frameSamples);
+    return lane.audio.slice(math.max(0, t.start - pad) * frameSamples, (t.end + pad) * frameSamples);
   }
+
+  SpeakerSide _side(_Lane lane) => lane == _sys ? SpeakerSide.call : SpeakerSide.room;
 
   Future<void> _work() async {
     if (_working) return;
@@ -301,16 +378,22 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     try {
       await _partialJob;
       while (_finals.isNotEmpty && !_closed) {
-        final t = _finals.first;
-        final pcm = _turnAudio(t.start, t.end);
+        final (lane, t) = _finals.first;
+        if (lane == _mic && !_loudEnough(lane, t)) {
+          _finals.removeAt(0);
+          _afterFrames();
+          continue;
+        }
         String text;
+        var failed = false;
         try {
-          text = wordsOrEmpty(await asr(pcm, fast: true));
+          text = wordsOrEmpty(await asr(_turnAudio(lane, t), fast: true));
           if (value.status == LiveStatus.reconnecting) value = value.copyWith(status: LiveStatus.live);
         } catch (e) {
           _log.warn('turn ${t.start}-${t.end} not transcribed: $e');
           if (_stopping) {
             text = ''; // kept: the later full-quality pass fills it in
+            failed = true;
           } else {
             value = value.copyWith(status: LiveStatus.reconnecting);
             await Future<void>.delayed(const Duration(seconds: 2));
@@ -319,18 +402,27 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
         }
         _finals.removeAt(0);
         if (_closed) break;
-        final seg = LiveSegment(startMs: t.startMs, endMs: t.endMs, text: text, speaker: _labelled ? t.speaker : null);
-        final sides = {...value.sides, if (seg.speaker != null) seg.speaker!: _sideOf(seg.speaker!)};
+        if (lane == _mic && text.isNotEmpty && _isEcho(t, text)) {
+          _log.debug('dropped an echo of the call at ${t.startMs} ms');
+          text = '';
+        }
+        if (lane == _sys && text.isNotEmpty) _remember(t, text);
+        final seg = LiveSegment(startMs: t.startMs, endMs: t.endMs, text: text, speaker: t.speaker, track: lane.track);
+        final keep = text.isNotEmpty || failed;
         final samePartial = value.partialStartMs == t.startMs;
         value = value.copyWith(
-          segments: text.isEmpty && !_stopping ? null : [...value.segments, seg],
-          sides: sides,
+          segments: keep ? _insert(value.segments, seg) : null,
+          sides: {...value.sides, t.speaker: _side(lane)},
           partial: samePartial ? '' : null,
           clearPartialStart: samePartial,
           clearPartialSpeaker: samePartial,
         );
-        if (text.isNotEmpty || _stopping) onSegment?.call(seg);
-        _trim();
+        if (keep) onSegment?.call(seg);
+        if (text.isNotEmpty && _audioStart != null && !_stopping) {
+          final ended = _audioStart!.add(Duration(milliseconds: t.endMs));
+          _log.info('${lane.track} line ${DateTime.now().difference(ended).inMilliseconds} ms after the speech ended');
+        }
+        _afterFrames();
       }
     } finally {
       _working = false;
@@ -339,42 +431,71 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     _maybePartial();
   }
 
-  bool get _labelled => value.labels != SpeakerLabels.youAndOthers || _hasSystem;
+  bool _loudEnough(_Lane lane, Turn t) {
+    var peak = -120.0;
+    for (var f = t.start; f < t.end; f++) {
+      final db = lane.energyAt(f);
+      if (db != null && db > peak) peak = db;
+    }
+    return peak >= _micTurnPeakDb;
+  }
 
-  SpeakerSide _sideOf(String label) => switch (label) {
-        youLabel => SpeakerSide.room,
-        othersLabel => SpeakerSide.call,
-        _ => (_votes[label] ?? 0) > 0 ? SpeakerSide.call : SpeakerSide.room,
-      };
+  /// Lines stay in time order whichever lane finished first.
+  static List<LiveSegment> _insert(List<LiveSegment> list, LiveSegment s) {
+    var i = list.length;
+    while (i > 0 && list[i - 1].startMs > s.startMs) {
+      i--;
+    }
+    return [...list.sublist(0, i), s, ...list.sublist(i)];
+  }
 
-  /// A quick pass over the turn still being spoken.
+  static Set<String> _words(String text) =>
+      RegExp(r'[\p{L}\p{N}]+', unicode: true).allMatches(text.toLowerCase()).map((m) => m.group(0)!).toSet();
+
+  void _remember(Turn t, String text) {
+    _recentCall.add((t.startMs, t.endMs, _words(text)));
+    _recentCall.removeWhere((c) => c.$2 < t.startMs - 30000);
+  }
+
+  /// A microphone line that repeats what was just said on the call is the
+  /// speakers' sound coming back in.
+  bool _isEcho(Turn t, String text) {
+    final w = _words(text);
+    if (w.isEmpty) return false;
+    for (final (s, e, cw) in _recentCall) {
+      if (e < t.startMs - 2000 || s > t.endMs + 2000) continue;
+      final common = w.intersection(cw).length;
+      if (common >= 2 && common / w.length >= 0.6) return true;
+    }
+    return false;
+  }
+
+  /// A quick pass over the turn still being spoken (the longest-waiting lane).
   void _maybePartial() {
     if (_working || _partialJob != null || _stopping || _closed || _finals.isNotEmpty) return;
-    final open = _segmenter.open;
-    if (open == null) return;
     final now = DateTime.now();
     final gap = _partialGap > partialEvery ? _partialGap : partialEvery;
-    if (now.difference(_lastPartial) < gap) return;
-    final endSample = _audio.end;
-    final startSample = math.max(0, open.start - 2) * frameSamples;
-    final seconds = (endSample - startSample) / meetingSampleRate;
-    if (seconds < 1.0 || seconds > 25) return;
-    _lastPartial = now;
-    final pcm = _audio.slice(startSample, endSample);
-    final turnStart = open.start;
+    _Lane? pick;
+    for (final l in [_mic, _sys]) {
+      final open = l.seg.open;
+      if (open == null || now.difference(l.lastPartial) < gap) continue;
+      final seconds = (l.audio.end - math.max(0, open.start - 2) * frameSamples) / meetingSampleRate;
+      if (seconds < 0.8 || seconds > 25) continue;
+      if (pick == null || l.lastPartial.isBefore(pick.lastPartial)) pick = l;
+    }
+    final lane = pick;
+    if (lane == null) return;
+    final open = lane.seg.open!;
+    lane.lastPartial = now;
+    final pcm = lane.audio.slice(math.max(0, open.start - 2) * frameSamples, lane.audio.end);
     _partialJob = () async {
       final took = Stopwatch()..start();
       try {
         final text = wordsOrEmpty(await asr(pcm, fast: true));
-        _partialGap = took.elapsed * 2;
-        final still = _segmenter.open;
-        if (_closed || _stopping || still == null || still.start != turnStart || text.isEmpty) return;
-        value = value.copyWith(
-          partial: text,
-          partialStartMs: turnStart * frameMs,
-          partialSpeaker: _labelled ? still.speaker : null,
-          clearPartialSpeaker: !_labelled,
-        );
+        _partialGap = took.elapsed * 3 ~/ 2;
+        final still = lane.seg.open;
+        if (_closed || _stopping || still == null || still.start != open.start || text.isEmpty) return;
+        value = value.copyWith(partial: text, partialStartMs: open.start * frameMs, partialSpeaker: still.speaker);
       } catch (e) {
         _log.debug('partial skipped: $e');
       } finally {
@@ -397,12 +518,15 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     _stopping = true;
     _diarizerTimer?.cancel();
     try {
+      _decideLane(now: true);
       if (_useDiarizer && _session != null) {
         await _session!.finish();
-      } else if (_wantsDiarizer && value.labels == SpeakerLabels.loading) {
+      } else if (_wantsDiarizer && !_fallenBack) {
         _fallBack('the meeting ended before the speaker model was ready');
       }
-      _addTurns(_segmenter.flush());
+      for (final l in [_mic, _sys]) {
+        _addTurns(l, l.seg.flush());
+      }
       await _partialJob;
       if (_finals.isNotEmpty || _working) {
         final drained = _drained ??= Completer<void>();

@@ -586,5 +586,11 @@
   "spkFailedStart": "说话人标注无法启动。恢复之前，会议只显示“你”或“其他人”。",
   "spkRemove": "移除",
   "spkRemoveTitle": "移除说话人标注？",
-  "spkRemoveMessage": "这会从这台 Mac 删除说话人模型及其组件，释放 {size}。本机会议将只显示“你”或“其他人”。"
+  "spkRemoveMessage": "这会从这台 Mac 删除说话人模型及其组件，释放 {size}。本机会议将只显示“你”或“其他人”。",
+  "mnSpeakerYouNamed": "{name}（你）",
+  "mnSpeakerCount": "{n} 位说话人",
+  "mnSearchTranscript": "搜索转写稿",
+  "mnRenameSpeakers": "重命名说话人",
+  "mnPlay": "播放",
+  "mnLive": "实时"
 }

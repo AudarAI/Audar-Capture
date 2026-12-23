@@ -18,7 +18,7 @@ const _log = Logger('meeting-live');
 /// time when its first words appeared (on-device: when the turn started).
 @immutable
 class LiveSegment {
-  const LiveSegment({required this.startMs, required this.text, this.endMs, this.speaker});
+  const LiveSegment({required this.startMs, required this.text, this.endMs, this.speaker, this.track});
   final int startMs;
   final String text;
 
@@ -28,6 +28,9 @@ class LiveSegment {
   /// Speaker label (`speaker_0`, `you`, `others`…); null when the transcript
   /// has no speakers (the cloud preview).
   final String? speaker;
+
+  /// Recorded track the line came from (`mic` or `system`), on-device only.
+  final String? track;
 }
 
 enum LiveStatus { connecting, live, reconnecting, unavailable, stopped }

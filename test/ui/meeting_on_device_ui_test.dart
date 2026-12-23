@@ -245,7 +245,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Morning, everyone.'), findsOneWidget, reason: 'opens on the transcript');
-      expect(find.text('You'), findsOneWidget);
+      expect(find.textContaining('(You)'), findsOneWidget, reason: "the signed-in person's name, marked as you");
+      expect(find.text('2 SPEAKERS  ·  01:35'), findsOneWidget, reason: 'speakers and how long the meeting lasted');
       expect(find.text('Speaker 1'), findsOneWidget);
 
       await tester.tap(find.text('Notes'));
@@ -265,7 +266,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      await tester.tap(find.byTooltip('Edit speaker name').at(1));
+      await tester.tap(find.text('Speaker 1'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('speaker-name')), 'Hector');
       await tester.pump(); // Save is enabled once the name differs

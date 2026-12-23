@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
@@ -24,6 +25,7 @@ class LocalSegment {
     required this.endMs,
     required this.text,
     this.speaker,
+    this.track,
     this.polished = false,
   });
 
@@ -32,6 +34,7 @@ class LocalSegment {
         endMs: (j['end_ms'] as num?)?.toInt() ?? 0,
         text: j['text'] as String? ?? '',
         speaker: j['speaker'] as String?,
+        track: j['track'] as String?,
         polished: j['polished'] == true,
       );
 
@@ -39,6 +42,10 @@ class LocalSegment {
   final int endMs;
   final String text;
   final String? speaker;
+
+  /// The recording it came from: `mic`, `system`, or null for meetings saved
+  /// before the tracks were kept apart (their single `audio.wav`).
+  final String? track;
 
   /// Re-transcribed at full quality after the meeting.
   final bool polished;
@@ -48,11 +55,12 @@ class LocalSegment {
         'end_ms': endMs,
         'text': text,
         if (speaker != null) 'speaker': speaker,
+        if (track != null) 'track': track,
         if (polished) 'polished': true,
       };
 
   LocalSegment copyWith({String? text, bool? polished}) =>
-      LocalSegment(startMs: startMs, endMs: endMs, text: text ?? this.text, speaker: speaker, polished: polished ?? this.polished);
+      LocalSegment(startMs: startMs, endMs: endMs, text: text ?? this.text, speaker: speaker, track: track, polished: polished ?? this.polished);
 }
 
 /// A meeting recorded and transcribed on this Mac.
@@ -181,6 +189,7 @@ class LocalMeeting {
                 startMs: segments[i].startMs,
                 endMs: segments[i].endMs,
                 text: segments[i].text,
+                track: segments[i].track,
               ),
         ],
         speakers: names,
@@ -190,7 +199,9 @@ class LocalMeeting {
 }
 
 /// Meetings recorded on this Mac, one folder each under [dir]:
-/// `<id>/meeting.json` and `<id>/audio.wav` (16 kHz mono).
+/// `<id>/meeting.json`, `<id>/mic.wav` (your microphone) and, when the call
+/// was captured, `<id>/system.wav` (16 kHz mono, sample-aligned). Older
+/// meetings have one mixed `<id>/audio.wav`.
 class LocalMeetingStore extends ChangeNotifier {
   LocalMeetingStore(this.dir, {this.saveDelay = const Duration(milliseconds: 500)});
 
@@ -212,7 +223,12 @@ class LocalMeetingStore extends ChangeNotifier {
 
   LocalMeeting? byId(String id) => _meetings[id.startsWith(localMeetingPrefix) ? id.substring(localMeetingPrefix.length) : id];
 
-  File audioFile(String id) => File('${dir.path}/$id/audio.wav');
+  /// The recording a line of [track] is in (see [LocalSegment.track]).
+  File trackFile(String id, String? track) => File('${dir.path}/$id/${switch (track) {
+        'mic' => 'mic.wav',
+        'system' => 'system.wav',
+        _ => 'audio.wav',
+      }}');
   File _jsonFile(String id) => File('${dir.path}/$id/meeting.json');
 
   void _notify() {
@@ -232,11 +248,12 @@ class LocalMeetingStore extends ChangeNotifier {
           try {
             var m = LocalMeeting.fromJson(id, (jsonDecode(await f.readAsString()) as Map).cast());
             if (m.recording) {
-              final audio = audioFile(id);
               var ms = m.durationMs;
-              if (await audio.exists()) {
+              for (final track in const ['mic', 'system', null]) {
+                final audio = trackFile(id, track);
+                if (!await audio.exists()) continue;
                 await repairWavHeader(audio, sampleRate: 16000);
-                ms = ((await audio.length()) - 44) * 1000 ~/ (16000 * 2);
+                ms = math.max(ms, ((await audio.length()) - 44) * 1000 ~/ (16000 * 2));
               }
               m = m.copyWith(recording: false, interrupted: true, durationMs: ms);
               _meetings[id] = m;

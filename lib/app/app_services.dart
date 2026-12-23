@@ -15,6 +15,8 @@ import '../platform/file_dialogs.dart';
 import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
 import '../platform/meeting_detect_native.dart';
+import '../platform/clip_player.dart';
+import '../platform/meeting_mic_capture.dart';
 import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
@@ -86,6 +88,7 @@ class AppServices {
     required this.speakers,
     required this.localMeetings,
     required this.meetingPolisher,
+    required this.clipPlayer,
     this.fileDialogs = const NativeFileDialogs(),
     this.permissions = const UngatedPermissions(),
     this.launchDiagnostics = const NoPermissionHelper(),
@@ -161,6 +164,9 @@ class AppServices {
   final LocalMeetingStore localMeetings;
   final MeetingPolisher meetingPolisher;
 
+  /// Plays a transcript line from its recording.
+  final ClipPlayer clipPlayer;
+
   /// Meeting to open in Meeting Notes (set by Live Translation's AI notes).
   final ValueNotifier<String?> meetingToOpen = ValueNotifier(null);
 
@@ -205,6 +211,7 @@ class AppServices {
     EdgeModelManager? edge,
     SpeakerModelManager? speakers,
     SystemAudioCapture? systemAudio,
+    ClipPlayer? clipPlayer,
     FileDialogs? fileDialogs,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
@@ -357,10 +364,15 @@ class AppServices {
 
     // Its own recorder instance: a meeting and a dictation can overlap. Live
     // Translation shares it (it never runs alongside a meeting).
-    final meetingMic = meetingCapture ?? RecordMicCapture();
+    // Meetings: the echo-cancelled microphone (16 kHz), so a call playing
+    // through the speakers is not taken for your voice. Live Translation
+    // keeps the plain recorder.
+    final meetingMic = meetingCapture ?? NativeMeetingMic.forCurrentPlatform();
+    final translateMic = meetingCapture ?? RecordMicCapture();
     late final MeetingPolisher polisher;
     final meetingRecorder = MeetingRecorder(
       capture: meetingMic,
+      inputSampleRate: meetingCapture == null ? NativeMeetingMic.sampleRate : 24000,
       api: meetingsApi,
       drafts: meetingDrafts,
       systemAudio: systemAudio ?? NativeSystemAudioCapture.forCurrentPlatform(),
@@ -406,7 +418,7 @@ class AppServices {
     final ltDir = liveTranslateDir ?? defaultLiveTranslateDir();
     final ltHistory = LtHistoryStore(Directory('${ltDir.path}/history'));
     final liveTranslate = LiveTranslateSession(
-      capture: meetingMic,
+      capture: translateMic,
       history: ltHistory,
       audioDir: Directory('${ltDir.path}/audio'),
       translator: (target, elapsedMs) => LiveTranslator(
@@ -517,6 +529,9 @@ class AppServices {
     syncEdge();
     settings.addListener(syncEdge);
     edgeModel.addListener(polisher.poke);
+    // Busy states ending let the full-quality pass continue.
+    meetingRecorder.addListener(polisher.poke);
+    dictation.addListener(polisher.poke);
     unawaited(edgeModel.init().then((_) => speakerModel.init()));
     if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
     return AppServices(
@@ -545,6 +560,7 @@ class AppServices {
         speakers: speakerModel,
         localMeetings: localMeetings,
         meetingPolisher: polisher,
+        clipPlayer: clipPlayer ?? NativeClipPlayer.forCurrentPlatform(),
         fileDialogs: fileDialogs ?? const NativeFileDialogs(),
         trayPresenter: trayPresenter,
         floatBarPresenter: floatBar);

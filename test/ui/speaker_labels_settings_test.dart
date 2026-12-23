@@ -66,6 +66,8 @@ void main() {
       clock: () => tester.binding.clock.now(),
       edge: edge,
       speakers: speakers,
+      // Never the real ~/.audar/meetings.
+      meetingsDir: Directory('${root.path}/meetings'),
       deepLinks: _NoLinks(),
       nativeHotkeys: const NoGlobalHotkeys(),
       permissions: FakePermissions(microphone: PermissionState.granted, accessibility: true),

@@ -58,7 +58,7 @@ void main() {
       final m = await store.begin(at: DateTime(2026, 12, 23, 11));
       store.addSegment(m.id, const LocalSegment(startMs: 0, endMs: 900, text: 'first'));
       await store.flush(m.id);
-      await writeWav(store.audioFile(m.id), 2.5, header: false); // header never patched
+      await writeWav(store.trackFile(m.id, null), 2.5, header: false); // header never patched
       // no finish(): the app died
 
       final again = LocalMeetingStore(dir);
@@ -68,7 +68,7 @@ void main() {
       expect(r.interrupted, isTrue);
       expect(r.durationMs, 2500);
       expect(r.segments.single.text, 'first');
-      final h = ByteData.sublistView(await again.audioFile(m.id).readAsBytes(), 0, 44);
+      final h = ByteData.sublistView(await again.trackFile(m.id, null).readAsBytes(), 0, 44);
       expect(h.getUint32(40, Endian.little), 2.5 * 32000, reason: 'WAV header repaired');
     });
 
@@ -136,12 +136,11 @@ void main() {
           },
           idle: () => idle,
           enabled: () => enabled,
-          checkEvery: const Duration(milliseconds: 20),
         );
 
     Future<LocalMeeting> meeting(List<LocalSegment> segs) async {
       final m = await store.begin(at: DateTime(2026, 12, 23, 14));
-      await writeWav(store.audioFile(m.id), 5);
+      await writeWav(store.trackFile(m.id, null), 5);
       for (final s in segs) {
         store.addSegment(m.id, s);
       }
@@ -209,7 +208,7 @@ void main() {
 
     test('a meeting still being recorded is not touched', () async {
       final m = await store.begin(at: DateTime(2026, 12, 23, 15));
-      await writeWav(store.audioFile(m.id), 2);
+      await writeWav(store.trackFile(m.id, null), 2);
       store.addSegment(m.id, const LocalSegment(startMs: 0, endMs: 1000, text: 'live'));
       final p = make()..start();
       await settle();

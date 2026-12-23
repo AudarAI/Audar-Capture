@@ -218,10 +218,25 @@ void main() {
       expect(m.durationMs, 1500);
       expect(m.segments.single.text, 'From the call.');
       expect(m.sides, {'speaker_0': SpeakerSide.call});
-      final wav = await local.audioFile(m.id).readAsBytes();
-      expect(wavSamples(wav).toSet(), {1000});
+      // The two tracks are kept apart, sample-aligned.
+      expect(wavSamples(await local.trackFile(m.id, 'mic').readAsBytes()).toSet(), {700});
+      expect(wavSamples(await local.trackFile(m.id, 'system').readAsBytes()).toSet(), {300});
+      expect(await local.trackFile(m.id, null).exists(), isFalse, reason: 'no mixed file');
       expect(recorder.phase, MeetingRecPhase.idle);
       expect(recorder.isOnDevice, isFalse);
+    });
+
+    test('without call audio there is no system track file', () async {
+      allowed = false;
+      await recorder.start();
+      await settle();
+      capture.feed(1500, sample: 700);
+      await settle();
+      await recorder.stop();
+      await settle();
+      final m = local.meetings.single;
+      expect(await local.trackFile(m.id, 'mic').exists(), isTrue);
+      expect(await local.trackFile(m.id, 'system').exists(), isFalse);
     });
 
     test('under a second of audio is not kept', () async {

@@ -1839,6 +1839,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String spkRemoveMessage(String size) {
     return '这会从这台 Mac 删除说话人模型及其组件，释放 $size。本机会议将只显示“你”或“其他人”。';
   }
+
+  @override
+  String mnSpeakerYouNamed(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String mnSpeakerCount(int n) {
+    return '$n 位说话人';
+  }
+
+  @override
+  String get mnSearchTranscript => '搜索转写稿';
+
+  @override
+  String get mnRenameSpeakers => '重命名说话人';
+
+  @override
+  String get mnPlay => '播放';
+
+  @override
+  String get mnLive => '实时';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3675,4 +3697,26 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String spkRemoveMessage(String size) {
     return '這會從這台 Mac 刪除說話人模型及其元件，釋放 $size。本機會議將只顯示「你」或「其他人」。';
   }
+
+  @override
+  String mnSpeakerYouNamed(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String mnSpeakerCount(int n) {
+    return '$n 位說話人';
+  }
+
+  @override
+  String get mnSearchTranscript => '搜尋轉寫稿';
+
+  @override
+  String get mnRenameSpeakers => '重新命名說話人';
+
+  @override
+  String get mnPlay => '播放';
+
+  @override
+  String get mnLive => '即時';
 }

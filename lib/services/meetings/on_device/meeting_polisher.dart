@@ -23,7 +23,6 @@ class MeetingPolisher {
     required this.asr,
     required this.idle,
     required this.enabled,
-    this.checkEvery = const Duration(seconds: 3),
   });
 
   final LocalMeetingStore store;
@@ -35,36 +34,23 @@ class MeetingPolisher {
 
   /// The user chose full quality (with "Faster" the live lines are final).
   final bool Function() enabled;
-  final Duration checkEvery;
 
-  Timer? _timer;
   bool _busy = false;
   bool _disposed = false;
 
   /// Lines that failed twice this session are not retried until restart.
   final _failed = <String, int>{};
 
-  /// Watches [store]; the timer only runs while some line is waiting.
+  /// Watches [store]. There is no timer: work starts when something that
+  /// matters changes (a meeting saved, the model loaded, a recording or a
+  /// dictation finished, a setting) — the app calls [poke] for those.
   void start() {
-    store.addListener(_onStore);
-    _onStore();
+    store.addListener(poke);
+    poke();
   }
 
-  void _onStore() {
-    final waiting = enabled() && _nextLine() != null;
-    if (waiting) {
-      _timer ??= Timer.periodic(checkEvery, (_) => unawaited(_tick()));
-    } else {
-      _timer?.cancel();
-      _timer = null;
-    }
-  }
-
-  /// A meeting was saved or a setting changed: look again soon.
   void poke() {
-    if (_disposed) return;
-    _onStore();
-    if (_timer != null) unawaited(_tick());
+    if (!_disposed) unawaited(_tick());
   }
 
   Future<void> _tick() async {
@@ -96,7 +82,7 @@ class MeetingPolisher {
     final seg = m.segments[index];
     final key = '${m.id}@${seg.startMs}';
     try {
-      final pcm = await readWavSlice(store.audioFile(m.id), seg.startMs - 160, seg.endMs + 160);
+      final pcm = await readWavSlice(store.trackFile(m.id, seg.track), seg.startMs - 160, seg.endMs + 160);
       if (pcm.length < 16000 * 2 ~/ 5) {
         // Under 0.2 s: nothing to improve.
         store.polishSegment(m.id, index, seg.text);
@@ -115,8 +101,7 @@ class MeetingPolisher {
 
   void dispose() {
     _disposed = true;
-    store.removeListener(_onStore);
-    _timer?.cancel();
+    store.removeListener(poke);
   }
 }
 

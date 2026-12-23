@@ -164,6 +164,10 @@ class MeetingRecorder extends ChangeNotifier {
   SystemAudioState systemAudioState = SystemAudioState.off;
 
   WavFileWriter? _writer;
+
+  /// On-device meetings keep the call apart from the microphone ([_writer]).
+  WavFileWriter? _systemWriter;
+  bool _heardSystem = false;
   TwoTrackMixer? _mixer;
   StreamSubscription<AudioFrame>? _audioSub;
   StreamSubscription<Uint8List>? _systemSub;
@@ -227,12 +231,20 @@ class MeetingRecorder extends ChangeNotifier {
         final m = await store.begin(at: now, title: title);
         localId = m.id;
         draftId = null;
-        _writer = await WavFileWriter.create(store.audioFile(m.id), sampleRate: audarSampleRate);
+        _writer = await WavFileWriter.create(store.trackFile(m.id, 'mic'), sampleRate: audarSampleRate);
+        _systemWriter = await WavFileWriter.create(store.trackFile(m.id, 'system'), sampleRate: audarSampleRate);
+        _heardSystem = false;
         final id = m.id;
         late final MeetingTranscriber t;
         t = onDeviceLive((seg) => store.addSegment(
               id,
-              LocalSegment(startMs: seg.startMs, endMs: seg.endMs ?? seg.startMs, text: seg.text, speaker: seg.speaker),
+              LocalSegment(
+                startMs: seg.startMs,
+                endMs: seg.endMs ?? seg.startMs,
+                text: seg.text,
+                speaker: seg.speaker,
+                track: seg.track,
+              ),
               sides: t.value.sides,
             ));
         live = t;
@@ -333,7 +345,14 @@ class MeetingRecorder extends ChangeNotifier {
     _audioSub = capture.start(deviceId: microphoneId?.call()).listen(
       (f) {
         final audio = mixer.addMic(f.data);
-        _writer?.add(audio.mix);
+        if (_systemWriter case final sys?) {
+          // On this Mac: the two tracks stay apart, sample-aligned.
+          _writer?.add(audio.mic);
+          sys.add(audio.system ?? Uint8List(audio.mic.length));
+          if (audio.system != null) _heardSystem = true;
+        } else {
+          _writer?.add(audio.mix);
+        }
         live?.addAudio(audio);
         level = f.level;
       },
@@ -427,6 +446,12 @@ class MeetingRecorder extends ChangeNotifier {
     final writer = _writer!;
     _writer = null;
     await writer.close();
+    final sys = _systemWriter;
+    _systemWriter = null;
+    if (sys != null) {
+      await sys.close();
+      if (!_heardSystem) await sys.file.delete().catchError((Object _) => sys.file);
+    }
     if (localId case final id?) {
       await _finishLocal(id, writer, captureError);
       return;
@@ -486,6 +511,8 @@ class MeetingRecorder extends ChangeNotifier {
     live = null;
     await _writer?.close();
     _writer = null;
+    await _systemWriter?.close();
+    _systemWriter = null;
     if (draftId case final id?) await drafts.remove(id);
     if (localId case final id?) await local?.delete(id);
     draftId = null;

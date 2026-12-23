@@ -13,6 +13,8 @@ class MainFlutterWindow: NSWindow {
   private var clipboardPanel: ClipboardPanelChannel?
   private var screenCapture: ScreenCaptureChannel?
   private var systemAudio: SystemAudioChannel?
+  private var meetingMic: MeetingMicChannel?
+  private var player: AudioPlayerChannel?
   private var chrome: WindowChromeChannel?
   private(set) var tray: TrayController?
 
@@ -71,6 +73,8 @@ class MainFlutterWindow: NSWindow {
     clipboard = ClipboardChannel(messenger: messenger)
     screenCapture = ScreenCaptureChannel(messenger: messenger)
     systemAudio = SystemAudioChannel(messenger: messenger)
+    meetingMic = MeetingMicChannel(messenger: messenger)
+    player = AudioPlayerChannel(messenger: messenger)
     chrome = WindowChromeChannel(messenger: messenger, window: self)
     clipboardPanel = ClipboardPanelChannel(messenger: messenger) { [weak self] in
       guard let self else { return }

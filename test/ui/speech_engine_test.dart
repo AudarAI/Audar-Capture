@@ -40,6 +40,8 @@ void main() {
       clock: () => tester.binding.clock.now(),
       edge: edge,
       deepLinks: _NoLinks(),
+      // Never the real ~/.audar/meetings.
+      meetingsDir: Directory('${root.path}/meetings'),
       // Settled permissions: the native ones keep a spinner going in tests.
       permissions: FakePermissions(microphone: PermissionState.granted, accessibility: true),
     );

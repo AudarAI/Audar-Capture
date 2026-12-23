@@ -640,5 +640,13 @@
   "spkRemove": "Remove",
   "spkRemoveTitle": "Remove speaker labels?",
   "spkRemoveMessage": "This deletes the speaker model and its components from this Mac and frees {size}. Meetings on this Mac will show You or Others.",
-  "@spkRemoveMessage": {"placeholders": {"size": {"type": "String"}}}
+  "@spkRemoveMessage": {"placeholders": {"size": {"type": "String"}}},
+  "mnSpeakerYouNamed": "{name} (You)",
+  "@mnSpeakerYouNamed": {"placeholders": {"name": {"type": "String"}}},
+  "mnSpeakerCount": "{n, plural, =1{1 speaker} other{{n} speakers}}",
+  "@mnSpeakerCount": {"placeholders": {"n": {"type": "int"}}},
+  "mnSearchTranscript": "Search the transcript",
+  "mnRenameSpeakers": "Rename speakers",
+  "mnPlay": "Play",
+  "mnLive": "Live"
 }

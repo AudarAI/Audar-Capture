@@ -586,5 +586,11 @@
   "spkFailedStart": "說話人標註無法啟動。恢復之前，會議只顯示「你」或「其他人」。",
   "spkRemove": "移除",
   "spkRemoveTitle": "移除說話人標註？",
-  "spkRemoveMessage": "這會從這台 Mac 刪除說話人模型及其元件，釋放 {size}。本機會議將只顯示「你」或「其他人」。"
+  "spkRemoveMessage": "這會從這台 Mac 刪除說話人模型及其元件，釋放 {size}。本機會議將只顯示「你」或「其他人」。",
+  "mnSpeakerYouNamed": "{name}（你）",
+  "mnSpeakerCount": "{n} 位說話人",
+  "mnSearchTranscript": "搜尋轉寫稿",
+  "mnRenameSpeakers": "重新命名說話人",
+  "mnPlay": "播放",
+  "mnLive": "即時"
 }

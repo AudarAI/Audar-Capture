@@ -1932,4 +1932,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String spkRemoveMessage(String size) {
     return 'This deletes the speaker model and its components from this Mac and frees $size. Meetings on this Mac will show You or Others.';
   }
+
+  @override
+  String mnSpeakerYouNamed(String name) {
+    return '$name (You)';
+  }
+
+  @override
+  String mnSpeakerCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n speakers',
+      one: '1 speaker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mnSearchTranscript => 'Search the transcript';
+
+  @override
+  String get mnRenameSpeakers => 'Rename speakers';
+
+  @override
+  String get mnPlay => 'Play';
+
+  @override
+  String get mnLive => 'Live';
 }

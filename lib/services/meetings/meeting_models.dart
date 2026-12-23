@@ -72,7 +72,14 @@ class MeetingSummary {
 /// A finished transcript line with diarization label and timing.
 @immutable
 class MeetingSegment {
-  const MeetingSegment({required this.idx, required this.speaker, required this.startMs, required this.endMs, required this.text});
+  const MeetingSegment({
+    required this.idx,
+    required this.speaker,
+    required this.startMs,
+    required this.endMs,
+    required this.text,
+    this.track,
+  });
 
   factory MeetingSegment.fromJson(Map<String, Object?> j) => MeetingSegment(
         idx: _int(j['idx']),
@@ -87,6 +94,9 @@ class MeetingSegment {
   final int startMs;
   final int endMs;
   final String text;
+
+  /// On-device meetings: the recording the line is in (`mic` / `system`).
+  final String? track;
 }
 
 @immutable

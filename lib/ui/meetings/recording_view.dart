@@ -11,6 +11,7 @@ import '../../core/errors/error_code.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 import 'meeting_format.dart';
+import 'transcript_view.dart';
 
 /// "New Note" screen: title and personal notes on top, the live transcript
 /// and the recording toolbar at the bottom, then the processing overlay
@@ -22,11 +23,15 @@ class MeetingRecordingView extends StatefulWidget {
     required this.onExit,
     this.showEndCard = true,
     this.onOpenSystemAudioSettings,
+    this.youName,
   });
   final MeetingRecorder recorder;
 
   /// Opens System Settings at System Audio Recording.
   final VoidCallback? onOpenSystemAudioSettings;
+
+  /// The signed-in person's name, shown as "Name (You)".
+  final String? youName;
 
   /// Show the end reminder here (when there is no floating card for it).
   final bool showEndCard;
@@ -150,6 +155,7 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
                         live: r.live!,
                         recorder: r,
                         onOpenSystemAudioSettings: widget.onOpenSystemAudioSettings,
+                        youName: widget.youName,
                         onClose: () => setState(() => _showTranscript = false),
                       ),
                       const SizedBox(height: 12),
@@ -333,11 +339,18 @@ class _LevelBars extends StatelessWidget {
 
 /// Live transcript popup: finished sentences plus the one being spoken.
 class _TranscriptPanel extends StatefulWidget {
-  const _TranscriptPanel({required this.live, required this.recorder, required this.onClose, this.onOpenSystemAudioSettings});
+  const _TranscriptPanel({
+    required this.live,
+    required this.recorder,
+    required this.onClose,
+    this.onOpenSystemAudioSettings,
+    this.youName,
+  });
   final MeetingTranscriber live;
   final MeetingRecorder recorder;
   final VoidCallback onClose;
   final VoidCallback? onOpenSystemAudioSettings;
+  final String? youName;
 
   @override
   State<_TranscriptPanel> createState() => _TranscriptPanelState();
@@ -346,6 +359,7 @@ class _TranscriptPanel extends StatefulWidget {
 class _TranscriptPanelState extends State<_TranscriptPanel> {
   final _scroll = ScrollController();
   bool _follow = true;
+  late final DateTime _startedAt = DateTime.now().subtract(widget.recorder.elapsed);
 
   @override
   void initState() {
@@ -393,10 +407,10 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final height = math.min(MediaQuery.sizeOf(context).height * 0.4, 320.0);
+    final size = MediaQuery.sizeOf(context);
     return Container(
-      width: math.min(MediaQuery.sizeOf(context).width - 320, 640),
-      height: height,
+      width: math.min(size.width - 120, 900),
+      height: math.min(size.height * 0.62, 620),
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
@@ -449,16 +463,25 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                 null
               ),
           ];
-          final names = defaultSpeakerNames(
-            [for (final s in t.segments) ?s.speaker, ?t.partialSpeaker],
-            t.sides,
+          final lines = [
+            for (final s in t.segments)
+              TranscriptLine(speaker: s.speaker ?? '', text: s.text, startMs: s.startMs, endMs: s.endMs, track: s.track),
+            if (t.partial.isNotEmpty)
+              TranscriptLine(speaker: t.partialSpeaker ?? '', text: t.partial, startMs: t.partialStartMs ?? 0, partial: true),
+          ];
+          final order = [for (final x in lines) x.speaker];
+          final styles = speakerStyles(
+            context,
+            labelsInOrder: order.where((x) => x.isNotEmpty).toList(),
+            names: const {},
+            defaults: defaultSpeakerNames(order.where((x) => x.isNotEmpty), t.sides),
+            youName: widget.youName,
           );
-          String nameOf(String label) => speakerName(l, label, const {}, names);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
+                padding: const EdgeInsets.fromLTRB(18, 10, 8, 2),
                 child: Row(
                   children: [
                     Text(l.mnTranscript,
@@ -489,7 +512,7 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
               for (final (text, color, key, action) in notices)
                 Container(
                   key: key,
-                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.08),
@@ -505,44 +528,17 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
               Expanded(
                 child: Stack(
                   children: [
-                    if (t.isEmpty)
-                      Center(
-                        child: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2)),
-                      )
-                    else
-                      ListView(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        children: [
-                          for (var i = 0; i < t.segments.length; i++) ...[
-                            // A name only where the speaker changes.
-                            if (t.segments[i].speaker case final who?
-                                when i == 0 || t.segments[i - 1].speaker != who)
-                              _SpeakerName(nameOf(who), key: Key('live-speaker-$i')),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(t.segments[i].text,
-                                  textDirection: transcriptDirection(t.segments[i].text),
-                                  style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.ink2)),
-                            ),
-                          ],
-                          if (t.partial.isNotEmpty) ...[
-                            if (t.partialSpeaker case final who?
-                                when t.segments.isEmpty || t.segments.last.speaker != who)
-                              _SpeakerName(nameOf(who), key: const Key('live-partial-speaker')),
-                            Text.rich(
-                              key: const Key('live-partial'),
-                              textDirection: transcriptDirection(t.partial),
-                              TextSpan(children: [
-                                TextSpan(text: t.partial),
-                                TextSpan(text: ' ••', style: TextStyle(color: c.muted2)),
-                              ]),
-                              style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.muted),
-                            ),
-                          ],
-                        ],
-                      ),
-                    if (!_follow && !t.isEmpty)
+                    TranscriptView(
+                      lines: lines,
+                      styles: styles,
+                      startedAt: _startedAt,
+                      durationLabel: '${l.mnLive.toUpperCase()} ${formatRecordingTime(r.elapsed)}',
+                      live: true,
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      empty: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2)),
+                    ),
+                    if (!_follow && lines.isNotEmpty)
                       Positioned(
                         bottom: 10,
                         left: 0,
@@ -562,20 +558,6 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
           );
         },
       ),
-    );
-  }
-}
-
-class _SpeakerName extends StatelessWidget {
-  const _SpeakerName(this.name, {super.key});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AudarColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 2),
-      child: Text(name, style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w600, color: c.ink)),
     );
   }
 }

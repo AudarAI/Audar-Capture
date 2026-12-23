@@ -193,7 +193,7 @@ void main() {
     expect(find.text('Speaker 2'), findsOneWidget);
     expect(find.text('Let us ship on Friday.'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Edit speaker name').last);
+    await tester.tap(find.text('Speaker 2'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('speaker-name')), 'Sara');
     await tester.pump();

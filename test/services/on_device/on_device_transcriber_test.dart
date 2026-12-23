@@ -90,10 +90,10 @@ void main() {
         asr: asr,
         diarizer: diarizer,
         onSegment: saved.add,
-        partialEvery: const Duration(days: 1), // partials tested separately
+        partialEvery: const Duration(days: 365 * 200), // partials tested separately
       );
 
-  test('speaker frames become labelled lines; the call side comes from system audio', () {
+  test('your microphone is You; the speaker model labels the people on the call', () {
     fakeAsync((async) {
       final d = FakeDiarizer();
       final t = make(diarizer: () async => d)..start();
@@ -103,21 +103,83 @@ void main() {
       replies = ['Hello from the room.', 'Hello from the call.'];
       t.addAudio(audio(20, mic: true));
       t.addAudio(audio(20, system: true));
-      d.emit(0, [...rows(14, 0), ...rows(6, null)]);
-      async.flushMicrotasks();
-      d.emit(20, [...rows(14, 3), ...rows(6, null)]);
+      t.addAudio(audio(10));
+      d.emit(0, [...rows(20, null), ...rows(14, 3), ...rows(16, null)]);
       async.flushMicrotasks();
 
-      expect(t.value.segments.map((s) => (s.speaker, s.text)), [
-        ('speaker_0', 'Hello from the room.'),
-        ('speaker_3', 'Hello from the call.'),
+      expect(t.value.segments.map((s) => (s.speaker, s.text, s.track)), [
+        ('you', 'Hello from the room.', micTrack),
+        ('speaker_3', 'Hello from the call.', systemTrack),
       ]);
       expect(t.value.segments.first.startMs, 0);
-      expect(t.value.segments.first.endMs, 14 * frameMs);
-      expect(t.value.sides, {'speaker_0': SpeakerSide.room, 'speaker_3': SpeakerSide.call});
+      expect(t.value.sides, {'you': SpeakerSide.room, 'speaker_3': SpeakerSide.call});
+      expect(d.receivedBytes, 50 * frameSamples * 2, reason: 'only the call audio goes to the speaker model');
       expect(saved, hasLength(2));
-      expect(asrCalls.first, 14 + 2, reason: 'the turn plus 160 ms after it (none before the session start)');
-      expect(asrCalls.last, 14 + 4, reason: 'later turns get 160 ms either side');
+      t.dispose();
+    });
+  });
+
+  test('both talking at once: two lines, in the order they started', () {
+    fakeAsync((async) {
+      final t = make()..start();
+      replies = ['first', 'second'];
+      t.addAudio(audio(5));
+      t.addAudio(audio(10, system: true));
+      t.addAudio(audio(10, mic: true, system: true));
+      t.addAudio(audio(10));
+      async.flushMicrotasks();
+      expect(t.value.segments.map((s) => s.speaker), ['others', 'you']);
+      expect(t.value.segments.first.startMs < t.value.segments.last.startMs, isTrue);
+      t.dispose();
+    });
+  });
+
+  test('without echo cancellation, the microphone\'s copy of the call is dropped', () {
+    fakeAsync((async) {
+      final t = make()..start();
+      replies = ['we ship on friday', 'we ship on friday'];
+      t.addAudio(audio(5));
+      t.addAudio(audio(12, system: true));
+      t.addAudio(audio(10, mic: true));
+      t.addAudio(audio(10));
+      async.flushMicrotasks();
+      expect(t.value.segments.map((s) => s.speaker), ['others']);
+      t.dispose();
+    });
+  });
+
+  test('leftover echo or room noise on the microphone is not taken for you', () {
+    fakeAsync((async) {
+      MeetingAudio murmur(int frames) {
+        final m = Int16List(frames * frameSamples);
+        for (var i = 0; i < m.length; i++) {
+          m[i] = i.isEven ? 300 : -300; // about -41 dBFS: what echo leaves behind
+        }
+        final b = m.buffer.asUint8List();
+        return MeetingAudio(mix: b, mic: b, system: Uint8List(b.length));
+      }
+
+      final t = make()..start();
+      t.addAudio(audio(10));
+      t.addAudio(murmur(15));
+      t.addAudio(audio(10));
+      async.flushMicrotasks();
+      expect(t.value.segments, isEmpty);
+      expect(asrCalls, isEmpty, reason: 'not even sent to the model');
+      t.dispose();
+    });
+  });
+
+  test('in person (no call audio), the speaker model labels the voices in the room', () {
+    fakeAsync((async) {
+      final d = FakeDiarizer();
+      final t = make(diarizer: () async => d)..start();
+      async.flushMicrotasks();
+      t.addAudio(audio(20, mic: true, withSystem: false));
+      d.emit(0, [...rows(14, 1), ...rows(6, null)]);
+      async.flushMicrotasks();
+      expect(t.value.segments.single.speaker, 'speaker_1');
+      expect(t.value.sides, {'speaker_1': SpeakerSide.room});
       t.dispose();
     });
   });
@@ -238,14 +300,14 @@ void main() {
     });
   });
 
-  test('without the speaker model or system audio, lines have no speaker', () {
+  test('without the speaker model or call audio, the microphone is You', () {
     fakeAsync((async) {
       final t = make()..start();
       t.addAudio(audio(10, withSystem: false));
       t.addAudio(audio(15, mic: true, withSystem: false));
       t.addAudio(audio(10, withSystem: false));
       async.flushMicrotasks();
-      expect(t.value.segments.single.speaker, isNull);
+      expect(t.value.segments.single.speaker, 'you');
       t.dispose();
     });
   });
@@ -255,7 +317,7 @@ void main() {
       final d = FakeDiarizer();
       final t = make(diarizer: () async => d)..start();
       async.flushMicrotasks();
-      t.addAudio(audio(12, mic: true));
+      t.addAudio(audio(12, mic: true, withSystem: false)); // in person
       d
         ..onFinish = rows(12, 1)
         ..finishStart = 0;
@@ -295,7 +357,7 @@ void main() {
       final t = make(diarizer: () async => d)..start();
       async.flushMicrotasks();
       asrError = StateError('gone');
-      t.addAudio(audio(20, mic: true));
+      t.addAudio(audio(20, mic: true, withSystem: false)); // in person
       d.emit(0, [...rows(14, 0), ...rows(6, null)]);
       async.flushMicrotasks();
       unawaited(t.stop());
