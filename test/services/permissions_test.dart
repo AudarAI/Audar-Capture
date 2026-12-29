@@ -62,6 +62,21 @@ void main() {
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
+    test('System Audio: granted, denied and not-determined from the runner are kept apart', () async {
+      for (final (wire, state) in [
+        ('granted', PermissionState.granted),
+        ('denied', PermissionState.denied),
+        // TCC preflight 2: a new build before its first request, even if an earlier build was granted.
+        ('not-determined', PermissionState.notDetermined),
+        ('unknown', PermissionState.unknown),
+      ]) {
+        messenger.setMockMethodCallHandler(channel, (call) async => {'status': wire});
+        expect(await NativeSystemPermissions(channel: channel).checkSystemAudio(), state, reason: wire);
+      }
+      // Not-determined still offers the prompt, like denied.
+      expect(panelAction(PermissionKind.systemAudio, PermissionState.notDetermined), PermissionAction.grant);
+    });
+
     test('maps native replies to permission states', () async {
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(channel, (call) async {

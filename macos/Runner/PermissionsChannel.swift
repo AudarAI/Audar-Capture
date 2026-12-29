@@ -108,11 +108,18 @@ final class PermissionsChannel {
     return unsafeBitCast(sym, to: TCCAccessRequest.self)
   }()
 
-  /// 0 = granted; anything else reads as denied (this slot cannot tell
-  /// not-determined apart). Unknown before 14.4 or without the symbol.
+  /// TCCAccessPreflight: 0 = granted, 1 = denied, 2 = not decided yet. The
+  /// first launch of a new build (an update) reports 2 even when an earlier
+  /// build was granted access; `requestSystemAudio` settles it. Unknown
+  /// before 14.4 or without the symbol.
   private static func systemAudioStatus() -> String {
     guard systemAudioSupported, let preflight = tccPreflight else { return "unknown" }
-    return preflight("kTCCServiceAudioCapture" as CFString, nil) == 0 ? "granted" : "denied"
+    switch preflight("kTCCServiceAudioCapture" as CFString, nil) {
+    case 0: return "granted"
+    case 1: return "denied"
+    case 2: return "not-determined"
+    default: return "unknown"
+    }
   }
 
   /// Creates (and immediately destroys) a process tap,
