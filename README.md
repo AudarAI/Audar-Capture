@@ -117,6 +117,11 @@ re-granted after a rebuild; setting a development team in Xcode avoids this.
 **Using a different API endpoint.** Development builds can point at another Audar API origin with
 `--dart-define=AUDAR_API_BASE=https://…`.
 
+**Building a macOS release.** `tool/release_macos.sh` builds `build/dist/Audar Capture-<version>.dmg`.
+Set `AUDAR_SIGN_IDENTITY` to a Developer ID Application identity and `AUDAR_NOTARY_PROFILE` to a
+`notarytool` keychain profile to sign, notarize and staple it; without them the DMG is ad-hoc signed
+and only opens without a warning on the Mac that built it.
+
 ## Supported Platforms
 
 | Platform | Status |
