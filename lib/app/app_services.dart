@@ -471,7 +471,12 @@ class AppServices {
     meetingDetector.startRequests.listen((_) {
       if (!liveTranslate.isActive) unawaited(meetingRecorder.start());
     });
-    meetingDetector.meetingAppPresence.listen(meetingRecorder.meetingAppsChanged);
+    meetingDetector.meetingAppPresence.listen((present) {
+      meetingRecorder.meetingAppsChanged(present);
+      // On-device meetings: load the speaker model while a call is on, so a
+      // recording started then is labelled from its first line.
+      speakerModel.keepWarm(present && useEdge());
+    });
     final meetingEndPresenter = MeetingEndPresenter(
       platform: meetingPopups,
       recorder: meetingRecorder,

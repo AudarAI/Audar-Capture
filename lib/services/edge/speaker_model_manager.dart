@@ -52,6 +52,10 @@ typedef AssetText = Future<String> Function(String key);
 /// runtime's, pinned by version and hash, so installing or removing speaker
 /// labels never changes the speech model's environment.
 ///
+/// Starts the speaker service process (`Process.start` without the parent's environment).
+typedef ServiceStarter = Future<Process> Function(String executable, List<String> args,
+    {Map<String, String>? environment, String? workingDirectory});
+
 /// Layout under `<edge root>/speakers/`: `model/` (config + fp16 weights),
 /// `site/` (packages), `speaker_service.py`, `state.json`; logs in
 /// `<edge root>/logs/`.
@@ -63,7 +67,9 @@ class SpeakerModelManager extends ChangeNotifier {
     this.idleStop = const Duration(seconds: 60),
     this.startTimeout = const Duration(minutes: 3),
     this.connectOverride,
-  })  : hub = hub ??
+    ServiceStarter? startService,
+  })  : _startProcess = startService ?? _defaultStart,
+        hub = hub ??
             EdgeHub(repo: speakerRepo, wanted: _speakerFileWanted, required: const ['config.yaml', 'model.safetensors']),
         _assets = assets ?? rootBundle.loadString {
     edge.addListener(_onEdge);
@@ -75,6 +81,13 @@ class SpeakerModelManager extends ChangeNotifier {
 
   /// Replaces the real service (tests).
   final DiarizerConnector? connectOverride;
+
+  /// Starts the service process; a fake in tests.
+  final ServiceStarter _startProcess;
+  static Future<Process> _defaultStart(String executable, List<String> args,
+          {Map<String, String>? environment, String? workingDirectory}) =>
+      Process.start(executable, args,
+          environment: environment, workingDirectory: workingDirectory, includeParentEnvironment: false);
 
   /// The service stops this long after the last meeting used it.
   final Duration idleStop;
@@ -345,9 +358,32 @@ class SpeakerModelManager extends ChangeNotifier {
 
   void _release() {
     _users = (_users - 1).clamp(0, 1 << 30);
-    if (_users > 0) return;
+    _scheduleIdleStop();
+  }
+
+  /// Stops the service after [idleStop] unless a meeting or [keepWarm] needs it.
+  void _scheduleIdleStop() {
+    if (_users > 0 || _warm || _process == null) return;
     _idleTimer?.cancel();
     _idleTimer = Timer(idleStop, () => unawaited(_stopService()));
+  }
+
+  bool _warm = false;
+
+  /// Keeps the service loaded while [on] (a meeting app has the microphone),
+  /// so a meeting started then gets speaker labels from its first lines
+  /// instead of after the ~10 s load. Off: the usual idle stop applies once
+  /// no meeting uses it. Does nothing unless speaker labels are installed.
+  void keepWarm(bool on) {
+    if (on == _warm) return;
+    _warm = on;
+    if (!on) {
+      _scheduleIdleStop();
+      return;
+    }
+    if (!_installed || !_edgeReady) return;
+    _idleTimer?.cancel();
+    unawaited(_ensureRunning().then((_) {}, onError: (Object e) => _log.warn('could not warm the speaker model', e)));
   }
 
   Future<Uri> _ensureRunning() {
@@ -365,12 +401,11 @@ class SpeakerModelManager extends ChangeNotifier {
       await serviceLog.parent.create(recursive: true);
       final log = serviceLog.openWrite(mode: FileMode.write);
       log.writeln('[${DateTime.now().toIso8601String()}] starting on 127.0.0.1:$port');
-      final p = await Process.start(
+      final p = await _startProcess(
         edge.runtime.python,
         ['-I', _script.path, '$pid', '$port', modelDir.path, '--site', siteDir.path],
         environment: edge.runtime.environment(),
         workingDirectory: root.path,
-        includeParentEnvironment: false,
       );
       _process = p;
       p.stdout.transform(utf8.decoder).listen(log.write, onError: (_) {});
