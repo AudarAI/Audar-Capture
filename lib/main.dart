@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app/app_services.dart';
 import 'core/log/logger.dart';
@@ -11,17 +12,29 @@ import 'ui/audar_app.dart';
 
 const _log = Logger('app');
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  _initLogging();
+  final version = await _appVersion();
+  _initLogging(version);
   // audar://auth/callback must reach this executable for Audar sign-in.
   unawaited(registerUrlScheme().then((e) {
     if (e != null) _log.warn('URL scheme registration failed', e);
   }));
-  runApp(AudarApp(services: AppServices.create()));
+  runApp(AudarApp(services: AppServices.create(appVersion: version)));
 }
 
-void _initLogging() {
+/// The version from the app bundle (pubspec's `version`), so the log, the
+/// tray and the speech service see what was actually built.
+Future<String> _appVersion() async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return info.version.isEmpty ? 'unknown' : info.version;
+  } catch (_) {
+    return 'unknown';
+  }
+}
+
+void _initLogging(String appVersion) {
   final log = AppLog.instance;
   final dir = AppServices.defaultLogDir();
   log

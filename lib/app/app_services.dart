@@ -57,7 +57,6 @@ import 'app_locale.dart';
 import 'menu_bar.dart';
 import 'settings_repository.dart';
 
-const appVersion = '0.1.0';
 
 HotkeyPlatform currentHotkeyPlatform() => Platform.isMacOS
     ? HotkeyPlatform.mac
@@ -192,6 +191,7 @@ class AppServices {
   static Directory defaultEdgeDir() => Directory('${_home()}/.audar/on-device');
 
   factory AppServices.create({
+    String appVersion = 'dev',
     ConfigBackend? backend,
     AudarHttp? audarHttp,
     AudarSocketConnector? audarConnector,
