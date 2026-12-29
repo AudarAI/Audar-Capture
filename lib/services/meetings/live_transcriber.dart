@@ -3,37 +3,89 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../../core/audio/pcm_resampler.dart';
+import '../../core/audio/two_track_mixer.dart';
 import '../../core/errors/error_code.dart';
 import '../../core/log/logger.dart';
 import '../stt/audar_stt_session.dart';
 import '../stt/recognition_session.dart' show SttError;
+import 'meeting_models.dart' show SpeakerSide;
+
+export 'meeting_models.dart' show SpeakerSide;
 
 const _log = Logger('meeting-live');
 
-/// A finished sentence of the live (preview) transcript. [startMs] is the
-/// recording time when its first words appeared.
+/// A finished sentence of the live transcript. [startMs] is the recording
+/// time when its first words appeared (on-device: when the turn started).
 @immutable
 class LiveSegment {
-  const LiveSegment({required this.startMs, required this.text});
+  const LiveSegment({required this.startMs, required this.text, this.endMs, this.speaker, this.track});
   final int startMs;
   final String text;
+
+  /// When the turn ended (on-device transcripts only).
+  final int? endMs;
+
+  /// Speaker label (`speaker_0`, `you`, `others`…); null when the transcript
+  /// has no speakers (the cloud preview).
+  final String? speaker;
+
+  /// Recorded track the line came from (`mic` or `system`), on-device only.
+  final String? track;
 }
 
 enum LiveStatus { connecting, live, reconnecting, unavailable, stopped }
 
+/// Where speaker labels come from during an on-device meeting.
+enum SpeakerLabels {
+  /// No speakers (the cloud preview, or not decided yet).
+  none,
+
+  /// The speaker model is loading; lines get labels once it is ready.
+  loading,
+
+  /// Individual speakers from the speaker model.
+  speakers,
+
+  /// Only "You" and "Others", from which track the voice came on (the
+  /// speaker model is not installed, or stopped working).
+  youAndOthers,
+}
+
 @immutable
 class LiveTranscript {
-  const LiveTranscript({this.segments = const [], this.partial = '', this.partialStartMs, this.status = LiveStatus.connecting, this.errorCode});
+  const LiveTranscript({
+    this.segments = const [],
+    this.partial = '',
+    this.partialStartMs,
+    this.partialSpeaker,
+    this.status = LiveStatus.connecting,
+    this.errorCode,
+    this.labels = SpeakerLabels.none,
+    this.sides = const {},
+    this.speakerModelFailed = false,
+  });
   final List<LiveSegment> segments;
 
   /// Sentence still being recognised (replace, not append).
   final String partial;
   final int? partialStartMs;
+
+  /// Who is saying [partial] (on-device).
+  final String? partialSpeaker;
   final LiveStatus status;
 
   /// Why the live transcript is [LiveStatus.unavailable].
   final int? errorCode;
+
+  /// How speakers are being told apart (on-device).
+  final SpeakerLabels labels;
+
+  /// Speaker label → where their voice came from, once known.
+  final Map<String, SpeakerSide> sides;
+
+  /// The speaker model is installed but could not be used for this meeting
+  /// (labels fell back to "You" / "Others").
+  final bool speakerModelFailed;
 
   bool get isEmpty => segments.isEmpty && partial.isEmpty;
 
@@ -42,16 +94,40 @@ class LiveTranscript {
     String? partial,
     int? partialStartMs,
     bool clearPartialStart = false,
+    String? partialSpeaker,
+    bool clearPartialSpeaker = false,
     LiveStatus? status,
     int? errorCode,
+    SpeakerLabels? labels,
+    Map<String, SpeakerSide>? sides,
+    bool? speakerModelFailed,
   }) =>
       LiveTranscript(
         segments: segments ?? this.segments,
         partial: partial ?? this.partial,
         partialStartMs: clearPartialStart ? null : partialStartMs ?? this.partialStartMs,
+        partialSpeaker: clearPartialSpeaker ? null : partialSpeaker ?? this.partialSpeaker,
         status: status ?? this.status,
         errorCode: errorCode ?? this.errorCode,
+        labels: labels ?? this.labels,
+        sides: sides ?? this.sides,
+        speakerModelFailed: speakerModelFailed ?? this.speakerModelFailed,
       );
+}
+
+/// The live transcript shown while a meeting records: the Audar cloud
+/// preview ([MeetingLiveTranscriber]) or the on-device transcript.
+abstract interface class MeetingTranscriber implements ValueListenable<LiveTranscript> {
+  void start();
+
+  /// The next stretch of recorded audio (both tracks, 16 kHz).
+  void addAudio(MeetingAudio audio);
+  void pause();
+  void resume();
+
+  /// Finishes the last sentences; completes when the transcript is final.
+  Future<void> stop();
+  void dispose();
 }
 
 /// Live transcript while a meeting records, on the Audar realtime WS.
@@ -61,14 +137,13 @@ class LiveTranscript {
 /// up to 30 s) and only auth/quota errors give up. The server ends a session
 /// after 60 s without input, so while paused a short silence frame goes out
 /// every [keepAliveEvery].
-class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
+class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
   MeetingLiveTranscriber({
     required this.tokens,
     required this.connector,
     required this.wsBase,
     required this.elapsedMs,
     this.language,
-    this.inputSampleRate = 24000,
     this.keepAliveEvery = const Duration(seconds: 15),
     this.finalTimeout = const Duration(seconds: 8),
   }) : super(const LiveTranscript());
@@ -80,13 +155,11 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
   /// Current recording position, used to time-stamp sentences.
   final int Function() elapsedMs;
   final String? language;
-  final int inputSampleRate;
   final Duration keepAliveEvery;
   final Duration finalTimeout;
 
   AudarSocket? _socket;
   StreamSubscription<Object>? _sub;
-  late PcmResampler _resampler = PcmResampler(inputSampleRate, audarSampleRate);
   bool _started = false, _stopping = false, _closed = false, _paused = false;
   int _attempt = 0;
   Timer? _retryTimer, _keepAlive;
@@ -95,6 +168,7 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
   /// Server segment index → our sentence (per connection).
   final Map<int, int> _partialStart = {};
 
+  @override
   void start() {
     if (_started) return;
     _started = true;
@@ -105,7 +179,6 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
     if (_closed || _stopping) return;
     _startSent = false;
     _partialStart.clear();
-    _resampler = PcmResampler(inputSampleRate, audarSampleRate);
     try {
       final token = await tokens.token();
       if (_closed || _stopping) return;
@@ -223,20 +296,22 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
     unawaited(s?.close(1000));
   }
 
-  /// Recording audio in the capture format (s16le at [inputSampleRate]).
-  void addAudio(Uint8List pcm) {
+  /// The mix of both tracks, already at the 16 kHz the service takes.
+  @override
+  void addAudio(MeetingAudio audio) {
     if (_paused || _stopping || _closed) return;
-    final out = _resampler.convert(pcm);
-    if (out.isEmpty || !_startSent) return;
-    _socket?.sendBinary(out);
+    if (audio.mix.isEmpty || !_startSent) return;
+    _socket?.sendBinary(audio.mix);
   }
 
   /// Audio stops: keep the connection open with silence frames.
+  @override
   void pause() {
     _paused = true;
     _armKeepAlive();
   }
 
+  @override
   void resume() {
     _paused = false;
     _keepAlive?.cancel();
@@ -251,6 +326,7 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> {
   }
 
   /// Sends `stop` and waits (at most [finalTimeout]) for the last sentence.
+  @override
   Future<void> stop() async {
     if (_stopping || _closed) return;
     _stopping = true;

@@ -11,6 +11,7 @@ import '../../platform/file_dialogs.dart';
 import '../../platform/platform_services.dart';
 import '../../services/edge/edge_hub.dart';
 import '../../services/edge/edge_model_manager.dart';
+import '../../services/edge/speaker_model_manager.dart';
 import '../../services/stt/edge_stt_session.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
@@ -34,12 +35,16 @@ class SpeechEngineSection extends StatelessWidget {
     super.key,
     required this.settings,
     required this.edge,
+    this.speakers,
     this.opener = const SystemUrlOpener(),
     this.fileDialogs = const NativeFileDialogs(),
   });
 
   final SettingsRepository settings;
   final EdgeModelManager edge;
+
+  /// Speaker labels for on-device meetings; shown once the model is installed.
+  final SpeakerModelManager? speakers;
   final UrlOpener opener;
   final FileDialogs fileDialogs;
 
@@ -78,6 +83,7 @@ class SpeechEngineSection extends StatelessWidget {
               ),
               if (!unsupported)
                 _ModelCard(settings: settings, edge: edge, opener: opener, fileDialogs: fileDialogs),
+              if (!unsupported && edge.isInstalled && speakers != null) _SpeakerCard(speakers: speakers!, opener: opener),
               Padding(
                 padding: const EdgeInsets.only(left: 2, top: AudarTokens.s1, bottom: AudarTokens.s8),
                 child: Text(
@@ -731,14 +737,156 @@ class _Line extends StatelessWidget {
   }
 }
 
-class _Failure extends StatelessWidget {
-  const _Failure({required this.edge});
-  final EdgeModelManager edge;
+/// Speaker labels: tells people apart in meetings transcribed on this Mac.
+class _SpeakerCard extends StatelessWidget {
+  const _SpeakerCard({required this.speakers, required this.opener});
+  final SpeakerModelManager speakers;
+  final UrlOpener opener;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: speakers,
+        builder: (context, _) {
+          final l = AppLocalizations.of(context);
+          final c = AudarColors.of(context);
+          final (Color dot, String status) = switch (speakers.phase) {
+            SpeakerPhase.needsEdge || SpeakerPhase.notInstalled => (c.muted2, l.edgeStatusNotInstalled),
+            SpeakerPhase.installing => (c.info, l.edgeStatusSettingUp),
+            SpeakerPhase.ready || SpeakerPhase.running => (c.ok, l.edgeStatusReady),
+            SpeakerPhase.starting => (c.info, l.edgeStatusStarting),
+            SpeakerPhase.failed => (c.danger, l.edgeStatusFailed),
+          };
+          return SettingsCard(
+            margin: const EdgeInsets.only(bottom: AudarTokens.s2),
+            children: [
+              SettingsRow(
+                key: const Key('speaker-model'),
+                leading: IconTile(LucideIcons.users, size: 34, color: c.ink, background: c.panel2),
+                title: l.spkTitle,
+                description: l.spkDesc(speakerModelName),
+                control: StatusPill(color: dot, label: status, labelKey: const Key('speaker-status')),
+                child: _body(context, l, c),
+              ),
+            ],
+          );
+        },
+      );
+
+  Widget _body(BuildContext context, AppLocalizations l, AudarColors c) {
+    switch (speakers.phase) {
+      case SpeakerPhase.needsEdge:
+        return _Line(icon: LucideIcons.info, iconColor: c.muted, text: l.spkNeedsEdge);
+      case SpeakerPhase.notInstalled:
+        return _Line(
+          icon: LucideIcons.hardDriveDownload,
+          iconColor: c.muted,
+          text: l.spkSize(formatBytes(speakerDownloadBytes), formatBytes(speakerInstallBytes)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CompactButton(label: l.edgeDetails, onPressed: () => unawaited(opener.open(Uri.parse(speakerModelPage)))),
+              const SizedBox(width: 6),
+              CompactButton(
+                key: const Key('speaker-install'),
+                primary: true,
+                label: l.spkInstall,
+                onPressed: () => unawaited(speakers.install()),
+              ),
+            ],
+          ),
+        );
+      case SpeakerPhase.installing:
+        final stage = switch (speakers.stage) {
+          'packages' => l.spkStagePackages,
+          'convert' => l.spkStageConvert,
+          'check' => l.spkStageCheck,
+          _ => l.spkStageDownload,
+        };
+        final downloading = speakers.stage == 'download' && speakers.totalBytes > 0;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Line(
+              spinner: true,
+              text: downloading
+                  ? '$stage · ${l.edgeProgress(formatBytes(speakers.doneBytes), formatBytes(speakers.totalBytes))}'
+                  : stage,
+              trailing: CompactButton(
+                key: const Key('speaker-cancel'),
+                label: l.edgeCancel,
+                onPressed: speakers.cancelInstall,
+              ),
+            ),
+            if (downloading) ...[
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                minHeight: 3,
+                value: speakers.doneBytes / speakers.totalBytes,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ],
+          ],
+        );
+      case SpeakerPhase.ready:
+      case SpeakerPhase.running:
+        return _Line(
+          icon: LucideIcons.circleCheck,
+          iconColor: c.ok,
+          text: speakers.phase == SpeakerPhase.running ? l.spkRunning : l.spkReady,
+          trailing: CompactButton(
+            key: const Key('speaker-remove'),
+            label: l.spkRemove,
+            onPressed: speakers.phase == SpeakerPhase.running ? null : () => unawaited(_remove(context)),
+          ),
+        );
+      case SpeakerPhase.starting:
+        return _Line(spinner: true, text: l.spkStarting);
+      case SpeakerPhase.failed:
+        final (_, message) = edgeFailureTexts(l, speakers.failure?.failure);
+        final f = speakers.failure?.failure;
+        return AudarNotice(
+          key: const Key('speaker-failure'),
+          tone: NoticeTone.danger,
+          icon: LucideIcons.circleAlert,
+          title: speakers.failedDuring == SpeakerPhase.starting ? l.spkFailedStart : l.spkFailedInstall,
+          message: message,
+          actions: [
+            if (f != EdgeFailure.network && f != EdgeFailure.diskFull)
+              CompactButton(label: l.edgeViewLog, onPressed: () => unawaited(speakers.openLog())),
+            CompactButton(
+              key: const Key('speaker-retry'),
+              primary: true,
+              label: l.edgeRetry,
+              onPressed: () => unawaited(speakers.retry()),
+            ),
+          ],
+        );
+    }
+  }
+
+  Future<void> _remove(BuildContext context) async {
     final l = AppLocalizations.of(context);
-    final (title, message) = switch (edge.failure?.failure) {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.spkRemoveTitle),
+        content: SizedBox(width: 380, child: Text(l.spkRemoveMessage(formatBytes(speakerInstallBytes)))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          FilledButton(
+            key: const Key('speaker-remove-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.edgeRemoveConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) await speakers.remove();
+  }
+}
+
+/// Title and message for a failed install, load or check.
+(String, String) edgeFailureTexts(AppLocalizations l, EdgeFailure? f) => switch (f) {
       EdgeFailure.network => (l.edgeErrNetworkTitle, l.edgeErrNetwork),
       EdgeFailure.unavailable => (l.edgeErrUnavailableTitle, l.edgeErrUnavailable),
       EdgeFailure.integrity => (l.edgeErrIntegrityTitle, l.edgeErrIntegrity),
@@ -747,6 +895,15 @@ class _Failure extends StatelessWidget {
       EdgeFailure.server => (l.edgeErrServerTitle, l.edgeErrServer),
       _ => (l.edgeErrUnknownTitle, l.edgeErrUnknown),
     };
+
+class _Failure extends StatelessWidget {
+  const _Failure({required this.edge});
+  final EdgeModelManager edge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final (title, message) = edgeFailureTexts(l, edge.failure?.failure);
     final hasLog = edge.failure?.failure != EdgeFailure.network && edge.failure?.failure != EdgeFailure.diskFull;
     return AudarNotice(
       key: const Key('edge-failure'),

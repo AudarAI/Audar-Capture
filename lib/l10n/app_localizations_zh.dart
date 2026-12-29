@@ -1386,7 +1386,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seTitle => '语音引擎';
 
   @override
-  String get seSubtitle => '选择将听写转换为文字的位置。';
+  String get seSubtitle => '选择将听写和会议转换为文字的位置。';
 
   @override
   String get seCloud => 'Audar 云端';
@@ -1398,7 +1398,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seLocal => '在这台 Mac 上';
 
   @override
-  String get seLocalHint => 'Audar-ASR-V2-Edge 在你的 Mac 上运行。音频不会离开设备，离线也能听写。';
+  String get seLocalHint =>
+      'Audar-ASR-V2-Edge 在你的 Mac 上运行。音频不会离开设备，听写和会议转写离线也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -1407,7 +1408,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seLocalUnsupported => '需要搭载 Apple 芯片且运行 macOS 14 或更高版本的 Mac。';
 
   @override
-  String get seLocalScope => '用于听写。会议纪要和实时翻译仍使用 Audar 云端。';
+  String get seLocalScope => '用于听写和会议纪要的转写。AI 纪要和实时翻译仍使用 Audar 云端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -1539,10 +1540,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgePausedHint => '已暂停。继续后会从中断处接着下载。';
 
   @override
-  String get edgeReadyActive => '就绪。听写将在这台 Mac 上转写。';
+  String get edgeReadyActive => '就绪。听写和会议将在这台 Mac 上转写。';
 
   @override
-  String get edgeReadyInactive => '已安装。在上方选择“在这台 Mac 上”即可用于听写。';
+  String get edgeReadyInactive => '已安装。在上方选择“在这台 Mac 上”即可用于听写和会议。';
 
   @override
   String get edgeStoppedHint => '已安装但未加载。选择“在这台 Mac 上”时会自动加载。';
@@ -1653,7 +1654,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String edgeRemoveMessage(String size) {
-    return '这会从这台 Mac 删除模型及其运行环境，释放 $size。听写将改用 Audar 云端。';
+    return '这会从这台 Mac 删除模型、运行环境和说话人标注，释放 $size。听写和会议将改用 Audar 云端。';
   }
 
   @override
@@ -1726,6 +1727,140 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get edgeViewLog => '查看日志';
+
+  @override
+  String get mnSpeakerYou => '你';
+
+  @override
+  String get mnSpeakerOthers => '其他人';
+
+  @override
+  String get mnOnThisMac => '在这台 Mac 上';
+
+  @override
+  String get mnSpeakersLoading => '正在准备说话人标注，稍后每行都会显示说话人。';
+
+  @override
+  String get mnSpeakersFallback => '本次会议无法使用说话人标注，每行只显示“你”或“其他人”。';
+
+  @override
+  String get mnSpeakersNotInstalled =>
+      '每行只显示“你”或“其他人”。如需区分每位说话人，请在“设置 › 语音引擎”中添加说话人标注。';
+
+  @override
+  String get mnSystemAudioNotAllowed =>
+      '目前只录制你的麦克风。允许“系统音频录制”后，通话中其他人的声音也会被录下。';
+
+  @override
+  String get mnSystemAudioFailed => '系统音频已停止，现在只录制你的麦克风。';
+
+  @override
+  String get mnSystemAudioUnsupported =>
+      '目前只录制你的麦克风。录下通话中其他人的声音需要 macOS 14.4 或更高版本。';
+
+  @override
+  String get mnOpenSettings => '打开设置';
+
+  @override
+  String get mnFinishingOnDevice => '正在这台 Mac 上完成最后几句的转写。';
+
+  @override
+  String get mnOnDeviceNoNotes =>
+      '这场会议是在这台 Mac 上转写的，因此只有转写稿，没有 AI 纪要。AI 纪要由 Audar 云端生成。';
+
+  @override
+  String mnPolishing(int done, int total) {
+    return '正在提升准确度：$done/$total 行';
+  }
+
+  @override
+  String get mnInterrupted => '录制过程中应用已关闭，此前的内容均已保存。';
+
+  @override
+  String get mnRecordSystemAudio => '录制通话中其他人的声音';
+
+  @override
+  String get mnRecordSystemAudioDesc =>
+      '将 Mac 播放的声音（例如 Zoom 或 Meet 通话）一并录入会议录音。需要“系统音频录制”权限。';
+
+  @override
+  String get spkTitle => '说话人标注';
+
+  @override
+  String spkDesc(String model) {
+    return '使用 $model 在这台 Mac 上转写的会议中区分不同的说话人。它同样在这台 Mac 上运行，且只在录制本机会议时运行。';
+  }
+
+  @override
+  String get spkNeedsEdge => '请先安装本机模型。';
+
+  @override
+  String spkSize(String download, String disk) {
+    return '下载约 $download，占用磁盘约 $disk。';
+  }
+
+  @override
+  String get spkInstall => '添加说话人标注';
+
+  @override
+  String get spkStageDownload => '正在下载说话人模型';
+
+  @override
+  String get spkStagePackages => '正在安装所需组件';
+
+  @override
+  String get spkStageConvert => '正在准备模型';
+
+  @override
+  String get spkStageCheck => '正在检查能否运行（首次启动约需一分钟）';
+
+  @override
+  String get spkReady => '就绪。在这台 Mac 上录制的会议会显示说话人。';
+
+  @override
+  String get spkRunning => '正在为当前会议标注说话人。';
+
+  @override
+  String get spkStarting => '正在启动…';
+
+  @override
+  String get spkFailedInstall => '无法添加说话人标注。';
+
+  @override
+  String get spkFailedStart => '说话人标注无法启动。恢复之前，会议只显示“你”或“其他人”。';
+
+  @override
+  String get spkRemove => '移除';
+
+  @override
+  String get spkRemoveTitle => '移除说话人标注？';
+
+  @override
+  String spkRemoveMessage(String size) {
+    return '这会从这台 Mac 删除说话人模型及其组件，释放 $size。本机会议将只显示“你”或“其他人”。';
+  }
+
+  @override
+  String mnSpeakerYouNamed(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String mnSpeakerCount(int n) {
+    return '$n 位说话人';
+  }
+
+  @override
+  String get mnSearchTranscript => '搜索转写稿';
+
+  @override
+  String get mnRenameSpeakers => '重命名说话人';
+
+  @override
+  String get mnPlay => '播放';
+
+  @override
+  String get mnLive => '实时';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3109,7 +3244,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seTitle => '語音引擎';
 
   @override
-  String get seSubtitle => '選擇將聽寫轉換為文字的位置。';
+  String get seSubtitle => '選擇將聽寫和會議轉換為文字的位置。';
 
   @override
   String get seCloud => 'Audar 雲端';
@@ -3121,7 +3256,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seLocal => '在這台 Mac 上';
 
   @override
-  String get seLocalHint => 'Audar-ASR-V2-Edge 在你的 Mac 上運行。音頻不會离开設備，离線也能聽寫。';
+  String get seLocalHint =>
+      'Audar-ASR-V2-Edge 在你的 Mac 上運行。音頻不會離開設備，聽寫和會議轉寫離線也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -3130,7 +3266,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seLocalUnsupported => '需要搭載 Apple 晶片且執行 macOS 14 或更新版本的 Mac。';
 
   @override
-  String get seLocalScope => '用于聽寫。會議紀要和實時翻譯仍使用 Audar 雲端。';
+  String get seLocalScope => '用於聽寫和會議紀要的轉寫。AI 紀要和實時翻譯仍使用 Audar 雲端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -3262,10 +3398,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgePausedHint => '已暫停。繼續後會從中斷處接著下載。';
 
   @override
-  String get edgeReadyActive => '就緒。聽寫將在這台 Mac 上轉寫。';
+  String get edgeReadyActive => '就緒。聽寫和會議將在這台 Mac 上轉寫。';
 
   @override
-  String get edgeReadyInactive => '已安裝。在上方選擇“在這台 Mac 上”即可用于聽寫。';
+  String get edgeReadyInactive => '已安裝。在上方選擇「在這台 Mac 上」即可用於聽寫和會議。';
 
   @override
   String get edgeStoppedHint => '已安裝但未加載。選擇“在這台 Mac 上”時會自動加載。';
@@ -3376,7 +3512,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String edgeRemoveMessage(String size) {
-    return '這會從這台 Mac 刪除模型及其運行環境，釋放 $size。聽寫將改用 Audar 雲端。';
+    return '這會從這台 Mac 刪除模型、運行環境和說話人標註，釋放 $size。聽寫和會議將改用 Audar 雲端。';
   }
 
   @override
@@ -3449,4 +3585,138 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get edgeViewLog => '查看日誌';
+
+  @override
+  String get mnSpeakerYou => '你';
+
+  @override
+  String get mnSpeakerOthers => '其他人';
+
+  @override
+  String get mnOnThisMac => '在這台 Mac 上';
+
+  @override
+  String get mnSpeakersLoading => '正在準備說話人標註，稍後每行都會顯示說話人。';
+
+  @override
+  String get mnSpeakersFallback => '本次會議無法使用說話人標註，每行只顯示「你」或「其他人」。';
+
+  @override
+  String get mnSpeakersNotInstalled =>
+      '每行只顯示「你」或「其他人」。如需區分每位說話人，請在「設定 › 語音引擎」中加入說話人標註。';
+
+  @override
+  String get mnSystemAudioNotAllowed =>
+      '目前只錄製你的麥克風。允許「系統音訊錄製」後，通話中其他人的聲音也會被錄下。';
+
+  @override
+  String get mnSystemAudioFailed => '系統音訊已停止，現在只錄製你的麥克風。';
+
+  @override
+  String get mnSystemAudioUnsupported =>
+      '目前只錄製你的麥克風。錄下通話中其他人的聲音需要 macOS 14.4 或更高版本。';
+
+  @override
+  String get mnOpenSettings => '打開設定';
+
+  @override
+  String get mnFinishingOnDevice => '正在這台 Mac 上完成最後幾句的轉寫。';
+
+  @override
+  String get mnOnDeviceNoNotes =>
+      '這場會議是在這台 Mac 上轉寫的，因此只有轉寫稿，沒有 AI 紀要。AI 紀要由 Audar 雲端生成。';
+
+  @override
+  String mnPolishing(int done, int total) {
+    return '正在提升準確度：$done/$total 行';
+  }
+
+  @override
+  String get mnInterrupted => '錄製過程中應用已關閉，此前的內容均已儲存。';
+
+  @override
+  String get mnRecordSystemAudio => '錄製通話中其他人的聲音';
+
+  @override
+  String get mnRecordSystemAudioDesc =>
+      '將 Mac 播放的聲音（例如 Zoom 或 Meet 通話）一併錄入會議錄音。需要「系統音訊錄製」權限。';
+
+  @override
+  String get spkTitle => '說話人標註';
+
+  @override
+  String spkDesc(String model) {
+    return '使用 $model 在這台 Mac 上轉寫的會議中區分不同的說話人。它同樣在這台 Mac 上運行，且只在錄製本機會議時運行。';
+  }
+
+  @override
+  String get spkNeedsEdge => '請先安裝本機模型。';
+
+  @override
+  String spkSize(String download, String disk) {
+    return '下載約 $download，佔用磁碟約 $disk。';
+  }
+
+  @override
+  String get spkInstall => '加入說話人標註';
+
+  @override
+  String get spkStageDownload => '正在下載說話人模型';
+
+  @override
+  String get spkStagePackages => '正在安裝所需元件';
+
+  @override
+  String get spkStageConvert => '正在準備模型';
+
+  @override
+  String get spkStageCheck => '正在檢查能否運行（首次啟動約需一分鐘）';
+
+  @override
+  String get spkReady => '就緒。在這台 Mac 上錄製的會議會顯示說話人。';
+
+  @override
+  String get spkRunning => '正在為目前會議標註說話人。';
+
+  @override
+  String get spkStarting => '正在啟動…';
+
+  @override
+  String get spkFailedInstall => '無法加入說話人標註。';
+
+  @override
+  String get spkFailedStart => '說話人標註無法啟動。恢復之前，會議只顯示「你」或「其他人」。';
+
+  @override
+  String get spkRemove => '移除';
+
+  @override
+  String get spkRemoveTitle => '移除說話人標註？';
+
+  @override
+  String spkRemoveMessage(String size) {
+    return '這會從這台 Mac 刪除說話人模型及其元件，釋放 $size。本機會議將只顯示「你」或「其他人」。';
+  }
+
+  @override
+  String mnSpeakerYouNamed(String name) {
+    return '$name（你）';
+  }
+
+  @override
+  String mnSpeakerCount(int n) {
+    return '$n 位說話人';
+  }
+
+  @override
+  String get mnSearchTranscript => '搜尋轉寫稿';
+
+  @override
+  String get mnRenameSpeakers => '重新命名說話人';
+
+  @override
+  String get mnPlay => '播放';
+
+  @override
+  String get mnLive => '即時';
 }

@@ -168,6 +168,16 @@ class EdgeRuntime {
     }
   }
 
+  /// Runs `uv` with [args] in the runtime's environment, logging to [log].
+  /// Fails with an [EdgeException] saying whether the network, the disk or
+  /// the runtime was to blame.
+  Future<void> uv(List<String> args, IOSink log, EdgeCancelToken cancel, {void Function(String line)? onLine}) =>
+      _run(args, log, cancel, onLine: onLine);
+
+  /// Runs the runtime's Python with [args], like [uv].
+  Future<void> runPython(List<String> args, IOSink log, EdgeCancelToken cancel, {void Function(String line)? onLine}) =>
+      _runExe(python, args, log, cancel, onLine: onLine);
+
   Future<void> _run(List<String> args, IOSink log, EdgeCancelToken cancel, {void Function(String line)? onLine}) =>
       _runExe(_uv.path, args, log, cancel, onLine: onLine);
 

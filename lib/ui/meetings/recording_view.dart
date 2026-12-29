@@ -5,17 +5,33 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/meetings/live_transcriber.dart';
+import '../../services/meetings/meeting_models.dart';
 import '../../services/meetings/meeting_recorder.dart';
 import '../../core/errors/error_code.dart';
 import '../theme/tokens.dart';
+import '../widgets/components.dart';
 import 'meeting_format.dart';
+import 'transcript_view.dart';
 
 /// "New Note" screen: title and personal notes on top, the live transcript
 /// and the recording toolbar at the bottom, then the processing overlay
 /// while the recording uploads.
 class MeetingRecordingView extends StatefulWidget {
-  const MeetingRecordingView({super.key, required this.recorder, required this.onExit, this.showEndCard = true});
+  const MeetingRecordingView({
+    super.key,
+    required this.recorder,
+    required this.onExit,
+    this.showEndCard = true,
+    this.onOpenSystemAudioSettings,
+    this.youName,
+  });
   final MeetingRecorder recorder;
+
+  /// Opens System Settings at System Audio Recording.
+  final VoidCallback? onOpenSystemAudioSettings;
+
+  /// The signed-in person's name, shown as "Name (You)".
+  final String? youName;
 
   /// Show the end reminder here (when there is no floating card for it).
   final bool showEndCard;
@@ -135,7 +151,13 @@ class _MeetingRecordingViewState extends State<MeetingRecordingView> {
                       const SizedBox(height: 12),
                     ],
                     if (_showTranscript && r.live != null) ...[
-                      _TranscriptPanel(live: r.live!, onClose: () => setState(() => _showTranscript = false)),
+                      _TranscriptPanel(
+                        live: r.live!,
+                        recorder: r,
+                        onOpenSystemAudioSettings: widget.onOpenSystemAudioSettings,
+                        youName: widget.youName,
+                        onClose: () => setState(() => _showTranscript = false),
+                      ),
                       const SizedBox(height: 12),
                     ],
                     _Toolbar(
@@ -317,9 +339,18 @@ class _LevelBars extends StatelessWidget {
 
 /// Live transcript popup: finished sentences plus the one being spoken.
 class _TranscriptPanel extends StatefulWidget {
-  const _TranscriptPanel({required this.live, required this.onClose});
-  final MeetingLiveTranscriber live;
+  const _TranscriptPanel({
+    required this.live,
+    required this.recorder,
+    required this.onClose,
+    this.onOpenSystemAudioSettings,
+    this.youName,
+  });
+  final MeetingTranscriber live;
+  final MeetingRecorder recorder;
   final VoidCallback onClose;
+  final VoidCallback? onOpenSystemAudioSettings;
+  final String? youName;
 
   @override
   State<_TranscriptPanel> createState() => _TranscriptPanelState();
@@ -328,6 +359,7 @@ class _TranscriptPanel extends StatefulWidget {
 class _TranscriptPanelState extends State<_TranscriptPanel> {
   final _scroll = ScrollController();
   bool _follow = true;
+  late final DateTime _startedAt = DateTime.now().subtract(widget.recorder.elapsed);
 
   @override
   void initState() {
@@ -375,10 +407,10 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final height = math.min(MediaQuery.sizeOf(context).height * 0.4, 320.0);
+    final size = MediaQuery.sizeOf(context);
     return Container(
-      width: math.min(MediaQuery.sizeOf(context).width - 320, 640),
-      height: height,
+      width: math.min(size.width - 120, 900),
+      height: math.min(size.height * 0.62, 620),
       decoration: BoxDecoration(
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
@@ -388,27 +420,85 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
       child: ValueListenableBuilder<LiveTranscript>(
         valueListenable: widget.live,
         builder: (context, t, _) {
-          final notice = switch (t.status) {
-            LiveStatus.reconnecting => (l.mnLiveNetwork, c.warn),
-            LiveStatus.unavailable => (
+          final r = widget.recorder;
+          final onDevice = r.isOnDevice;
+          final notices = <(String, Color, Key, Widget?)>[
+            if (t.status == LiveStatus.reconnecting)
+              (onDevice ? l.edgeErrServer : l.mnLiveNetwork, c.warn, const Key('live-notice'), null),
+            if (t.status == LiveStatus.unavailable)
+              (
                 switch (t.errorCode) {
                   ErrorCode.quotaExceeded => l.mnLiveCredits,
                   ErrorCode.authInvalidCredentials || ErrorCode.authExpired => l.mnLiveAuth,
                   _ => l.mnLiveGeneric,
                 },
-                c.danger
+                c.danger,
+                const Key('live-notice'),
+                null
               ),
-            _ => null,
-          };
+            if (r.systemAudioState == SystemAudioState.notAllowed)
+              (
+                l.mnSystemAudioNotAllowed,
+                c.warn,
+                const Key('system-audio-notice'),
+                widget.onOpenSystemAudioSettings == null
+                    ? null
+                    : CompactButton(
+                        key: const Key('system-audio-settings'),
+                        label: l.mnOpenSettings,
+                        onPressed: widget.onOpenSystemAudioSettings!,
+                      )
+              ),
+            if (r.systemAudioState == SystemAudioState.failed)
+              (l.mnSystemAudioFailed, c.warn, const Key('system-audio-notice'), null),
+            if (r.systemAudioState == SystemAudioState.unsupported)
+              (l.mnSystemAudioUnsupported, c.muted, const Key('system-audio-notice'), null),
+            if (onDevice && t.labels == SpeakerLabels.loading)
+              (l.mnSpeakersLoading, c.muted, const Key('speakers-notice'), null),
+            if (onDevice && t.labels == SpeakerLabels.youAndOthers)
+              (
+                t.speakerModelFailed ? l.mnSpeakersFallback : l.mnSpeakersNotInstalled,
+                c.muted,
+                const Key('speakers-notice'),
+                null
+              ),
+          ];
+          final lines = [
+            for (final s in t.segments)
+              TranscriptLine(speaker: s.speaker ?? '', text: s.text, startMs: s.startMs, endMs: s.endMs, track: s.track),
+            if (t.partial.isNotEmpty)
+              TranscriptLine(speaker: t.partialSpeaker ?? '', text: t.partial, startMs: t.partialStartMs ?? 0, partial: true),
+          ];
+          final order = [for (final x in lines) x.speaker];
+          final styles = speakerStyles(
+            context,
+            labelsInOrder: order.where((x) => x.isNotEmpty).toList(),
+            names: const {},
+            defaults: defaultSpeakerNames(order.where((x) => x.isNotEmpty), t.sides),
+            youName: widget.youName,
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
+                padding: const EdgeInsets.fromLTRB(18, 10, 8, 2),
                 child: Row(
                   children: [
                     Text(l.mnTranscript,
                         style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                    if (onDevice) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        key: const Key('on-device-chip'),
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: c.panel,
+                          border: Border.all(color: c.hairline),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(l.mnOnThisMac, style: TextStyle(fontSize: AudarTokens.fsXs, color: c.muted)),
+                      ),
+                    ],
                     const Spacer(),
                     IconButton(
                       tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
@@ -419,47 +509,36 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
                   ],
                 ),
               ),
-              if (notice case (final text, final color))
+              for (final (text, color, key, action) in notices)
                 Container(
-                  key: const Key('live-notice'),
-                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  key: key,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                   ),
-                  child: Text(text, style: TextStyle(fontSize: AudarTokens.fsSm, color: color, height: 1.4)),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(text, style: TextStyle(fontSize: AudarTokens.fsSm, color: color, height: 1.4))),
+                      if (action != null) ...[const SizedBox(width: 8), action],
+                    ],
+                  ),
                 ),
               Expanded(
                 child: Stack(
                   children: [
-                    if (t.isEmpty)
-                      Center(
-                        child: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2)),
-                      )
-                    else
-                      ListView(
-                        controller: _scroll,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        children: [
-                          for (final s in t.segments)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Text(s.text,
-                                  style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.ink2)),
-                            ),
-                          if (t.partial.isNotEmpty)
-                            Text.rich(
-                              key: const Key('live-partial'),
-                              TextSpan(children: [
-                                TextSpan(text: t.partial),
-                                TextSpan(text: ' ••', style: TextStyle(color: c.muted2)),
-                              ]),
-                              style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.muted),
-                            ),
-                        ],
-                      ),
-                    if (!_follow && !t.isEmpty)
+                    TranscriptView(
+                      lines: lines,
+                      styles: styles,
+                      startedAt: _startedAt,
+                      durationLabel: '${l.mnLive.toUpperCase()} ${formatRecordingTime(r.elapsed)}',
+                      live: true,
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      empty: Text(l.mnTranscriptEmpty, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted2)),
+                    ),
+                    if (!_follow && lines.isNotEmpty)
                       Positioned(
                         bottom: 10,
                         left: 0,
@@ -589,7 +668,7 @@ class _ProcessingOverlay extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    l.mnFinishingSubtitle,
+                    recorder.isOnDevice ? l.mnFinishingOnDevice : l.mnFinishingSubtitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted, height: 1.6),
                   ),

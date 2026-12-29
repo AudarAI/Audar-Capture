@@ -5,6 +5,7 @@ import 'package:audar/services/edge/edge_hub.dart';
 import 'package:audar/services/edge/edge_model_manager.dart';
 import 'package:audar/services/edge/edge_runtime.dart';
 import 'package:audar/services/edge/edge_server.dart';
+import 'package:audar/services/edge/speaker_model_manager.dart';
 
 /// Fakes for the on-device model: no network, no Python, no processes.
 EdgeSnapshot fakeSnap(String rev, {String weights = 'w1'}) => EdgeSnapshot(revision: rev, files: [
@@ -101,3 +102,32 @@ EdgeModelManager fakeEdgeManager(Directory root, {FakeEdgeHub? hub, bool support
       serverFactory: (r, d, l) => FakeEdgeServer(r, d, l),
       probe: FakeEdgeProbe(supported: supported),
     );
+
+/// Records the commands the installer runs and fakes their results.
+class FakeSpeakerRuntime extends FakeEdgeRuntime {
+  FakeSpeakerRuntime(super.d);
+  final uvCalls = <List<String>>[];
+  final pyCalls = <List<String>>[];
+  bool failCheck = false;
+
+  @override
+  Future<void> uv(List<String> args, IOSink log, EdgeCancelToken cancel, {void Function(String line)? onLine}) async {
+    uvCalls.add(args);
+    final t = args.indexOf('--target');
+    if (t >= 0) await Directory('${args[t + 1]}/nemo').create(recursive: true);
+  }
+
+  @override
+  Future<void> runPython(List<String> args, IOSink log, EdgeCancelToken cancel, {void Function(String line)? onLine}) async {
+    pyCalls.add(args);
+    if (args.contains('convert')) await File(args.last).writeAsString('fp16');
+    if (args.contains('check') && failCheck) throw EdgeException(EdgeFailure.runtime, 'import nemo failed');
+  }
+}
+
+/// The speaker model's repository at the pinned revision (or not).
+EdgeSnapshot speakerSnap({String revision = speakerRevision, String sha = speakerWeightsSha256}) =>
+    EdgeSnapshot(revision: revision, files: [
+      const EdgeFile(path: 'config.yaml', size: 3, gitSha1: 'c'),
+      EdgeFile(path: 'model.safetensors', size: 12, sha256: sha),
+    ]);

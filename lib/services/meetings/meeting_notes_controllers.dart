@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/log/logger.dart';
 import '../stt/audar_stt_session.dart' show AudarApiException;
+import 'local_meetings.dart';
 import 'meeting_drafts.dart';
 import 'meeting_models.dart';
 import 'meeting_recorder.dart';
@@ -51,14 +52,16 @@ class MeetingImport {
   String get name => path.split(Platform.pathSeparator).last;
 }
 
-/// The notes list: server meetings, local drafts and imports in progress.
-/// Polls every [processingPoll] while a meeting is still being processed and
-/// refreshes quietly every [idlePoll] otherwise.
+/// The notes list: server meetings, meetings recorded on this Mac, local
+/// drafts and imports in progress. Polls every [processingPoll] while a
+/// meeting is still being processed and refreshes quietly every [idlePoll]
+/// otherwise.
 class MeetingListController extends ChangeNotifier {
   MeetingListController({
     required this.api,
     required this.drafts,
     required this.recorder,
+    this.local,
     this.pageSize = 30,
     this.processingPoll = const Duration(seconds: 5),
     this.idlePoll = const Duration(seconds: 30),
@@ -66,12 +69,14 @@ class MeetingListController extends ChangeNotifier {
   }) {
     drafts.addListener(notifyListeners);
     recorder.addListener(notifyListeners);
+    local?.addListener(notifyListeners);
     _created = recorder.created.listen((_) => unawaited(refresh(silent: true)));
   }
 
   final MeetingsApi api;
   final MeetingDraftStore drafts;
   final MeetingRecorder recorder;
+  final LocalMeetingStore? local;
   final int pageSize;
   final Duration processingPoll;
   final Duration idlePoll;
@@ -104,6 +109,30 @@ class MeetingListController extends ChangeNotifier {
   /// Drafts not currently being recorded (those show on the recording screen).
   List<MeetingDraft> get visibleDrafts =>
       drafts.drafts.where((d) => !(recorder.isActive && d.id == recorder.draftId)).toList();
+
+  /// Meetings recorded on this Mac that match [query] (title or transcript),
+  /// except the one being recorded now.
+  List<MeetingSummary> get localMeetings {
+    final store = local;
+    if (store == null) return const [];
+    final q = query.trim().toLowerCase();
+    return [
+      for (final m in store.meetings)
+        if (!m.recording &&
+            (q.isEmpty ||
+                m.title.toLowerCase().contains(q) ||
+                m.segments.any((s) => s.text.toLowerCase().contains(q))))
+          m.toSummary(),
+    ];
+  }
+
+  /// Server and on-device meetings together, newest first.
+  List<MeetingSummary> get allMeetings {
+    final mine = localMeetings;
+    if (mine.isEmpty) return meetings;
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    return [...meetings, ...mine]..sort((a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -173,6 +202,11 @@ class MeetingListController extends ChangeNotifier {
 
   /// Removes the row at once, then deletes on the server (refetching on failure).
   Future<bool> delete(String id) async {
+    if (isLocalMeetingId(id)) {
+      final m = local?.byId(id);
+      if (m != null) await local!.delete(m.id);
+      return true;
+    }
     final before = meetings;
     meetings = meetings.where((m) => m.id != id).toList();
     total = total > 0 ? total - 1 : 0;
@@ -257,6 +291,7 @@ class MeetingListController extends ChangeNotifier {
     unawaited(_created.cancel());
     drafts.removeListener(notifyListeners);
     recorder.removeListener(notifyListeners);
+    local?.removeListener(notifyListeners);
     super.dispose();
   }
 }
@@ -265,16 +300,28 @@ enum SaveState { idle, saving, saved, failed }
 
 /// One meeting's detail page: polls every [poll] until the server has
 /// finished, and saves title / note edits after [saveDebounce] of quiet.
+///
+/// A meeting recorded on this Mac ([isLocalMeetingId]) is read from and
+/// saved to [local] instead, and follows it as its lines are polished.
 class MeetingDetailController extends ChangeNotifier {
   MeetingDetailController({
     required this.api,
     required this.id,
+    this.local,
     this.poll = const Duration(seconds: 2),
     this.saveDebounce = const Duration(seconds: 1),
-  });
+  }) {
+    if (isLocal) local!.addListener(_onLocal);
+  }
 
   final MeetingsApi api;
   final String id;
+  final LocalMeetingStore? local;
+
+  bool get isLocal => local != null && isLocalMeetingId(id);
+
+  /// The stored meeting, for an on-device one.
+  LocalMeeting? get localMeeting => isLocal ? local!.byId(id) : null;
   final Duration poll;
   final Duration saveDebounce;
 
@@ -295,8 +342,24 @@ class MeetingDetailController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  void _onLocal() {
+    final m = localMeeting;
+    if (m == null || _disposed) return;
+    final d = m.toDetail();
+    detail = _pendingTitle == null ? d : d.copyWith(summary: _withTitle(d.summary, _pendingTitle!));
+    _notify();
+  }
+
   Future<void> load() async {
     _poll?.cancel();
+    if (isLocal) {
+      final m = localMeeting;
+      loading = false;
+      error = m == null ? StateError('meeting $id is not on this Mac') : null;
+      if (m != null) detail = m.toDetail();
+      _notify();
+      return;
+    }
     if (detail == null) {
       loading = true;
       error = null;
@@ -343,7 +406,11 @@ class MeetingDetailController extends ChangeNotifier {
     _titleTimer?.cancel();
     final t = _pendingTitle;
     if (t == null || t.trim().isEmpty) return;
-    await _save(() => api.patch(id, title: t.trim()));
+    if (isLocal) {
+      await _save(() async => local!.rename(localMeeting!.id, t.trim()));
+    } else {
+      await _save(() => api.patch(id, title: t.trim()));
+    }
     if (_pendingTitle == t) _pendingTitle = null;
   }
 
@@ -388,6 +455,7 @@ class MeetingDetailController extends ChangeNotifier {
 
   /// Writes the notes again (or for the first time) from the transcript.
   Future<bool> generateNotes({String? notesLanguage}) async {
+    if (isLocal) return false; // AI notes are written by Audar Cloud
     generating = true;
     generateError = null;
     _notify();
@@ -407,6 +475,10 @@ class MeetingDetailController extends ChangeNotifier {
 
   Future<bool> renameSpeaker(String label, String name) async {
     try {
+      if (isLocal) {
+        local!.nameSpeaker(localMeeting!.id, label, name);
+        return true;
+      }
       await api.renameSpeaker(id, label, name);
       if (!_disposed && detail != null) detail = detail!.copyWith(speakers: {...detail!.speakers, label: name});
       _notify();
@@ -434,6 +506,7 @@ class MeetingDetailController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (isLocal) local!.removeListener(_onLocal);
     _poll?.cancel();
     _savedTimer?.cancel();
     // Save edits made in the last second before leaving.

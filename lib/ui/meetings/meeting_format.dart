@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../l10n/app_localizations.dart';
 import '../../services/meetings/meeting_models.dart';
@@ -39,8 +39,30 @@ String formatNoteDate(BuildContext context, DateTime at) {
   return DateFormat.MMMMd(loc).add_E().add_Hm().format(at);
 }
 
-String speakerName(AppLocalizations l, String label, Map<String, String> names) =>
-    speakerDisplayName(label, names, (n) => l.mnSpeaker(n));
+/// Direction of a transcript line from its first strong letter: Arabic (and
+/// other right-to-left scripts) read right to left whatever the UI language.
+TextDirection? transcriptDirection(String text) {
+  for (final r in text.runes) {
+    if ((r >= 0x0590 && r <= 0x08FF) || (r >= 0xFB1D && r <= 0xFEFC)) return TextDirection.rtl;
+    if ((r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A) || (r >= 0xC0 && r < 0x0590)) return TextDirection.ltr;
+  }
+  return null;
+}
+
+/// What a transcript line's speaker is called: the name the user gave it,
+/// else its default ([defaultSpeakerNames], on-device meetings), else
+/// "Speaker n" from the label's number.
+String speakerName(AppLocalizations l, String label, Map<String, String> names,
+    [Map<String, DefaultSpeakerName> defaults = const {}]) {
+  final named = names[label]?.trim();
+  if (named != null && named.isNotEmpty) return named;
+  return switch (defaults[label]) {
+    (kind: SpeakerNameKind.you, n: _) => l.mnSpeakerYou,
+    (kind: SpeakerNameKind.others, n: _) => l.mnSpeakerOthers,
+    (kind: SpeakerNameKind.numbered, :final n) => l.mnSpeaker(n),
+    null => speakerDisplayName(label, names, (n) => l.mnSpeaker(n)),
+  };
+}
 
 String meetingFailureText(AppLocalizations l, MeetingFailure? f) => switch (f) {
       MeetingFailure.microphone => l.mnFailMicrophone,

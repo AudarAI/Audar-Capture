@@ -141,6 +141,11 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
 
   set meetingNotesLanguage(String v) => _set('recordingPreferences', 'notesLanguage', v.trim().isEmpty ? 'auto' : v.trim());
 
+  /// Meetings also record what the Mac plays (the other people on a call),
+  /// not just the microphone. Needs the System Audio Recording permission.
+  bool get meetingRecordSystemAudio => store.getBool('preferences', 'meetingRecordSystemAudio', true);
+  set meetingRecordSystemAudio(bool v) => _set('preferences', 'meetingRecordSystemAudio', v);
+
   /// Meeting auto-end detection: remind to stop recording when the meeting
   /// appears to have ended.
   bool get meetingAutoEndEnabled => store.getBool('preferences', 'meetingAutoEndEnabled', true);

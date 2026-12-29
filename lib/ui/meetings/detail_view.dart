@@ -9,12 +9,15 @@ import '../../core/text/transcript_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/file_dialogs.dart';
 import '../../services/meetings/meeting_models.dart';
+import '../../platform/clip_player.dart';
+import '../../services/meetings/local_meetings.dart';
 import '../../services/meetings/meeting_notes_controllers.dart';
 import '../../services/meetings/meetings_api.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 import '../widgets/markdown_text.dart';
 import 'meeting_format.dart';
+import 'transcript_view.dart';
 
 /// One meeting: the AI notes and the transcript, polled until ready.
 class MeetingDetailView extends StatefulWidget {
@@ -26,9 +29,25 @@ class MeetingDetailView extends StatefulWidget {
     required this.onBack,
     required this.onDelete,
     this.defaultNotesLanguage = 'auto',
+    this.local,
+    this.polishing,
+    this.youName,
+    this.clipPlayer,
   });
   final MeetingsApi api;
   final String id;
+
+  /// Meetings recorded on this Mac (ids with [localMeetingPrefix]).
+  final LocalMeetingStore? local;
+
+  /// Whether on-device lines are being re-transcribed at full quality.
+  final bool Function()? polishing;
+
+  /// The signed-in person's name, shown as "Name (You)".
+  final String? youName;
+
+  /// Plays a line of an on-device meeting from its recording.
+  final ClipPlayer? clipPlayer;
   final FileDialogs fileDialogs;
   final VoidCallback onBack;
 
@@ -43,10 +62,11 @@ class MeetingDetailView extends StatefulWidget {
 enum _Tab { notes, transcript }
 
 class _MeetingDetailViewState extends State<MeetingDetailView> {
-  late final MeetingDetailController _ctl = MeetingDetailController(api: widget.api, id: widget.id);
+  late final MeetingDetailController _ctl = MeetingDetailController(api: widget.api, id: widget.id, local: widget.local);
   final _title = TextEditingController();
   final _note = TextEditingController();
-  _Tab _tab = _Tab.notes;
+  // An on-device meeting has a transcript and no AI notes: open on it.
+  late _Tab _tab = isLocalMeetingId(widget.id) ? _Tab.transcript : _Tab.notes;
   bool _editing = false;
   bool _titleSeeded = false;
   late String _notesLanguage = widget.defaultNotesLanguage;
@@ -161,7 +181,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
                       }
                     },
                     itemBuilder: (context) => [
-                      if (d?.stage == MeetingStage.done && d!.segments.isNotEmpty)
+                      if (d?.stage == MeetingStage.done && !d!.onDevice && d.segments.isNotEmpty)
                         PopupMenuItem(height: 32, value: 'regenerate', enabled: !_ctl.generating, child: Text(l.mnRegenerateNotes)),
                       if (d?.note != null) PopupMenuItem(height: 32, value: 'copy', child: Text(l.copy)),
                       PopupMenuItem(height: 32, 
@@ -247,6 +267,7 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
           const SizedBox(height: 6),
           Text(meta, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
         ],
+        ..._localStatus(context),
         const SizedBox(height: 24),
         ..._noteBody(context, d),
         if (d.personalNotes case final notes?) ...[
@@ -282,6 +303,16 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
           return [_GeneratingPlaceholder(title: l.mnGenerating, subtitle: '${notesLanguageLabel(l, _notesLanguage)} · ${l.mnApproxSeconds}')];
         }
         final note = d.note;
+        if (note == null && d.onDevice) {
+          return [
+            AudarNotice(
+              key: const Key('meeting-on-device-notes'),
+              tone: NoticeTone.info,
+              icon: Icons.laptop_mac_outlined,
+              message: l.mnOnDeviceNoNotes,
+            ),
+          ];
+        }
         if (note == null) return [_transcriptOnly(context, d)];
         return [
           Align(
@@ -316,6 +347,37 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
         ];
     }
   }
+
+  /// On-device meetings: interrupted recording, full-quality pass progress.
+  List<Widget> _localStatus(BuildContext context) {
+    final m = _ctl.localMeeting;
+    if (m == null) return const [];
+    final l = AppLocalizations.of(context);
+    final c = AudarColors.of(context);
+    final total = m.segments.length;
+    final waiting = m.unpolished;
+    return [
+      if (m.interrupted) ...[
+        const SizedBox(height: 12),
+        AudarNotice(key: const Key('meeting-interrupted'), tone: NoticeTone.warning, icon: Icons.info_outline_rounded, message: l.mnInterrupted),
+      ],
+      if (waiting > 0 && (widget.polishing?.call() ?? false)) ...[
+        const SizedBox(height: 10),
+        Row(
+          key: const Key('meeting-polishing'),
+          children: [
+            const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6)),
+            const SizedBox(width: 8),
+            Text(l.mnPolishing(total - waiting, total), style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
+          ],
+        ),
+      ],
+    ];
+  }
+
+  /// Default names for an on-device meeting's speakers.
+  static Map<String, DefaultSpeakerName> _defaults(MeetingDetail d) =>
+      d.onDevice ? defaultSpeakerNames([for (final s in d.segments) s.speaker], d.sides) : const {};
 
   /// Transcript but no notes: offer to generate them.
   Widget _transcriptOnly(BuildContext context, MeetingDetail d) {
@@ -368,50 +430,56 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
             style: TextStyle(color: c.muted, fontSize: AudarTokens.fsMd)),
       );
     }
-    return SelectionArea(
-      child: ListView.separated(
-        padding: pad,
-        itemCount: d.segments.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, i) {
-          final s = d.segments[i];
-          return Container(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-            decoration: BoxDecoration(
-              color: c.panel,
-              border: Border.all(color: c.hairline),
-              borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (s.speaker.isNotEmpty)
-                  Row(
-                    children: [
-                      Text(speakerName(l, s.speaker, d.speakers),
-                          style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w600, color: c.ink)),
-                      const SizedBox(width: 2),
-                      IconButton(
-                        tooltip: l.mnEditSpeaker,
-                        visualDensity: VisualDensity.compact,
-                        iconSize: 14,
-                        icon: Icon(Icons.edit_outlined, color: c.muted),
-                        onPressed: () => unawaited(_editSpeaker(s.speaker, d)),
-                      ),
-                    ],
-                  ),
-                Text(s.text, style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.6, color: c.ink2)),
-              ],
-            ),
-          );
-        },
-      ),
+    final defaults = _defaults(d);
+    final lines = [
+      for (final s in d.segments)
+        TranscriptLine(speaker: s.speaker, text: s.text, startMs: s.startMs, endMs: s.endMs, track: s.track),
+    ];
+    final styles = speakerStyles(
+      context,
+      labelsInOrder: [for (final x in lines) if (x.speaker.isNotEmpty) x.speaker],
+      names: d.speakers,
+      defaults: defaults,
+      youName: widget.youName,
+    );
+    final duration = d.summary.durationSeconds;
+    final local = _ctl.localMeeting;
+    final player = widget.clipPlayer;
+    final status = _localStatus(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (status.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.fromLTRB(pad.left, 0, pad.right, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: status),
+          ),
+        Expanded(
+          child: TranscriptView(
+            lines: lines,
+            styles: styles,
+            startedAt: d.summary.createdAt,
+            durationLabel: duration == null || duration <= 0 ? null : formatRecordingTime(Duration(seconds: duration.round())),
+            padding: EdgeInsets.fromLTRB(pad.left, pad.top, pad.right, pad.bottom),
+            onRename: (label) => unawaited(_editSpeaker(label, d)),
+            playing: player?.playing,
+            onPlay: local == null || player == null
+                ? null
+                : (first, last) async {
+                    if (player.playing.value == first.startMs) return player.stop();
+                    final file = widget.local!.trackFile(local.id, first.track);
+                    if (!await file.exists()) return;
+                    await player.play(first.startMs, file, startMs: first.startMs, endMs: last.endMs);
+                  },
+          ),
+        ),
+      ],
     );
   }
 
   Future<void> _editSpeaker(String label, MeetingDetail d) async {
     final l = AppLocalizations.of(context);
-    final current = speakerName(l, label, d.speakers);
+    final current = speakerName(l, label, d.speakers, _defaults(d));
     final name = await showDialog<String>(
       context: context,
       builder: (context) => _SpeakerDialog(initial: current),
@@ -458,7 +526,8 @@ class _MeetingDetailViewState extends State<MeetingDetailView> {
         _snack(l.mnExportNoTranscript);
         return;
       }
-      final aliases = {for (final s in d.segments) s.speaker: speakerName(l, s.speaker, d.speakers)};
+      final defaults = _defaults(d);
+      final aliases = {for (final s in d.segments) s.speaker: speakerName(l, s.speaker, d.speakers, defaults)};
       content = choice.format == 'srt'
           ? buildTranscriptSrt(segments, aliases, withSpeakers: true)
           : buildTranscriptTxt(segments, aliases, withTimestamps: choice.timestamps, withSpeakers: true);

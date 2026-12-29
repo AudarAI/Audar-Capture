@@ -151,11 +151,22 @@ class _Hasher {
 
 /// Reads the model repository and downloads its files, resumably and verified.
 class EdgeHub {
-  EdgeHub({this.base = 'https://huggingface.co', this.repo = edgeRepo, HttpClient Function()? client})
-      : _client = client ?? HttpClient.new;
+  EdgeHub({
+    this.base = 'https://huggingface.co',
+    this.repo = edgeRepo,
+    this.wanted = edgeFileWanted,
+    this.required = const ['weights/model.safetensors', 'edge/server.py', 'requirements-server.txt', 'SHA256SUMS'],
+    HttpClient Function()? client,
+  }) : _client = client ?? HttpClient.new;
 
   final String base;
   final String repo;
+
+  /// Which files of the repository to install.
+  final bool Function(String path) wanted;
+
+  /// Files a snapshot must have to be installable.
+  final List<String> required;
   final HttpClient Function() _client;
 
   static const _userAgent = 'AudarCapture-OnDevice';
@@ -183,7 +194,7 @@ class EdgeHub {
       final files = <EdgeFile>[];
       for (final s in siblings.cast<Map>()) {
         final path = s['rfilename'] as String? ?? '';
-        if (!edgeFileWanted(path) || !_safePath(path)) continue;
+        if (!wanted(path) || !_safePath(path)) continue;
         final lfs = s['lfs'] as Map?;
         files.add(EdgeFile(
           path: path,
@@ -194,7 +205,7 @@ class EdgeHub {
       }
       // The runtime refuses to load without these, so a snapshot missing
       // them is not installable.
-      for (final need in const ['weights/model.safetensors', 'edge/server.py', 'requirements-server.txt', 'SHA256SUMS']) {
+      for (final need in required) {
         if (!files.any((f) => f.path == need)) throw EdgeException(EdgeFailure.unavailable, 'missing $need');
       }
       if (files.any((f) => f.sha256 == null && f.gitSha1 == null)) {

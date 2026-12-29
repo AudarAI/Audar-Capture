@@ -40,6 +40,8 @@ void main() {
       clock: () => tester.binding.clock.now(),
       edge: edge,
       deepLinks: _NoLinks(),
+      // Never the real ~/.audar/meetings.
+      meetingsDir: Directory('${root.path}/meetings'),
       // Settled permissions: the native ones keep a spinner going in tests.
       permissions: FakePermissions(microphone: PermissionState.granted, accessibility: true),
     );
@@ -103,7 +105,7 @@ void main() {
     expect(s.settings.speechEngine, 'edge');
     expect(edge.phase, EdgePhase.ready);
     expect(find.text('Ready'), findsOneWidget);
-    expect(find.text('Ready. Dictation is transcribed on this Mac.'), findsOneWidget);
+    expect(find.text('Ready. Dictation and meetings are transcribed on this Mac.'), findsOneWidget);
     expect(find.byKey(const Key('edge-mode')), findsOneWidget);
     expect(s.dictation.createSession('sid', 'pcm'), isA<EdgeSttSession>());
 
