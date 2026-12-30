@@ -116,6 +116,7 @@ void main() {
 
   Future<AppServices> pumpApp(WidgetTester tester, {String language = ''}) async {
     final services = AppServices.create(
+      appVersion: '9.8.7',
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
         if (language.isNotEmpty) 'preferences': {'language': language},
@@ -216,6 +217,13 @@ void main() {
     await finish(services);
   });
 
+  testWidgets('the tray shows the version the app was started with', (tester) async {
+    final services = await pumpApp(tester);
+    await tester.pumpAndSettle();
+    expect(tray.menus.last.version, contains('9.8.7'));
+    await finish(services);
+  });
+
   testWidgets('tray gets localised labels and "Open Settings" switches page', (tester) async {
     final services = await pumpApp(tester, language: 'zh-CN');
     await tester.pumpAndSettle();
@@ -223,7 +231,7 @@ void main() {
     expect(tray.menus.last.quit, '退出 Audar');
     expect(tray.menus.last.microphone, '选择麦克风');
     expect(tray.menus.last.wordCount, '字数统计: 0 字');
-    expect(tray.menus.last.version, '版本 $appVersion');
+    expect(tray.menus.last.version, '版本 9.8.7', reason: 'the version passed in at startup, not a constant');
     expect(find.byKey(const Key('ui-language')), findsNothing);
     tray.settings.add(null);
     await tester.pumpAndSettle();
