@@ -1,69 +1,90 @@
+<p align="center"><strong>English</strong> &nbsp; · &nbsp; <a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/assets/voice.svg" width="100%" alt="Audar Capture — Voice Beyond Words.">
+
 <p align="center">
-  <img src="assets/branding/audarcapture_b2_macos_squircle_light_1024.png" alt="Audar Capture logo" width="128" height="128">
+  <strong>Dictate into any app, capture a meeting and follow live translations on your Mac.</strong><br>
+  Arabic-first, globally multilingual.
 </p>
 
-<h1 align="center">Audar Capture</h1>
-
-<p align="center"><strong>Voice Beyond Words.</strong></p>
-
 <p align="center">
-  Dictate into any app, turn meetings into notes and follow live translations on your Mac.
+  <a href="https://www.audarai.com/capture">Watch the film</a> &nbsp; · &nbsp;
+  <a href="#getting-started">Get started</a> &nbsp; · &nbsp;
+  <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp;
+  <a href="ROADMAP.md">Roadmap</a> &nbsp; · &nbsp;
+  <a href="https://github.com/orgs/AudarAI/projects/2/views/1">Project board</a>
+</p>
 
-**Arabic-first, globally multilingual.** Designed for people who work across languages.
+## Key features
 
-[Get started](#getting-started) · [Processing and privacy](PRIVACY.md) · [Roadmap](ROADMAP.md) · [Project board](https://github.com/orgs/AudarAI/projects/2/views/1) · [Pick a task](docs/BACKLOG.md)
+### Speak where you write
 
-**Distribution:** Build from source for now. Check [GitHub Releases](https://github.com/AudarAI/Audar-Capture/releases) for published packages. Windows and Linux are experimental. No dedicated recorder is required.
+Place your cursor in a message, hold <kbd>Fn</kbd> and speak. Release to insert your words. Use hands-free mode for longer drafts.
 
-<p align="center">Built by <a href="https://audarai.com">AudarAI</a>.</p>
+> **Try a voice note**<br>
+> <span dir="rtl">موعدنا يوم الخميس الساعة الثالثة.</span><br>
+> Our meeting is on Thursday at three.
 
----
+### Keep the conversation
+
+Record a meeting or import audio or video. Follow the transcript, rename speakers and review AI notes. Export the result as TXT, Markdown or SRT. No dedicated recorder is required.
+
+On macOS 14.2 and later, Capture can offer to record when a meeting app starts using the microphone. On 14.4 and later, include the other side of the call with system audio.
+
+### Follow along across languages
+
+See live translations sentence by sentence, in a window or as floating subtitles over another app. Revisit sessions in local history.
+
+<details>
+<summary><strong>More desktop tools</strong> · Clipboard, screenshots and menu bar</summary>
+
+Enable searchable clipboard history for text, images and files. Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>V</kbd> to open the panel. Capture also supports scrolling screenshots and screen recording. Use the menu bar to change microphones or check usage.
+
+</details>
+
+## Where your voice is processed
+
+| Feature | On your Mac¹ | AudarAI Cloud |
+|---|:---:|:---:|
+| Dictation | Yes | Yes |
+| Meeting transcription | Yes | Yes |
+| AI meeting notes | — | Yes |
+| Live translation | — | Yes |
+
+¹ On Apple silicon, open **Settings → Speech engine** and download [Audar-ASR-V2-Edge](https://huggingface.co/audarai). Add Audar-Diarization-V1 for local speaker labels. Local transcription keeps audio on your Mac. Generating AI notes still uses the cloud.
+
+Cloud features require an Audar account. Local recordings, on-device meetings and history are stored under `~/.audar`. [Read the processing guide →](PRIVACY.md)
+
+## Getting started
+
+**Build from source** while we prepare the first [macOS preview](https://github.com/AudarAI/Audar-Capture/milestone/1). Check [Releases](https://github.com/AudarAI/Audar-Capture/releases) for published installers.
+
+1. Follow the [build instructions](#installation-and-development) and sign in when prompted.
+2. Allow Microphone access for recording and Accessibility for inserting text into other apps.
+3. Choose your speech engine, then try <kbd>Fn</kbd> in any text field.
+
+## Supported Platforms
+
+| Platform | Status |
+|---|---|
+| macOS 12+ | Supported. Meeting detection needs macOS 14.2+. |
+| Windows | Experimental. Global shortcuts, text insertion into other apps and the floating panels are macOS-only for now. |
+| Linux | Experimental. Same limitations as Windows. |
+| iOS, Android | Planned. |
 
 ## Why Audar Capture
 
-| Direction | What it means | Status |
-|---|---|---|
-| Express | Turn speech into text wherever you work. | Dictation and live translation available on macOS |
-| Remember | Keep a record of conversations and decisions. | Meeting transcripts and notes available on macOS |
-| Act | Turn a spoken instruction into a reviewed action. | Planned |
-| Protect | Help people assess unfamiliar recordings and protect their voice. | Research idea |
+**Express** what you want to say. **Remember** the conversations you want to keep.
 
-Read our [product principles](MANIFESTO.md) and [roadmap](ROADMAP.md). The features below describe current capabilities.
+We plan to help you **Act** on spoken instructions with a chance to review each action. **Protect** is an early research direction exploring voice authenticity.
 
-## Key Features
+[Product principles](MANIFESTO.md) · [Roadmap](ROADMAP.md) · [Design proposals](docs/design/README.md)
 
-Available today (macOS):
+## Contributing
 
-- **Dictation anywhere.** Hold a global shortcut (Fn by default) in any app, speak, and release.
-  The text is inserted at your cursor. Hands-free mode is also available.
-- **Meeting Notes.** Record a meeting with a live transcript, then get speaker-labelled
-  transcripts and AI-written notes. On macOS 14.4+ the recording includes what your Mac plays
-  (the other people on a call), not just your microphone. Edit, rename speakers and export as
-  TXT, Markdown or SRT. Import existing audio or video files. On macOS 14.2+, Audar Capture can
-  detect when a meeting app starts using the microphone and offer to record.
-- **On-device speech (optional).** On Apple silicon, dictation and meeting transcripts can run on
-  your Mac with Audar-ASR-V2-Edge, downloaded from Settings › Speech engine. An optional
-  speaker-labels add-on (Audar-Diarization-V1) shows who is speaking, live, in meetings
-  transcribed on your Mac. Audio does not leave the Mac.
-- **Live Translation.** Live transcription with sentence-by-sentence translation, in the window or
-  as floating subtitles over any app. Sessions are saved to a local history.
-- **Clipboard history.** An opt-in, searchable history of copied text, images and files, with a
-  floating panel (⇧⌘V), screenshots, scrolling capture and screen recording.
-- **Menu bar app.** Microphone selection, usage stats and quick access from the menu bar.
-- **Interface languages.** English, Simplified Chinese and Traditional Chinese.
+[Find a task on the board](https://github.com/orgs/AudarAI/projects/2/views/1) or [browse the contributor tracker](https://github.com/AudarAI/Audar-Capture/issues/44). Comment on the issue to claim it and link your pull request.
 
-Speech recognition, translation and meeting notes run on the AudarAI cloud service and require an
-Audar account, except where the on-device engine is chosen: then dictation and meeting transcripts
-are made on your Mac (AI notes and Live Translation still use the cloud). Local recordings,
-on-device meetings and history are stored under `~/.audar` on your Mac.
-
-## Getting Started
-
-1. Build and run the app (see below).
-2. Sign in with your Audar account when prompted.
-3. Grant **Microphone** and **Accessibility** access when asked. Accessibility is needed to insert
-   text into other apps.
-4. Hold **Fn** in any text field, speak, and let go.
+[Contribution guide](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Work queue](docs/BACKLOG.md) · [Acceptance tests](docs/ACCEPTANCE.md) · [Release checklist](docs/RELEASE.md)
 
 ## Installation and Development
 
@@ -78,6 +99,9 @@ flutter analyze
 flutter test
 flutter run -d macos
 ```
+
+<details>
+<summary>Project layout, macOS permissions and release builds</summary>
 
 Project layout:
 
@@ -105,23 +129,11 @@ Set `AUDAR_SIGN_IDENTITY` to a Developer ID Application identity and `AUDAR_NOTA
 `notarytool` keychain profile to sign, notarize and staple it; without them the DMG is ad-hoc signed
 and only opens without a warning on the Mac that built it.
 
-## Supported Platforms
-
-| Platform | Status |
-|---|---|
-| macOS 12+ | Supported. Meeting detection needs macOS 14.2+. |
-| Windows | Experimental. Global shortcuts, text insertion into other apps and the floating panels are macOS-only for now. |
-| Linux | Experimental. Same limitations as Windows. |
-| iOS, Android | Planned. |
+</details>
 
 ## Roadmap
 
-Our first milestone is a downloadable macOS preview with verified core workflows. See the [roadmap](ROADMAP.md), [design proposals](docs/design/README.md) and [release checklist](docs/RELEASE.md).
-
-## Contributing
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue
-or pull request.
+Follow [release milestones](https://github.com/AudarAI/Audar-Capture/milestones) and the [product roadmap](ROADMAP.md).
 
 ## License
 
