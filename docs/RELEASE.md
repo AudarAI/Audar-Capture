@@ -1,13 +1,13 @@
 # Release engineering brief
 
-This is a proposed workflow. The existing [macOS script](../tool/release_macos.sh) is the starting point. No automated publishing is enabled by this document.
+PR checks and desktop build verification run on GitHub-hosted runners. Installer packaging and release automation below are proposals. The existing [macOS script](../tool/release_macos.sh) is the starting point. No automated publishing is enabled by this document.
 
 ## Implementation contracts
 
-| Proposed file | Trigger and inputs | Required output |
+| File | Trigger and inputs | Required output |
 |---|---|---|
 | .github/workflows/checks.yml | Pull request and main, read-only permissions, pinned compatible Flutter SDK | Dependency resolution from lockfile, formatting report, flutter analyze and flutter test. Report existing baseline failures explicitly |
-| .github/workflows/desktop.yml | Checked revision on native macOS, Windows and Linux runners | Release-mode builds with platform, architecture, commit and logs. Keep diagnostics available if another job fails |
+| .github/workflows/desktop.yml | Checked revision on native macOS, Windows and Linux runners | Release-mode builds with platform, architecture, commit and diagnostic reports. Keep diagnostics available if another job fails |
 | tool/package_windows.ps1 | Windows bundle, version and architecture | Versioned installer with bundled dependencies and uninstall support. Verify publisher before stable distribution |
 | tool/package_linux.sh | Linux bundle, version and architecture | AppImage and DEB, declared dependencies and clean-host smoke results |
 | .github/workflows/release.yml | Maintainer-approved version tag matching pubspec.yaml on a reviewed commit | Draft release with tested packages, SHA-256 manifest, notes and known limitations |

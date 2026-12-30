@@ -2,7 +2,7 @@ name: Desktop builds
 on:
   pull_request:
   push:
-    branches: [main, ci/desktop-cloud]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
             os: ubuntu-24.04
             bundle: build/linux/x64/release/bundle
           - target: macos
-            os: macos-15
+            os: macos-26
             bundle: build/macos/Build/Products/Release/Audar Capture.app
           - target: windows
             os: windows-2022
@@ -41,15 +41,8 @@ jobs:
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libasound2-dev libpulse-dev libayatana-appindicator3-dev
       - uses: ./.github/actions/flutter
         id: setup
-      # Linux runs the same suite in checks.yml. Always attempt the build
-      # after a test failure, but preserve the failing test result.
-      - name: Flutter tests
-        id: tests
-        if: runner.os != 'Linux'
-        run: flutter test --no-pub --reporter expanded
       - name: Compile release bundle
         id: build
-        if: "!cancelled() && steps.setup.outcome == 'success'"
         shell: pwsh
         run: |
           flutter build ${{ matrix.target }} --release --no-pub 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/build.log"
@@ -69,15 +62,19 @@ jobs:
             "Revision $env:GITHUB_SHA"
             "Run $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
             "Flutter 3.47.7 / setup ${{ steps.setup.outcome }}"
-            "Tests ${{ steps.tests.outcome }} (Linux tests run in Quality checks)"
             "Build ${{ steps.build.outcome }}"
           ) | Set-Content $report
           if (Test-Path "$env:RUNNER_TEMP/build.log") {
-            # Only retain diagnostic categories and counts in the public artifact.
+            # Count diagnostic categories without copying raw messages.
             foreach ($category in @('error', 'warning', 'failed', 'not found', 'permission denied')) {
               $count = (Select-String -SimpleMatch $category "$env:RUNNER_TEMP/build.log").Count
               "$category lines $count" | Add-Content $report
             }
+            # Preserve compiler locations and error codes, never raw log lines.
+            $pattern = '(?i)\b[\w.-]+\.(?:dart|swift|cc|cpp|h|cmake)(?::\d+(?::\d+)?|\(\d+(?:,\d+)?\))|\b(?:C|LNK|MSB)\d{4}\b'
+            Select-String -Pattern $pattern "$env:RUNNER_TEMP/build.log" -AllMatches |
+              ForEach-Object { $_.Matches.Value } | Sort-Object -Unique |
+              Select-Object -First 100 | Add-Content $report
           }
           Get-Content $report | Add-Content $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

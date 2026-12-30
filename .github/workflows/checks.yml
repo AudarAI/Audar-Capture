@@ -2,7 +2,7 @@ name: Quality checks
 on:
   pull_request:
   push:
-    branches: [main, ci/desktop-cloud]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,25 +15,49 @@ concurrency:
 jobs:
   check:
     name: ${{ matrix.check }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        check: [Formatting, Analysis, Linux tests]
+        include:
+          - { check: Formatting, os: ubuntu-24.04 }
+          - { check: Analysis, os: ubuntu-24.04 }
+          - { check: Linux tests, os: ubuntu-24.04 }
+          - { check: macOS tests, os: macos-26 }
+          - { check: Windows tests, os: windows-2022 }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: ${{ matrix.check == 'Formatting' && '0' || '1' }}
       - uses: ./.github/actions/flutter
       - name: Report Dart formatting
         if: matrix.check == 'Formatting'
-        run: dart format --output=none --set-exit-if-changed lib test
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'bf9d13f' }}
+        run: |
+          # Show existing debt without requiring an unrelated repository-wide rewrite.
+          dart format --output=none lib test | tee "$RUNNER_TEMP/format.txt"
+          tail -1 "$RUNNER_TEMP/format.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$BASE" =~ ^0+$ ]]; then BASE=bf9d13f; fi
+          git diff --name-only -z --diff-filter=ACMRT "$BASE" HEAD -- 'lib/*.dart' 'test/*.dart' > "$RUNNER_TEMP/changed"
+          xargs -0 -r dart format --output=none --set-exit-if-changed < "$RUNNER_TEMP/changed"
+      - name: Verify formatter failure and recovery
+        if: matrix.check == 'Formatting'
+        run: |
+          sample="$RUNNER_TEMP/formatter_probe.dart"
+          echo 'void main( ){ }' > "$sample"
+          result=0
+          dart format --output=none --set-exit-if-changed "$sample" || result=$?
+          test "$result" -eq 1
+          dart format "$sample"
+          dart format --output=none --set-exit-if-changed "$sample"
       - name: Static analysis
         if: matrix.check == 'Analysis'
         run: flutter analyze --no-pub
       - name: Flutter tests
-        if: matrix.check == 'Linux tests'
+        if: endsWith(matrix.check, ' tests')
         run: flutter test --no-pub --reporter expanded
       - name: Check tracked files
         if: always()

@@ -13,13 +13,37 @@ Use the [architecture map](docs/ARCHITECTURE.md), [layout proposals](docs/design
 - For anything larger than a small fix, open an issue first so we can agree on the approach.
 - Keep pull requests focused: one change per PR, with tests where it makes sense.
 
+## Cloud checks
+
+Open [Quality checks](https://github.com/AudarAI/Audar-Capture/actions/workflows/checks.yml) or [Desktop builds](https://github.com/AudarAI/Audar-Capture/actions/workflows/desktop.yml) for the commit under review. Both run on pull requests and pushes to main. Maintainers can also use **Run workflow** to retest a selected revision. No local SDK is required to review the results.
+
+- Quality checks run formatting, static analysis and separate Linux, macOS and Windows test jobs.
+- Desktop builds compile release bundles on native Linux, macOS and Windows hosts. Builds run independently of test failures.
+- Download the seven-day diagnostic artifacts from the build summary. They include the revision, target, architecture, build status and diagnostic counts. Open the linked run for full step logs. Never put private data in fixtures or logs.
+- These workflows use read-only repository access and no signing secrets. A green build does not certify microphone integration, signing or installer compatibility. Use the [manual checks](docs/ACCEPTANCE.md) for those.
+
+### Formatting baseline
+
+The [initial full-tree check](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609872/job/163158437593) found existing formatting differences at the pre-CI source revision `bf9d13f`. CI reports all differences and fails on unformatted Dart files added or modified under lib or test. It compares against the PR base or previous main revision. Manual runs compare against the pre-CI revision. A temporary runner-only sample verifies rejection and recovery without editing the checkout.
+
+### Test baseline
+
+The first CI runs found failures in the existing [Linux suite](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609872/job/163158438111) and [Windows suite](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609867/job/163158438416), including settings widget tests. Compare the actual failing test names against the base revision when triaging. No tests are excluded.
+
 ## Development setup
 
+To reproduce CI locally, use Flutter 3.47.7 (Dart 3.13.5), matching the project revision. Use the native host for each target. The Linux dependency list is in [desktop.yml](.github/workflows/desktop.yml).
+
 ```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run -d macos
+flutter pub get --enforce-lockfile
+dart format --output=none lib test
+# Run on Linux with the PR base available locally
+git diff --name-only -z --diff-filter=ACMRT origin/main HEAD -- 'lib/*.dart' 'test/*.dart' | xargs -0 -r dart format --output=none --set-exit-if-changed
+flutter analyze --no-pub
+flutter test --no-pub --reporter expanded
+# Replace macos with linux or windows on those hosts.
+flutter build macos --release --no-pub
+git diff --exit-code --stat HEAD
 ```
 
 See the [README](README.md) for prerequisites and macOS permission tips.
