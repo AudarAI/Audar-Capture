@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import '../../core/log/logger.dart';
 import 'edge_hub.dart';
 import 'edge_runtime.dart';
@@ -10,7 +12,9 @@ const _log = Logger('edge-server');
 
 /// Starts uvicorn with the model's own server, on loopback only, and exits
 /// when the app does (even if the app is force-quit).
-const _launcher = r'''
+/// The Python script that runs the model server (written next to the model).
+@visibleForTesting
+const edgeLauncherScript = r'''
 import os, sys, threading, time
 parent, port, model = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 
@@ -20,6 +24,15 @@ def _watch():
     os._exit(0)
 
 threading.Thread(target=_watch, daemon=True).start()
+
+# MLX keeps every freed GPU buffer for reuse and never gives it back: after a
+# few full-quality passes the server held 17 GB on a 24 GB Mac. Cap the cache.
+try:
+    import mlx.core as mx
+    mx.set_cache_limit(1 << 30)  # 1 GiB
+except Exception as e:
+    print(f"[launcher] MLX cache not limited: {e}", flush=True)
+
 sys.path.insert(0, model)
 os.chdir(model)
 import uvicorn
@@ -74,7 +87,7 @@ class EdgeServer {
     if (_process != null && _base != null) return _base!;
     final port = await _freePort();
     final script = File('${modelDir.parent.parent.path}/launcher.py');
-    await script.writeAsString(_launcher);
+    await script.writeAsString(edgeLauncherScript);
     await logFile.parent.create(recursive: true);
     final log = logFile.openWrite(mode: FileMode.write);
     log.writeln('[${DateTime.now().toIso8601String()}] starting ${modelDir.path} on 127.0.0.1:$port');
