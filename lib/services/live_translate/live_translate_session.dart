@@ -17,7 +17,10 @@ const _log = Logger('live-translate');
 enum LtPhase { idle, live, paused, ending }
 
 /// Builds the translator for one session.
-typedef LiveTranslatorFactory = LiveTranslator Function(String targetLanguage, int Function() elapsedMs);
+typedef LiveTranslatorFactory = LiveTranslator Function(
+  String targetLanguage,
+  int Function() elapsedMs,
+);
 
 /// Hands a finished recording to Meeting Notes for AI notes; completes with
 /// the meeting id, or null when the upload failed (the recording then waits
@@ -48,8 +51,8 @@ class LiveTranslateSession extends ChangeNotifier {
     LtIdleWatcher? idle,
     this.tickEvery = const Duration(seconds: 1),
     DateTime Function()? clock,
-  })  : _clock = clock ?? DateTime.now,
-        idle = idle ?? LtIdleWatcher() {
+  }) : _clock = clock ?? DateTime.now,
+       idle = idle ?? LtIdleWatcher() {
     _sweepAudio();
   }
 
@@ -119,7 +122,9 @@ class LiveTranslateSession extends ChangeNotifier {
 
   Duration get elapsed {
     final since = _runningSince;
-    return since == null ? _accumulated : _accumulated + _clock().difference(since);
+    return since == null
+        ? _accumulated
+        : _accumulated + _clock().difference(since);
   }
 
   String get targetLanguage => live?.targetLanguage ?? '';
@@ -136,7 +141,9 @@ class LiveTranslateSession extends ChangeNotifier {
   void _sweepAudio() {
     try {
       if (!audioDir.existsSync()) return;
-      for (final f in audioDir.listSync().whereType<File>().where((f) => f.path.endsWith('.wav'))) {
+      for (final f in audioDir.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.wav'),
+      )) {
         f.deleteSync();
       }
     } catch (e) {
@@ -146,7 +153,10 @@ class LiveTranslateSession extends ChangeNotifier {
 
   // ---------------------------------------------------------------- session
 
-  Future<void> start({required String targetLanguage, bool subtitles = false}) async {
+  Future<void> start({
+    required String targetLanguage,
+    bool subtitles = false,
+  }) async {
     if (isActive) return;
     final now = _clock();
     final id = 'lt${now.millisecondsSinceEpoch}';
@@ -159,7 +169,10 @@ class LiveTranslateSession extends ChangeNotifier {
     subtitleMode = subtitles;
     _set(LtPhase.live);
     try {
-      _writer = await WavFileWriter.create(File('${audioDir.path}/$id.wav'), sampleRate: audarSampleRate);
+      _writer = await WavFileWriter.create(
+        File('${audioDir.path}/$id.wav'),
+        sampleRate: audarSampleRate,
+      );
     } catch (e, st) {
       // Notes need the recording, the translation does not.
       _log.warn('cannot record ${audioDir.path}/$id.wav', e, st);
@@ -172,7 +185,9 @@ class LiveTranslateSession extends ChangeNotifier {
     idle.start();
     _openCapture();
     _ticker = Timer.periodic(tickEvery, (_) => _tick());
-    _log.info('session $id started (target ${targetLanguage.isEmpty ? 'off' : targetLanguage})');
+    _log.info(
+      'session $id started (target ${targetLanguage.isEmpty ? 'off' : targetLanguage})',
+    );
     notifyListeners();
   }
 
@@ -208,7 +223,8 @@ class LiveTranslateSession extends ChangeNotifier {
     final now = _clock();
     final action = idle.tick(
       now,
-      listening: live?.value.status == LiveStatus.live && _phase == LtPhase.live,
+      listening:
+          live?.value.status == LiveStatus.live && _phase == LtPhase.live,
       snoozed: snoozedUntil?.call()?.isAfter(now) ?? false,
     );
     switch (action) {
@@ -227,19 +243,25 @@ class LiveTranslateSession extends ChangeNotifier {
 
   void _openCapture() {
     _resampler = PcmResampler(inputSampleRate, audarSampleRate);
-    _audioSub = capture.start(deviceId: microphoneId?.call()).listen(
-      (f) {
-        _writer?.add(_resampler!.convert(f.data));
-        live?.addAudio(f.data);
-        level = f.level;
-        // A raw RMS of 0.01 is −40 dB, i.e. 1/3 on this dB scale.
-        if (!speechHeard && f.level >= 1 / 3 && (live?.value.isEmpty ?? true)) speechHeard = true;
-      },
-      onError: (Object e, StackTrace st) {
-        _log.error('capture failed', e, st);
-        if (_phase == LtPhase.live) unawaited(end());
-      },
-    );
+    _audioSub = capture
+        .start(deviceId: microphoneId?.call())
+        .listen(
+          (f) {
+            _writer?.add(_resampler!.convert(f.data));
+            live?.addAudio(f.data);
+            level = f.level;
+            // A raw RMS of 0.01 is −40 dB, i.e. 1/3 on this dB scale.
+            if (!speechHeard &&
+                f.level >= 1 / 3 &&
+                (live?.value.isEmpty ?? true)) {
+              speechHeard = true;
+            }
+          },
+          onError: (Object e, StackTrace st) {
+            _log.error('capture failed', e, st);
+            if (_phase == LtPhase.live) unawaited(end());
+          },
+        );
   }
 
   void _closeCapture() {
@@ -291,7 +313,10 @@ class LiveTranslateSession extends ChangeNotifier {
 
   /// Ends the session: saves the transcript, and with [notes] hands the
   /// recording to Meeting Notes ([notesLanguage]: `auto` or a code).
-  Future<LtEndResult> end({bool notes = false, String notesLanguage = 'auto'}) async {
+  Future<LtEndResult> end({
+    bool notes = false,
+    String notesLanguage = 'auto',
+  }) async {
     if (!isActive || _phase == LtPhase.ending) return LtEndResult.empty;
     _ticker?.cancel();
     idle.stop();
@@ -306,8 +331,14 @@ class LiveTranslateSession extends ChangeNotifier {
     final id = _id!;
     final v = live?.value;
     final rows = [
-      for (final r in v?.rows ?? const <LtRow>[]) (startMs: r.startMs, text: r.text, translation: r.translation),
-      if (v != null && v.partial.trim().isNotEmpty) (startMs: v.partialStartMs ?? 0, text: v.partial.trim(), translation: null),
+      for (final r in v?.rows ?? const <LtRow>[])
+        (startMs: r.startMs, text: r.text, translation: r.translation),
+      if (v != null && v.partial.trim().isNotEmpty)
+        (
+          startMs: v.partialStartMs ?? 0,
+          text: v.partial.trim(),
+          translation: null,
+        ),
     ];
     live?.dispose();
     live = null;
@@ -328,7 +359,11 @@ class LiveTranslateSession extends ChangeNotifier {
     );
     history.put(record);
     _log.info('session $id saved: ${rows.length} sentences');
-    final upload = notes && writer != null && requestNotes != null && writer.dataBytes >= audarSampleRate * 2;
+    final upload =
+        notes &&
+        writer != null &&
+        requestNotes != null &&
+        writer.dataBytes >= audarSampleRate * 2;
     if (upload) {
       unawaited(_uploadNotes(record, writer, notesLanguage));
     } else {
@@ -339,19 +374,25 @@ class LiveTranslateSession extends ChangeNotifier {
     return LtEndResult.saved;
   }
 
-  Future<void> _uploadNotes(LtRecord record, WavFileWriter writer, String notesLanguage) async {
+  Future<void> _uploadNotes(
+    LtRecord record,
+    WavFileWriter writer,
+    String notesLanguage,
+  ) async {
     notesUploading.add(record.id);
     notifyListeners();
     try {
-      final meetingId = await requestNotes!(MeetingDraft(
-        id: record.id,
-        path: writer.file.path,
-        createdAt: record.createdAt,
-        notesLanguage: notesLanguage,
-        durationMs: writer.duration.inMilliseconds,
-        liveTranscript: record.rows.map((r) => r.text).join('\n'),
-        error: 'pending',
-      ));
+      final meetingId = await requestNotes!(
+        MeetingDraft(
+          id: record.id,
+          path: writer.file.path,
+          createdAt: record.createdAt,
+          notesLanguage: notesLanguage,
+          durationMs: writer.duration.inMilliseconds,
+          liveTranscript: record.rows.map((r) => r.text).join('\n'),
+          error: 'pending',
+        ),
+      );
       if (meetingId != null) history.put(record.withMeeting(meetingId));
     } catch (e, st) {
       _log.error('notes for ${record.id} failed', e, st);

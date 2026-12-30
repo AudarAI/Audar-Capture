@@ -8,11 +8,17 @@ import 'live_translator.dart';
 /// Shows the session's idle end countdown on the floating end card shared
 /// with Meeting Notes.
 class LtEndPresenter {
-  LtEndPresenter({required this.platform, required this.session, required this.texts}) {
+  LtEndPresenter({
+    required this.platform,
+    required this.session,
+    required this.texts,
+  }) {
     session.addListener(_sync);
     _subs
       ..add(platform.endChoices.listen(_onChoice))
-      ..add(session.autoStopped.listen((_) => unawaited(platform.showMainWindow())));
+      ..add(
+        session.autoStopped.listen((_) => unawaited(platform.showMainWindow())),
+      );
   }
 
   final MeetingDetectPlatform platform;
@@ -61,13 +67,24 @@ class LtEndPresenter {
 }
 
 /// Texts for the floating subtitles, already localised.
-typedef SubtitleTexts = ({String emptyHint, String pause, String resume, String end, String openApp});
+typedef SubtitleTexts = ({
+  String emptyHint,
+  String pause,
+  String resume,
+  String end,
+  String openApp,
+});
 
 /// Mirrors the session into the floating subtitle window while it is in
 /// subtitle mode, and routes the window's buttons back. "End" asks the
 /// window to confirm ([endPending]).
 class LtSubtitlePresenter {
-  LtSubtitlePresenter({required this.panel, required this.session, required this.texts, required this.fontScale}) {
+  LtSubtitlePresenter({
+    required this.panel,
+    required this.session,
+    required this.texts,
+    required this.fontScale,
+  }) {
     session.addListener(_sync);
     _subs.add(panel.actions.listen(_onAction));
   }
@@ -111,7 +128,9 @@ class LtSubtitlePresenter {
     final rows = v?.rows ?? const [];
     final SubtitleState state = (
       lines: [
-        for (final r in rows.skip(rows.length > maxLines ? rows.length - maxLines : 0))
+        for (final r in rows.skip(
+          rows.length > maxLines ? rows.length - maxLines : 0,
+        ))
           (original: r.text, translation: r.translation ?? ''),
       ],
       partial: v?.partial ?? '',

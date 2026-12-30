@@ -28,7 +28,10 @@ String ltLanguageName(String value) {
   if (value.isEmpty) return '';
   final bare = value.split('-').first;
   return ltTargetLanguages.where((e) => e.$1 == value).firstOrNull?.$2 ??
-      ltTargetLanguages.where((e) => e.$1.split('-').first == bare).firstOrNull?.$2 ??
+      ltTargetLanguages
+          .where((e) => e.$1.split('-').first == bare)
+          .firstOrNull
+          ?.$2 ??
       value;
 }
 
@@ -43,7 +46,8 @@ enum LtFontSize {
   const LtFontSize(this.px);
   final double px;
 
-  static LtFontSize parse(String v) => values.where((s) => s.name == v).firstOrNull ?? standard;
+  static LtFontSize parse(String v) =>
+      values.where((s) => s.name == v).firstOrNull ?? standard;
 }
 
 /// The original line is drawn at 14/16 of the translation's size.
@@ -63,22 +67,24 @@ class LtRecord {
   });
 
   factory LtRecord.fromJson(Map<String, Object?> j) => LtRecord(
-        id: j['id'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch((j['created_at'] as num?)?.toInt() ?? 0),
-        durationMs: (j['duration_ms'] as num?)?.toInt() ?? 0,
-        targetLanguage: j['target_language'] as String? ?? '',
-        audioSource: j['audio_source'] as String? ?? 'mic',
-        meetingId: j['meeting_id'] as String?,
-        rows: [
-          for (final r in (j['rows'] as List? ?? const []))
-            if (r is Map)
-              (
-                startMs: (r['start_ms'] as num?)?.toInt() ?? 0,
-                text: r['text'] as String? ?? '',
-                translation: r['translation'] as String?,
-              ),
-        ],
-      );
+    id: j['id'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (j['created_at'] as num?)?.toInt() ?? 0,
+    ),
+    durationMs: (j['duration_ms'] as num?)?.toInt() ?? 0,
+    targetLanguage: j['target_language'] as String? ?? '',
+    audioSource: j['audio_source'] as String? ?? 'mic',
+    meetingId: j['meeting_id'] as String?,
+    rows: [
+      for (final r in (j['rows'] as List? ?? const []))
+        if (r is Map)
+          (
+            startMs: (r['start_ms'] as num?)?.toInt() ?? 0,
+            text: r['text'] as String? ?? '',
+            translation: r['translation'] as String?,
+          ),
+    ],
+  );
 
   final String id;
   final DateTime createdAt;
@@ -100,28 +106,31 @@ class LtRecord {
   }
 
   LtRecord withMeeting(String id) => LtRecord(
-      id: this.id,
-      createdAt: createdAt,
-      durationMs: durationMs,
-      targetLanguage: targetLanguage,
-      audioSource: audioSource,
-      rows: rows,
-      meetingId: id);
+    id: this.id,
+    createdAt: createdAt,
+    durationMs: durationMs,
+    targetLanguage: targetLanguage,
+    audioSource: audioSource,
+    rows: rows,
+    meetingId: id,
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'duration_ms': durationMs,
-        'target_language': targetLanguage,
-        'audio_source': audioSource,
-        'meeting_id': ?meetingId,
-        'rows': [
-          for (final r in rows) {'start_ms': r.startMs, 'text': r.text, 'translation': ?r.translation},
-        ],
-      };
+    'id': id,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'duration_ms': durationMs,
+    'target_language': targetLanguage,
+    'audio_source': audioSource,
+    'meeting_id': ?meetingId,
+    'rows': [
+      for (final r in rows)
+        {'start_ms': r.startMs, 'text': r.text, 'translation': ?r.translation},
+    ],
+  };
 
   /// Plain-text export: the original over its translation, one block per sentence.
-  String toText() => rows.map((r) => [r.text, ?r.translation].join('\n')).join('\n\n');
+  String toText() =>
+      rows.map((r) => [r.text, ?r.translation].join('\n')).join('\n\n');
 }
 
 /// Saved sessions, one JSON file each in [dir] (newest first).
@@ -141,9 +150,13 @@ class LtHistoryStore extends ChangeNotifier {
   void _load() {
     try {
       if (!dir.existsSync()) return;
-      for (final f in dir.listSync().whereType<File>().where((f) => f.path.endsWith('.json'))) {
+      for (final f in dir.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.json'),
+      )) {
         try {
-          _records.add(LtRecord.fromJson((jsonDecode(f.readAsStringSync()) as Map).cast()));
+          _records.add(
+            LtRecord.fromJson((jsonDecode(f.readAsStringSync()) as Map).cast()),
+          );
         } catch (e) {
           _log.warn('skipping ${f.path}: $e');
         }

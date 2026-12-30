@@ -56,14 +56,17 @@ abstract interface class ScreenCapture {
 /// tooFast, autoStop}`, then `scrollFinish {path} → {width, height}?` (the raw
 /// pixels written to path) or `scrollCancel`.
 class NativeScreenCapture implements ScreenCapture {
-  NativeScreenCapture({MethodChannel? channel, Future<ScrollStitchWorker> Function()? spawnWorker})
-      : _channel = channel ?? const MethodChannel('audar/capture'),
-        _spawnWorker = spawnWorker ?? ScrollStitchWorker.spawn {
+  NativeScreenCapture({
+    MethodChannel? channel,
+    Future<ScrollStitchWorker> Function()? spawnWorker,
+  }) : _channel = channel ?? const MethodChannel('audar/capture'),
+       _spawnWorker = spawnWorker ?? ScrollStitchWorker.spawn {
     _channel.setMethodCallHandler(_onCall);
   }
 
   /// Only the macOS runner captures.
-  static ScreenCapture forCurrentPlatform() => Platform.isMacOS ? NativeScreenCapture() : const NoScreenCapture();
+  static ScreenCapture forCurrentPlatform() =>
+      Platform.isMacOS ? NativeScreenCapture() : const NoScreenCapture();
 
   final MethodChannel _channel;
   final Future<ScrollStitchWorker> Function() _spawnWorker;
@@ -80,9 +83,18 @@ class NativeScreenCapture implements ScreenCapture {
       case 'scrollFrame':
         final data = m['data'];
         if (data is! Uint8List) return null;
-        final s = await (await (_worker ??= _spawnWorker())).submit(m['width'] as int, m['height'] as int, data);
+        final s = await (await (_worker ??= _spawnWorker())).submit(
+          m['width'] as int,
+          m['height'] as int,
+          data,
+        );
         if (s == null) return null;
-        return {'height': s.height, 'stitched': s.stitchedCount, 'tooFast': s.tooFast, 'autoStop': s.autoStop};
+        return {
+          'height': s.height,
+          'stitched': s.stitchedCount,
+          'tooFast': s.tooFast,
+          'autoStop': s.autoStop,
+        };
       case 'scrollFinish':
         final worker = _worker;
         if (worker == null) return null;
@@ -120,10 +132,12 @@ class NativeScreenCapture implements ScreenCapture {
   Future<CaptureStatus> screenshot() => _call('screenshot');
 
   @override
-  Future<CaptureStatus> scrollCapture(CaptureTexts texts) => _call('scrollCapture', {'texts': texts});
+  Future<CaptureStatus> scrollCapture(CaptureTexts texts) =>
+      _call('scrollCapture', {'texts': texts});
 
   @override
-  Future<CaptureStatus> recording(CaptureTexts texts) => _call('recording', {'texts': texts});
+  Future<CaptureStatus> recording(CaptureTexts texts) =>
+      _call('recording', {'texts': texts});
 }
 
 class NoScreenCapture implements ScreenCapture {
@@ -133,7 +147,9 @@ class NoScreenCapture implements ScreenCapture {
   @override
   Future<CaptureStatus> screenshot() async => CaptureStatus.unsupported;
   @override
-  Future<CaptureStatus> scrollCapture(CaptureTexts texts) async => CaptureStatus.unsupported;
+  Future<CaptureStatus> scrollCapture(CaptureTexts texts) async =>
+      CaptureStatus.unsupported;
   @override
-  Future<CaptureStatus> recording(CaptureTexts texts) async => CaptureStatus.unsupported;
+  Future<CaptureStatus> recording(CaptureTexts texts) async =>
+      CaptureStatus.unsupported;
 }

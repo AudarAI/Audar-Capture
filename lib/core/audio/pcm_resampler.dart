@@ -7,8 +7,8 @@ import 'dart:typed_data';
 /// output as converting it in one piece.
 class PcmResampler {
   PcmResampler(this.inputRate, this.outputRate)
-      : assert(inputRate > 0 && outputRate > 0),
-        _step = inputRate / outputRate;
+    : assert(inputRate > 0 && outputRate > 0),
+      _step = inputRate / outputRate;
 
   final int inputRate;
   final int outputRate;
@@ -19,13 +19,18 @@ class PcmResampler {
   bool get isPassthrough => inputRate == outputRate;
 
   Uint8List convert(List<int> bytes) {
-    if (isPassthrough) return bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
-    final view = ByteData.sublistView(bytes is Uint8List ? bytes : Uint8List.fromList(bytes));
+    if (isPassthrough) {
+      return bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
+    }
+    final view = ByteData.sublistView(
+      bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
+    );
     final n = view.lengthInBytes ~/ 2;
     if (n == 0) return Uint8List(0);
     // samples[0] is the carried-over last sample of the previous chunk, if any.
     final offset = _carry == null ? 0 : 1;
-    int sample(int i) => i < offset ? _carry! : view.getInt16((i - offset) * 2, Endian.little);
+    int sample(int i) =>
+        i < offset ? _carry! : view.getInt16((i - offset) * 2, Endian.little);
     final total = n + offset;
     final last = total - 1;
     final count = _pos > last ? 0 : ((last - _pos) / _step).floor() + 1;

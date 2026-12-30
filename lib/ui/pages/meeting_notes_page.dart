@@ -54,7 +54,9 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     _recorder.addListener(_onRecorder);
     // A finished upload goes back to the list, where the note shows as processing.
     _created = _recorder.created.listen((_) {
-      if (mounted && _view == _View.recording) setState(() => _view = _View.list);
+      if (mounted && _view == _View.recording) {
+        setState(() => _view = _View.list);
+      }
     });
     widget.services.meetingToOpen.addListener(_openRequested);
     _openRequested();
@@ -66,9 +68,9 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     if (id == null || _recorder.isActive) return;
     widget.services.meetingToOpen.value = null;
     void open() => setState(() {
-          _detailId = id;
-          _view = _View.detail;
-        });
+      _detailId = id;
+      _view = _View.detail;
+    });
     if (mounted) {
       // Called from initState too, before the first build.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -79,7 +81,9 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 
   /// A recording started elsewhere (the meeting-detected popup) takes over the page.
   void _onRecorder() {
-    if (_recorder.phase == MeetingRecPhase.starting && _view != _View.recording && mounted) {
+    if (_recorder.phase == MeetingRecPhase.starting &&
+        _view != _View.recording &&
+        mounted) {
       setState(() => _view = _View.recording);
     }
   }
@@ -105,15 +109,20 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
   }
 
   /// The signed-in person's name, for "Name (You)" in transcripts.
-  String? get _youName => [_auth.account?.displayName, _auth.credentials?.displayName]
-      .whereType<String>()
-      .where((n) => n.trim().isNotEmpty)
-      .firstOrNull;
+  String? get _youName => [
+    _auth.account?.displayName,
+    _auth.credentials?.displayName,
+  ].whereType<String>().where((n) => n.trim().isNotEmpty).firstOrNull;
 
   void _newNote() {
     if (widget.services.liveTranslate.isActive) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).mnBlockedByLiveTranslation)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).mnBlockedByLiveTranslation,
+          ),
+        ),
+      );
       return;
     }
     if (!_recorder.isBusy) unawaited(_recorder.start());
@@ -122,9 +131,17 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 
   Future<void> _import() async {
     final l = AppLocalizations.of(context);
-    final path = await widget.services.fileDialogs.openFile(label: l.mnImportDesc, extensions: importableExtensions);
+    final path = await widget.services.fileDialogs.openFile(
+      label: l.mnImportDesc,
+      extensions: importableExtensions,
+    );
     if (path == null) return;
-    unawaited(_list.importFile(path, notesLanguage: widget.services.settings.meetingNotesLanguage));
+    unawaited(
+      _list.importFile(
+        path,
+        notesLanguage: widget.services.settings.meetingNotesLanguage,
+      ),
+    );
   }
 
   Future<bool> _confirm(String message) async {
@@ -136,10 +153,16 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
         title: Text(l.mnDeleteConfirmTitle),
         content: SizedBox(width: 360, child: Text(message)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             key: const Key('confirm-delete'),
-            style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.danger,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.mnDelete),
           ),
@@ -150,54 +173,66 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
   }
 
   Future<void> _deleteMeeting(String id) async {
-    if (!await _confirm(AppLocalizations.of(context).mnDeleteConfirmMessage)) return;
+    if (!await _confirm(AppLocalizations.of(context).mnDeleteConfirmMessage)) {
+      return;
+    }
     if (_view == _View.detail && mounted) setState(() => _view = _View.list);
     await _list.delete(id);
   }
 
   Future<void> _discardDraft(String id) async {
-    if (!await _confirm(AppLocalizations.of(context).mnDiscardRecordingMessage)) return;
+    if (!await _confirm(
+      AppLocalizations.of(context).mnDiscardRecordingMessage,
+    )) {
+      return;
+    }
     await _list.discardDraft(id);
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _auth,
-        builder: (context, _) {
-          if (_auth.status != AudarAuthStatus.signedIn && !_recorder.isBusy) return _signedOut(context);
-          return switch (_view) {
-            _View.recording => MeetingRecordingView(
-                recorder: _recorder,
-                // On macOS the end reminder floats over the meeting app instead.
-                showEndCard: !widget.services.meetingDetector.platform.hasNativePopups,
-                onOpenSystemAudioSettings: () =>
-                    unawaited(widget.services.permissions.openSettings(PermissionKind.systemAudio)),
-                youName: _youName,
-                onExit: () {
-                  setState(() => _view = _View.list);
-                  unawaited(_list.refresh(silent: true));
-                },
-              ),
-            _View.detail => MeetingDetailView(
-                key: ValueKey(_detailId),
-                api: widget.services.meetingsApi,
-                local: widget.services.localMeetings,
-                polishing: () => widget.services.settings.edgeQuality == 'best',
-                youName: _youName,
-                clipPlayer: widget.services.clipPlayer,
-                id: _detailId!,
-                fileDialogs: widget.services.fileDialogs,
-                defaultNotesLanguage: widget.services.settings.meetingNotesLanguage,
-                onBack: () {
-                  setState(() => _view = _View.list);
-                  unawaited(_list.refresh(silent: true));
-                },
-                onDelete: _deleteMeeting,
-              ),
-            _View.list => _listView(context),
-          };
-        },
-      );
+    listenable: _auth,
+    builder: (context, _) {
+      if (_auth.status != AudarAuthStatus.signedIn && !_recorder.isBusy) {
+        return _signedOut(context);
+      }
+      return switch (_view) {
+        _View.recording => MeetingRecordingView(
+          recorder: _recorder,
+          // On macOS the end reminder floats over the meeting app instead.
+          showEndCard:
+              !widget.services.meetingDetector.platform.hasNativePopups,
+          onOpenSystemAudioSettings: () => unawaited(
+            widget.services.permissions.openSettings(
+              PermissionKind.systemAudio,
+            ),
+          ),
+          youName: _youName,
+          onExit: () {
+            setState(() => _view = _View.list);
+            unawaited(_list.refresh(silent: true));
+          },
+        ),
+        _View.detail => MeetingDetailView(
+          key: ValueKey(_detailId),
+          api: widget.services.meetingsApi,
+          local: widget.services.localMeetings,
+          polishing: () => widget.services.settings.edgeQuality == 'best',
+          youName: _youName,
+          clipPlayer: widget.services.clipPlayer,
+          id: _detailId!,
+          fileDialogs: widget.services.fileDialogs,
+          defaultNotesLanguage: widget.services.settings.meetingNotesLanguage,
+          onBack: () {
+            setState(() => _view = _View.list);
+            unawaited(_list.refresh(silent: true));
+          },
+          onDelete: _deleteMeeting,
+        ),
+        _View.list => _listView(context),
+      };
+    },
+  );
 
   Widget _signedOut(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -218,10 +253,17 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
             children: [
               const IconTile(Icons.lock_outline_rounded, size: 36),
               const SizedBox(width: 14),
-              Expanded(child: Text(l.mnSignInRequired, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink))),
+              Expanded(
+                child: Text(
+                  l.mnSignInRequired,
+                  style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink),
+                ),
+              ),
               const SizedBox(width: 14),
               FilledButton(
-                onPressed: _auth.status == AudarAuthStatus.signingIn ? null : () => unawaited(_auth.signIn()),
+                onPressed: _auth.status == AudarAuthStatus.signingIn
+                    ? null
+                    : () => unawaited(_auth.signIn()),
                 child: Text(l.audarSignIn),
               ),
             ],
@@ -244,7 +286,9 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
           children: [
             NotificationListener<ScrollNotification>(
               onNotification: (n) {
-                if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) unawaited(_list.loadMore());
+                if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
+                  unawaited(_list.loadMore());
+                }
                 return false;
               },
               child: AudarPage(
@@ -252,7 +296,10 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                 subtitle: Text(l.mnSubtitle),
                 children: [
                   if (_recorder.isActive)
-                    _ActiveRecordingCard(recorder: _recorder, onOpen: () => setState(() => _view = _View.recording)),
+                    _ActiveRecordingCard(
+                      recorder: _recorder,
+                      onOpen: () => setState(() => _view = _View.recording),
+                    ),
                   Row(
                     children: [
                       Expanded(
@@ -281,24 +328,38 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                     title: l.mnNotes,
                     trailing: _SearchField(onChanged: _list.setQuery),
                   ),
-                  for (final job in _list.imports) _ImportRow(job: job, onDismiss: () => _list.dismissImport(job)),
+                  for (final job in _list.imports)
+                    _ImportRow(
+                      job: job,
+                      onDismiss: () => _list.dismissImport(job),
+                    ),
                   for (final d in drafts)
                     _DraftRow(
                       draft: d,
-                      uploading: _recorder.phase == MeetingRecPhase.uploading && _recorder.draftId == d.id,
+                      uploading:
+                          _recorder.phase == MeetingRecPhase.uploading &&
+                          _recorder.draftId == d.id,
                       progress: _recorder.uploadProgress,
-                      onRetry: _recorder.isBusy ? null : () => unawaited(_list.retryDraft(d.id)),
+                      onRetry: _recorder.isBusy
+                          ? null
+                          : () => unawaited(_list.retryDraft(d.id)),
                       onDelete: () => unawaited(_discardDraft(d.id)),
                     ),
                   if (_list.loading && rows.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                     )
                   else if (empty)
                     EmptyState(
-                      icon: _list.query.isEmpty ? Icons.sticky_note_2_outlined : Icons.search_off_rounded,
-                      message: _list.query.isEmpty ? l.mnNoNotesYet : l.mnNoMatchingNotes,
+                      icon: _list.query.isEmpty
+                          ? Icons.sticky_note_2_outlined
+                          : Icons.search_off_rounded,
+                      message: _list.query.isEmpty
+                          ? l.mnNoNotesYet
+                          : l.mnNoMatchingNotes,
                       messageKey: const Key('meetings-empty'),
                     ),
                   for (final m in rows)
@@ -315,8 +376,17 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                       padding: const EdgeInsets.only(top: 12),
                       child: Center(
                         child: _list.loadingMore
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : TextButton(onPressed: () => unawaited(_list.loadMore()), child: Text(l.mnLoadMore)),
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : TextButton(
+                                onPressed: () => unawaited(_list.loadMore()),
+                                child: Text(l.mnLoadMore),
+                              ),
                       ),
                     ),
                 ],
@@ -351,11 +421,18 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
                             },
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.ink2, fontSize: AudarTokens.fsSm + 0.5, fontWeight: FontWeight.w500),
+                            style: TextStyle(
+                              color: c.ink2,
+                              fontSize: AudarTokens.fsSm + 0.5,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        CompactButton(label: l.mnRetry, onPressed: () => unawaited(_list.refresh())),
+                        CompactButton(
+                          label: l.mnRetry,
+                          onPressed: () => unawaited(_list.refresh()),
+                        ),
                       ],
                     ),
                   ),
@@ -369,7 +446,13 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
 }
 
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({super.key, required this.icon, required this.label, required this.description, required this.onTap});
+  const _ActionCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.description,
+    required this.onTap,
+  });
   final IconData icon;
   final String label;
   final String description;
@@ -380,7 +463,9 @@ class _ActionCard extends StatelessWidget {
     final c = AudarColors.of(context);
     return Material(
       color: c.panel,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -396,12 +481,24 @@ class _ActionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsMd,
+                        fontWeight: FontWeight.w600,
+                        color: c.ink,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
+                    Text(
+                      description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsSm,
+                        color: c.muted,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -441,15 +538,32 @@ class _ActiveRecordingCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Container(width: 8, height: 8, decoration: BoxDecoration(color: c.rec, shape: BoxShape.circle)),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: c.rec,
+                    shape: BoxShape.circle,
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(recorder.title.trim().isEmpty ? l.mnNewNote : recorder.title.trim(),
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w600, color: c.ink)),
+                  child: Text(
+                    recorder.title.trim().isEmpty
+                        ? l.mnNewNote
+                        : recorder.title.trim(),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w600, color: c.ink),
+                  ),
                 ),
-                Text('${l.mnRecordingStatus}  ${formatRecordingTime(recorder.elapsed)}',
-                    style: TextStyle(color: c.rec, fontWeight: FontWeight.w500, fontFeatures: const [FontFeature.tabularFigures()])),
+                Text(
+                  '${l.mnRecordingStatus}  ${formatRecordingTime(recorder.elapsed)}',
+                  style: TextStyle(
+                    color: c.rec,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
                 const SizedBox(width: 6),
                 Icon(Icons.chevron_right_rounded, size: 18, color: c.muted),
               ],
@@ -512,7 +626,10 @@ class _SearchFieldState extends State<_SearchField> {
           decoration: InputDecoration(
             hintText: l.mnSearchPlaceholder,
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
             prefixIcon: Icon(Icons.search_rounded, size: 16, color: c.muted),
             prefixIconConstraints: const BoxConstraints(minWidth: 32),
             suffixIcon: IconButton(
@@ -521,7 +638,9 @@ class _SearchFieldState extends State<_SearchField> {
               icon: const Icon(Icons.close_rounded),
               onPressed: _close,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
           ),
         ),
       ),
@@ -563,13 +682,18 @@ class _RowShell extends StatelessWidget {
         hoverColor: c.panelHover,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.hairline))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.hairline)),
+          ),
           child: Row(
             children: [
               Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: iconBg ?? c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
+                decoration: BoxDecoration(
+                  color: iconBg ?? c.panel2,
+                  borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
+                ),
                 child: Icon(icon, size: 17, color: iconColor ?? c.ink2),
               ),
               const SizedBox(width: 12),
@@ -577,15 +701,26 @@ class _RowShell extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w500, color: c.ink)),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsMd,
+                        fontWeight: FontWeight.w500,
+                        color: c.ink,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(meta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: AudarTokens.fsSm, color: metaColor ?? c.muted)),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsSm,
+                        color: metaColor ?? c.muted,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -599,7 +734,11 @@ class _RowShell extends StatelessWidget {
 }
 
 class _NoteRow extends StatelessWidget {
-  const _NoteRow({required this.meeting, required this.onOpen, required this.onDelete});
+  const _NoteRow({
+    required this.meeting,
+    required this.onOpen,
+    required this.onDelete,
+  });
   final MeetingSummary meeting;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
@@ -609,7 +748,8 @@ class _NoteRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
     final m = meeting;
-    final processing = m.stage == MeetingStage.processing || m.stage == MeetingStage.uploading;
+    final processing =
+        m.stage == MeetingStage.processing || m.stage == MeetingStage.uploading;
     final status = switch (m.stage) {
       MeetingStage.uploading => l.mnUploadingStatus,
       MeetingStage.processing => l.mnGeneratingNotes,
@@ -619,7 +759,8 @@ class _NoteRow extends StatelessWidget {
     final onDevice = m.sourceType == 'on-device';
     final meta = [
       if (m.createdAt != null) formatListTime(context, m.createdAt!),
-      if (m.durationSeconds case final d? when d > 0) formatRecordingTime(Duration(seconds: d.round())),
+      if (m.durationSeconds case final d? when d > 0)
+        formatRecordingTime(Duration(seconds: d.round())),
       if (onDevice) l.mnOnThisMac,
       ?status,
     ].join(' · ');
@@ -639,7 +780,11 @@ class _NoteRow extends StatelessWidget {
         if (processing)
           const Padding(
             padding: EdgeInsets.all(10),
-            child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           )
         else
           PopupMenuButton<String>(
@@ -647,7 +792,11 @@ class _NoteRow extends StatelessWidget {
             icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.muted),
             onSelected: (_) => onDelete(),
             itemBuilder: (context) => [
-              PopupMenuItem(height: 32, value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
+              PopupMenuItem(
+                height: 32,
+                value: 'delete',
+                child: Text(l.mnDelete, style: TextStyle(color: c.danger)),
+              ),
             ],
           ),
       ],
@@ -677,14 +826,19 @@ class _DraftRow extends StatelessWidget {
     final status = uploading
         ? l.mnImportUploading((progress * 100).round())
         : draft.error == 'interrupted'
-            ? l.mnUnfinished
-            : l.mnUploadFailed;
+        ? l.mnUnfinished
+        : l.mnUploadFailed;
     final minutes = math.max(1, (draft.durationMs / 60000).round());
-    final meta = [formatListTime(context, draft.createdAt), status, if (draft.durationMs > 0) l.mnApproxDuration(minutes)]
-        .join(' · ');
+    final meta = [
+      formatListTime(context, draft.createdAt),
+      status,
+      if (draft.durationMs > 0) l.mnApproxDuration(minutes),
+    ].join(' · ');
     return _RowShell(
       key: Key('meeting-draft-${draft.id}'),
-      icon: uploading ? Icons.cloud_upload_outlined : Icons.error_outline_rounded,
+      icon: uploading
+          ? Icons.cloud_upload_outlined
+          : Icons.error_outline_rounded,
       iconColor: uploading ? null : c.danger,
       iconBg: uploading ? null : c.dangerBg,
       title: draft.title.trim().isEmpty ? l.mnNewNote : draft.title,
@@ -695,7 +849,11 @@ class _DraftRow extends StatelessWidget {
         if (uploading)
           const Padding(
             padding: EdgeInsets.all(10),
-            child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           )
         else ...[
           TextButton.icon(
@@ -709,7 +867,11 @@ class _DraftRow extends StatelessWidget {
             icon: Icon(Icons.more_horiz_rounded, size: 18, color: c.muted),
             onSelected: (_) => onDelete(),
             itemBuilder: (context) => [
-              PopupMenuItem(height: 32, value: 'delete', child: Text(l.mnDelete, style: TextStyle(color: c.danger))),
+              PopupMenuItem(
+                height: 32,
+                value: 'delete',
+                child: Text(l.mnDelete, style: TextStyle(color: c.danger)),
+              ),
             ],
           ),
         ],
@@ -729,9 +891,12 @@ class _ImportRow extends StatelessWidget {
     final c = AudarColors.of(context);
     final failed = job.stage == ImportStage.failed;
     final status = switch (job.stage) {
-      ImportStage.uploading => l.mnImportUploading((job.progress * 100).round()),
+      ImportStage.uploading => l.mnImportUploading(
+        (job.progress * 100).round(),
+      ),
       ImportStage.creating => l.mnImportCreating,
-      ImportStage.failed => job.tooLarge ? l.mnImportTooLarge : l.mnUploadFailed,
+      ImportStage.failed =>
+        job.tooLarge ? l.mnImportTooLarge : l.mnUploadFailed,
     };
     return _RowShell(
       icon: failed ? Icons.error_outline_rounded : Icons.upload_file_rounded,
@@ -746,7 +911,11 @@ class _ImportRow extends StatelessWidget {
         else
           const Padding(
             padding: EdgeInsets.all(10),
-            child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           ),
       ],
     );

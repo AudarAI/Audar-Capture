@@ -12,6 +12,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_clipboard.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory dir;
@@ -25,9 +26,18 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Future<AppServices> pumpApp(WidgetTester tester,
-      {bool enabled = false, Size size = const Size(1400, 1000), FakeFileOpener? files}) async {
+  Future<AppServices> pumpApp(
+    WidgetTester tester, {
+    bool enabled = false,
+    Size size = const Size(1400, 1000),
+    FakeFileOpener? files,
+  }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      edge: home.edge(),
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
         if (enabled) 'clipboardManager': {'enabled': 'true'},
@@ -64,34 +74,43 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('off until turned on; then copies show up, newest first, grouped', (tester) async {
-    final s = await pumpApp(tester);
-    await tester.tap(find.text('Clipboard'));
-    await tester.pump();
-    expect(find.text('Clipboard manager is off'), findsOneWidget);
-    board.copyText('ignored while off');
-    await poll(tester);
+  testWidgets(
+    'off until turned on; then copies show up, newest first, grouped',
+    (tester) async {
+      final s = await pumpApp(tester);
+      await tester.tap(find.text('Clipboard'));
+      await tester.pump();
+      expect(find.text('Clipboard manager is off'), findsOneWidget);
+      board.copyText('ignored while off');
+      await poll(tester);
 
-    await tester.tap(find.byKey(const Key('cb-enable')));
-    await tester.pump();
-    expect(s.settings.clipboardEnabled, isTrue);
-    await poll(tester);
-    expect(find.text('ignored while off'), findsWidgets, reason: 'the clipboard at start is recorded');
+      await tester.tap(find.byKey(const Key('cb-enable')));
+      await tester.pump();
+      expect(s.settings.clipboardEnabled, isTrue);
+      await poll(tester);
+      expect(
+        find.text('ignored while off'),
+        findsWidgets,
+        reason: 'the clipboard at start is recorded',
+      );
 
-    board.copyText('https://example.com/a', from: 'Safari');
-    await poll(tester);
-    board.copy('image', png: Uint8List.fromList([1, 2, 3]), from: 'Preview');
-    await poll(tester);
-    expect(find.text('TODAY'), findsOneWidget);
-    expect(find.byKey(const Key('cb-footer-count')), findsOneWidget);
-    expect(find.text('3 items'), findsOneWidget);
-    // The newest is selected.
-    expect(find.byKey(const Key('cb-detail-image')), findsOneWidget);
-    expect(find.byKey(const Key('cb-open-panel')), findsOneWidget);
-    await finish(tester, s);
-  });
+      board.copyText('https://example.com/a', from: 'Safari');
+      await poll(tester);
+      board.copy('image', png: Uint8List.fromList([1, 2, 3]), from: 'Preview');
+      await poll(tester);
+      expect(find.text('TODAY'), findsOneWidget);
+      expect(find.byKey(const Key('cb-footer-count')), findsOneWidget);
+      expect(find.text('3 items'), findsOneWidget);
+      // The newest is selected.
+      expect(find.byKey(const Key('cb-detail-image')), findsOneWidget);
+      expect(find.byKey(const Key('cb-open-panel')), findsOneWidget);
+      await finish(tester, s);
+    },
+  );
 
-  testWidgets('select, copy, pin, delete, search, filter and clear', (tester) async {
+  testWidgets('select, copy, pin, delete, search, filter and clear', (
+    tester,
+  ) async {
     final s = await pumpApp(tester, enabled: true);
     await tester.tap(find.text('Clipboard'));
     await tester.pump();
@@ -105,15 +124,29 @@ void main() {
 
     await tester.tap(find.byKey(Key('cb-row-${ids[2]}')));
     await tester.pump();
-    expect(find.descendant(of: find.byKey(const Key('cb-detail-text')), matching: find.text('alpha')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('cb-detail-text')),
+        matching: find.text('alpha'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('cb-copy')));
     await tester.pump();
     expect(board.writes.last, 'text:alpha');
     expect(find.text('Copied'), findsOneWidget);
     await poll(tester);
-    expect(s.clipboard.clips.first.textContent, 'alpha', reason: 'copying moves it to the front');
-    expect(s.clipboard.clips, hasLength(3), reason: 'our own write is not recorded');
+    expect(
+      s.clipboard.clips.first.textContent,
+      'alpha',
+      reason: 'copying moves it to the front',
+    );
+    expect(
+      s.clipboard.clips,
+      hasLength(3),
+      reason: 'our own write is not recorded',
+    );
 
     await tester.tap(find.byKey(const Key('cb-pin')));
     await tester.pump();
@@ -125,7 +158,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(Key('cb-row-${ids[0]}')), findsOneWidget);
     expect(find.byKey(Key('cb-row-${ids[1]}')), findsNothing);
-    expect(find.byKey(const Key('cb-clear-history')), findsNothing, reason: 'only over the full list');
+    expect(
+      find.byKey(const Key('cb-clear-history')),
+      findsNothing,
+      reason: 'only over the full list',
+    );
     await tester.enterText(find.byKey(const Key('cb-search')), '');
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -146,7 +183,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('cb-clear-confirm')));
     await tester.pumpAndSettle();
-    expect(s.clipboard.clips.map((c) => c.textContent), ['alpha'], reason: 'pinned clips are kept');
+    expect(s.clipboard.clips.map((c) => c.textContent), [
+      'alpha',
+    ], reason: 'pinned clips are kept');
     await finish(tester, s);
   });
 
@@ -167,11 +206,16 @@ void main() {
     expect(find.byKey(const Key('cb-delete')).hitTestable(), findsOneWidget);
     await tester.tap(find.byKey(const Key('cb-view-grid')));
     await tester.pump();
-    expect(find.byKey(Key('cb-card-${s.clipboard.clips.single.id}')), findsOneWidget);
+    expect(
+      find.byKey(Key('cb-card-${s.clipboard.clips.single.id}')),
+      findsOneWidget,
+    );
     await finish(tester, s);
   });
 
-  testWidgets('grid view: cards, hover actions; the choice is saved', (tester) async {
+  testWidgets('grid view: cards, hover actions; the choice is saved', (
+    tester,
+  ) async {
     final s = await pumpApp(tester, enabled: true);
     for (final t in ['alpha', 'beta']) {
       board.copyText(t, from: 'Notes');
@@ -183,7 +227,11 @@ void main() {
     final ids = s.clipboard.clips.map((c) => c.id).toList(); // newest first
     await tester.tap(find.text('Clipboard'));
     await tester.pump();
-    expect(find.byKey(const Key('cb-detail-image')), findsOneWidget, reason: 'list view by default');
+    expect(
+      find.byKey(const Key('cb-detail-image')),
+      findsOneWidget,
+      reason: 'list view by default',
+    );
 
     await tester.tap(find.byKey(const Key('cb-view-grid')));
     await tester.pump();
@@ -191,7 +239,11 @@ void main() {
     for (final id in ids) {
       expect(find.byKey(Key('cb-card-$id')), findsOneWidget);
     }
-    expect(find.byKey(const Key('cb-detail-image')), findsNothing, reason: 'no detail pane in the grid');
+    expect(
+      find.byKey(const Key('cb-detail-image')),
+      findsNothing,
+      reason: 'no detail pane in the grid',
+    );
     expect(find.text('beta'), findsOneWidget);
 
     // Select by tap, then ↓ moves on; ⌘C copies the selection.
@@ -210,7 +262,9 @@ void main() {
     expect(find.byKey(Key('cb-card-copy-${ids[1]}')), findsNothing);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: tester.getCenter(find.byKey(Key('cb-card-${ids[1]}'))));
+    await mouse.addPointer(
+      location: tester.getCenter(find.byKey(Key('cb-card-${ids[1]}'))),
+    );
     await tester.pump();
     await tester.tap(find.byKey(Key('cb-card-copy-${ids[1]}')));
     await tester.pump();
@@ -220,7 +274,10 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(Key('cb-card-pin-${ids[1]}')));
     await tester.pump();
-    expect(s.clipboard.clips.firstWhere((c) => c.id == ids[1]).isPinned, isTrue);
+    expect(
+      s.clipboard.clips.firstWhere((c) => c.id == ids[1]).isPinned,
+      isTrue,
+    );
     await mouse.moveTo(tester.getCenter(find.byKey(Key('cb-card-${ids[2]}'))));
     await tester.pump();
     await tester.tap(find.byKey(Key('cb-card-delete-${ids[2]}')));
@@ -240,39 +297,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('settings: lowering the history size asks first; clear all data', (tester) async {
-    final s = await pumpApp(tester, enabled: true);
-    for (var i = 0; i < 12; i++) {
-      board.copyText('clip $i');
-      await poll(tester);
-    }
-    await tester.tap(find.text('Clipboard'));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('cb-settings')));
-    await tester.pumpAndSettle();
-    expect(find.text('Ignored Applications'), findsOneWidget);
-    expect(find.byKey(const Key('cb-show-on-copy')), findsOneWidget);
+  testWidgets(
+    'settings: lowering the history size asks first; clear all data',
+    (tester) async {
+      final s = await pumpApp(tester, enabled: true);
+      for (var i = 0; i < 12; i++) {
+        board.copyText('clip $i');
+        await poll(tester);
+      }
+      await tester.tap(find.text('Clipboard'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('cb-settings')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ignored Applications'), findsOneWidget);
+      expect(find.byKey(const Key('cb-show-on-copy')), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('cb-max-clips')), '10');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(find.text('Reduce history size?'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('cb-max-confirm')));
-    await tester.pumpAndSettle();
-    expect(s.settings.clipboardMaxClips, 10);
-    expect(s.clipboard.clips, hasLength(10));
+      await tester.enterText(find.byKey(const Key('cb-max-clips')), '10');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Reduce history size?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('cb-max-confirm')));
+      await tester.pumpAndSettle();
+      expect(s.settings.clipboardMaxClips, 10);
+      expect(s.clipboard.clips, hasLength(10));
 
-    await tester.tap(find.byKey(const Key('cb-clear-all')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('cb-clear-all-confirm')));
-    await tester.pumpAndSettle();
-    expect(s.clipboard.clips, isEmpty);
-    await tester.tap(find.byKey(const Key('cb-settings-done')));
-    await tester.pumpAndSettle();
-    await finish(tester, s);
-  });
+      await tester.tap(find.byKey(const Key('cb-clear-all')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('cb-clear-all-confirm')));
+      await tester.pumpAndSettle();
+      expect(s.clipboard.clips, isEmpty);
+      await tester.tap(find.byKey(const Key('cb-settings-done')));
+      await tester.pumpAndSettle();
+      await finish(tester, s);
+    },
+  );
 
-  testWidgets('"Open app" on the floating panel shows the Clipboard page', (tester) async {
+  testWidgets('"Open app" on the floating panel shows the Clipboard page', (
+    tester,
+  ) async {
     final s = await pumpApp(tester, enabled: true);
     expect(find.text('Clipboard manager is off'), findsNothing);
     await s.clipboard.showPanel();
@@ -284,7 +346,9 @@ void main() {
     await finish(tester, s);
   });
 
-  testWidgets('a file clip (a recording) opens, or shows in Finder', (tester) async {
+  testWidgets('a file clip (a recording) opens, or shows in Finder', (
+    tester,
+  ) async {
     final files = FakeFileOpener();
     final s = await pumpApp(tester, enabled: true, files: files);
     await tester.tap(find.text('Clipboard'));
@@ -298,12 +362,18 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('cb-reveal')));
     await tester.pump();
-    expect(files.calls, ['open:/Users/me/Movies/Audar/rec.mov', 'reveal:/Users/me/Movies/Audar/rec.mov']);
+    expect(files.calls, [
+      'open:/Users/me/Movies/Audar/rec.mov',
+      'reveal:/Users/me/Movies/Audar/rec.mov',
+    ]);
 
     files.ok = false;
     await tester.tap(find.byKey(const Key('cb-open')));
     await tester.pump();
-    expect(find.text("Couldn't open the file. It may have been moved or deleted."), findsOneWidget);
+    expect(
+      find.text("Couldn't open the file. It may have been moved or deleted."),
+      findsOneWidget,
+    );
     await finish(tester, s);
   });
 }

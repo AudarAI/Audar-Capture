@@ -10,7 +10,8 @@ class SelectionContext {
   final String? url;
 }
 
-String _tail(String s, int max) => s.length <= max ? s : s.substring(s.length - max);
+String _tail(String s, int max) =>
+    s.length <= max ? s : s.substring(s.length - max);
 String _head(String s, int max) => s.length <= max ? s : s.substring(0, max);
 
 Map<String, Object?>? _contextBody(SelectionContext? c) {
@@ -41,7 +42,8 @@ Map<String, Object?> buildSelectionTranslateRequest({
     'target_lang': targetLang,
     'mode': mode,
     'request_id': requestId,
-    if (jsTruthy(fallbackTargetLang) && fallbackTargetLang != targetLang) 'fallback_target_lang': fallbackTargetLang,
+    if (jsTruthy(fallbackTargetLang) && fallbackTargetLang != targetLang)
+      'fallback_target_lang': fallbackTargetLang,
     'context': ?ctx,
   };
 }
@@ -52,10 +54,16 @@ String? parseSelectionTranslateResponse(Object? data) {
   return t is String && jsTrim(t).isNotEmpty ? t : null;
 }
 
-({num status, String errorKey, String detail})? parseSelectionTranslateError(Object? data) {
+({num status, String errorKey, String detail})? parseSelectionTranslateError(
+  Object? data,
+) {
   if (data is! Map) return null;
   final s = data['status'];
   if (s is! num || s == 0) return null;
   final k = data['error_key'], d = data['detail'];
-  return (status: s, errorKey: k is String ? k : '', detail: d is String ? d : '');
+  return (
+    status: s,
+    errorKey: k is String ? k : '',
+    detail: d is String ? d : '',
+  );
 }

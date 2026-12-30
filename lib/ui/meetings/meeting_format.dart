@@ -29,7 +29,9 @@ String formatListTime(BuildContext context, DateTime at, {DateTime? now}) {
   final day = DateTime(at.year, at.month, at.day);
   final time = DateFormat.jm(loc).format(at);
   if (day == today) return l.mnToday(time);
-  if (day == today.subtract(const Duration(days: 1))) return l.mnYesterday(time);
+  if (day == today.subtract(const Duration(days: 1))) {
+    return l.mnYesterday(time);
+  }
   return '${DateFormat.MMMd(loc).format(at)} $time';
 }
 
@@ -43,8 +45,14 @@ String formatNoteDate(BuildContext context, DateTime at) {
 /// other right-to-left scripts) read right to left whatever the UI language.
 TextDirection? transcriptDirection(String text) {
   for (final r in text.runes) {
-    if ((r >= 0x0590 && r <= 0x08FF) || (r >= 0xFB1D && r <= 0xFEFC)) return TextDirection.rtl;
-    if ((r >= 0x41 && r <= 0x5A) || (r >= 0x61 && r <= 0x7A) || (r >= 0xC0 && r < 0x0590)) return TextDirection.ltr;
+    if ((r >= 0x0590 && r <= 0x08FF) || (r >= 0xFB1D && r <= 0xFEFC)) {
+      return TextDirection.rtl;
+    }
+    if ((r >= 0x41 && r <= 0x5A) ||
+        (r >= 0x61 && r <= 0x7A) ||
+        (r >= 0xC0 && r < 0x0590)) {
+      return TextDirection.ltr;
+    }
   }
   return null;
 }
@@ -52,8 +60,12 @@ TextDirection? transcriptDirection(String text) {
 /// What a transcript line's speaker is called: the name the user gave it,
 /// else its default ([defaultSpeakerNames], on-device meetings), else
 /// "Speaker n" from the label's number.
-String speakerName(AppLocalizations l, String label, Map<String, String> names,
-    [Map<String, DefaultSpeakerName> defaults = const {}]) {
+String speakerName(
+  AppLocalizations l,
+  String label,
+  Map<String, String> names, [
+  Map<String, DefaultSpeakerName> defaults = const {},
+]) {
   final named = names[label]?.trim();
   if (named != null && named.isNotEmpty) return named;
   return switch (defaults[label]) {
@@ -65,14 +77,14 @@ String speakerName(AppLocalizations l, String label, Map<String, String> names,
 }
 
 String meetingFailureText(AppLocalizations l, MeetingFailure? f) => switch (f) {
-      MeetingFailure.microphone => l.mnFailMicrophone,
-      MeetingFailure.noAudio => l.mnFailNoAudio,
-      MeetingFailure.tooLarge => l.mnFailTooLarge,
-      MeetingFailure.network => l.mnFailNetwork,
-      MeetingFailure.auth => l.mnFailAuth,
-      MeetingFailure.quota => l.mnFailQuota,
-      MeetingFailure.upload || null => l.mnFailUpload,
-    };
+  MeetingFailure.microphone => l.mnFailMicrophone,
+  MeetingFailure.noAudio => l.mnFailNoAudio,
+  MeetingFailure.tooLarge => l.mnFailTooLarge,
+  MeetingFailure.network => l.mnFailNetwork,
+  MeetingFailure.auth => l.mnFailAuth,
+  MeetingFailure.quota => l.mnFailQuota,
+  MeetingFailure.upload || null => l.mnFailUpload,
+};
 
 /// Notes language choices: `auto`, then languages named in their own script.
 const notesLanguages = [

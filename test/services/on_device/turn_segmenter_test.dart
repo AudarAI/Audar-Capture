@@ -7,10 +7,15 @@ List<Turn> feed(TurnSegmenter s, String pattern, {List<double>? energies}) {
   final out = <Turn>[];
   for (var i = 0; i < pattern.length; i++) {
     final ch = pattern[i];
-    out.addAll(s.add(
-      FrameInfo(speaker: ch == '.' ? null : ch.toLowerCase(), systemActive: ch != '.' && ch == ch.toUpperCase()),
-      energyDb: energies?[i] ?? -20,
-    ));
+    out.addAll(
+      s.add(
+        FrameInfo(
+          speaker: ch == '.' ? null : ch.toLowerCase(),
+          systemActive: ch != '.' && ch == ch.toUpperCase(),
+        ),
+        energyDb: energies?[i] ?? -20,
+      ),
+    );
   }
   return out;
 }
@@ -43,7 +48,11 @@ void main() {
 
   test('a fragment under 1.2 s taken over by another voice becomes part of their turn', () {
     final s = TurnSegmenter();
-    expect(feed(s, 'aaaaaaaabbbbbbbb'), isEmpty, reason: 'the speaker model re-labelled a new voice');
+    expect(
+      feed(s, 'aaaaaaaabbbbbbbb'),
+      isEmpty,
+      reason: 'the speaker model re-labelled a new voice',
+    );
     expect(s.flush().map(describe), ['b:0-16']);
   });
 
@@ -65,15 +74,18 @@ void main() {
     expect(s.flush(), isEmpty);
   });
 
-  test('a turn longer than the maximum is cut at the quietest frame nearby', () {
-    final s = TurnSegmenter(maxFrames: 30);
-    final energies = List<double>.filled(40, -20);
-    energies[25] = -60; // a breath
-    final turns = feed(s, 'a' * 40, energies: energies);
-    expect(turns.map(describe), ['a:0-26']);
-    expect(s.open!.start, 26);
-    expect(s.flush().map(describe), ['a:26-40']);
-  });
+  test(
+    'a turn longer than the maximum is cut at the quietest frame nearby',
+    () {
+      final s = TurnSegmenter(maxFrames: 30);
+      final energies = List<double>.filled(40, -20);
+      energies[25] = -60; // a breath
+      final turns = feed(s, 'a' * 40, energies: energies);
+      expect(turns.map(describe), ['a:0-26']);
+      expect(s.open!.start, 26);
+      expect(s.flush().map(describe), ['a:26-40']);
+    },
+  );
 
   test('turns record whether their voice came through system audio', () {
     final s = TurnSegmenter();

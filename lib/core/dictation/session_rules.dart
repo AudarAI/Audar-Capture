@@ -15,8 +15,14 @@ abstract final class DictationTiming {
 }
 
 /// SPEC D-2.
-bool isAccidentalKeyPress({required int pressedAtMs, required int releasedAtMs, required int sessionLifeMs}) {
-  final kp = (pressedAtMs == 0 || releasedAtMs == 0) ? 0 : releasedAtMs - pressedAtMs;
+bool isAccidentalKeyPress({
+  required int pressedAtMs,
+  required int releasedAtMs,
+  required int sessionLifeMs,
+}) {
+  final kp = (pressedAtMs == 0 || releasedAtMs == 0)
+      ? 0
+      : releasedAtMs - pressedAtMs;
   const t = 700;
   return (kp > 0 && kp < t) || sessionLifeMs < t;
 }
@@ -33,11 +39,13 @@ String? finalInsertedText(Iterable<Map<String, Object?>> actions) {
 }
 
 /// `T_conn = max(ping*3 + 2000, 10000)` (SPEC S-3).
-int flowConnTimeoutMs(int pingIntervalMs) => math.max(pingIntervalMs * 3 + 2000, 10000);
+int flowConnTimeoutMs(int pingIntervalMs) =>
+    math.max(pingIntervalMs * 3 + 2000, 10000);
 
 /// Upper bound of the reconnect delay for attempt [n] (1-based) (SPEC S-4).
 /// Attempts 1–3 are a fixed 1000 ms; later ones draw uniformly in [0, ceiling].
-int reconnectCeilingMs(int n) => n <= 3 ? 1000 : math.min(1000 * math.pow(2, n - 3).toInt(), 30000);
+int reconnectCeilingMs(int n) =>
+    n <= 3 ? 1000 : math.min(1000 * math.pow(2, n - 3).toInt(), 30000);
 
 int reconnectDelayMs(int n, math.Random random) {
   if (n <= 3) return 1000;
@@ -52,7 +60,10 @@ bool isFieldResetCapture(String before, String after, String captured) {
   return c.isEmpty || c == collapse(before + after);
 }
 
-final RegExp _blank = RegExp('^[\\s\\u0085\\u200B\\u200C\\u200D\\u2060]*\$', unicode: true);
+final RegExp _blank = RegExp(
+  '^[\\s\\u0085\\u200B\\u200C\\u200D\\u2060]*\$',
+  unicode: true,
+);
 
 /// Selections made only of whitespace / zero-width characters are ignored.
 bool isBlankSelection(String text) => _blank.hasMatch(text);

@@ -37,11 +37,27 @@ on Friday.
   });
 
   test('inline emphasis', () {
-    final spans = inlineSpans('a **bold** and *it* plus `code`, ~~gone~~ snake_case_name', AudarColors.light);
-    String flat(InlineSpan s) => s is TextSpan ? (s.text ?? '') + (s.children ?? []).map(flat).join() : '';
-    expect(spans.map(flat).join(), 'a bold and it plus code, gone snake_case_name');
-    final bold = spans.whereType<TextSpan>().firstWhere((s) => s.style?.fontWeight == FontWeight.w700);
+    final spans = inlineSpans(
+      'a **bold** and *it* plus `code`, ~~gone~~ snake_case_name',
+      AudarColors.light,
+    );
+    String flat(InlineSpan s) => s is TextSpan
+        ? (s.text ?? '') + (s.children ?? []).map(flat).join()
+        : '';
+    expect(
+      spans.map(flat).join(),
+      'a bold and it plus code, gone snake_case_name',
+    );
+    final bold = spans.whereType<TextSpan>().firstWhere(
+      (s) => s.style?.fontWeight == FontWeight.w700,
+    );
     expect(flat(bold), 'bold');
-    expect(spans.whereType<TextSpan>().where((s) => s.style?.fontStyle == FontStyle.italic).map(flat), ['it']);
+    expect(
+      spans
+          .whereType<TextSpan>()
+          .where((s) => s.style?.fontStyle == FontStyle.italic)
+          .map(flat),
+      ['it'],
+    );
   });
 }

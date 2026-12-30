@@ -30,13 +30,13 @@ class LocalSegment {
   });
 
   factory LocalSegment.fromJson(Map<String, Object?> j) => LocalSegment(
-        startMs: (j['start_ms'] as num?)?.toInt() ?? 0,
-        endMs: (j['end_ms'] as num?)?.toInt() ?? 0,
-        text: j['text'] as String? ?? '',
-        speaker: j['speaker'] as String?,
-        track: j['track'] as String?,
-        polished: j['polished'] == true,
-      );
+    startMs: (j['start_ms'] as num?)?.toInt() ?? 0,
+    endMs: (j['end_ms'] as num?)?.toInt() ?? 0,
+    text: j['text'] as String? ?? '',
+    speaker: j['speaker'] as String?,
+    track: j['track'] as String?,
+    polished: j['polished'] == true,
+  );
 
   final int startMs;
   final int endMs;
@@ -51,16 +51,22 @@ class LocalSegment {
   final bool polished;
 
   Map<String, Object?> toJson() => {
-        'start_ms': startMs,
-        'end_ms': endMs,
-        'text': text,
-        if (speaker != null) 'speaker': speaker,
-        if (track != null) 'track': track,
-        if (polished) 'polished': true,
-      };
+    'start_ms': startMs,
+    'end_ms': endMs,
+    'text': text,
+    if (speaker != null) 'speaker': speaker,
+    if (track != null) 'track': track,
+    if (polished) 'polished': true,
+  };
 
-  LocalSegment copyWith({String? text, bool? polished}) =>
-      LocalSegment(startMs: startMs, endMs: endMs, text: text ?? this.text, speaker: speaker, track: track, polished: polished ?? this.polished);
+  LocalSegment copyWith({String? text, bool? polished}) => LocalSegment(
+    startMs: startMs,
+    endMs: endMs,
+    text: text ?? this.text,
+    speaker: speaker,
+    track: track,
+    polished: polished ?? this.polished,
+  );
 }
 
 /// A meeting recorded and transcribed on this Mac.
@@ -79,9 +85,12 @@ class LocalMeeting {
     this.personalNotes = '',
   });
 
-  factory LocalMeeting.fromJson(String id, Map<String, Object?> j) => LocalMeeting(
+  factory LocalMeeting.fromJson(String id, Map<String, Object?> j) =>
+      LocalMeeting(
         id: id,
-        createdAt: DateTime.tryParse(j['created_at'] as String? ?? '')?.toLocal() ?? DateTime.fromMillisecondsSinceEpoch(0),
+        createdAt:
+            DateTime.tryParse(j['created_at'] as String? ?? '')?.toLocal() ??
+            DateTime.fromMillisecondsSinceEpoch(0),
         title: j['title'] as String? ?? '',
         durationMs: (j['duration_ms'] as num?)?.toInt() ?? 0,
         recording: j['status'] == 'recording',
@@ -92,11 +101,13 @@ class LocalMeeting {
         ],
         names: {
           for (final e in ((j['names'] as Map?) ?? const {}).entries)
-            if (e.key is String && e.value is String) e.key as String: e.value as String,
+            if (e.key is String && e.value is String)
+              e.key as String: e.value as String,
         },
         sides: {
           for (final e in ((j['sides'] as Map?) ?? const {}).entries)
-            if (e.key is String && SpeakerSide.values.any((v) => v.name == e.value))
+            if (e.key is String &&
+                SpeakerSide.values.any((v) => v.name == e.value))
               e.key as String: SpeakerSide.values.byName(e.value as String),
         },
         personalNotes: j['personal_notes'] as String? ?? '',
@@ -127,18 +138,18 @@ class LocalMeeting {
   int get unpolished => segments.where((s) => !s.polished).length;
 
   Map<String, Object?> toJson() => {
-        'version': 1,
-        'created_at': createdAt.toUtc().toIso8601String(),
-        'title': title,
-        'duration_ms': durationMs,
-        'status': recording ? 'recording' : 'done',
-        if (interrupted) 'interrupted': true,
-        'segments': [for (final s in segments) s.toJson()],
-        'names': names,
-        'sides': {for (final e in sides.entries) e.key: e.value.name},
-        'personal_notes': personalNotes,
-        'engine': 'on-device',
-      };
+    'version': 1,
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'title': title,
+    'duration_ms': durationMs,
+    'status': recording ? 'recording' : 'done',
+    if (interrupted) 'interrupted': true,
+    'segments': [for (final s in segments) s.toJson()],
+    'names': names,
+    'sides': {for (final e in sides.entries) e.key: e.value.name},
+    'personal_notes': personalNotes,
+    'engine': 'on-device',
+  };
 
   LocalMeeting copyWith({
     String? title,
@@ -149,53 +160,52 @@ class LocalMeeting {
     Map<String, String>? names,
     Map<String, SpeakerSide>? sides,
     String? personalNotes,
-  }) =>
-      LocalMeeting(
-        id: id,
-        createdAt: createdAt,
-        title: title ?? this.title,
-        durationMs: durationMs ?? this.durationMs,
-        recording: recording ?? this.recording,
-        interrupted: interrupted ?? this.interrupted,
-        segments: segments ?? this.segments,
-        names: names ?? this.names,
-        sides: sides ?? this.sides,
-        personalNotes: personalNotes ?? this.personalNotes,
-      );
+  }) => LocalMeeting(
+    id: id,
+    createdAt: createdAt,
+    title: title ?? this.title,
+    durationMs: durationMs ?? this.durationMs,
+    recording: recording ?? this.recording,
+    interrupted: interrupted ?? this.interrupted,
+    segments: segments ?? this.segments,
+    names: names ?? this.names,
+    sides: sides ?? this.sides,
+    personalNotes: personalNotes ?? this.personalNotes,
+  );
 
   /// The list row, in the shape server meetings use.
   MeetingSummary toSummary() => MeetingSummary(
-        id: listId,
-        title: title,
-        status: recording ? 'recording' : 'done',
-        sourceType: 'on-device',
-        durationSeconds: durationMs / 1000,
-        createdAt: createdAt,
-        updatedAt: createdAt,
-      );
+    id: listId,
+    title: title,
+    status: recording ? 'recording' : 'done',
+    sourceType: 'on-device',
+    durationSeconds: durationMs / 1000,
+    createdAt: createdAt,
+    updatedAt: createdAt,
+  );
 
   /// The detail page, in the shape server meetings use. There are no AI
   /// notes: those are written by Audar Cloud.
   MeetingDetail toDetail() => MeetingDetail(
-        summary: toSummary(),
-        personalNotes: personalNotes.trim().isEmpty ? null : personalNotes,
-        hasAudio: true,
-        segments: [
-          for (var i = 0; i < segments.length; i++)
-            if (segments[i].text.trim().isNotEmpty)
-              MeetingSegment(
-                idx: i,
-                speaker: segments[i].speaker ?? '',
-                startMs: segments[i].startMs,
-                endMs: segments[i].endMs,
-                text: segments[i].text,
-                track: segments[i].track,
-              ),
-        ],
-        speakers: names,
-        sides: sides,
-        onDevice: true,
-      );
+    summary: toSummary(),
+    personalNotes: personalNotes.trim().isEmpty ? null : personalNotes,
+    hasAudio: true,
+    segments: [
+      for (var i = 0; i < segments.length; i++)
+        if (segments[i].text.trim().isNotEmpty)
+          MeetingSegment(
+            idx: i,
+            speaker: segments[i].speaker ?? '',
+            startMs: segments[i].startMs,
+            endMs: segments[i].endMs,
+            text: segments[i].text,
+            track: segments[i].track,
+          ),
+    ],
+    speakers: names,
+    sides: sides,
+    onDevice: true,
+  );
 }
 
 /// Meetings recorded on this Mac, one folder each under [dir]:
@@ -203,7 +213,10 @@ class LocalMeeting {
 /// was captured, `<id>/system.wav` (16 kHz mono, sample-aligned). Older
 /// meetings have one mixed `<id>/audio.wav`.
 class LocalMeetingStore extends ChangeNotifier {
-  LocalMeetingStore(this.dir, {this.saveDelay = const Duration(milliseconds: 500)});
+  LocalMeetingStore(
+    this.dir, {
+    this.saveDelay = const Duration(milliseconds: 500),
+  });
 
   final Directory dir;
 
@@ -219,16 +232,23 @@ class LocalMeetingStore extends ChangeNotifier {
   bool get loaded => _loaded;
 
   /// Newest first.
-  List<LocalMeeting> get meetings => _meetings.values.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<LocalMeeting> get meetings =>
+      _meetings.values.toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-  LocalMeeting? byId(String id) => _meetings[id.startsWith(localMeetingPrefix) ? id.substring(localMeetingPrefix.length) : id];
+  LocalMeeting? byId(String id) =>
+      _meetings[id.startsWith(localMeetingPrefix)
+          ? id.substring(localMeetingPrefix.length)
+          : id];
 
   /// The recording a line of [track] is in (see [LocalSegment.track]).
-  File trackFile(String id, String? track) => File('${dir.path}/$id/${switch (track) {
-        'mic' => 'mic.wav',
-        'system' => 'system.wav',
-        _ => 'audio.wav',
-      }}');
+  File trackFile(String id, String? track) => File(
+    '${dir.path}/$id/${switch (track) {
+      'mic' => 'mic.wav',
+      'system' => 'system.wav',
+      _ => 'audio.wav',
+    }}',
+  );
   File _jsonFile(String id) => File('${dir.path}/$id/meeting.json');
 
   void _notify() {
@@ -246,16 +266,26 @@ class LocalMeetingStore extends ChangeNotifier {
           final f = _jsonFile(id);
           if (!await f.exists()) continue;
           try {
-            var m = LocalMeeting.fromJson(id, (jsonDecode(await f.readAsString()) as Map).cast());
+            var m = LocalMeeting.fromJson(
+              id,
+              (jsonDecode(await f.readAsString()) as Map).cast(),
+            );
             if (m.recording) {
               var ms = m.durationMs;
               for (final track in const ['mic', 'system', null]) {
                 final audio = trackFile(id, track);
                 if (!await audio.exists()) continue;
                 await repairWavHeader(audio, sampleRate: 16000);
-                ms = math.max(ms, ((await audio.length()) - 44) * 1000 ~/ (16000 * 2));
+                ms = math.max(
+                  ms,
+                  ((await audio.length()) - 44) * 1000 ~/ (16000 * 2),
+                );
               }
-              m = m.copyWith(recording: false, interrupted: true, durationMs: ms);
+              m = m.copyWith(
+                recording: false,
+                interrupted: true,
+                durationMs: ms,
+              );
               _meetings[id] = m;
               await _write(id);
               _log.warn('recovered interrupted meeting $id');
@@ -278,14 +308,23 @@ class LocalMeetingStore extends ChangeNotifier {
   Future<LocalMeeting> begin({required DateTime at, String title = ''}) async {
     final id = 'm${at.millisecondsSinceEpoch}';
     await Directory('${dir.path}/$id').create(recursive: true);
-    final m = LocalMeeting(id: id, createdAt: at, title: title, recording: true);
+    final m = LocalMeeting(
+      id: id,
+      createdAt: at,
+      title: title,
+      recording: true,
+    );
     _meetings[id] = m;
     await _write(id);
     _notify();
     return m;
   }
 
-  void _update(String id, LocalMeeting Function(LocalMeeting m) change, {bool soon = false}) {
+  void _update(
+    String id,
+    LocalMeeting Function(LocalMeeting m) change, {
+    bool soon = false,
+  }) {
     final m = _meetings[id];
     if (m == null) return;
     _meetings[id] = change(m);
@@ -302,22 +341,39 @@ class LocalMeetingStore extends ChangeNotifier {
   }
 
   /// A line finished while recording.
-  void addSegment(String id, LocalSegment s, {Map<String, SpeakerSide>? sides}) =>
-      _update(id, (m) => m.copyWith(segments: [...m.segments, s], sides: sides), soon: true);
+  void addSegment(
+    String id,
+    LocalSegment s, {
+    Map<String, SpeakerSide>? sides,
+  }) => _update(
+    id,
+    (m) => m.copyWith(segments: [...m.segments, s], sides: sides),
+    soon: true,
+  );
 
   /// The recording ended.
-  Future<void> finish(String id, {required int durationMs, String? title, String? personalNotes, Map<String, SpeakerSide>? sides}) async {
-    _update(id, (m) => m.copyWith(
-          recording: false,
-          durationMs: durationMs,
-          title: title,
-          personalNotes: personalNotes,
-          sides: sides,
-        ));
+  Future<void> finish(
+    String id, {
+    required int durationMs,
+    String? title,
+    String? personalNotes,
+    Map<String, SpeakerSide>? sides,
+  }) async {
+    _update(
+      id,
+      (m) => m.copyWith(
+        recording: false,
+        durationMs: durationMs,
+        title: title,
+        personalNotes: personalNotes,
+        sides: sides,
+      ),
+    );
     await flush(id);
   }
 
-  void rename(String id, String title) => _update(id, (m) => m.copyWith(title: title));
+  void rename(String id, String title) =>
+      _update(id, (m) => m.copyWith(title: title));
 
   void nameSpeaker(String id, String label, String name) =>
       _update(id, (m) => m.copyWith(names: {...m.names, label: name}));
@@ -325,15 +381,15 @@ class LocalMeetingStore extends ChangeNotifier {
   /// Replaces line [index] with its full-quality text; an empty result
   /// removes the line (it was noise).
   void polishSegment(String id, int index, String text) => _update(id, (m) {
-        if (index >= m.segments.length) return m;
-        final list = [...m.segments];
-        if (text.trim().isEmpty) {
-          list.removeAt(index);
-        } else {
-          list[index] = list[index].copyWith(text: text.trim(), polished: true);
-        }
-        return m.copyWith(segments: list);
-      });
+    if (index >= m.segments.length) return m;
+    final list = [...m.segments];
+    if (text.trim().isEmpty) {
+      list.removeAt(index);
+    } else {
+      list[index] = list[index].copyWith(text: text.trim(), polished: true);
+    }
+    return m.copyWith(segments: list);
+  });
 
   Future<void> delete(String id) async {
     _pendingSaves.remove(id)?.cancel();

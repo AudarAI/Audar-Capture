@@ -20,9 +20,13 @@ const _log = Logger('native-mic');
 /// If the native capture cannot start, it falls back to [RecordMicCapture]
 /// at the same rate.
 class NativeMic implements AudioCapture {
-  NativeMic({required this.channel, required this.sampleRate, required this.label, AudioCapture? fallback})
-      : _events = EventChannel(channel),
-        _fallback = fallback ?? RecordMicCapture(sampleRate: sampleRate);
+  NativeMic({
+    required this.channel,
+    required this.sampleRate,
+    required this.label,
+    AudioCapture? fallback,
+  }) : _events = EventChannel(channel),
+       _fallback = fallback ?? RecordMicCapture(sampleRate: sampleRate);
 
   /// Meetings: macOS voice processing (echo cancellation), so a call playing
   /// through the speakers is not recorded again as your voice.
@@ -32,15 +36,31 @@ class NativeMic implements AudioCapture {
   static const speechSampleRate = 24000;
 
   /// Echo-cancelled microphone for meetings; elsewhere the plain recorder.
-  static AudioCapture meeting() => _forCurrentPlatform('audar/meeting-mic/pcm', meetingSampleRate, 'echo-cancelled microphone');
+  static AudioCapture meeting() => _forCurrentPlatform(
+    'audar/meeting-mic/pcm',
+    meetingSampleRate,
+    'echo-cancelled microphone',
+  );
 
   /// Plain microphone for dictation; elsewhere the plain recorder.
-  static AudioCapture dictation() => _forCurrentPlatform('audar/dictation-mic/pcm', speechSampleRate, 'dictation microphone');
+  static AudioCapture dictation() => _forCurrentPlatform(
+    'audar/dictation-mic/pcm',
+    speechSampleRate,
+    'dictation microphone',
+  );
 
   /// Plain microphone for Live Translation; elsewhere the plain recorder.
-  static AudioCapture translation() => _forCurrentPlatform('audar/translate-mic/pcm', speechSampleRate, 'translation microphone');
+  static AudioCapture translation() => _forCurrentPlatform(
+    'audar/translate-mic/pcm',
+    speechSampleRate,
+    'translation microphone',
+  );
 
-  static AudioCapture _forCurrentPlatform(String channel, int sampleRate, String label) => Platform.isMacOS
+  static AudioCapture _forCurrentPlatform(
+    String channel,
+    int sampleRate,
+    String label,
+  ) => Platform.isMacOS
       ? NativeMic(channel: channel, sampleRate: sampleRate, label: label)
       : RecordMicCapture(sampleRate: sampleRate);
 
@@ -66,25 +86,30 @@ class NativeMic implements AudioCapture {
     unawaited(stop());
     final ctl = _ctl = StreamController<AudioFrame>();
     var got = false;
-    _sub = _events.receiveBroadcastStream({'device': deviceId, 'sampleRate': sampleRate}).listen(
-      (e) {
-        if (e is! Uint8List || ctl.isClosed) return;
-        if (!got) _log.info('$label started ($sampleRate Hz)');
-        got = true;
-        // Platform buffers can start at an odd offset; Int16 views need an even one.
-        final bytes = e.offsetInBytes.isEven ? e : Uint8List.fromList(e);
-        ctl.add(AudioFrame(bytes, level: pcm16Level(bytes)));
-      },
-      onError: (Object e, StackTrace st) {
-        if (ctl.isClosed) return;
-        if (!got) {
-          _log.warn('$label unavailable; using the plain recorder', e);
-          _useFallback(ctl, deviceId);
-        } else {
-          ctl.addError(MicCaptureException('microphone failed while streaming', e), st);
-        }
-      },
-    );
+    _sub = _events
+        .receiveBroadcastStream({'device': deviceId, 'sampleRate': sampleRate})
+        .listen(
+          (e) {
+            if (e is! Uint8List || ctl.isClosed) return;
+            if (!got) _log.info('$label started ($sampleRate Hz)');
+            got = true;
+            // Platform buffers can start at an odd offset; Int16 views need an even one.
+            final bytes = e.offsetInBytes.isEven ? e : Uint8List.fromList(e);
+            ctl.add(AudioFrame(bytes, level: pcm16Level(bytes)));
+          },
+          onError: (Object e, StackTrace st) {
+            if (ctl.isClosed) return;
+            if (!got) {
+              _log.warn('$label unavailable; using the plain recorder', e);
+              _useFallback(ctl, deviceId);
+            } else {
+              ctl.addError(
+                MicCaptureException('microphone failed while streaming', e),
+                st,
+              );
+            }
+          },
+        );
     return ctl.stream;
   }
 
@@ -92,10 +117,13 @@ class NativeMic implements AudioCapture {
     unawaited(_sub?.cancel());
     _sub = null;
     _usingFallback = true;
-    _fallbackSub = _fallback.start(deviceId: deviceId).listen(
-      (f) => ctl.isClosed ? null : ctl.add(f),
-      onError: (Object e, StackTrace st) => ctl.isClosed ? null : ctl.addError(e, st),
-    );
+    _fallbackSub = _fallback
+        .start(deviceId: deviceId)
+        .listen(
+          (f) => ctl.isClosed ? null : ctl.add(f),
+          onError: (Object e, StackTrace st) =>
+              ctl.isClosed ? null : ctl.addError(e, st),
+        );
   }
 
   @override

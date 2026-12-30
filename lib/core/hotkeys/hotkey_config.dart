@@ -38,10 +38,7 @@ class CustomInstruction {
 }
 
 class HotkeyValidation {
-  const HotkeyValidation.ok()
-      : valid = true,
-        error = null,
-        conflictWith = null;
+  const HotkeyValidation.ok() : valid = true, error = null, conflictWith = null;
   const HotkeyValidation.fail(this.error, [this.conflictWith]) : valid = false;
 
   final bool valid;
@@ -61,8 +58,8 @@ class HotkeyConfigService {
     required this.platform,
     Translate? translate,
     List<CustomInstruction> Function()? customInstructions,
-  })  : _t = translate ?? ((k) => k),
-        _customInstructions = customInstructions ?? (() => const []);
+  }) : _t = translate ?? ((k) => k),
+       _customInstructions = customInstructions ?? (() => const []);
 
   static const _section = 'shortcuts';
   final UserConfigStore _store;
@@ -91,7 +88,8 @@ class HotkeyConfigService {
     return normalizeBindings([
       if (seed.isNotEmpty) HotkeyBinding(seed),
       if (f.legacyMouseKey != null)
-        for (final b in _readLegacyCodes(f.legacyMouseKey!)) HotkeyBinding(const [], [b]),
+        for (final b in _readLegacyCodes(f.legacyMouseKey!))
+          HotkeyBinding(const [], [b]),
     ]);
   }
 
@@ -118,13 +116,20 @@ class HotkeyConfigService {
     final next = normalizeBindings(bindings).take(f.maxBindings).toList();
     for (final b in next) {
       if (_reservesDictationTrigger(featureId, b.keyCodes)) return false;
-      if (blacklistEntryForBinding(b.keyCodes, b.mouseButtons, platform) != null) return false;
+      if (blacklistEntryForBinding(b.keyCodes, b.mouseButtons, platform) !=
+          null) {
+        return false;
+      }
     }
     _cache[featureId] = next;
     _store.set(_section, f.bindingsKey, serializeBindings(next));
     _store.set(_section, f.legacyKey, jsonEncode(primaryKeyCodes(next)));
     if (f.legacyMouseKey != null) {
-      _store.set(_section, f.legacyMouseKey!, jsonEncode(allMouseButtons(next)));
+      _store.set(
+        _section,
+        f.legacyMouseKey!,
+        jsonEncode(allMouseButtons(next)),
+      );
     }
     _changed.add(featureId);
     return true;
@@ -150,28 +155,46 @@ class HotkeyConfigService {
   /// Fn suppression (mac only) is wanted when dictation or hands-free uses Fn.
   bool get wantsFnSuppression =>
       isMac &&
-      ['dictation', 'handsFree']
-          .any((id) => getFeatureBindings(id).any((b) => b.keyCodes.contains(MacKey.fn)));
+      ['dictation', 'handsFree'].any(
+        (id) =>
+            getFeatureBindings(id).any((b) => b.keyCodes.contains(MacKey.fn)),
+      );
 
-  HotkeyValidation validateHotkey(List<int> keyCodes, {String? excludeId, List<int> mouseButtons = const []}) {
+  HotkeyValidation validateHotkey(
+    List<int> keyCodes, {
+    String? excludeId,
+    List<int> mouseButtons = const [],
+  }) {
     final candidate = bindingCodes(HotkeyBinding(keyCodes, mouseButtons));
-    if (candidate.isEmpty) return const HotkeyValidation.fail('shortcuts.validation.emptyShortcut');
+    if (candidate.isEmpty) {
+      return const HotkeyValidation.fail('shortcuts.validation.emptyShortcut');
+    }
     if (blacklistEntryForBinding(keyCodes, mouseButtons, platform) != null) {
       return const HotkeyValidation.fail('shortcuts.validation.systemConflict');
     }
     final hasExclude = excludeId != null && excludeId.isNotEmpty;
     final excludedFeature = hasExclude ? hotkeyIdPrefix(excludeId) : '';
-    final excludedIndex = hasExclude && excludeId.contains('#') ? hotkeyIdIndex(excludeId) : -1;
+    final excludedIndex = hasExclude && excludeId.contains('#')
+        ? hotkeyIdIndex(excludeId)
+        : -1;
     if (_reservesDictationTrigger(excludedFeature, keyCodes)) {
       return HotkeyValidation.fail(
-          'shortcuts.validation.internalConflict', _t(hotkeyFeature('dictation')!.i18nKey));
+        'shortcuts.validation.internalConflict',
+        _t(hotkeyFeature('dictation')!.i18nKey),
+      );
     }
     for (final f in hotkeyFeatures) {
       final bindings = getFeatureBindings(f.id);
       for (var i = 0; i < bindings.length; i++) {
-        if (f.id == excludedFeature && (excludedIndex == -1 || excludedIndex == i)) continue;
+        if (f.id == excludedFeature &&
+            (excludedIndex == -1 || excludedIndex == i)) {
+          continue;
+        }
         if (codeSetsEqual(candidate, bindingCodes(bindings[i]))) {
-          return HotkeyValidation.fail('shortcuts.validation.internalConflict', _t(f.i18nKey));
+          return HotkeyValidation.fail(
+            'shortcuts.validation.internalConflict',
+            _t(f.i18nKey),
+          );
         }
       }
     }
@@ -183,12 +206,19 @@ class HotkeyConfigService {
         if (ci.hotkeyType == 'preset' && ci.hotkeyCode != null) {
           codes = presetHotkeyInfo(ci.hotkeyCode!, platform)?.keyCodes;
         } else if (ci.hotkeyType == 'custom') {
-          codes = isMac ? (ci.macKeyCodes ?? ci.keyCodes) : (ci.winKeyCodes ?? ci.keyCodes);
+          codes = isMac
+              ? (ci.macKeyCodes ?? ci.keyCodes)
+              : (ci.winKeyCodes ?? ci.keyCodes);
         }
         if (codes == null || codes.isEmpty) continue;
         if (codeSetsEqual(candidate, codes)) {
-          final name = ci.i18nKey != null ? _t('customInstruction.templates.${ci.i18nKey}.name') : ci.name;
-          return HotkeyValidation.fail('shortcuts.validation.internalConflict', name);
+          final name = ci.i18nKey != null
+              ? _t('customInstruction.templates.${ci.i18nKey}.name')
+              : ci.name;
+          return HotkeyValidation.fail(
+            'shortcuts.validation.internalConflict',
+            name,
+          );
         }
       }
     } catch (_) {
@@ -198,10 +228,14 @@ class HotkeyConfigService {
   }
 
   /// Display label for a binding, e.g. `LCmd + LShift + V` or `Fn`.
-  String displayLabel(HotkeyBinding b, {String Function(int button)? mouseLabel}) {
+  String displayLabel(
+    HotkeyBinding b, {
+    String Function(int button)? mouseLabel,
+  }) {
     final parts = [
       if (b.keyCodes.isNotEmpty) shortcutDisplayName(b.keyCodes, isMac: isMac),
-      for (final m in b.mouseButtons) (mouseLabel ?? (x) => _t(mouseButtonLabelKey(x).key))(m),
+      for (final m in b.mouseButtons)
+        (mouseLabel ?? (x) => _t(mouseButtonLabelKey(x).key))(m),
     ].where((s) => s.isNotEmpty);
     return parts.join(' + ');
   }

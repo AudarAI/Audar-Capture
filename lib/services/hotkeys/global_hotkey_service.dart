@@ -59,18 +59,24 @@ class GlobalHotkeyService {
 
   /// The chords to register right now.
   List<NativeHotkey> registrations() => [
-        for (final id in [..._voiceFeatures.keys, ..._actions.keys])
-          for (final (i, b) in hotkeys.getFeatureBindings(id).indexed)
-            if (bindingCodes(b).isNotEmpty)
-              NativeHotkey('${hotkeyFeature(id)!.nativeIdPrefix}#$i', b.keyCodes, b.mouseButtons),
-      ];
+    for (final id in [..._voiceFeatures.keys, ..._actions.keys])
+      for (final (i, b) in hotkeys.getFeatureBindings(id).indexed)
+        if (bindingCodes(b).isNotEmpty)
+          NativeHotkey(
+            '${hotkeyFeature(id)!.nativeIdPrefix}#$i',
+            b.keyCodes,
+            b.mouseButtons,
+          ),
+  ];
 
   Future<void> start() async {
     if (_started || _disposed || !native.supported) return;
     _started = true;
     _triggers = native.triggers.listen(_onTrigger);
     _changes = hotkeys.changes.listen((id) {
-      if (_voiceFeatures.containsKey(id) || _actions.containsKey(id)) unawaited(_push());
+      if (_voiceFeatures.containsKey(id) || _actions.containsKey(id)) {
+        unawaited(_push());
+      }
     });
     await _push();
     await _tryStart();
@@ -79,7 +85,11 @@ class GlobalHotkeyService {
   /// Registers [featureId]'s bindings and calls [onPressed] on each press;
   /// null removes them.
   void setAction(String featureId, void Function()? onPressed) {
-    if (onPressed == null ? _actions.remove(featureId) == null : _actions[featureId] == onPressed) return;
+    if (onPressed == null
+        ? _actions.remove(featureId) == null
+        : _actions[featureId] == onPressed) {
+      return;
+    }
     if (onPressed != null) _actions[featureId] = onPressed;
     if (_started && !_disposed) unawaited(_push());
   }
@@ -99,8 +109,10 @@ class GlobalHotkeyService {
       return;
     }
     if (!_loggedWaiting) {
-      _log.warn('global hotkey tap unavailable (Accessibility not granted?), '
-          'retrying every ${retryInterval.inSeconds}s');
+      _log.warn(
+        'global hotkey tap unavailable (Accessibility not granted?), '
+        'retrying every ${retryInterval.inSeconds}s',
+      );
       _loggedWaiting = true;
     }
     _retry = Timer(retryInterval, () => unawaited(_tryStart()));
@@ -125,7 +137,9 @@ class GlobalHotkeyService {
     _log.debug('${t.hotkeyId} ${t.edge.name}');
     final toggleMode = _voiceFeatures[feature.id];
     if (toggleMode == null) {
-      t.edge == HotkeyEdge.pressed ? dictation.dictationPressed() : dictation.dictationReleased();
+      t.edge == HotkeyEdge.pressed
+          ? dictation.dictationPressed()
+          : dictation.dictationReleased();
     } else if (t.edge == HotkeyEdge.pressed) {
       dictation.togglePressed(toggleMode);
     }

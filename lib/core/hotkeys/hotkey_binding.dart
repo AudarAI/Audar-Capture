@@ -10,20 +10,29 @@ const mouseButtonMiddle = 2;
 const mouseButtonBack = 3;
 const mouseButtonForward = 4;
 const mouseButtonMax = 31;
-const supportedMouseButtons = [mouseButtonMiddle, mouseButtonBack, mouseButtonForward];
+const supportedMouseButtons = [
+  mouseButtonMiddle,
+  mouseButtonBack,
+  mouseButtonForward,
+];
 
 /// A key chord plus optional mouse buttons that triggers a feature (SPEC H-1).
 class HotkeyBinding {
-  HotkeyBinding([List<int> keyCodes = const [], List<int> mouseButtons = const []])
-      : keyCodes = List.unmodifiable(keyCodes),
-        mouseButtons = List.unmodifiable(mouseButtons);
+  HotkeyBinding([
+    List<int> keyCodes = const [],
+    List<int> mouseButtons = const [],
+  ]) : keyCodes = List.unmodifiable(keyCodes),
+       mouseButtons = List.unmodifiable(mouseButtons);
 
   final List<int> keyCodes;
   final List<int> mouseButtons;
 
   bool get isEmpty => keyCodes.isEmpty && mouseButtons.isEmpty;
 
-  Map<String, Object?> toJson() => {'keyCodes': keyCodes, 'mouseButtons': mouseButtons};
+  Map<String, Object?> toJson() => {
+    'keyCodes': keyCodes,
+    'mouseButtons': mouseButtons,
+  };
 
   @override
   String toString() => 'HotkeyBinding($keyCodes, $mouseButtons)';
@@ -37,14 +46,23 @@ bool isMouseButtonCode(int code) => code >= mouseButtonCodeBase;
 ({String key, Map<String, String>? params}) mouseButtonLabelKey(int button) {
   const named = ['left', 'right', 'middle', 'back', 'forward'];
   if (button >= 0 && button < named.length) {
-    return (key: 'settings.shortcuts.mouseTrigger.${named[button]}', params: null);
+    return (
+      key: 'settings.shortcuts.mouseTrigger.${named[button]}',
+      params: null,
+    );
   }
-  return (key: 'settings.shortcuts.bindings.mouseButtonN', params: {'index': '${button + 1}'});
+  return (
+    key: 'settings.shortcuts.bindings.mouseButtonN',
+    params: {'index': '${button + 1}'},
+  );
 }
 
 List<int> _dedup(Iterable<int> codes) {
   final seen = <int>{};
-  return [for (final c in codes) if (seen.add(c)) c];
+  return [
+    for (final c in codes)
+      if (seen.add(c)) c,
+  ];
 }
 
 /// Key codes plus encoded mouse buttons, de-duplicated and sorted ascending.
@@ -64,7 +82,8 @@ bool codeSetsEqual(List<int> a, List<int> b) {
   return true;
 }
 
-bool bindingsEqual(HotkeyBinding a, HotkeyBinding b) => codeSetsEqual(bindingCodes(a), bindingCodes(b));
+bool bindingsEqual(HotkeyBinding a, HotkeyBinding b) =>
+    codeSetsEqual(bindingCodes(a), bindingCodes(b));
 
 List<int> _sanitizeCodes(Object? v) {
   if (v is! List) return [];
@@ -122,8 +141,10 @@ List<int> primaryKeyCodes(List<HotkeyBinding> bindings) {
 }
 
 /// Mouse buttons of mouse-only bindings, first-seen order.
-List<int> allMouseButtons(List<HotkeyBinding> bindings) =>
-    _dedup([for (final b in bindings) if (b.keyCodes.isEmpty) ...b.mouseButtons]);
+List<int> allMouseButtons(List<HotkeyBinding> bindings) => _dedup([
+  for (final b in bindings)
+    if (b.keyCodes.isEmpty) ...b.mouseButtons,
+]);
 
 String bindingHotkeyId(String prefix, int index) => '$prefix#$index';
 

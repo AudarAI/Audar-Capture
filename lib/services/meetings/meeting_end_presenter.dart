@@ -8,11 +8,19 @@ import 'meeting_recorder.dart';
 /// routes its buttons back. Stop now — and a countdown that runs out — also
 /// bring Audar's window forward.
 class MeetingEndPresenter {
-  MeetingEndPresenter({required this.platform, required this.recorder, required this.texts}) {
+  MeetingEndPresenter({
+    required this.platform,
+    required this.recorder,
+    required this.texts,
+  }) {
     recorder.addListener(_sync);
     _subs
       ..add(platform.endChoices.listen(_onChoice))
-      ..add(recorder.autoStopped.listen((_) => unawaited(platform.showMainWindow())));
+      ..add(
+        recorder.autoStopped.listen(
+          (_) => unawaited(platform.showMainWindow()),
+        ),
+      );
   }
 
   final MeetingDetectPlatform platform;

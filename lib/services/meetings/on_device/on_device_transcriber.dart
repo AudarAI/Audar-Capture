@@ -15,7 +15,10 @@ const _log = Logger('meeting-on-device');
 
 /// Transcribes s16le 16 kHz [pcm] on this Mac. [fast] is the quick single-beam
 /// pass used live; otherwise the user's chosen quality.
-typedef OnDeviceAsr = Future<String> Function(Uint8List pcm, {required bool fast});
+typedef OnDeviceAsr = Future<String> Function(
+  Uint8List pcm, {
+  required bool fast,
+});
 
 /// [text] with nothing but punctuation and spaces (what the model returns for
 /// noise) counts as no words.
@@ -34,7 +37,12 @@ const systemTrack = 'system';
 
 /// One recorded track and the turns cut from it.
 class _Lane {
-  _Lane(this.track, {required this.label, required this.minSpeechDb, required this.floorRise});
+  _Lane(
+    this.track, {
+    required this.label,
+    required this.minSpeechDb,
+    required this.floorRise,
+  });
 
   final String track;
 
@@ -80,7 +88,9 @@ class _Lane {
       final v = s[i] / 32768;
       _sum += v * v;
       if (++_fill == frameSamples) {
-        energy.add(_sum <= 0 ? -120 : 10 * math.log(_sum / frameSamples) / math.ln10);
+        energy.add(
+          _sum <= 0 ? -120 : 10 * math.log(_sum / frameSamples) / math.ln10,
+        );
         _fill = 0;
         _sum = 0;
         done++;
@@ -119,7 +129,8 @@ class _Lane {
 /// voices in the room instead. Each turn is transcribed by the on-device
 /// model as soon as it ends, and the turn still being spoken is shown as a
 /// partial that is refreshed as it grows.
-class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
+class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript>
+    implements MeetingTranscriber {
   OnDeviceMeetingTranscriber({
     required this.asr,
     this.diarizer,
@@ -161,7 +172,12 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
   /// Longest wait for pending system audio before deciding anyway (10 s).
   final int systemWaitFrames;
 
-  final _mic = _Lane(micTrack, label: youLabel, minSpeechDb: -50, floorRise: 0.05);
+  final _mic = _Lane(
+    micTrack,
+    label: youLabel,
+    minSpeechDb: -50,
+    floorRise: 0.05,
+  );
 
   /// A microphone turn this quiet at its loudest is room noise or what is
   /// left of the call's echo, not someone speaking into it: measured speech
@@ -170,7 +186,12 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   /// When the first audio arrived, to time how fast lines appear.
   DateTime? _audioStart;
-  final _sys = _Lane(systemTrack, label: othersLabel, minSpeechDb: -85, floorRise: 0.02);
+  final _sys = _Lane(
+    systemTrack,
+    label: othersLabel,
+    minSpeechDb: -85,
+    floorRise: 0.02,
+  );
   bool _sawSystem = false;
   _Lane? _diarLane;
 
@@ -203,7 +224,12 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
   void start() {
     if (_started) return;
     _started = true;
-    value = value.copyWith(status: LiveStatus.live, labels: _wantsDiarizer ? SpeakerLabels.loading : SpeakerLabels.youAndOthers);
+    value = value.copyWith(
+      status: LiveStatus.live,
+      labels: _wantsDiarizer
+          ? SpeakerLabels.loading
+          : SpeakerLabels.youAndOthers,
+    );
     if (_wantsDiarizer) unawaited(_connect());
   }
 
@@ -220,9 +246,13 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
       _session = session;
       _useDiarizer = true;
       _diarizerTimer?.cancel();
-      _framesSub = session.frames.listen(_onFrames, onError: (Object e) => _fallBack('$e'), onDone: () {
-        if (!_stopping && !_closed) _fallBack('the speaker model stopped');
-      });
+      _framesSub = session.frames.listen(
+        _onFrames,
+        onError: (Object e) => _fallBack('$e'),
+        onDone: () {
+          if (!_stopping && !_closed) _fallBack('the speaker model stopped');
+        },
+      );
       value = value.copyWith(labels: SpeakerLabels.speakers);
       _log.info('speaker model connected');
       _flushHeld();
@@ -252,7 +282,10 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     unawaited(_framesSub?.cancel());
     _framesSub = null;
     unawaited(s?.close());
-    value = value.copyWith(labels: SpeakerLabels.youAndOthers, speakerModelFailed: true);
+    value = value.copyWith(
+      labels: SpeakerLabels.youAndOthers,
+      speakerModelFailed: true,
+    );
     for (final l in [_mic, _sys]) {
       l.held.clear();
       final from = l.diarized ? l.diarizedFrames : l.seg.frame;
@@ -269,7 +302,9 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   @override
   void addAudio(MeetingAudio audio) {
-    if (!_started || _paused || _stopping || _closed || audio.mic.isEmpty) return;
+    if (!_started || _paused || _stopping || _closed || audio.mic.isEmpty) {
+      return;
+    }
     _audioStart ??= DateTime.now();
     final sys = audio.system;
     // Call audio is being captured (it may well be silent for now).
@@ -311,8 +346,10 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     }
     final lane = _diarLane = _sawSystem ? _sys : _mic;
     lane.diarized = true;
-    _log.info('speaker model listens to the ${lane.track} track after ${_mic.measuredFrames * frameMs} ms'
-        '${!_sawSystem && (systemAudioPending?.call() ?? false) ? ' (system audio still not arrived)' : ''}');
+    _log.info(
+      'speaker model listens to the ${lane.track} track after ${_mic.measuredFrames * frameMs} ms'
+      '${!_sawSystem && (systemAudioPending?.call() ?? false) ? ' (system audio still not arrived)' : ''}',
+    );
     final other = lane == _mic ? _sys : _mic;
     other.held.clear();
     for (var f = other.seg.frame; f < other.measuredFrames; f++) {
@@ -324,8 +361,16 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   void _feedLevel(_Lane lane, int frame) {
     final speech = lane.levelSpeech(frame);
-    _addTurns(lane, lane.seg.add(FrameInfo(speaker: speech ? lane.label : null, systemActive: lane == _sys),
-        energyDb: lane.energyAt(frame) ?? -120));
+    _addTurns(
+      lane,
+      lane.seg.add(
+        FrameInfo(
+          speaker: speech ? lane.label : null,
+          systemActive: lane == _sys,
+        ),
+        energyDb: lane.energyAt(frame) ?? -120,
+      ),
+    );
   }
 
   void _onFrames(DiarizerFrames f) {
@@ -344,10 +389,16 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
         total += row[s];
         if (row[s] > row[best]) best = s;
       }
-      _addTurns(lane, lane.seg.add(
-        FrameInfo(speaker: total > _speechTotal ? 'speaker_$best' : null, systemActive: lane == _sys),
-        energyDb: lane.energyAt(frame) ?? -120,
-      ));
+      _addTurns(
+        lane,
+        lane.seg.add(
+          FrameInfo(
+            speaker: total > _speechTotal ? 'speaker_$best' : null,
+            systemActive: lane == _sys,
+          ),
+          energyDb: lane.energyAt(frame) ?? -120,
+        ),
+      );
     }
     _afterFrames();
   }
@@ -376,8 +427,15 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
       l.trim(keep);
     }
     if (_finals.isNotEmpty) unawaited(_work());
-    if (_mic.seg.open == null && _sys.seg.open == null && value.partial.isNotEmpty && !_working) {
-      value = value.copyWith(partial: '', clearPartialStart: true, clearPartialSpeaker: true);
+    if (_mic.seg.open == null &&
+        _sys.seg.open == null &&
+        value.partial.isNotEmpty &&
+        !_working) {
+      value = value.copyWith(
+        partial: '',
+        clearPartialStart: true,
+        clearPartialSpeaker: true,
+      );
     }
   }
 
@@ -385,10 +443,14 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   Uint8List _turnAudio(_Lane lane, Turn t) {
     const pad = 2; // 160 ms
-    return lane.audio.slice(math.max(0, t.start - pad) * frameSamples, (t.end + pad) * frameSamples);
+    return lane.audio.slice(
+      math.max(0, t.start - pad) * frameSamples,
+      (t.end + pad) * frameSamples,
+    );
   }
 
-  SpeakerSide _side(_Lane lane) => lane == _sys ? SpeakerSide.call : SpeakerSide.room;
+  SpeakerSide _side(_Lane lane) =>
+      lane == _sys ? SpeakerSide.call : SpeakerSide.room;
 
   Future<void> _work() async {
     if (_working) return;
@@ -406,7 +468,9 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
         var failed = false;
         try {
           text = wordsOrEmpty(await asr(_turnAudio(lane, t), fast: true));
-          if (value.status == LiveStatus.reconnecting) value = value.copyWith(status: LiveStatus.live);
+          if (value.status == LiveStatus.reconnecting) {
+            value = value.copyWith(status: LiveStatus.live);
+          }
         } catch (e) {
           _log.warn('turn ${t.start}-${t.end} not transcribed: $e');
           if (_stopping) {
@@ -425,7 +489,13 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
           text = '';
         }
         if (lane == _sys && text.isNotEmpty) _remember(t, text);
-        final seg = LiveSegment(startMs: t.startMs, endMs: t.endMs, text: text, speaker: t.speaker, track: lane.track);
+        final seg = LiveSegment(
+          startMs: t.startMs,
+          endMs: t.endMs,
+          text: text,
+          speaker: t.speaker,
+          track: lane.track,
+        );
         final keep = text.isNotEmpty || failed;
         final samePartial = value.partialStartMs == t.startMs;
         value = value.copyWith(
@@ -438,7 +508,9 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
         if (keep) onSegment?.call(seg);
         if (text.isNotEmpty && _audioStart != null && !_stopping) {
           final ended = _audioStart!.add(Duration(milliseconds: t.endMs));
-          _log.info('${lane.track} line ${DateTime.now().difference(ended).inMilliseconds} ms after the speech ended');
+          _log.info(
+            '${lane.track} line ${DateTime.now().difference(ended).inMilliseconds} ms after the speech ended',
+          );
         }
         _afterFrames();
       }
@@ -467,8 +539,10 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     return [...list.sublist(0, i), s, ...list.sublist(i)];
   }
 
-  static Set<String> _words(String text) =>
-      RegExp(r'[\p{L}\p{N}]+', unicode: true).allMatches(text.toLowerCase()).map((m) => m.group(0)!).toSet();
+  static Set<String> _words(String text) => RegExp(
+    r'[\p{L}\p{N}]+',
+    unicode: true,
+  ).allMatches(text.toLowerCase()).map((m) => m.group(0)!).toSet();
 
   void _remember(Turn t, String text) {
     _recentCall.add((t.startMs, t.endMs, _words(text)));
@@ -490,14 +564,22 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
 
   /// A quick pass over the turn still being spoken (the longest-waiting lane).
   void _maybePartial() {
-    if (_working || _partialJob != null || _stopping || _closed || _finals.isNotEmpty) return;
+    if (_working ||
+        _partialJob != null ||
+        _stopping ||
+        _closed ||
+        _finals.isNotEmpty) {
+      return;
+    }
     final now = DateTime.now();
     final gap = _partialGap > partialEvery ? _partialGap : partialEvery;
     _Lane? pick;
     for (final l in [_mic, _sys]) {
       final open = l.seg.open;
       if (open == null || now.difference(l.lastPartial) < gap) continue;
-      final seconds = (l.audio.end - math.max(0, open.start - 2) * frameSamples) / meetingSampleRate;
+      final seconds =
+          (l.audio.end - math.max(0, open.start - 2) * frameSamples) /
+          meetingSampleRate;
       if (seconds < 0.8 || seconds > 25) continue;
       if (pick == null || l.lastPartial.isBefore(pick.lastPartial)) pick = l;
     }
@@ -505,15 +587,28 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     if (lane == null) return;
     final open = lane.seg.open!;
     lane.lastPartial = now;
-    final pcm = lane.audio.slice(math.max(0, open.start - 2) * frameSamples, lane.audio.end);
+    final pcm = lane.audio.slice(
+      math.max(0, open.start - 2) * frameSamples,
+      lane.audio.end,
+    );
     _partialJob = () async {
       final took = Stopwatch()..start();
       try {
         final text = wordsOrEmpty(await asr(pcm, fast: true));
         _partialGap = took.elapsed * 3 ~/ 2;
         final still = lane.seg.open;
-        if (_closed || _stopping || still == null || still.start != open.start || text.isEmpty) return;
-        value = value.copyWith(partial: text, partialStartMs: open.start * frameMs, partialSpeaker: still.speaker);
+        if (_closed ||
+            _stopping ||
+            still == null ||
+            still.start != open.start ||
+            text.isEmpty) {
+          return;
+        }
+        value = value.copyWith(
+          partial: text,
+          partialStartMs: open.start * frameMs,
+          partialSpeaker: still.speaker,
+        );
       } catch (e) {
         _log.debug('partial skipped: $e');
       } finally {
@@ -549,14 +644,22 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
       if (_finals.isNotEmpty || _working) {
         final drained = _drained ??= Completer<void>();
         unawaited(_work());
-        await drained.future.timeout(finishTimeout, onTimeout: () {
-          _log.warn('${_finals.length} turns left untranscribed at the end');
-        });
+        await drained.future.timeout(
+          finishTimeout,
+          onTimeout: () {
+            _log.warn('${_finals.length} turns left untranscribed at the end');
+          },
+        );
       }
     } finally {
       await _closeSession();
       if (!_closed) {
-        value = value.copyWith(status: LiveStatus.stopped, partial: '', clearPartialStart: true, clearPartialSpeaker: true);
+        value = value.copyWith(
+          status: LiveStatus.stopped,
+          partial: '',
+          clearPartialStart: true,
+          clearPartialSpeaker: true,
+        );
       }
     }
   }

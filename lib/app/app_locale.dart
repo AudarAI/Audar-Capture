@@ -9,7 +9,10 @@ const uiLanguageOptions = [uiLanguageSystem, 'en', 'zh-CN', 'zh-TW'];
 
 const appLocaleEn = Locale('en');
 const appLocaleZhHans = Locale('zh');
-const appLocaleZhHant = Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+const appLocaleZhHant = Locale.fromSubtags(
+  languageCode: 'zh',
+  scriptCode: 'Hant',
+);
 
 /// Picks the app locale from the language preference, falling back to the OS
 /// locale through the UI-locale rule (HK/MO → Traditional).

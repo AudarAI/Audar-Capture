@@ -156,7 +156,8 @@ class AudarColors extends ThemeExtension<AudarColors> {
   );
 
   static AudarColors of(BuildContext context) =>
-      Theme.of(context).extension<AudarColors>() ?? (Theme.of(context).brightness == Brightness.dark ? dark : light);
+      Theme.of(context).extension<AudarColors>() ??
+      (Theme.of(context).brightness == Brightness.dark ? dark : light);
 
   @override
   AudarColors copyWith() => this;
@@ -256,7 +257,12 @@ abstract final class AudarTokens {
 
   /// Soft elevation for cards that float (menus, the setup card).
   static List<BoxShadow> raised(AudarColors c) => [
-    BoxShadow(color: c.shadow, blurRadius: 24, offset: const Offset(0, 8), spreadRadius: -6),
+    BoxShadow(
+      color: c.shadow,
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+      spreadRadius: -6,
+    ),
     BoxShadow(color: c.shadow, blurRadius: 2, offset: const Offset(0, 1)),
   ];
 }

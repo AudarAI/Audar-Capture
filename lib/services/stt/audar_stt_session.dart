@@ -87,15 +87,41 @@ AudarEvent parseAudarMessage(String frame) {
   final Map m = decoded;
   String text(String k) => m[k] is String ? m[k] as String : '';
   String? str(String k) => m[k] is String ? m[k] as String : null;
-  int? integer(String k) => switch (m[k]) { num n => n.toInt(), String s => int.tryParse(s), _ => null };
-  double? real(String k) => switch (m[k]) { num n => n.toDouble(), String s => double.tryParse(s), _ => null };
+  int? integer(String k) => switch (m[k]) {
+    num n => n.toInt(),
+    String s => int.tryParse(s),
+    _ => null,
+  };
+  double? real(String k) => switch (m[k]) {
+    num n => n.toDouble(),
+    String s => double.tryParse(s),
+    _ => null,
+  };
 
   return switch (m['type']) {
-    'ready' => AudarReady(sessionId: str('session_id'), language: str('language')),
-    'partial' => AudarPartial(text('text'), segment: integer('segment'), language: str('language')),
-    'segment' => AudarSegment(text('text'), index: integer('segment_index'), language: str('language')),
-    'final' => AudarFinal(text('text'), language: str('language'), duration: real('duration')),
-    'error' => AudarServerError(code: integer('code'), message: text('message')),
+    'ready' => AudarReady(
+      sessionId: str('session_id'),
+      language: str('language'),
+    ),
+    'partial' => AudarPartial(
+      text('text'),
+      segment: integer('segment'),
+      language: str('language'),
+    ),
+    'segment' => AudarSegment(
+      text('text'),
+      index: integer('segment_index'),
+      language: str('language'),
+    ),
+    'final' => AudarFinal(
+      text('text'),
+      language: str('language'),
+      duration: real('duration'),
+    ),
+    'error' => AudarServerError(
+      code: integer('code'),
+      message: text('message'),
+    ),
     final String t => AudarIgnored(t),
     _ => const AudarIgnored('malformed'),
   };
@@ -108,25 +134,24 @@ Uri buildAudarWsUrl(
   String? language,
   String? provider,
   List<String> hotwords = const [],
-}) =>
-    wsBase.replace(
-      path: '${_trimSlash(wsBase.path)}/v1/speech/audio/transcriptions/ws',
-      queryParameters: {
-        'token': token,
-        if (language case final s? when s.isNotEmpty) 'language': s,
-        if (provider case final s? when s.isNotEmpty) 'provider': s,
-        if (hotwords.isNotEmpty) 'context': hotwords.join(' '),
-      },
-    );
+}) => wsBase.replace(
+  path: '${_trimSlash(wsBase.path)}/v1/speech/audio/transcriptions/ws',
+  queryParameters: {
+    'token': token,
+    if (language case final s? when s.isNotEmpty) 'language': s,
+    if (provider case final s? when s.isNotEmpty) 'provider': s,
+    if (hotwords.isNotEmpty) 'context': hotwords.join(' '),
+  },
+);
 
 String _trimSlash(String path) => path.replaceAll(RegExp(r'/+$'), '');
 
 /// Server error / close code → client error code (1008 auth, 402 quota).
 int mapAudarErrorCode(int? code) => switch (code) {
-      1008 => ErrorCode.authInvalidCredentials,
-      402 => ErrorCode.quotaExceeded,
-      _ => ErrorCode.voiceRecognitionFailed,
-    };
+  1008 => ErrorCode.authInvalidCredentials,
+  402 => ErrorCode.quotaExceeded,
+  _ => ErrorCode.voiceRecognitionFailed,
+};
 
 // ============================================================ 2. reducer
 
@@ -215,7 +240,10 @@ final class Complete extends AudarAction {
   final String? language;
   @override
   bool operator ==(Object other) =>
-      other is Complete && other.text == text && other.asr == asr && other.language == language;
+      other is Complete &&
+      other.text == text &&
+      other.asr == asr &&
+      other.language == language;
   @override
   int get hashCode => Object.hash(text, asr, language);
   @override
@@ -227,7 +255,8 @@ final class Fail extends AudarAction {
   final int code;
   final String message;
   @override
-  bool operator ==(Object other) => other is Fail && other.code == code && other.message == message;
+  bool operator ==(Object other) =>
+      other is Fail && other.code == code && other.message == message;
   @override
   int get hashCode => Object.hash(code, message);
   @override
@@ -268,7 +297,9 @@ class AudarSessionState {
 
   bool get isTerminal => phase.index >= AudarPhase.done.index;
 
-  List<String> get orderedSegments => [for (final k in segments.keys.toList()..sort()) segments[k]!];
+  List<String> get orderedSegments => [
+    for (final k in segments.keys.toList()..sort()) segments[k]!,
+  ];
 
   /// Live transcript: finished sentences plus the one in progress.
   String get display => joinSegments([...orderedSegments, currentPartial]);
@@ -279,14 +310,13 @@ class AudarSessionState {
     Map<int, String>? segments,
     String? currentPartial,
     String? language,
-  }) =>
-      AudarSessionState(
-        phase: phase ?? this.phase,
-        commitPending: commitPending ?? this.commitPending,
-        segments: segments ?? this.segments,
-        currentPartial: currentPartial ?? this.currentPartial,
-        language: language ?? this.language,
-      );
+  }) => AudarSessionState(
+    phase: phase ?? this.phase,
+    commitPending: commitPending ?? this.commitPending,
+    segments: segments ?? this.segments,
+    currentPartial: currentPartial ?? this.currentPartial,
+    language: language ?? this.language,
+  );
 }
 
 typedef AudarStep = ({AudarSessionState state, List<AudarAction> actions});
@@ -296,58 +326,88 @@ AudarStep reduceAudar(AudarSessionState s, AudarSignal signal) {
   if (s.isTerminal) return (state: s, actions: const []);
   return switch (signal) {
     ServerMessage(:final event) => _onEvent(s, event),
-    SocketClosed(:final code) =>
-      _fail(s, mapAudarErrorCode(code), 'connection closed before final (${code ?? 'no code'})'),
+    SocketClosed(:final code) => _fail(
+      s,
+      mapAudarErrorCode(code),
+      'connection closed before final (${code ?? 'no code'})',
+    ),
     CommitRequested() => _onCommit(s),
     CancelRequested() => (
-        state: s.copyWith(phase: AudarPhase.cancelled),
-        actions: const [Fail(ErrorCode.voiceCancelledByUser), CloseSocket()],
-      ),
-    TimerFired(kind: AudarTimer.finish) => _fail(s, ErrorCode.connectionTimeout, 'no final from server'),
+      state: s.copyWith(phase: AudarPhase.cancelled),
+      actions: const [Fail(ErrorCode.voiceCancelledByUser), CloseSocket()],
+    ),
+    TimerFired(kind: AudarTimer.finish) => _fail(
+      s,
+      ErrorCode.connectionTimeout,
+      'no final from server',
+    ),
     LocalFailure(:final code, :final message) => _fail(s, code, message),
   };
 }
 
 AudarStep _noop(AudarSessionState s) => (state: s, actions: const []);
 
-AudarStep _fail(AudarSessionState s, int code, String message) =>
-    (state: s.copyWith(phase: AudarPhase.failed), actions: [Fail(code, message), const CloseSocket()]);
+AudarStep _fail(AudarSessionState s, int code, String message) => (
+  state: s.copyWith(phase: AudarPhase.failed),
+  actions: [Fail(code, message), const CloseSocket()],
+);
 
 AudarStep _complete(AudarSessionState s, String text) => (
-      state: s.copyWith(phase: AudarPhase.done),
-      actions: [Complete(text, asr: text, language: s.language), const CloseSocket()],
-    );
+  state: s.copyWith(phase: AudarPhase.done),
+  actions: [
+    Complete(text, asr: text, language: s.language),
+    const CloseSocket(),
+  ],
+);
 
 AudarStep _onCommit(AudarSessionState s) => switch (s.phase) {
-      AudarPhase.connecting when !s.commitPending =>
-        (state: s.copyWith(commitPending: true), actions: const [ArmTimer(AudarTimer.finish)]),
-      AudarPhase.streaming => (
-          state: s.copyWith(phase: AudarPhase.stopping),
-          actions: const [SendStop(), ArmTimer(AudarTimer.finish)],
-        ),
-      _ => _noop(s),
-    };
+  AudarPhase.connecting when !s.commitPending => (
+    state: s.copyWith(commitPending: true),
+    actions: const [ArmTimer(AudarTimer.finish)],
+  ),
+  AudarPhase.streaming => (
+    state: s.copyWith(phase: AudarPhase.stopping),
+    actions: const [SendStop(), ArmTimer(AudarTimer.finish)],
+  ),
+  _ => _noop(s),
+};
 
 AudarStep _onEvent(AudarSessionState s, AudarEvent e) {
   switch (e) {
     case AudarReady(:final language):
       if (s.phase != AudarPhase.connecting) return _noop(s);
       final next = s.copyWith(
-          phase: s.commitPending ? AudarPhase.stopping : AudarPhase.streaming, language: language);
+        phase: s.commitPending ? AudarPhase.stopping : AudarPhase.streaming,
+        language: language,
+      );
       return (
         state: next,
-        actions: [const SendStart(), const FlushBufferedAudio(), if (s.commitPending) const SendStop()],
+        actions: [
+          const SendStart(),
+          const FlushBufferedAudio(),
+          if (s.commitPending) const SendStop(),
+        ],
       );
     case AudarPartial(:final text, :final language):
       final next = s.copyWith(currentPartial: text, language: language);
       return (state: next, actions: [EmitPartial(next.display)]);
     case AudarSegment(:final text, :final index, :final language):
-      final i = index ?? (s.segments.isEmpty ? 0 : s.segments.keys.reduce((a, b) => a > b ? a : b) + 1);
-      final next = s.copyWith(segments: Map.unmodifiable({...s.segments, i: text}), currentPartial: '', language: language);
+      final i =
+          index ??
+          (s.segments.isEmpty
+              ? 0
+              : s.segments.keys.reduce((a, b) => a > b ? a : b) + 1);
+      final next = s.copyWith(
+        segments: Map.unmodifiable({...s.segments, i: text}),
+        currentPartial: '',
+        language: language,
+      );
       return (state: next, actions: [EmitPartial(next.display)]);
     case AudarFinal(:final text, :final language):
       // Our own CJK-aware join beats `final.text` (space-joined everywhere).
-      final raw = s.segments.isNotEmpty ? joinSegments(s.orderedSegments) : text.trim();
+      final raw = s.segments.isNotEmpty
+          ? joinSegments(s.orderedSegments)
+          : text.trim();
       return _complete(s.copyWith(language: language), raw);
     case AudarServerError(:final code, :final message):
       return _fail(s, mapAudarErrorCode(code), message);
@@ -361,17 +421,29 @@ AudarStep _onEvent(AudarSessionState s, AudarEvent e) {
 typedef AudarHttpResponse = ({int status, String body});
 
 /// One HTTP round trip; injectable so tests can fake the Audar API.
-typedef AudarHttp = Future<AudarHttpResponse> Function(String method, Uri url, Map<String, String> headers,
-    [String? body]);
+typedef AudarHttp = Future<AudarHttpResponse> Function(
+  String method,
+  Uri url,
+  Map<String, String> headers, [
+  String? body,
+]);
 
-Future<AudarHttpResponse> ioHttp(String method, Uri url, Map<String, String> headers, [String? body]) async {
+Future<AudarHttpResponse> ioHttp(
+  String method,
+  Uri url,
+  Map<String, String> headers, [
+  String? body,
+]) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
   try {
     final req = await client.openUrl(method, url);
     headers.forEach(req.headers.set);
     if (body != null) req.add(utf8.encode(body));
     final res = await req.close();
-    return (status: res.statusCode, body: await res.transform(utf8.decoder).join());
+    return (
+      status: res.statusCode,
+      body: await res.transform(utf8.decoder).join(),
+    );
   } finally {
     client.close();
   }
@@ -399,13 +471,23 @@ Map<String, Object?> unwrapAudarData(AudarHttpResponse res) {
   } on FormatException {
     json = null;
   }
-  final code = json is Map && json['code'] is num ? (json['code'] as num).toInt() : null;
-  final message = json is Map && json['message'] is String ? json['message'] as String : '';
+  final code = json is Map && json['code'] is num
+      ? (json['code'] as num).toInt()
+      : null;
+  final message = json is Map && json['message'] is String
+      ? json['message'] as String
+      : '';
   if (res.status < 200 || res.status >= 300 || (code != null && code != 0)) {
     throw AudarApiException(res.status, code: code, message: message);
   }
   final data = json is Map ? json['data'] : null;
-  if (data is! Map) throw AudarApiException(res.status, code: code, message: 'malformed response');
+  if (data is! Map) {
+    throw AudarApiException(
+      res.status,
+      code: code,
+      message: 'malformed response',
+    );
+  }
   return data.cast<String, Object?>();
 }
 
@@ -421,8 +503,8 @@ class AudarTokenProvider {
     this.refreshMargin = const Duration(seconds: 30),
     DateTime Function()? clock,
     AudarHttp? http,
-  })  : _clock = clock ?? DateTime.now,
-        _http = http ?? ioHttp;
+  }) : _clock = clock ?? DateTime.now,
+       _http = http ?? ioHttp;
 
   /// Authenticates with a fixed API key (`X-API-Key`), for development.
   factory AudarTokenProvider.apiKey({
@@ -430,9 +512,12 @@ class AudarTokenProvider {
     required String apiKey,
     DateTime Function()? clock,
     AudarHttp? http,
-  }) =>
-      AudarTokenProvider(
-          apiBase: () => apiBase, authHeaders: () async => {'X-API-Key': apiKey}, clock: clock, http: http);
+  }) => AudarTokenProvider(
+    apiBase: () => apiBase,
+    authHeaders: () async => {'X-API-Key': apiKey},
+    clock: clock,
+    http: http,
+  );
 
   /// Read on every request, so a settings change applies immediately.
   final Uri Function() apiBase;
@@ -452,13 +537,17 @@ class AudarTokenProvider {
 
   Uri get endpoint {
     final base = apiBase();
-    return base.replace(path: '${_trimSlash(base.path)}/v1/speech/session-tokens');
+    return base.replace(
+      path: '${_trimSlash(base.path)}/v1/speech/session-tokens',
+    );
   }
 
   /// A valid token; concurrent callers share one request. Throws [SttError].
   Future<String> token() {
     final c = _cached;
-    if (c != null && c.base == apiBase() && _clock().isBefore(c.expiresAt.subtract(refreshMargin))) {
+    if (c != null &&
+        c.base == apiBase() &&
+        _clock().isBefore(c.expiresAt.subtract(refreshMargin))) {
       return Future.value(c.token);
     }
     return _pending ??= _fetch().whenComplete(() => _pending = null);
@@ -478,8 +567,12 @@ class AudarTokenProvider {
     try {
       data = unwrapAudarData(res);
     } on AudarApiException catch (e) {
-      throw SttError(e.isUnauthorized ? ErrorCode.authInvalidCredentials : ErrorCode.httpStatusError,
-          'session token: $e');
+      throw SttError(
+        e.isUnauthorized
+            ? ErrorCode.authInvalidCredentials
+            : ErrorCode.httpStatusError,
+        'session token: $e',
+      );
     }
     final token = data['token'];
     if (token is! String || token.isEmpty) {
@@ -489,7 +582,9 @@ class AudarTokenProvider {
     // Prefer the relative lifetime: immune to clock skew with the server.
     final expiresAt = switch ((data['expires_in'], data['expires_at'])) {
       (num secs, _) => now.add(Duration(seconds: secs.toInt())),
-      (_, num epoch) => DateTime.fromMillisecondsSinceEpoch(epoch.toInt() * 1000),
+      (_, num epoch) => DateTime.fromMillisecondsSinceEpoch(
+        epoch.toInt() * 1000,
+      ),
       _ => now.add(ttl),
     };
     _cached = (token: token, expiresAt: expiresAt, base: base);
@@ -499,8 +594,10 @@ class AudarTokenProvider {
   Future<AudarHttpResponse> _send() async {
     final auth = await authHeaders();
     try {
-      return await _http('POST', endpoint, {...auth, 'Content-Type': 'application/json; charset=utf-8'},
-          jsonEncode({'ttl': ttl.inSeconds}));
+      return await _http('POST', endpoint, {
+        ...auth,
+        'Content-Type': 'application/json; charset=utf-8',
+      }, jsonEncode({'ttl': ttl.inSeconds}));
     } catch (e) {
       throw SttError(ErrorCode.networkError, 'session token: $e');
     }
@@ -527,11 +624,15 @@ class IoAudarSocket implements AudarSocket {
   IoAudarSocket(this._ws);
   final WebSocket _ws;
 
-  static Future<AudarSocket> connect(Uri url) async => IoAudarSocket(await WebSocket.connect(url.toString()));
+  static Future<AudarSocket> connect(Uri url) async =>
+      IoAudarSocket(await WebSocket.connect(url.toString()));
 
   @override
-  Stream<Object> get messages =>
-      _ws.map<Object>((m) => m is String ? m : (m is Uint8List ? m : Uint8List.fromList(m as List<int>)));
+  Stream<Object> get messages => _ws.map<Object>(
+    (m) => m is String
+        ? m
+        : (m is Uint8List ? m : Uint8List.fromList(m as List<int>)),
+  );
 
   @override
   int? get closeCode => _ws.closeCode;
@@ -590,7 +691,10 @@ class AudarSttSession implements RecognitionSession {
   AudarSocket? _socket;
   StreamSubscription<Object>? _sub;
   int _bufferedBytes = 0;
-  bool _started = false, _startSent = false, _committed = false, _disposed = false;
+  bool _started = false,
+      _startSent = false,
+      _committed = false,
+      _disposed = false;
   Completer<RecognitionResult>? _finish;
   RecognitionResult? _result;
   SttError? _error;
@@ -605,7 +709,11 @@ class AudarSttSession implements RecognitionSession {
     if (_started) throw StateError('start() called twice');
     _started = true;
     // Audar accepts raw 16-bit PCM only.
-    if (codec != 'pcm') throw _failLocally(SttError(ErrorCode.voiceInvalidFormat, 'Audar needs PCM, got $codec'));
+    if (codec != 'pcm') {
+      throw _failLocally(
+        SttError(ErrorCode.voiceInvalidFormat, 'Audar needs PCM, got $codec'),
+      );
+    }
     final String token;
     try {
       token = await tokens.token();
@@ -619,7 +727,14 @@ class AudarSttSession implements RecognitionSession {
     try {
       _log.info('connecting to $wsBase (language=${language ?? 'auto'})');
       socket = await connector(
-          buildAudarWsUrl(wsBase, token: token, language: language, provider: provider, hotwords: hotwords));
+        buildAudarWsUrl(
+          wsBase,
+          token: token,
+          language: language,
+          provider: provider,
+          hotwords: hotwords,
+        ),
+      );
     } catch (e, st) {
       _log.error('websocket connect failed', e, st);
       if (_state.isTerminal) return;
@@ -708,7 +823,9 @@ class AudarSttSession implements RecognitionSession {
   void _run(AudarAction a) {
     switch (a) {
       case SendStart():
-        _log.debug('-> start (flushing ${_buffer.length} buffered chunks, $_bufferedBytes bytes)');
+        _log.debug(
+          '-> start (flushing ${_buffer.length} buffered chunks, $_bufferedBytes bytes)',
+        );
         _socket?.sendText(jsonEncode({'type': 'start'}));
         _startSent = true;
       case FlushBufferedAudio():
@@ -728,7 +845,14 @@ class AudarSttSession implements RecognitionSession {
           _dispatch(TimerFired(kind));
         });
       case Complete(:final text, :final asr, :final language):
-        _settle(result: RecognitionResult(text: text, asr: asr, hasVoice: asr.isNotEmpty, language: language));
+        _settle(
+          result: RecognitionResult(
+            text: text,
+            asr: asr,
+            hasVoice: asr.isNotEmpty,
+            language: language,
+          ),
+        );
       case Fail(:final code, :final message):
         _log.warn('session failed: $code $message');
         if (code == ErrorCode.authInvalidCredentials) tokens.invalidate();

@@ -68,10 +68,10 @@ const windowsBlacklist = <BlacklistEntry>[
 ];
 
 List<BlacklistEntry> blacklistFor(HotkeyPlatform p) => switch (p) {
-      HotkeyPlatform.mac => macBlacklist,
-      HotkeyPlatform.windows => windowsBlacklist,
-      HotkeyPlatform.linux => const [],
-    };
+  HotkeyPlatform.mac => macBlacklist,
+  HotkeyPlatform.windows => windowsBlacklist,
+  HotkeyPlatform.linux => const [],
+};
 
 /// Sorted, length-sensitive comparison (no de-duplication).
 bool areKeyCodesEqual(List<int> a, List<int> b) {
@@ -93,7 +93,11 @@ BlacklistEntry? checkHotkeyBlacklist(List<int> codes, HotkeyPlatform p) {
 }
 
 /// A bare blacklisted modifier is allowed when combined with a mouse button.
-BlacklistEntry? blacklistEntryForBinding(List<int> keyCodes, List<int> mouseButtons, HotkeyPlatform p) {
+BlacklistEntry? blacklistEntryForBinding(
+  List<int> keyCodes,
+  List<int> mouseButtons,
+  HotkeyPlatform p,
+) {
   if (keyCodes.isEmpty) return null;
   final hit = checkHotkeyBlacklist(keyCodes, p);
   if (hit == null) return null;

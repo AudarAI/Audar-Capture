@@ -17,9 +17,11 @@ Future<void> main() async {
   final version = await _appVersion();
   _initLogging(version);
   // audar://auth/callback must reach this executable for Audar sign-in.
-  unawaited(registerUrlScheme().then((e) {
-    if (e != null) _log.warn('URL scheme registration failed', e);
-  }));
+  unawaited(
+    registerUrlScheme().then((e) {
+      if (e != null) _log.warn('URL scheme registration failed', e);
+    }),
+  );
   runApp(AudarApp(services: AppServices.create(appVersion: version)));
 }
 
@@ -49,6 +51,8 @@ void _initLogging(String appVersion) {
     _log.error('uncaught error', e, st);
     return true;
   };
-  _log.info('Audar Capture $appVersion starting on ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; '
-      'logs in ${dir.path}');
+  _log.info(
+    'Audar Capture $appVersion starting on ${Platform.operatingSystem} ${Platform.operatingSystemVersion}; '
+    'logs in ${dir.path}',
+  );
 }

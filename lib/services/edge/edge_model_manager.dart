@@ -70,7 +70,14 @@ class EdgeSystemProbe {
   /// Runs on a background isolate: the commands block, and the UI must not.
   Future<EdgeRequirements> check(Directory root) {
     if (!Platform.isMacOS) {
-      return Future.value(const EdgeRequirements(appleSilicon: false, macosOk: false, memoryBytes: 0, freeBytes: 0));
+      return Future.value(
+        const EdgeRequirements(
+          appleSilicon: false,
+          macosOk: false,
+          memoryBytes: 0,
+          freeBytes: 0,
+        ),
+      );
     }
     final path = root.path;
     return Isolate.run(() => _checkSync(path));
@@ -86,7 +93,8 @@ class EdgeSystemProbe {
 
   static EdgeRequirements _checkSync(String root) {
     final arm = _run('/usr/sbin/sysctl', ['-n', 'hw.optional.arm64']);
-    final mem = int.tryParse(_run('/usr/sbin/sysctl', ['-n', 'hw.memsize'])) ?? 0;
+    final mem =
+        int.tryParse(_run('/usr/sbin/sysctl', ['-n', 'hw.memsize'])) ?? 0;
     final ver = _run('/usr/bin/sw_vers', ['-productVersion']);
     final major = int.tryParse(ver.split('.').first) ?? 0;
     return EdgeRequirements(
@@ -118,7 +126,11 @@ class EdgeSystemProbe {
     final path = dir.path;
     return Isolate.run(() {
       if (!Directory(path).existsSync()) return 0;
-      return (int.tryParse(_run('/usr/bin/du', ['-sk', path]).split(RegExp(r'\s')).first) ?? 0) * 1024;
+      return (int.tryParse(
+                _run('/usr/bin/du', ['-sk', path]).split(RegExp(r'\s')).first,
+              ) ??
+              0) *
+          1024;
     });
   }
 }
@@ -133,12 +145,15 @@ class EdgeModelManager extends ChangeNotifier {
     required this.root,
     EdgeHub? hub,
     EdgeRuntime? runtime,
-    EdgeServer Function(EdgeRuntime runtime, Directory modelDir, File log)? serverFactory,
+    EdgeServer Function(EdgeRuntime runtime, Directory modelDir, File log)?
+    serverFactory,
     this.probe = const EdgeSystemProbe(),
-  })  : hub = hub ?? EdgeHub(),
-        runtime = runtime ?? EdgeRuntime(Directory('${root.path}/runtime')),
-        _serverFactory = serverFactory ??
-            ((rt, dir, log) => EdgeServer(runtime: rt, modelDir: dir, logFile: log));
+  }) : hub = hub ?? EdgeHub(),
+       runtime = runtime ?? EdgeRuntime(Directory('${root.path}/runtime')),
+       _serverFactory =
+           serverFactory ??
+           ((rt, dir, log) =>
+               EdgeServer(runtime: rt, modelDir: dir, logFile: log));
 
   final Directory root;
   final EdgeHub hub;
@@ -188,7 +203,9 @@ class EdgeModelManager extends ChangeNotifier {
   String? get stageDetail => _stageDetail;
 
   /// Remaining download time, when it can be estimated.
-  Duration? get eta => _speed < 1 || _total <= _done ? null : Duration(seconds: ((_total - _done) / _speed).ceil());
+  Duration? get eta => _speed < 1 || _total <= _done
+      ? null
+      : Duration(seconds: ((_total - _done) / _speed).ceil());
 
   // update
   EdgeSnapshot? _latest;
@@ -201,8 +218,11 @@ class EdgeModelManager extends ChangeNotifier {
   EdgeSnapshot? get update {
     final a = _installed, b = _latest;
     if (a == null || b == null || a.revision == b.revision) return null;
-    final same = a.files.length == b.files.length &&
-        b.files.every((f) => a.files.any((g) => g.path == f.path && g.sameContent(f)));
+    final same =
+        a.files.length == b.files.length &&
+        b.files.every(
+          (f) => a.files.any((g) => g.path == f.path && g.sameContent(f)),
+        );
     return same ? null : b;
   }
 
@@ -210,7 +230,9 @@ class EdgeModelManager extends ChangeNotifier {
   int get updateBytes {
     final a = _installed, b = update;
     if (a == null || b == null) return 0;
-    return b.files.where((f) => !a.files.any((g) => g.path == f.path && g.sameContent(f))).fold(0, (n, f) => n + f.size);
+    return b.files
+        .where((f) => !a.files.any((g) => g.path == f.path && g.sameContent(f)))
+        .fold(0, (n, f) => n + f.size);
   }
 
   int? _diskBytes;
@@ -241,7 +263,9 @@ class EdgeModelManager extends ChangeNotifier {
 
   /// The loaded model's URL (also while an update downloads).
   Uri? get endpoint => _server?.base;
-  Directory? get modelDir => _installed == null ? null : Directory('${root.path}/models/${_installed!.revision}');
+  Directory? get modelDir => _installed == null
+      ? null
+      : Directory('${root.path}/models/${_installed!.revision}');
   File get serverLog => File('${root.path}/logs/server.log');
   File get installLog => runtime.logFile;
 
@@ -278,8 +302,11 @@ class EdgeModelManager extends ChangeNotifier {
     _req = await probe.check(root);
     try {
       if (await _stateFile.exists()) {
-        final j = jsonDecode(await _stateFile.readAsString()) as Map<String, Object?>;
-        final snap = EdgeSnapshot.fromJson((j['snapshot']! as Map).cast<String, Object?>());
+        final j =
+            jsonDecode(await _stateFile.readAsString()) as Map<String, Object?>;
+        final snap = EdgeSnapshot.fromJson(
+          (j['snapshot']! as Map).cast<String, Object?>(),
+        );
         if (await Directory('${root.path}/models/${snap.revision}').exists()) {
           _installed = snap;
           _installedAt = DateTime.tryParse(j['installedAt'] as String? ?? '');
@@ -307,7 +334,10 @@ class EdgeModelManager extends ChangeNotifier {
   Future<EdgeSnapshot?> _readStaged() async {
     try {
       if (!await _stagedSnapshot.exists()) return null;
-      return EdgeSnapshot.fromJson((jsonDecode(await _stagedSnapshot.readAsString()) as Map).cast<String, Object?>());
+      return EdgeSnapshot.fromJson(
+        (jsonDecode(await _stagedSnapshot.readAsString()) as Map)
+            .cast<String, Object?>(),
+      );
     } catch (_) {
       return null;
     }
@@ -348,7 +378,8 @@ class EdgeModelManager extends ChangeNotifier {
     _startSpeedTimer();
     var step = EdgePhase.downloading;
     try {
-      final snap = target ?? await _readStaged() ?? await hub.snapshot(cancel: token);
+      final snap =
+          target ?? await _readStaged() ?? await hub.snapshot(cancel: token);
       if (_installed?.revision == snap.revision) {
         _set(EdgePhase.stopped);
         return;
@@ -357,15 +388,22 @@ class EdgeModelManager extends ChangeNotifier {
       await stage.create(recursive: true);
       // A different revision may have been staged before: drop it.
       await for (final e in _stagingRoot.list()) {
-        if (e is Directory && e.path != stage.path) await e.delete(recursive: true);
+        if (e is Directory && e.path != stage.path) {
+          await e.delete(recursive: true);
+        }
       }
       await _stagedSnapshot.writeAsString(jsonEncode(snap.toJson()));
       _total = snap.totalBytes;
       _done = await _stagedBytes(snap);
       _notify();
 
-      final runtimeReady = await runtime.isReadyFor(await _requirementsOf(snap, stage) ?? '');
-      final need = (_total - _done) + (runtimeReady ? 0 : runtimeBytes) + 300 * 1024 * 1024;
+      final runtimeReady = await runtime.isReadyFor(
+        await _requirementsOf(snap, stage) ?? '',
+      );
+      final need =
+          (_total - _done) +
+          (runtimeReady ? 0 : runtimeBytes) +
+          300 * 1024 * 1024;
       final free = await EdgeSystemProbe.freeBytes(root);
       if (free > 0 && free < need) {
         throw EdgeException(EdgeFailure.diskFull, '$need');
@@ -376,8 +414,12 @@ class EdgeModelManager extends ChangeNotifier {
         token.throwIfCancelled();
         final dest = File('${stage.path}/${f.path}');
         if (await dest.exists()) continue; // verified when it was renamed in
-        final prev = _installed?.files.where((g) => g.path == f.path && g.sameContent(f)).firstOrNull;
-        if (prev != null && old != null && await _reuse(File('${old.path}/${f.path}'), dest, f)) {
+        final prev = _installed?.files
+            .where((g) => g.path == f.path && g.sameContent(f))
+            .firstOrNull;
+        if (prev != null &&
+            old != null &&
+            await _reuse(File('${old.path}/${f.path}'), dest, f)) {
           final part = File('${dest.path}.part');
           if (await part.exists()) {
             _done -= await part.length();
@@ -394,16 +436,21 @@ class EdgeModelManager extends ChangeNotifier {
       _stopSpeedTimer();
       _stage = 'packages';
       _set(EdgePhase.settingUp);
-      final reqs = await File('${stage.path}/requirements-server.txt').readAsString();
+      final reqs = await File('${stage.path}/requirements-server.txt')
+          .readAsString();
       if (!await runtime.isReadyFor(reqs)) {
         // Packages change under a running server otherwise.
         await _stopServer();
-        await runtime.install(stage, cancel: token, progress: (s, frac, detail) {
-          _stage = s;
-          _stageFraction = frac;
-          _stageDetail = detail;
-          _notify();
-        });
+        await runtime.install(
+          stage,
+          cancel: token,
+          progress: (s, frac, detail) {
+            _stage = s;
+            _stageFraction = frac;
+            _stageDetail = detail;
+            _notify();
+          },
+        );
       }
       token.throwIfCancelled();
       _stage = 'finish';
@@ -418,12 +465,18 @@ class EdgeModelManager extends ChangeNotifier {
       await dest.parent.create(recursive: true);
       if (await dest.exists()) await dest.delete(recursive: true);
       await stage.rename(dest.path);
-      await _stateFile.writeAsString(jsonEncode({
-        'snapshot': snap.toJson(),
-        'installedAt': DateTime.now().toIso8601String(),
-      }));
-      if (old != null && old.path != dest.path && await old.exists()) await old.delete(recursive: true);
-      if (await _stagingRoot.exists()) await _stagingRoot.delete(recursive: true);
+      await _stateFile.writeAsString(
+        jsonEncode({
+          'snapshot': snap.toJson(),
+          'installedAt': DateTime.now().toIso8601String(),
+        }),
+      );
+      if (old != null && old.path != dest.path && await old.exists()) {
+        await old.delete(recursive: true);
+      }
+      if (await _stagingRoot.exists()) {
+        await _stagingRoot.delete(recursive: true);
+      }
       _installed = snap;
       _installedAt = DateTime.now();
       _latest = snap;
@@ -436,12 +489,22 @@ class EdgeModelManager extends ChangeNotifier {
       _op = null;
       if (_cancelRequested) {
         await _dropStaging();
-        _set(_installed != null ? (_server?.base != null ? EdgePhase.ready : EdgePhase.stopped) : EdgePhase.notInstalled);
-        if (_installed != null && _wantRunning && _server?.base == null) unawaited(_startSafely());
+        _set(
+          _installed != null
+              ? (_server?.base != null ? EdgePhase.ready : EdgePhase.stopped)
+              : EdgePhase.notInstalled,
+        );
+        if (_installed != null && _wantRunning && _server?.base == null) {
+          unawaited(_startSafely());
+        }
       } else {
         // An update that is stopped keeps its files for next time; the
         // installed model stays in use.
-        _set(_installed != null ? (_server?.base != null ? EdgePhase.ready : EdgePhase.stopped) : EdgePhase.paused);
+        _set(
+          _installed != null
+              ? (_server?.base != null ? EdgePhase.ready : EdgePhase.stopped)
+              : EdgePhase.paused,
+        );
       }
       unawaited(refreshDiskUsage());
     } catch (e) {
@@ -457,8 +520,12 @@ class EdgeModelManager extends ChangeNotifier {
     final f = File('${stage.path}/requirements-server.txt');
     if (await f.exists()) return f.readAsString();
     final old = modelDir;
-    final prev = _installed?.files.where((g) => g.path == 'requirements-server.txt').firstOrNull;
-    final next = snap.files.where((g) => g.path == 'requirements-server.txt').firstOrNull;
+    final prev = _installed?.files
+        .where((g) => g.path == 'requirements-server.txt')
+        .firstOrNull;
+    final next = snap.files
+        .where((g) => g.path == 'requirements-server.txt')
+        .firstOrNull;
     if (old != null && prev != null && next != null && prev.sameContent(next)) {
       return File('${old.path}/requirements-server.txt').readAsString();
     }
@@ -470,29 +537,54 @@ class EdgeModelManager extends ChangeNotifier {
     try {
       if (!await from.exists() || await from.length() != f.size) return false;
       await to.parent.create(recursive: true);
-      final r = await Process.run('/bin/ln', [from.path, to.path]);
-      if (r.exitCode != 0) await from.copy(to.path);
+      // Without /bin/ln (Windows) Process.run throws: copy instead.
+      var linked = false;
+      try {
+        final r = await Process.run('/bin/ln', [from.path, to.path]);
+        linked = r.exitCode == 0;
+      } on ProcessException {
+        linked = false;
+      }
+      if (!linked) await from.copy(to.path);
       return true;
     } catch (_) {
       return false;
     }
   }
 
-  Future<void> _downloadWithRetry(EdgeFile f, String rev, File dest, EdgeCancelToken token) async {
-    const waits = [Duration(seconds: 2), Duration(seconds: 5), Duration(seconds: 10)];
-    for (var attempt = 0;; attempt++) {
+  Future<void> _downloadWithRetry(
+    EdgeFile f,
+    String rev,
+    File dest,
+    EdgeCancelToken token,
+  ) async {
+    const waits = [
+      Duration(seconds: 2),
+      Duration(seconds: 5),
+      Duration(seconds: 10),
+    ];
+    for (var attempt = 0; ; attempt++) {
       try {
-        await hub.download(f, rev, dest, cancel: token, onBytes: (d) {
-          _done = (_done + d).clamp(0, _total);
-          if (_notifyClock.elapsedMilliseconds > 150) {
-            _notifyClock.reset();
-            _notify();
-          }
-        });
+        await hub.download(
+          f,
+          rev,
+          dest,
+          cancel: token,
+          onBytes: (d) {
+            _done = (_done + d).clamp(0, _total);
+            if (_notifyClock.elapsedMilliseconds > 150) {
+              _notifyClock.reset();
+              _notify();
+            }
+          },
+        );
         _notify();
         return;
       } on EdgeException catch (e) {
-        final retry = (e.failure == EdgeFailure.network || e.failure == EdgeFailure.integrity) && attempt < waits.length;
+        final retry =
+            (e.failure == EdgeFailure.network ||
+                e.failure == EdgeFailure.integrity) &&
+            attempt < waits.length;
         if (!retry) rethrow;
         _log.warn('retrying ${f.path} after ${e.failure.name}: ${e.detail}');
         await Future.any([
@@ -544,13 +636,21 @@ class EdgeModelManager extends ChangeNotifier {
       return;
     }
     await _dropStaging();
-    _set(_installed != null ? EdgePhase.stopped : (_req?.supported ?? true) ? EdgePhase.notInstalled : EdgePhase.unsupported);
+    _set(
+      _installed != null
+          ? EdgePhase.stopped
+          : (_req?.supported ?? true)
+          ? EdgePhase.notInstalled
+          : EdgePhase.unsupported,
+    );
     unawaited(refreshDiskUsage());
   }
 
   Future<void> _dropStaging() async {
     try {
-      if (await _stagingRoot.exists()) await _stagingRoot.delete(recursive: true);
+      if (await _stagingRoot.exists()) {
+        await _stagingRoot.delete(recursive: true);
+      }
     } catch (_) {}
     _done = 0;
     _total = 0;
@@ -575,7 +675,8 @@ class EdgeModelManager extends ChangeNotifier {
     _wantRunning = v;
     if (v && (_phase == EdgePhase.stopped)) {
       unawaited(_startSafely());
-    } else if (!v && (_phase == EdgePhase.ready || _phase == EdgePhase.starting)) {
+    } else if (!v &&
+        (_phase == EdgePhase.ready || _phase == EdgePhase.starting)) {
       unawaited(stop());
     }
     _notify();
@@ -603,19 +704,24 @@ class EdgeModelManager extends ChangeNotifier {
     if (ready != null && _phase == EdgePhase.ready) return ready;
     _set(EdgePhase.starting);
     try {
-      final reqs = await File('${dir.path}/requirements-server.txt').readAsString();
+      final reqs = await File('${dir.path}/requirements-server.txt')
+          .readAsString();
       if (!await runtime.isReadyFor(reqs)) {
         // The runtime was removed or damaged: set it up again.
         _stage = 'python';
         _set(EdgePhase.settingUp);
         final token = _op = EdgeCancelToken();
         try {
-          await runtime.install(dir, cancel: token, progress: (s, frac, detail) {
-            _stage = s;
-            _stageFraction = frac;
-            _stageDetail = detail;
-            _notify();
-          });
+          await runtime.install(
+            dir,
+            cancel: token,
+            progress: (s, frac, detail) {
+              _stage = s;
+              _stageFraction = frac;
+              _stageDetail = detail;
+              _notify();
+            },
+          );
         } finally {
           _op = null;
         }
@@ -640,18 +746,26 @@ class EdgeModelManager extends ChangeNotifier {
     if (_phase != EdgePhase.ready) return;
     // Restart once; a second crash within a minute is shown to the user.
     final last = _lastCrashRestart;
-    if (_wantRunning && (last == null || DateTime.now().difference(last) > const Duration(minutes: 1))) {
+    if (_wantRunning &&
+        (last == null ||
+            DateTime.now().difference(last) > const Duration(minutes: 1))) {
       _lastCrashRestart = DateTime.now();
       unawaited(_startSafely());
     } else {
-      _fail(EdgePhase.starting, EdgeException(EdgeFailure.server, 'exit $code'));
+      _fail(
+        EdgePhase.starting,
+        EdgeException(EdgeFailure.server, 'exit $code'),
+      );
     }
   }
 
   /// Unloads the model and frees its memory.
   Future<void> stop() async {
     await _stopServer();
-    if (_installed != null && (_phase == EdgePhase.ready || _phase == EdgePhase.starting || _phase == EdgePhase.failed)) {
+    if (_installed != null &&
+        (_phase == EdgePhase.ready ||
+            _phase == EdgePhase.starting ||
+            _phase == EdgePhase.failed)) {
       _set(EdgePhase.stopped);
     }
   }
@@ -669,7 +783,9 @@ class EdgeModelManager extends ChangeNotifier {
   Future<Uri> ensureRunning() async {
     final e = endpoint;
     if (e != null) return e;
-    if (_installed == null) throw EdgeException(EdgeFailure.unknown, 'not installed');
+    if (_installed == null) {
+      throw EdgeException(EdgeFailure.unknown, 'not installed');
+    }
     if (_phase == EdgePhase.settingUp || _phase == EdgePhase.downloading) {
       throw EdgeException(EdgeFailure.unknown, 'busy');
     }
@@ -715,19 +831,29 @@ class EdgeModelManager extends ChangeNotifier {
     _installedAt = null;
     _latest = null;
     _done = _total = 0;
-    _set((_req?.supported ?? true) ? EdgePhase.notInstalled : EdgePhase.unsupported);
+    _set(
+      (_req?.supported ?? true)
+          ? EdgePhase.notInstalled
+          : EdgePhase.unsupported,
+    );
     unawaited(refreshDiskUsage());
   }
 
   /// Opens the install folder in Finder.
   Future<void> reveal() async {
     final dir = modelDir ?? root;
-    await Process.run('/usr/bin/open', [if (await dir.exists()) dir.path else root.parent.path]);
+    await Process.run('/usr/bin/open', [
+      if (await dir.exists()) dir.path else root.parent.path,
+    ]);
   }
 
   /// Opens the log that explains the last failure.
   Future<void> openLog() async {
-    final f = _failedDuring == EdgePhase.settingUp || _failedDuring == EdgePhase.downloading ? installLog : serverLog;
+    final f =
+        _failedDuring == EdgePhase.settingUp ||
+            _failedDuring == EdgePhase.downloading
+        ? installLog
+        : serverLog;
     if (await f.exists()) await Process.run('/usr/bin/open', ['-t', f.path]);
   }
 

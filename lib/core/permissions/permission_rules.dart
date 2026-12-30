@@ -60,7 +60,8 @@ const nativeNotLoadedError = 'Native library not loaded';
 /// A native-helper acknowledgement: `{success, data, error}`.
 typedef NativeAck = ({bool success, Map<String, Object?>? data, String? error});
 
-bool isNativeBridgeUnavailable(NativeAck r) => !r.success && r.error == nativeNotLoadedError;
+bool isNativeBridgeUnavailable(NativeAck r) =>
+    !r.success && r.error == nativeNotLoadedError;
 
 /// `toMicrophonePermissionStatus`: a missing bridge is `unknown`; a failed
 /// call is `denied`; a successful call with an unrecognised status is `unknown`.
@@ -77,7 +78,8 @@ PermissionState microphoneStatusFromAck(NativeAck r) {
 
 /// Native `checkSystemAudioRecordingPermission` / `request…`: only a
 /// successful ack with a known status counts, everything else is unknown.
-PermissionState statusFromAck(NativeAck r) => PermissionState.parse(r.success ? (r.data?['status']) : null);
+PermissionState statusFromAck(NativeAck r) =>
+    PermissionState.parse(r.success ? (r.data?['status']) : null);
 
 /// Native boolean replies (`hasPermission`, `granted`, `supported`) must be
 /// exactly `true` on a successful ack.
@@ -86,8 +88,8 @@ bool flagFromAck(NativeAck r, String key) => r.success && r.data?[key] == true;
 /// i18n key of the Buddy message after a failed screen capture.
 String screenCaptureFailureMessageKey(PermissionState state) =>
     state == PermissionState.denied || state == PermissionState.restricted
-        ? 'buddy.screenRecordingPermission'
-        : 'buddy.screenCaptureFailed';
+    ? 'buddy.screenRecordingPermission'
+    : 'buddy.screenCaptureFailed';
 
 // ------------------------------------------------------------ Settings panel
 
@@ -102,8 +104,13 @@ enum PermissionAction { grant, openSettings }
 /// not-determined, because the OS never prompts twice.
 PermissionAction? panelAction(PermissionKind kind, PermissionState state) {
   if (state == PermissionState.granted) return null;
-  if (kind == PermissionKind.screenRecording) return PermissionAction.openSettings;
-  if (kind == PermissionKind.systemAudio || state == PermissionState.notDetermined) return PermissionAction.grant;
+  if (kind == PermissionKind.screenRecording) {
+    return PermissionAction.openSettings;
+  }
+  if (kind == PermissionKind.systemAudio ||
+      state == PermissionState.notDetermined) {
+    return PermissionAction.grant;
+  }
   return PermissionAction.openSettings;
 }
 
@@ -113,7 +120,11 @@ enum BannerSeverity { warning, error }
 
 /// The microphone line of the missing-permission banner.
 class MicBannerLine {
-  const MicBannerLine({required this.messageKey, this.buttonKey, required this.severity});
+  const MicBannerLine({
+    required this.messageKey,
+    this.buttonKey,
+    required this.severity,
+  });
 
   /// i18n key of the message.
   final String messageKey;
@@ -125,20 +136,26 @@ class MicBannerLine {
 
 /// `getMicPermissionConfig`: null when the microphone is granted.
 MicBannerLine? micBannerLine(PermissionState state) => switch (state) {
-      PermissionState.granted => null,
-      PermissionState.notDetermined => const MicBannerLine(
-          messageKey: 'permissions.microphone.notDetermined',
-          buttonKey: 'permissions.microphone.grant',
-          severity: BannerSeverity.warning),
-      PermissionState.denied => const MicBannerLine(
-          messageKey: 'permissions.microphone.denied',
-          buttonKey: 'permissions.microphone.openSettings',
-          severity: BannerSeverity.error),
-      PermissionState.restricted =>
-        const MicBannerLine(messageKey: 'permissions.microphone.restricted', severity: BannerSeverity.error),
-      PermissionState.unknown =>
-        const MicBannerLine(messageKey: 'error.system.native_module', severity: BannerSeverity.warning),
-    };
+  PermissionState.granted => null,
+  PermissionState.notDetermined => const MicBannerLine(
+    messageKey: 'permissions.microphone.notDetermined',
+    buttonKey: 'permissions.microphone.grant',
+    severity: BannerSeverity.warning,
+  ),
+  PermissionState.denied => const MicBannerLine(
+    messageKey: 'permissions.microphone.denied',
+    buttonKey: 'permissions.microphone.openSettings',
+    severity: BannerSeverity.error,
+  ),
+  PermissionState.restricted => const MicBannerLine(
+    messageKey: 'permissions.microphone.restricted',
+    severity: BannerSeverity.error,
+  ),
+  PermissionState.unknown => const MicBannerLine(
+    messageKey: 'error.system.native_module',
+    severity: BannerSeverity.warning,
+  ),
+};
 
 /// The banner shows while the microphone is not granted or accessibility is
 /// missing (system audio and screen recording are optional).

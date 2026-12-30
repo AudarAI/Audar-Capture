@@ -7,7 +7,10 @@ import '../widgets/components.dart';
 
 /// "End this session?" with Cancel / End Session (also used for the
 /// empty-session confirm).
-Future<bool> showLtConfirm(BuildContext context, {required String message}) async {
+Future<bool> showLtConfirm(
+  BuildContext context, {
+  required String message,
+}) async {
   final l = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
@@ -15,8 +18,16 @@ Future<bool> showLtConfirm(BuildContext context, {required String message}) asyn
       title: Text(l.ltEndTitle),
       content: SizedBox(width: 360, child: Text(message)),
       actions: [
-        TextButton(key: const Key('lt-confirm-cancel'), onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
-        FilledButton(key: const Key('lt-confirm-end'), onPressed: () => Navigator.pop(context, true), child: Text(l.ltEndSession)),
+        TextButton(
+          key: const Key('lt-confirm-cancel'),
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const Key('lt-confirm-end'),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.ltEndSession),
+        ),
       ],
     ),
   );
@@ -26,8 +37,13 @@ Future<bool> showLtConfirm(BuildContext context, {required String message}) asyn
 /// The End dialog: the transcript is always
 /// saved; "Generate AI notes" (on by default) also makes notes in
 /// [notesLanguage], which defaults to the session's target language.
-Future<({bool notes, String notesLanguage})?> showLtEndDialog(BuildContext context, {required String targetLanguage}) =>
-    showDialog(context: context, builder: (context) => _EndDialog(targetLanguage: targetLanguage));
+Future<({bool notes, String notesLanguage})?> showLtEndDialog(
+  BuildContext context, {
+  required String targetLanguage,
+}) => showDialog(
+  context: context,
+  builder: (context) => _EndDialog(targetLanguage: targetLanguage),
+);
 
 /// Notes language that follows a translation target (`zh-CN` → `zh`).
 String ltNotesLanguageFor(String target) {
@@ -61,7 +77,10 @@ class _EndDialogState extends State<_EndDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.ltEndSavedHint, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
+            Text(
+              l.ltEndSavedHint,
+              style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted),
+            ),
             const SizedBox(height: 16),
             SettingsCard(
               margin: EdgeInsets.zero,
@@ -78,14 +97,19 @@ class _EndDialogState extends State<_EndDialog> {
                 ),
                 if (_notes)
                   SettingsRow(
-                    title: followsTarget ? l.ltNotesLanguageTarget : l.ltNotesLanguage,
+                    title: followsTarget
+                        ? l.ltNotesLanguageTarget
+                        : l.ltNotesLanguage,
                     control: AudarDropdown<String>(
                       dropdownKey: const Key('lt-end-notes-language'),
                       value: language,
                       onChanged: (v) => setState(() => _language = v),
                       items: [
                         for (final (code, _) in notesLanguages)
-                          DropdownMenuItem(value: code, child: Text(notesLanguageLabel(l, code))),
+                          DropdownMenuItem(
+                            value: code,
+                            child: Text(notesLanguageLabel(l, code)),
+                          ),
                       ],
                     ),
                   ),
@@ -95,10 +119,14 @@ class _EndDialogState extends State<_EndDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
         FilledButton(
           key: const Key('lt-end-confirm'),
-          onPressed: () => Navigator.pop(context, (notes: _notes, notesLanguage: language)),
+          onPressed: () =>
+              Navigator.pop(context, (notes: _notes, notesLanguage: language)),
           child: Text(l.ltEndSession),
         ),
       ],

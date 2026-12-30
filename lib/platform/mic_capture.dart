@@ -22,7 +22,10 @@ class MicCaptureException implements Exception {
 /// format the speech pipeline expects. On Linux this shells out to
 /// `parecord` (pulseaudio-utils / pipewire-pulse).
 class RecordMicCapture implements AudioCapture {
-  RecordMicCapture({this.sampleRate = 24000, AudioRecorder Function()? recorder}) : _newRecorder = recorder ?? AudioRecorder.new;
+  RecordMicCapture({
+    this.sampleRate = 24000,
+    AudioRecorder Function()? recorder,
+  }) : _newRecorder = recorder ?? AudioRecorder.new;
   final int sampleRate;
   final AudioRecorder Function() _newRecorder;
 
@@ -54,8 +57,10 @@ class RecordMicCapture implements AudioCapture {
         final devices = await rec.listInputDevices();
         device = devices.where((d) => d.id == deviceId).firstOrNull;
         if (device == null) {
-          _log.warn('microphone $deviceId not found among ${devices.map((d) => '${d.label}(${d.id})').join(', ')}; '
-              'using the system default');
+          _log.warn(
+            'microphone $deviceId not found among ${devices.map((d) => '${d.label}(${d.id})').join(', ')}; '
+            'using the system default',
+          );
         }
       }
       final config = RecordConfig(
@@ -64,38 +69,60 @@ class RecordMicCapture implements AudioCapture {
         numChannels: 1,
         device: device,
       );
-      await rec.setOnConfigChanged((c) => _log.warn('recorder adjusted config: ${c.sampleRate} Hz, ${c.numChannels} ch'));
+      await rec.setOnConfigChanged(
+        (c) => _log.warn(
+          'recorder adjusted config: ${c.sampleRate} Hz, ${c.numChannels} ch',
+        ),
+      );
       final stream = await rec.startStream(config);
       if (!identical(_ctl, ctl)) {
         // stop() raced the open.
         await rec.stop();
         return;
       }
-      _log.info('recording started (${device?.label ?? 'default device'}, $sampleRate Hz mono pcm16)');
+      _log.info(
+        'recording started (${device?.label ?? 'default device'}, $sampleRate Hz mono pcm16)',
+      );
       Uint8List? pending; // odd trailing byte carried to keep samples aligned
       var chunks = 0;
       _sub = stream.listen(
         (data) {
           var bytes = data;
-          if (pending != null) bytes = Uint8List.fromList([...pending!, ...data]);
+          if (pending != null) {
+            bytes = Uint8List.fromList([...pending!, ...data]);
+          }
           pending = null;
           if (bytes.length.isOdd) {
             pending = Uint8List.fromList([bytes.last]);
             bytes = Uint8List.sublistView(bytes, 0, bytes.length - 1);
           }
           if (bytes.isEmpty || ctl.isClosed) return;
-          if (++chunks == 1) _log.info('first audio chunk: ${bytes.length} bytes');
+          if (++chunks == 1) {
+            _log.info('first audio chunk: ${bytes.length} bytes');
+          }
           ctl.add(AudioFrame(bytes, level: pcm16Level(bytes)));
         },
         onError: (Object e, StackTrace st) {
           _log.error('recorder stream error', e, st);
-          if (!ctl.isClosed) ctl.addError(MicCaptureException('microphone failed while streaming', e), st);
+          if (!ctl.isClosed) {
+            ctl.addError(
+              MicCaptureException('microphone failed while streaming', e),
+              st,
+            );
+          }
         },
         onDone: () => _log.info('recorder stream ended after $chunks chunks'),
       );
     } catch (e, st) {
       _log.error('failed to open microphone', e, st);
-      if (!ctl.isClosed) ctl.addError(e is MicCaptureException ? e : MicCaptureException('microphone failed to open', e), st);
+      if (!ctl.isClosed) {
+        ctl.addError(
+          e is MicCaptureException
+              ? e
+              : MicCaptureException('microphone failed to open', e),
+          st,
+        );
+      }
     }
   }
 

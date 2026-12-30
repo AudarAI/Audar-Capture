@@ -21,11 +21,11 @@ class ResolvedTextOperation {
   final String? matchedKey;
 
   Map<String, String> toJson() => {
-        'insertMethod': insertMethod,
-        'selectMethod': selectMethod,
-        'verifyMode': verifyMode,
-        'verifyFallback': verifyFallback,
-      };
+    'insertMethod': insertMethod,
+    'selectMethod': selectMethod,
+    'verifyMode': verifyMode,
+    'verifyFallback': verifyFallback,
+  };
 }
 
 const nativePlatformKey = 'darwin';
@@ -33,10 +33,17 @@ const nativePlatformKey = 'darwin';
 /// Rule lookup keys, most specific first: `darwin:<bundle>:<role>:<url>`,
 /// `darwin:<bundle>:<role>`, `darwin:<bundle>`, `darwin`. All lower-cased;
 /// level3 only when every component is non-empty.
-List<(String level, String key)> textOperationLookupKeys({String bundleId = '', String role = '', String url = ''}) {
-  final b = bundleId.toLowerCase(), r = role.toLowerCase(), u = url.toLowerCase();
+List<(String level, String key)> textOperationLookupKeys({
+  String bundleId = '',
+  String role = '',
+  String url = '',
+}) {
+  final b = bundleId.toLowerCase(),
+      r = role.toLowerCase(),
+      u = url.toLowerCase();
   return [
-    if (b.isNotEmpty && r.isNotEmpty && u.isNotEmpty) ('level3', '$nativePlatformKey:$b:$r:$u'),
+    if (b.isNotEmpty && r.isNotEmpty && u.isNotEmpty)
+      ('level3', '$nativePlatformKey:$b:$r:$u'),
     if (b.isNotEmpty && r.isNotEmpty) ('level2', '$nativePlatformKey:$b:$r'),
     if (b.isNotEmpty) ('level1', '$nativePlatformKey:$b'),
     ('level0', nativePlatformKey),
@@ -67,12 +74,17 @@ ResolvedTextOperation resolveTextOperation(
   var fallback = pick('verifyFallback', 'success');
   String? level, key;
   if (config != null) {
-    for (final (l, k) in textOperationLookupKeys(bundleId: bundleId, role: role, url: url)) {
+    for (final (l, k) in textOperationLookupKeys(
+      bundleId: bundleId,
+      role: role,
+      url: url,
+    )) {
       final hit = config.levels[l]?[k];
       if (hit == null) continue;
       level = l;
       key = k;
-      String over(String field, String cur) => (hit[field] ?? '').isEmpty ? cur : hit[field]!;
+      String over(String field, String cur) =>
+          (hit[field] ?? '').isEmpty ? cur : hit[field]!;
       insert = over('insertMethod', insert);
       select = over('selectMethod', select);
       verify = over('verifyMode', verify);
@@ -81,16 +93,19 @@ ResolvedTextOperation resolveTextOperation(
     }
   }
   return ResolvedTextOperation(
-      insertMethod: insert,
-      selectMethod: select,
-      verifyMode: verify,
-      verifyFallback: fallback,
-      matchedLevel: level,
-      matchedKey: key);
+    insertMethod: insert,
+    selectMethod: select,
+    verifyMode: verify,
+    verifyFallback: fallback,
+    matchedLevel: level,
+    matchedKey: key,
+  );
 }
 
 /// `isBrowserBundleId`: lower-cased prefix match (gates URL extraction only).
 bool isBrowserBundleId(String bundleId, List<String> browserBundleIds) {
   final b = bundleId.toLowerCase();
-  return browserBundleIds.any((p) => p.isNotEmpty && b.startsWith(p.toLowerCase()));
+  return browserBundleIds.any(
+    (p) => p.isNotEmpty && b.startsWith(p.toLowerCase()),
+  );
 }

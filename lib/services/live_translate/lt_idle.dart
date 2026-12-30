@@ -90,7 +90,11 @@ class LtIdleWatcher {
     }
   }
 
-  LtIdleAction tick(DateTime now, {required bool listening, required bool snoozed}) {
+  LtIdleAction tick(
+    DateTime now, {
+    required bool listening,
+    required bool snoozed,
+  }) {
     if (showing) {
       if (_deadline case final d? when !now.isBefore(d)) {
         _hide();
@@ -104,7 +108,9 @@ class LtIdleWatcher {
       return LtIdleAction.none;
     }
     if (now.difference(_lastActivity!) < idle) return LtIdleAction.none;
-    if (_quietUntil case final q? when now.isBefore(q)) return LtIdleAction.none;
+    if (_quietUntil case final q? when now.isBefore(q)) {
+      return LtIdleAction.none;
+    }
     if (snoozed) {
       keepTranslating(now);
       return LtIdleAction.none;

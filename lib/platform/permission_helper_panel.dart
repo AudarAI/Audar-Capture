@@ -19,13 +19,13 @@ class DragHelperContent {
   final String instruction, hint, dragLabel, appName, closeLabel;
 
   Map<String, Object?> toJson() => {
-        'kind': kind.id,
-        'instruction': instruction,
-        'hint': hint,
-        'dragLabel': dragLabel,
-        'appName': appName,
-        'closeLabel': closeLabel,
-      };
+    'kind': kind.id,
+    'instruction': instruction,
+    'hint': hint,
+    'dragLabel': dragLabel,
+    'appName': appName,
+    'closeLabel': closeLabel,
+  };
 }
 
 /// Where the helper can go, in global points with a top-left origin (y down):
@@ -77,9 +77,10 @@ abstract interface class LaunchDiagnosticsSource {
 }
 
 /// `audar/permissions/helper` (macos/Runner/PermissionDragHelper.swift).
-class NativePermissionHelper implements DragHelperPanel, LaunchDiagnosticsSource {
+class NativePermissionHelper
+    implements DragHelperPanel, LaunchDiagnosticsSource {
   NativePermissionHelper({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('audar/permissions/helper') {
+    : _channel = channel ?? const MethodChannel('audar/permissions/helper') {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'dragHelperClosed') _closes.add(null);
     });
@@ -91,7 +92,12 @@ class NativePermissionHelper implements DragHelperPanel, LaunchDiagnosticsSource
   static Rect? _rect(Object? v) {
     if (v is! Map) return null;
     final m = v.cast<String, Object?>();
-    return Rect(m['x'] as num, m['y'] as num, m['width'] as num, m['height'] as num);
+    return Rect(
+      m['x'] as num,
+      m['y'] as num,
+      m['width'] as num,
+      m['height'] as num,
+    );
   }
 
   Future<T?> _call<T>(String method, [Object? args]) async {
@@ -108,15 +114,20 @@ class NativePermissionHelper implements DragHelperPanel, LaunchDiagnosticsSource
   Future<DragHelperProbe?> probe() async {
     final r = await _call<Map<Object?, Object?>>('dragHelperProbe');
     final workArea = _rect(r?['workArea']);
-    return workArea == null ? null : (target: _rect(r!['target']), workArea: workArea);
+    return workArea == null
+        ? null
+        : (target: _rect(r!['target']), workArea: workArea);
   }
 
   @override
-  Future<void> show(DragHelperContent content, Rect frame) =>
-      _call<void>('dragHelperShow', {...content.toJson(), 'frame': frame.toJson()});
+  Future<void> show(DragHelperContent content, Rect frame) => _call<void>(
+    'dragHelperShow',
+    {...content.toJson(), 'frame': frame.toJson()},
+  );
 
   @override
-  Future<void> setFrame(Rect frame) => _call<void>('dragHelperSetFrame', frame.toJson());
+  Future<void> setFrame(Rect frame) =>
+      _call<void>('dragHelperSetFrame', frame.toJson());
 
   @override
   Future<void> hide() => _call<void>('dragHelperHide');
@@ -126,7 +137,8 @@ class NativePermissionHelper implements DragHelperPanel, LaunchDiagnosticsSource
 
   @override
   Future<LaunchDiagnostics?> diagnostics() async {
-    final r = (await _call<Map<Object?, Object?>>('launchDiagnostics'))?.cast<String, Object?>();
+    final r = (await _call<Map<Object?, Object?>>('launchDiagnostics'))
+        ?.cast<String, Object?>();
     if (r == null) return null;
     return LaunchDiagnostics(
       bundlePath: r['bundlePath'] as String? ?? '',

@@ -46,7 +46,9 @@ class FakePermissions implements SystemPermissions {
   Future<bool> requestMicrophone() async {
     calls.add('requestMicrophone');
     if (microphone == PermissionState.notDetermined) {
-      microphone = micPromptAnswer ? PermissionState.granted : PermissionState.denied;
+      microphone = micPromptAnswer
+          ? PermissionState.granted
+          : PermissionState.denied;
     }
     return microphone == PermissionState.granted;
   }
@@ -89,7 +91,8 @@ class FakeDragHelperPanel implements DragHelperPanel, LaunchDiagnosticsSource {
   }
 
   @override
-  Future<void> show(DragHelperContent content, Rect frame) async => shown.add((content, frame));
+  Future<void> show(DragHelperContent content, Rect frame) async =>
+      shown.add((content, frame));
   @override
   Future<void> setFrame(Rect frame) async => frames.add(frame);
   @override

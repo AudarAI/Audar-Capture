@@ -76,7 +76,8 @@ class StitchPlane {
 
 // ------------------------------------------------------------ frameMatch
 
-bool sameGeometry(StitchPlane a, StitchPlane b) => a.width == b.width && a.height == b.height;
+bool sameGeometry(StitchPlane a, StitchPlane b) =>
+    a.width == b.width && a.height == b.height;
 
 int _rowStart(StitchPlane p, int row) => row * p.width * 4;
 
@@ -112,7 +113,9 @@ double rowSsd(StitchPlane a, int aRow, StitchPlane b, int bRow) {
   final ad = a.data, bd = b.data;
   final aStart = _rowStart(a, aRow), bStart = _rowStart(b, bRow);
   final rowBytes = a.width * 4;
-  if (aStart + rowBytes > ad.length || bStart + rowBytes > bd.length) return double.maxFinite;
+  if (aStart + rowBytes > ad.length || bStart + rowBytes > bd.length) {
+    return double.maxFinite;
+  }
   var sum = 0, count = 0;
   for (var i = 0; i + 2 < rowBytes; i += Stitch.sampleStepBytes) {
     final d0 = ad[aStart + i] - bd[bStart + i];
@@ -127,13 +130,25 @@ double rowSsd(StitchPlane a, int aRow, StitchPlane b, int bRow) {
 /// Share of sampled pixels in the two rows within [tolerance] on every
 /// channel, or null when neither row varies enough to be evidence: uniform
 /// rows match at any offset.
-double? rowMatchInfo(StitchPlane a, int aRow, StitchPlane b, int bRow, int tolerance, Uint8List? mask) {
+double? rowMatchInfo(
+  StitchPlane a,
+  int aRow,
+  StitchPlane b,
+  int bRow,
+  int tolerance,
+  Uint8List? mask,
+) {
   final width = math.min(a.width, b.width);
   if (width == 0) return null;
   final ad = a.data, bd = b.data;
   final aStart = _rowStart(a, aRow), bStart = _rowStart(b, bRow);
   final rowBytes = width * 4;
-  if (aStart < 0 || bStart < 0 || aStart + rowBytes > ad.length || bStart + rowBytes > bd.length) return null;
+  if (aStart < 0 ||
+      bStart < 0 ||
+      aStart + rowBytes > ad.length ||
+      bStart + rowBytes > bd.length) {
+    return null;
+  }
   var matches = 0, total = 0;
   var aRef0 = -1, aRef1 = 0, aRef2 = 0, bRef0 = -1, bRef1 = 0, bRef2 = 0;
   var aDiverged = 0, bDiverged = 0;
@@ -141,25 +156,34 @@ double? rowMatchInfo(StitchPlane a, int aRow, StitchPlane b, int bRow, int toler
     if (mask != null && mask[i >> 2] == 0) continue;
     final a0 = ad[aStart + i], a1 = ad[aStart + i + 1], a2 = ad[aStart + i + 2];
     final b0 = bd[bStart + i], b1 = bd[bStart + i + 1], b2 = bd[bStart + i + 2];
-    if ((a0 - b0).abs() <= tolerance && (a1 - b1).abs() <= tolerance && (a2 - b2).abs() <= tolerance) matches++;
+    if ((a0 - b0).abs() <= tolerance &&
+        (a1 - b1).abs() <= tolerance &&
+        (a2 - b2).abs() <= tolerance) {
+      matches++;
+    }
     total++;
     if (aRef0 < 0) {
       aRef0 = a0;
       aRef1 = a1;
       aRef2 = a2;
-    } else if ((a0 - aRef0).abs() + (a1 - aRef1).abs() + (a2 - aRef2).abs() > Stitch.divergenceLimit) {
+    } else if ((a0 - aRef0).abs() + (a1 - aRef1).abs() + (a2 - aRef2).abs() >
+        Stitch.divergenceLimit) {
       aDiverged++;
     }
     if (bRef0 < 0) {
       bRef0 = b0;
       bRef1 = b1;
       bRef2 = b2;
-    } else if ((b0 - bRef0).abs() + (b1 - bRef1).abs() + (b2 - bRef2).abs() > Stitch.divergenceLimit) {
+    } else if ((b0 - bRef0).abs() + (b1 - bRef1).abs() + (b2 - bRef2).abs() >
+        Stitch.divergenceLimit) {
       bDiverged++;
     }
   }
   if (total == 0) return null;
-  final floor = math.max(total ~/ Stitch.divergenceFloorDivisor, Stitch.divergenceFloorMin);
+  final floor = math.max(
+    total ~/ Stitch.divergenceFloorDivisor,
+    Stitch.divergenceFloorMin,
+  );
   if (aDiverged < floor && bDiverged < floor) return null;
   return matches / total;
 }
@@ -180,7 +204,11 @@ bool isNearDuplicate(StitchPlane a, StitchPlane b) {
     final base = _rowStart(a, row);
     for (var col = colStart; col < colEnd; col += colStep) {
       final i = base + col * 4;
-      if (a.data[i] == b.data[i] && a.data[i + 1] == b.data[i + 1] && a.data[i + 2] == b.data[i + 2]) same++;
+      if (a.data[i] == b.data[i] &&
+          a.data[i + 1] == b.data[i + 1] &&
+          a.data[i + 2] == b.data[i + 2]) {
+        same++;
+      }
       total++;
     }
   }
@@ -191,7 +219,9 @@ bool isNearDuplicate(StitchPlane a, StitchPlane b) {
 /// widgets stop contributing to alignment scores; null when the split is
 /// degenerate (≤ 10 % or ≥ 90 % moving).
 Uint8List? detectScrollingColumns(StitchPlane early, StitchPlane later) {
-  if (!sameGeometry(early, later) || early.width == 0 || early.height == 0) return null;
+  if (!sameGeometry(early, later) || early.width == 0 || early.height == 0) {
+    return null;
+  }
   final width = early.width;
   final rowStep = math.max(early.height ~/ Stitch.columnMaskSampleRows, 1);
   final mask = Uint8List(width);
@@ -202,8 +232,10 @@ Uint8List? detectScrollingColumns(StitchPlane early, StitchPlane later) {
     for (var col = 0; col < width; col++) {
       final i = base + col * 4;
       if ((early.data[i] - later.data[i]).abs() > Stitch.columnMaskDiffLimit ||
-          (early.data[i + 1] - later.data[i + 1]).abs() > Stitch.columnMaskDiffLimit ||
-          (early.data[i + 2] - later.data[i + 2]).abs() > Stitch.columnMaskDiffLimit) {
+          (early.data[i + 1] - later.data[i + 1]).abs() >
+              Stitch.columnMaskDiffLimit ||
+          (early.data[i + 2] - later.data[i + 2]).abs() >
+              Stitch.columnMaskDiffLimit) {
         diffCounts[col]++;
       }
     }
@@ -226,20 +258,36 @@ Uint8List? detectScrollingColumns(StitchPlane early, StitchPlane later) {
 
 // ------------------------------------------------------------ overlapScan
 
-({int start, int end})? _effectiveSpan(int overlap, int stickyHeader, int stickyFooter) {
+({int start, int end})? _effectiveSpan(
+  int overlap,
+  int stickyHeader,
+  int stickyFooter,
+) {
   final start = stickyHeader;
   final end = overlap - stickyFooter;
   if (start >= end || end < 5) return null;
   return (start: start, end: end);
 }
 
-({int refRow, int frameRow}) _rowPair(StitchPlane ref, StitchPlane frame, int overlap, int offset, bool down) =>
-    down
-        ? (refRow: ref.height - overlap + offset, frameRow: offset)
-        : (refRow: offset, frameRow: frame.height - overlap + offset);
+({int refRow, int frameRow}) _rowPair(
+  StitchPlane ref,
+  StitchPlane frame,
+  int overlap,
+  int offset,
+  bool down,
+) => down
+    ? (refRow: ref.height - overlap + offset, frameRow: offset)
+    : (refRow: offset, frameRow: frame.height - overlap + offset);
 
-double overlapMatchScore(StitchPlane ref, StitchPlane frame, int overlap, bool down, int stickyHeader,
-    int stickyFooter, Uint8List? mask) {
+double overlapMatchScore(
+  StitchPlane ref,
+  StitchPlane frame,
+  int overlap,
+  bool down,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
   final span = _effectiveSpan(overlap, stickyHeader, stickyFooter);
   if (span == null) return 0;
   final range = span.end - span.start;
@@ -249,8 +297,20 @@ double overlapMatchScore(StitchPlane ref, StitchPlane frame, int overlap, bool d
   for (var i = 0; i < samples; i++) {
     final offset = span.start + (i * range) ~/ samples;
     final (:refRow, :frameRow) = _rowPair(ref, frame, overlap, offset, down);
-    if (refRow < 0 || frameRow < 0 || refRow >= ref.height || frameRow >= frame.height) continue;
-    final pct = rowMatchInfo(ref, refRow, frame, frameRow, Stitch.scoreTolerance, mask);
+    if (refRow < 0 ||
+        frameRow < 0 ||
+        refRow >= ref.height ||
+        frameRow >= frame.height) {
+      continue;
+    }
+    final pct = rowMatchInfo(
+      ref,
+      refRow,
+      frame,
+      frameRow,
+      Stitch.scoreTolerance,
+      mask,
+    );
     if (pct != null) {
       sum += pct;
       informative++;
@@ -262,8 +322,15 @@ double overlapMatchScore(StitchPlane ref, StitchPlane frame, int overlap, bool d
 
 /// A second opinion on a winning candidate, looser and on other rows; a
 /// candidate that fails is discarded.
-bool verifyOverlap(StitchPlane ref, StitchPlane frame, int overlap, bool down, int stickyHeader, int stickyFooter,
-    Uint8List? mask) {
+bool verifyOverlap(
+  StitchPlane ref,
+  StitchPlane frame,
+  int overlap,
+  bool down,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
   final span = _effectiveSpan(overlap, stickyHeader, stickyFooter);
   if (span == null) return false;
   final range = span.end - span.start;
@@ -272,23 +339,53 @@ bool verifyOverlap(StitchPlane ref, StitchPlane frame, int overlap, bool down, i
   for (var i = 0; i < samples; i++) {
     final offset = span.start + (i * range) ~/ samples;
     final (:refRow, :frameRow) = _rowPair(ref, frame, overlap, offset, down);
-    if (refRow < 0 || frameRow < 0 || refRow >= ref.height || frameRow >= frame.height) continue;
-    final pct = rowMatchInfo(ref, refRow, frame, frameRow, Stitch.verifyTolerance, mask);
+    if (refRow < 0 ||
+        frameRow < 0 ||
+        refRow >= ref.height ||
+        frameRow >= frame.height) {
+      continue;
+    }
+    final pct = rowMatchInfo(
+      ref,
+      refRow,
+      frame,
+      frameRow,
+      Stitch.verifyTolerance,
+      mask,
+    );
     if (pct != null) {
       informative++;
       if (pct > Stitch.verifyRowPct) good++;
     }
   }
-  return informative >= Stitch.verifyMinInformative && good >= (informative / 2).ceil();
+  return informative >= Stitch.verifyMinInformative &&
+      good >= (informative / 2).ceil();
 }
 
 /// Descending, so ties favour the larger overlap (the smaller displacement).
-({int overlap, double score})? _scanRange(StitchPlane ref, StitchPlane frame, int from, int to, int step, bool down,
-    int stickyHeader, int stickyFooter, Uint8List? mask) {
+({int overlap, double score})? _scanRange(
+  StitchPlane ref,
+  StitchPlane frame,
+  int from,
+  int to,
+  int step,
+  bool down,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
   var bestScore = Stitch.scoreThreshold;
   var bestOverlap = -1;
   for (var overlap = from; overlap >= to; overlap -= step) {
-    final score = overlapMatchScore(ref, frame, overlap, down, stickyHeader, stickyFooter, mask);
+    final score = overlapMatchScore(
+      ref,
+      frame,
+      overlap,
+      down,
+      stickyHeader,
+      stickyFooter,
+      mask,
+    );
     if (score > bestScore) {
       bestScore = score;
       bestOverlap = overlap;
@@ -298,25 +395,70 @@ bool verifyOverlap(StitchPlane ref, StitchPlane frame, int overlap, bool down, i
 }
 
 /// Every candidate overlap at stride 1: the true peak is one row wide.
-({int overlap, double score})? scanOverlapDirection(StitchPlane ref, StitchPlane frame, int minOverlap,
-    int maxOverlap, bool down, int stickyHeader, int stickyFooter, Uint8List? mask) {
-  final lo = math.max(minOverlap, stickyHeader + stickyFooter + Stitch.minOverlapStickyMargin);
+({int overlap, double score})? scanOverlapDirection(
+  StitchPlane ref,
+  StitchPlane frame,
+  int minOverlap,
+  int maxOverlap,
+  bool down,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
+  final lo = math.max(
+    minOverlap,
+    stickyHeader + stickyFooter + Stitch.minOverlapStickyMargin,
+  );
   final hi = math.min(maxOverlap, frame.height);
   if (lo > hi) return null;
-  final best = _scanRange(ref, frame, hi, lo, 1, down, stickyHeader, stickyFooter, mask);
+  final best = _scanRange(
+    ref,
+    frame,
+    hi,
+    lo,
+    1,
+    down,
+    stickyHeader,
+    stickyFooter,
+    mask,
+  );
   if (best == null) return null;
-  return verifyOverlap(ref, frame, best.overlap, down, stickyHeader, stickyFooter, mask) ? best : null;
+  return verifyOverlap(
+        ref,
+        frame,
+        best.overlap,
+        down,
+        stickyHeader,
+        stickyFooter,
+        mask,
+      )
+      ? best
+      : null;
 }
 
 /// Both directions are always scanned; the hint only orders them, and keeps
 /// exact ties.
-({int overlap, double score, String direction})? findOverlapPixelScan(StitchPlane ref, StitchPlane frame,
-    String hint, int stickyHeader, int stickyFooter, Uint8List? mask) {
+({int overlap, double score, String direction})? findOverlapPixelScan(
+  StitchPlane ref,
+  StitchPlane frame,
+  String hint,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
   final order = hint == 'up' ? const ['up', 'down'] : const ['down', 'up'];
   ({int overlap, double score, String direction})? best;
   for (final direction in order) {
     final found = scanOverlapDirection(
-        ref, frame, Stitch.minOverlap, frame.height, direction == 'down', stickyHeader, stickyFooter, mask);
+      ref,
+      frame,
+      Stitch.minOverlap,
+      frame.height,
+      direction == 'down',
+      stickyHeader,
+      stickyFooter,
+      mask,
+    );
     if (found != null && (best == null || found.score > best.score)) {
       best = (overlap: found.overlap, score: found.score, direction: direction);
     }
@@ -327,15 +469,38 @@ bool verifyOverlap(StitchPlane ref, StitchPlane frame, int overlap, bool down, i
 /// Signed displacement of [frame] relative to [ref] in pixels; positive
 /// means the user scrolled down. Null means unmeasurable — never a guess.
 int? measureDisplacement(
-    StitchPlane? ref, StitchPlane frame, String hint, int stickyHeader, int stickyFooter, Uint8List? mask) {
+  StitchPlane? ref,
+  StitchPlane frame,
+  String hint,
+  int stickyHeader,
+  int stickyFooter,
+  Uint8List? mask,
+) {
   if (ref == null || !sameGeometry(ref, frame)) return null;
   if (frameHash(ref) == frameHash(frame)) return 0;
   final voted = voteDisplacement(ref, frame, stickyHeader, stickyFooter);
   if (voted != null && voted.abs() < frame.height) {
     final overlap = frame.height - voted.abs();
-    if (verifyOverlap(ref, frame, overlap, voted >= 0, stickyHeader, stickyFooter, mask)) return voted;
+    if (verifyOverlap(
+      ref,
+      frame,
+      overlap,
+      voted >= 0,
+      stickyHeader,
+      stickyFooter,
+      mask,
+    )) {
+      return voted;
+    }
   }
-  final found = findOverlapPixelScan(ref, frame, hint, stickyHeader, stickyFooter, mask);
+  final found = findOverlapPixelScan(
+    ref,
+    frame,
+    hint,
+    stickyHeader,
+    stickyFooter,
+    mask,
+  );
   if (found == null) return null;
   final displacement = frame.height - found.overlap;
   return found.direction == 'up' ? -displacement : displacement;
@@ -359,8 +524,17 @@ class _Vote {
 /// The offset most rows agree on, if it clearly wins and is backed by rows
 /// spanning [minSpanRatio] of the frame; rows repeated more than [maxBucket]
 /// times carry no position and are dropped.
-({int offset, bool clear})? _vote(int refRows, int Function(int) refHash, StitchPlane frame, int searchStart,
-    int searchEnd, int maxBucket, int minVotes, double minSpanRatio, int winnerRatio) {
+({int offset, bool clear})? _vote(
+  int refRows,
+  int Function(int) refHash,
+  StitchPlane frame,
+  int searchStart,
+  int searchEnd,
+  int maxBucket,
+  int minVotes,
+  double minSpanRatio,
+  int winnerRatio,
+) {
   final buckets = <int, List<int>>{};
   for (var row = 0; row < refRows; row++) {
     final hash = refHash(row);
@@ -403,10 +577,26 @@ class _Vote {
 
 /// Candidate displacement from exact row-hash agreement — a proposal the
 /// caller verifies against pixels.
-int? voteDisplacement(StitchPlane ref, StitchPlane frame, int stickyHeader, int stickyFooter) {
-  if (ref.width != frame.width || ref.width == 0 || frame.height == 0) return null;
-  final v = _vote(ref.height, (row) => rowContentHash(ref, row), frame, stickyHeader, frame.height - stickyFooter,
-      Stitch.voteMaxBucket, Stitch.voteMinVotes, Stitch.voteMinSpanRatio, Stitch.voteWinnerRatio);
+int? voteDisplacement(
+  StitchPlane ref,
+  StitchPlane frame,
+  int stickyHeader,
+  int stickyFooter,
+) {
+  if (ref.width != frame.width || ref.width == 0 || frame.height == 0) {
+    return null;
+  }
+  final v = _vote(
+    ref.height,
+    (row) => rowContentHash(ref, row),
+    frame,
+    stickyHeader,
+    frame.height - stickyFooter,
+    Stitch.voteMaxBucket,
+    Stitch.voteMinVotes,
+    Stitch.voteMinSpanRatio,
+    Stitch.voteWinnerRatio,
+  );
   return v == null || !v.clear ? null : v.offset;
 }
 
@@ -417,13 +607,21 @@ typedef StickySample = ({StitchPlane top, StitchPlane bottom});
 StitchPlane _copyRows(StitchPlane frame, int startRow, int rows) {
   final rowBytes = frame.width * 4;
   return StitchPlane(
-      frame.width, rows, Uint8List.fromList(frame.data.sublist(startRow * rowBytes, (startRow + rows) * rowBytes)));
+    frame.width,
+    rows,
+    Uint8List.fromList(
+      frame.data.sublist(startRow * rowBytes, (startRow + rows) * rowBytes),
+    ),
+  );
 }
 
 StickySample? collectStickySample(StitchPlane frame) {
   final rows = math.min(Stitch.stickySampleRows, frame.height ~/ 4);
   if (rows <= 0) return null;
-  return (top: _copyRows(frame, 0, rows), bottom: _copyRows(frame, frame.height - rows, rows));
+  return (
+    top: _copyRows(frame, 0, rows),
+    bottom: _copyRows(frame, frame.height - rows, rows),
+  );
 }
 
 /// Contiguous band from an edge whose pixels never move across the samples.
@@ -437,7 +635,8 @@ int _detectBand(List<StickySample> samples, bool top) {
     var matched = true;
     for (var s = 1; s < samples.length; s++) {
       final candidate = top ? samples[s].top : samples[s].bottom;
-      if (candidate.height != rows || rowSsd(reference, row, candidate, row) >= Stitch.stickySsdLimit) {
+      if (candidate.height != rows ||
+          rowSsd(reference, row, candidate, row) >= Stitch.stickySsdLimit) {
         matched = false;
         break;
       }
@@ -448,8 +647,10 @@ int _detectBand(List<StickySample> samples, bool top) {
   return sticky;
 }
 
-int detectStickyHeader(List<StickySample> samples) => _detectBand(samples, true);
-int detectStickyFooter(List<StickySample> samples) => _detectBand(samples, false);
+int detectStickyHeader(List<StickySample> samples) =>
+    _detectBand(samples, true);
+int detectStickyFooter(List<StickySample> samples) =>
+    _detectBand(samples, false);
 
 // ------------------------------------------------------------ locateInCanvas
 
@@ -472,10 +673,26 @@ class LocatedAt extends CanvasLocation {
 
 /// Where, if anywhere, [frame] already sits in the canvas, by row-hash
 /// voting over the whole canvas.
-CanvasLocation locateFrameInCanvas(StitchCanvas canvas, StitchPlane frame, int stickyHeader, int stickyFooter) {
-  if (canvas.height == 0 || canvas.width != frame.width) return const LocatedNone();
-  final v = _vote(canvas.height, canvas.rowHash, frame, stickyHeader, frame.height - stickyFooter,
-      Stitch.locateMaxBucket, Stitch.locateMinVotes, Stitch.locateMinSpanRatio, Stitch.locateWinnerRatio);
+CanvasLocation locateFrameInCanvas(
+  StitchCanvas canvas,
+  StitchPlane frame,
+  int stickyHeader,
+  int stickyFooter,
+) {
+  if (canvas.height == 0 || canvas.width != frame.width) {
+    return const LocatedNone();
+  }
+  final v = _vote(
+    canvas.height,
+    canvas.rowHash,
+    frame,
+    stickyHeader,
+    frame.height - stickyFooter,
+    Stitch.locateMaxBucket,
+    Stitch.locateMinVotes,
+    Stitch.locateMinSpanRatio,
+    Stitch.locateWinnerRatio,
+  );
   if (v == null) return const LocatedNone();
   return v.clear ? LocatedAt(v.offset) : const LocatedAmbiguous();
 }
@@ -495,12 +712,19 @@ class StitchCanvas {
 
   int get height => _height;
 
-  bool insertRows(int atRow, Uint8List source, int sourceStartRow, int rowCount) {
+  bool insertRows(
+    int atRow,
+    Uint8List source,
+    int sourceStartRow,
+    int rowCount,
+  ) {
     if (rowCount <= 0 || atRow < 0 || atRow > _height) return false;
     final srcStart = sourceStartRow * _rowBytes;
     final srcEnd = srcStart + rowCount * _rowBytes;
     if (srcEnd > source.length) return false;
-    final data = Uint8List.fromList(Uint8List.sublistView(source, srcStart, srcEnd));
+    final data = Uint8List.fromList(
+      Uint8List.sublistView(source, srcStart, srcEnd),
+    );
     blocks.insert(_splitAt(atRow), (data: data, rows: rowCount));
     _height += rowCount;
     return true;
@@ -514,8 +738,14 @@ class StitchCanvas {
       if (row < seen + block.rows) {
         final head = row - seen;
         blocks.replaceRange(i, i + 1, [
-          (data: Uint8List.sublistView(block.data, 0, head * _rowBytes), rows: head),
-          (data: Uint8List.sublistView(block.data, head * _rowBytes), rows: block.rows - head),
+          (
+            data: Uint8List.sublistView(block.data, 0, head * _rowBytes),
+            rows: head,
+          ),
+          (
+            data: Uint8List.sublistView(block.data, head * _rowBytes),
+            rows: block.rows - head,
+          ),
         ]);
         return i + 1;
       }
@@ -557,7 +787,10 @@ class StitchCanvas {
 int encodableRows(int width, int height) {
   if (width <= 0 || height <= 0 || width > Stitch.maxStitchDimension) return 0;
   final byPixels = Stitch.maxStitchPixels ~/ width;
-  return math.max(0, math.min(height, math.min(Stitch.maxStitchDimension, byPixels)));
+  return math.max(
+    0,
+    math.min(height, math.min(Stitch.maxStitchDimension, byPixels)),
+  );
 }
 
 // ------------------------------------------------------------ stitchEngine
@@ -595,18 +828,18 @@ class StitchStatus {
   final bool autoStop;
 
   Map<String, Object?> toJson() => {
-        'outcome': outcome,
-        'width': width,
-        'height': height,
-        'frameCount': frameCount,
-        'stitchedCount': stitchedCount,
-        'direction': direction,
-        'displacement': displacement,
-        'stickyHeader': stickyHeader,
-        'stickyFooter': stickyFooter,
-        'tooFast': tooFast,
-        'autoStop': autoStop,
-      };
+    'outcome': outcome,
+    'width': width,
+    'height': height,
+    'frameCount': frameCount,
+    'stitchedCount': stitchedCount,
+    'direction': direction,
+    'displacement': displacement,
+    'stickyHeader': stickyHeader,
+    'stickyFooter': stickyFooter,
+    'tooFast': tooFast,
+    'autoStop': autoStop,
+  };
 }
 
 /// A reusable frame store.
@@ -614,7 +847,11 @@ class _PlaneBuffer {
   StitchPlane? plane;
   void assign(StitchPlane source) {
     final needed = source.width * source.height * 4;
-    plane = StitchPlane(source.width, source.height, Uint8List.fromList(Uint8List.sublistView(source.data, 0, needed)));
+    plane = StitchPlane(
+      source.width,
+      source.height,
+      Uint8List.fromList(Uint8List.sublistView(source.data, 0, needed)),
+    );
   }
 
   void clear() => plane = null;
@@ -628,7 +865,9 @@ class _PlaneBuffer {
 /// Scrolling up grows the image at the top.
 class StitchEngine {
   StitchCanvas? _canvas;
-  final _anchor = _PlaneBuffer(), _previous = _PlaneBuffer(), _first = _PlaneBuffer();
+  final _anchor = _PlaneBuffer(),
+      _previous = _PlaneBuffer(),
+      _first = _PlaneBuffer();
   int? _pendingScroll;
   int _gapCount = 0, _frameCount = 0, _stitchedCount = 0, _identicalCount = 0;
   int? _lastFrameHash, _lastGateHash;
@@ -652,9 +891,16 @@ class StitchEngine {
     final hash = frameHash(frame);
     if (_lastFrameHash != null && hash == _lastFrameHash) {
       _identicalCount++;
-      if (_identicalCount >= Stitch.autoStopThreshold) return _status('auto-stop', null, false, true);
+      if (_identicalCount >= Stitch.autoStopThreshold) {
+        return _status('auto-stop', null, false, true);
+      }
       final repaired = _reanchorIfChainBroken(frame, hash);
-      return _status(repaired ? 'chain-repaired' : 'duplicate', null, false, false);
+      return _status(
+        repaired ? 'chain-repaired' : 'duplicate',
+        null,
+        false,
+        false,
+      );
     }
     _lastFrameHash = hash;
     _identicalCount = 0;
@@ -662,7 +908,9 @@ class StitchEngine {
   }
 
   StitchStatus _processFrame(StitchPlane frame) {
-    if (frame.width == 0 || frame.height == 0) return _status('ignored', null, false, false);
+    if (frame.width == 0 || frame.height == 0) {
+      return _status('ignored', null, false, false);
+    }
     // A display change mid-capture: counted, but not as a gap.
     if (_canvas != null && _canvas!.width != frame.width) {
       _frameCount++;
@@ -684,13 +932,22 @@ class StitchEngine {
     _maybeBuildColumnMask(frame);
     _frameCount++;
     final hint = _direction;
-    var displacement = measureDisplacement(_anchor.plane, frame, hint, _stickyHeader, _stickyFooter, _columnMask);
+    var displacement = measureDisplacement(
+      _anchor.plane,
+      frame,
+      hint,
+      _stickyHeader,
+      _stickyFooter,
+      _columnMask,
+    );
     displacement ??= _chainHop(frame, hint);
     if (displacement == null) {
       _gapCount++;
       _pendingScroll = null;
       final tooFast = _gapCount > Stitch.gapWarnThreshold;
-      if (_gapCount >= Stitch.gapReanchorThreshold) return _reanchorWithGate(frame, tooFast);
+      if (_gapCount >= Stitch.gapReanchorThreshold) {
+        return _reanchorWithGate(frame, tooFast);
+      }
       _previous.assign(frame);
       return _status('skipped', null, tooFast, false);
     }
@@ -703,7 +960,14 @@ class StitchEngine {
     final pending = _pendingScroll;
     final previous = _previous.plane;
     if (pending == null || previous == null) return null;
-    final step = measureDisplacement(previous, frame, hint, _stickyHeader, _stickyFooter, _columnMask);
+    final step = measureDisplacement(
+      previous,
+      frame,
+      hint,
+      _stickyHeader,
+      _stickyFooter,
+      _columnMask,
+    );
     if (step == null) return null;
     return _refineAgainstAnchor(frame, pending + step);
   }
@@ -717,7 +981,16 @@ class StitchEngine {
     final overlap = frame.height - magnitude;
     final lo = math.max(1, overlap - Stitch.chainRefineWindow);
     final hi = math.min(frame.height, overlap + Stitch.chainRefineWindow);
-    final refined = scanOverlapDirection(anchor, frame, lo, hi, down, _stickyHeader, _stickyFooter, _columnMask);
+    final refined = scanOverlapDirection(
+      anchor,
+      frame,
+      lo,
+      hi,
+      down,
+      _stickyHeader,
+      _stickyFooter,
+      _columnMask,
+    );
     if (refined == null) return chained;
     final displacement = frame.height - refined.overlap;
     return down ? displacement : -displacement;
@@ -759,7 +1032,12 @@ class StitchEngine {
       _previous.assign(frame);
       return _status('skipped', null, tooFast, false);
     }
-    final verdict = locateFrameInCanvas(canvas, frame, _stickyHeader, _stickyFooter);
+    final verdict = locateFrameInCanvas(
+      canvas,
+      frame,
+      _stickyHeader,
+      _stickyFooter,
+    );
     final down = _direction != 'up';
     switch (verdict) {
       case LocatedAmbiguous():
@@ -770,12 +1048,16 @@ class StitchEngine {
       case LocatedNone():
         return _stitchAndAnchor(frame, 0, down ? 'down' : 'up', null);
       case LocatedAt(:final top):
-        final growsPastEdge = down ? top + frame.height > canvas.height : top < 0;
+        final growsPastEdge = down
+            ? top + frame.height > canvas.height
+            : top < 0;
         if (growsPastEdge) {
           final overlap = down
               ? math.min(math.max(canvas.height - top, 0), frame.height)
               : math.min(math.max(frame.height + top, 0), frame.height);
-          if (overlap < frame.height) return _stitchAndAnchor(frame, overlap, down ? 'down' : 'up', null);
+          if (overlap < frame.height) {
+            return _stitchAndAnchor(frame, overlap, down ? 'down' : 'up', null);
+          }
         }
         final anchorTop = down ? canvas.height - frame.height : 0;
         _pendingScroll = top - anchorTop;
@@ -799,7 +1081,12 @@ class StitchEngine {
     return stitched;
   }
 
-  StitchStatus _stitchAndAnchor(StitchPlane frame, int overlap, String direction, int? displacement) {
+  StitchStatus _stitchAndAnchor(
+    StitchPlane frame,
+    int overlap,
+    String direction,
+    int? displacement,
+  ) {
     if (!_compose(frame, overlap, direction)) {
       // The anchor must not move when nothing was appended.
       _previous.assign(frame);
@@ -823,25 +1110,43 @@ class StitchEngine {
   bool _compose(StitchPlane frame, int overlap, String direction) {
     final canvas = _canvas;
     if (canvas == null) return false;
-    if (canvas.height == 0) return canvas.insertRows(0, frame.data, 0, frame.height);
+    if (canvas.height == 0) {
+      return canvas.insertRows(0, frame.data, 0, frame.height);
+    }
     if (direction == 'up') {
       final contentStart = _stickyHeader;
-      final contentEnd = frame.height - math.max<int>(overlap - _stickyHeader, _stickyFooter);
+      final contentEnd =
+          frame.height - math.max<int>(overlap - _stickyHeader, _stickyFooter);
       if (contentStart >= contentEnd) return false;
-      return canvas.insertRows(_stickyHeader, frame.data, contentStart, contentEnd - contentStart);
+      return canvas.insertRows(
+        _stickyHeader,
+        frame.data,
+        contentStart,
+        contentEnd - contentStart,
+      );
     }
     final contentStart = math.max(overlap - _stickyFooter, _stickyHeader);
     final contentEnd = frame.height - _stickyFooter;
     if (contentStart >= contentEnd) return false;
     final insertAt = math.max(0, canvas.height - _stickyFooter);
-    return canvas.insertRows(insertAt, frame.data, contentStart, contentEnd - contentStart);
+    return canvas.insertRows(
+      insertAt,
+      frame.data,
+      contentStart,
+      contentEnd - contentStart,
+    );
   }
 
   void _sampleSticky(StitchPlane frame) {
-    if (_stickyDetected || _stickySamples.length >= Stitch.stickySampleCount) return;
+    if (_stickyDetected || _stickySamples.length >= Stitch.stickySampleCount) {
+      return;
+    }
     final sample = collectStickySample(frame);
     if (sample == null) return;
-    if (_stickySamples.isNotEmpty && _stickySamples[0].top.width != sample.top.width) return;
+    if (_stickySamples.isNotEmpty &&
+        _stickySamples[0].top.width != sample.top.width) {
+      return;
+    }
     _stickySamples.add(sample);
     if (_stickySamples.length == Stitch.stickySampleCount) {
       final header = detectStickyHeader(_stickySamples);
@@ -857,24 +1162,31 @@ class StitchEngine {
   }
 
   void _maybeBuildColumnMask(StitchPlane frame) {
-    if (_columnMaskAttempted || _frameCount < Stitch.columnMaskFrameCount) return;
+    if (_columnMaskAttempted || _frameCount < Stitch.columnMaskFrameCount) {
+      return;
+    }
     final first = _first.plane;
     if (first == null || !sameGeometry(first, frame)) return;
     _columnMaskAttempted = true;
     _columnMask = detectScrollingColumns(first, frame);
   }
 
-  StitchStatus _status(String outcome, int? displacement, bool tooFast, bool autoStop) => StitchStatus(
-        outcome: outcome,
-        width: width,
-        height: height,
-        frameCount: _frameCount,
-        stitchedCount: _stitchedCount,
-        direction: _direction,
-        displacement: displacement,
-        stickyHeader: _stickyHeader,
-        stickyFooter: _stickyFooter,
-        tooFast: tooFast,
-        autoStop: autoStop || height >= Stitch.maxHeight,
-      );
+  StitchStatus _status(
+    String outcome,
+    int? displacement,
+    bool tooFast,
+    bool autoStop,
+  ) => StitchStatus(
+    outcome: outcome,
+    width: width,
+    height: height,
+    frameCount: _frameCount,
+    stitchedCount: _stitchedCount,
+    direction: _direction,
+    displacement: displacement,
+    stickyHeader: _stickyHeader,
+    stickyFooter: _stickyFooter,
+    tooFast: tooFast,
+    autoStop: autoStop || height >= Stitch.maxHeight,
+  );
 }

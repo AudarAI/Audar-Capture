@@ -13,10 +13,15 @@ class NativeHotkey {
   final List<int> keyCodes;
   final List<int> mouseButtons;
 
-  Map<String, Object?> toJson() => {'id': id, 'keyCodes': keyCodes, 'mouseButtons': mouseButtons};
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'keyCodes': keyCodes,
+    'mouseButtons': mouseButtons,
+  };
 
   @override
-  String toString() => '$id$keyCodes${mouseButtons.isEmpty ? '' : '+mouse$mouseButtons'}';
+  String toString() =>
+      '$id$keyCodes${mouseButtons.isEmpty ? '' : '+mouse$mouseButtons'}';
 }
 
 /// The system-wide hotkey tap.
@@ -38,19 +43,25 @@ abstract interface class GlobalHotkeys {
 
 /// `audar/hotkeys` (macos/Runner/HotkeyChannel.swift).
 class NativeGlobalHotkeys implements GlobalHotkeys {
-  NativeGlobalHotkeys({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/hotkeys') {
+  NativeGlobalHotkeys({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/hotkeys') {
     _channel.setMethodCallHandler((call) async {
       if (call.method != 'hotkeyTriggered') return;
       final m = (call.arguments as Map).cast<String, Object?>();
       final id = m['hotkeyId'];
       if (id is! String) return;
-      final edge = m['eventType'] == 'released' ? HotkeyEdge.released : HotkeyEdge.pressed;
-      _triggers.add(HotkeyTrigger(id, edge, (m['timestamp'] as num?)?.toInt() ?? 0));
+      final edge = m['eventType'] == 'released'
+          ? HotkeyEdge.released
+          : HotkeyEdge.pressed;
+      _triggers.add(
+        HotkeyTrigger(id, edge, (m['timestamp'] as num?)?.toInt() ?? 0),
+      );
     });
   }
 
   /// The tap only exists in the macOS runner.
-  static GlobalHotkeys forCurrentPlatform() => Platform.isMacOS ? NativeGlobalHotkeys() : const NoGlobalHotkeys();
+  static GlobalHotkeys forCurrentPlatform() =>
+      Platform.isMacOS ? NativeGlobalHotkeys() : const NoGlobalHotkeys();
 
   final MethodChannel _channel;
   final _triggers = StreamController<HotkeyTrigger>.broadcast();
@@ -69,14 +80,16 @@ class NativeGlobalHotkeys implements GlobalHotkeys {
   }
 
   @override
-  Future<bool> start() async => (await _call('startKeyMonitoring'))?['success'] == true;
+  Future<bool> start() async =>
+      (await _call('startKeyMonitoring'))?['success'] == true;
 
   @override
   Future<void> stop() => _call('stopKeyMonitoring');
 
   @override
-  Future<void> update(List<NativeHotkey> hotkeys) =>
-      _call('updateHotkeys', {'hotkeys': [for (final h in hotkeys) h.toJson()]});
+  Future<void> update(List<NativeHotkey> hotkeys) => _call('updateHotkeys', {
+    'hotkeys': [for (final h in hotkeys) h.toJson()],
+  });
 
   @override
   Stream<HotkeyTrigger> get triggers => _triggers.stream;

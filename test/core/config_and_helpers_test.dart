@@ -50,9 +50,14 @@ void main() {
     test('JSON file backend round-trips', () {
       final dir = Directory.systemTemp.createTempSync('audar_cfg');
       final f = File('${dir.path}/user-config.json');
-      final s = UserConfigStore(JsonFileConfigBackend(f))..set('voiceModes', 'voiceInputMode', 'faithful');
+      final s = UserConfigStore(JsonFileConfigBackend(f))
+        ..set('voiceModes', 'voiceInputMode', 'faithful');
       s.flush();
-      expect(UserConfigStore(JsonFileConfigBackend(f)).get('voiceModes', 'voiceInputMode'), 'faithful');
+      expect(
+        UserConfigStore(JsonFileConfigBackend(f))
+            .get('voiceModes', 'voiceInputMode'),
+        'faithful',
+      );
       dir.deleteSync(recursive: true);
     });
   });
@@ -67,13 +72,28 @@ void main() {
     });
     test('validateOptions keeps only allowed values', () {
       expect(validateTextOperationOptions(null), isNull);
-      expect(validateTextOperationOptions({'insertMethod': 'teleport'}), isNull);
-      expect(validateTextOperationOptions({'insertMethod': 'keyboard', 'selectMethod': 'ax', 'x': 1}),
-          {'insertMethod': 'keyboard', 'selectMethod': 'ax'});
+      expect(
+        validateTextOperationOptions({'insertMethod': 'teleport'}),
+        isNull,
+      );
+      expect(
+        validateTextOperationOptions({
+          'insertMethod': 'keyboard',
+          'selectMethod': 'ax',
+          'x': 1,
+        }),
+        {'insertMethod': 'keyboard', 'selectMethod': 'ax'},
+      );
     });
     test('remote merge: strictly newer version, rules.default (singular), lower-cased level keys', () {
-      Map resp(Object cfg) => {'status': 0, 'data': {'text_operation_config': cfg}};
-      expect(mergeRemoteTextOperationConfig(local, resp({'version': 0})), isNull);
+      Map resp(Object cfg) => {
+        'status': 0,
+        'data': {'text_operation_config': cfg},
+      };
+      expect(
+        mergeRemoteTextOperationConfig(local, resp({'version': 0})),
+        isNull,
+      );
       expect(mergeRemoteTextOperationConfig(local, {'status': 1}), isNull);
       final merged = mergeRemoteTextOperationConfig(
         local,
@@ -93,7 +113,10 @@ void main() {
       )!;
       expect(merged.version, 3);
       expect(merged.defaults['insertMethod'], 'keyboard');
-      expect(merged.defaults['selectMethod'], 'none'); // 'defaults' on the wire is ignored
+      expect(
+        merged.defaults['selectMethod'],
+        'none',
+      ); // 'defaults' on the wire is ignored
       expect(merged.defaults['verifyMode'], 'auto');
       expect(merged.levels['level1'], {
         'com.apple.terminal': {'insertMethod': 'keyboard'},
@@ -114,21 +137,44 @@ void main() {
       expect(normalizeUiLanguage('sv-SE'), 'en');
     });
     test('C-4 popup auto-hide clamp and MRU languages', () {
-      expect([-3, -0.5, 0, 0.4, 0.5, 1, 4.5, 10, 11.6].map(clampPopupAutoHideSec), [0, 0, 0, 0, 1, 1, 5, 10, 10]);
-      expect(addToRecentLanguages(['en', 'ja', 'fr', 'de', 'ko'], 'fr'), ['fr', 'en', 'ja', 'de', 'ko']);
-      expect(addToRecentLanguages(['en', 'ja', 'fr', 'de', 'ko'], 'zh'), ['zh', 'en', 'ja', 'fr', 'de']);
+      expect(
+        [-3, -0.5, 0, 0.4, 0.5, 1, 4.5, 10, 11.6].map(clampPopupAutoHideSec),
+        [0, 0, 0, 0, 1, 1, 5, 10, 10],
+      );
+      expect(addToRecentLanguages(['en', 'ja', 'fr', 'de', 'ko'], 'fr'), [
+        'fr',
+        'en',
+        'ja',
+        'de',
+        'ko',
+      ]);
+      expect(addToRecentLanguages(['en', 'ja', 'fr', 'de', 'ko'], 'zh'), [
+        'zh',
+        'en',
+        'ja',
+        'fr',
+        'de',
+      ]);
     });
     test('M-13 deep links', () {
-      expect(deepLinkRoute('audar://auth/callback?session_id=x'), '/auth/callback');
+      expect(
+        deepLinkRoute('audar://auth/callback?session_id=x'),
+        '/auth/callback',
+      );
       expect(deepLinkRoute('audar:///auth/callback'), '/auth/callback');
       expect(deepLinkRoute('audar://auth'), '/auth');
       expect(deepLinkRoute('audar://adb2c/api/auth?code=1'), '/adb2c/api/auth');
       expect(deepLinkRoute('https://evil/auth/callback'), isNull);
-      expect(deepLinkParams('audar://a/b?x=1&x=2&y=%2525'), {'x': '2', 'y': '%25'});
+      expect(deepLinkParams('audar://a/b?x=1&x=2&y=%2525'), {
+        'x': '2',
+        'y': '%25',
+      });
     });
     test('M-14 SSE frames', () {
-      final r = parseSseFrames('data: {"type":"delta","data":{"t":"a"}}\n\ndata: [DONE]\n\ndata: nope\n\n'
-          'data: {"type":"x",\ndata: "data":5}\n\ndata: {"partial"');
+      final r = parseSseFrames(
+        'data: {"type":"delta","data":{"t":"a"}}\n\ndata: [DONE]\n\ndata: nope\n\n'
+        'data: {"type":"x",\ndata: "data":5}\n\ndata: {"partial"',
+      );
       expect(r.events.map((e) => e.type), ['delta', 'x']);
       expect(r.events.first.data, {'t': 'a'});
       expect(r.events.last.data, 5);
@@ -142,7 +188,10 @@ void main() {
       expect(parseProxyResult('SOCKS h:1').kind, ProxyKind.socks4);
     });
     test('session cookie extraction', () {
-      expect(extractSessionId(['a=1', 'session_id=abc; Path=/; HttpOnly']), 'abc');
+      expect(
+        extractSessionId(['a=1', 'session_id=abc; Path=/; HttpOnly']),
+        'abc',
+      );
       expect(extractSessionId(['x=y']), isNull);
     });
     test('JS compatibility shims', () {

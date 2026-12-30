@@ -60,7 +60,13 @@ Uint8List buildOpusTags([String vendor = opusTagsVendor]) {
 }
 
 /// One Ogg page carrying exactly one packet.
-Uint8List buildOggPage(List<int> data, int serial, int sequence, int granule, int headerType) {
+Uint8List buildOggPage(
+  List<int> data,
+  int serial,
+  int sequence,
+  int granule,
+  int headerType,
+) {
   final lacing = <int>[
     for (var i = 0; i < data.length ~/ 255; i++) 255,
     data.length % 255,
@@ -94,7 +100,15 @@ Uint8List buildOggOpusFile(
 }) {
   final out = BytesBuilder(copy: false);
   var seq = 0;
-  out.add(buildOggPage(buildOpusHead(channels, sampleRate, preSkip48k), serial, seq++, 0, _flagBos));
+  out.add(
+    buildOggPage(
+      buildOpusHead(channels, sampleRate, preSkip48k),
+      serial,
+      seq++,
+      0,
+      _flagBos,
+    ),
+  );
   out.add(buildOggPage(buildOpusTags(vendor), serial, seq++, 0, 0));
   final step = jsRound(48000 * frameDurationMs / 1000).toInt();
   var granule = preSkip48k;
@@ -119,11 +133,11 @@ class OpusInfo {
   final int frameDurationMs;
 
   Map<String, Object?> toJson() => {
-        'sampleRate': sampleRate,
-        'channels': channels,
-        'preSkip48k': preSkip48k,
-        'frameDurationMs': frameDurationMs,
-      };
+    'sampleRate': sampleRate,
+    'channels': channels,
+    'preSkip48k': preSkip48k,
+    'frameDurationMs': frameDurationMs,
+  };
 }
 
 class OggOpusParseResult {
@@ -181,7 +195,9 @@ OggOpusParseResult parseOggOpus(Uint8List ogg) {
   }
   OpusInfo? info;
   if (head != null) {
-    final ms = audioGranules.length == 2 ? jsRound((audioGranules[1] - audioGranules[0]) / 48).toInt() : 0;
+    final ms = audioGranules.length == 2
+        ? jsRound((audioGranules[1] - audioGranules[0]) / 48).toInt()
+        : 0;
     info = OpusInfo(
       sampleRate: head.sampleRate,
       channels: head.channels,
@@ -193,4 +209,5 @@ OggOpusParseResult parseOggOpus(Uint8List ogg) {
 }
 
 bool isOggFile(Uint8List b) => b.length >= 4 && _startsWith(b, 0, _oggMagic);
-bool isWavFile(Uint8List b) => b.length >= 4 && _startsWith(b, 0, ascii.encode('RIFF'));
+bool isWavFile(Uint8List b) =>
+    b.length >= 4 && _startsWith(b, 0, ascii.encode('RIFF'));

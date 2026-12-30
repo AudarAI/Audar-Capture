@@ -39,17 +39,23 @@ String defaultVariantForBase(String base, String hint) {
 }
 
 Map<String, String> buildDefaultOutputLanguageMap(String hint) => {
-      for (final g in languageVariantGroups) g.baseCode: defaultVariantForBase(g.baseCode, hint),
-    };
+  for (final g in languageVariantGroups)
+    g.baseCode: defaultVariantForBase(g.baseCode, hint),
+};
 
 /// Saved choices win only when they are valid variants of their group.
 /// A null map is a programming error.
-Map<String, String> mergeOutputLanguageMap(Map<String, Object?>? saved, String hint) {
+Map<String, String> mergeOutputLanguageMap(
+  Map<String, Object?>? saved,
+  String hint,
+) {
   if (saved == null) throw ArgumentError.notNull('saved');
   final out = buildDefaultOutputLanguageMap(hint);
   for (final g in languageVariantGroups) {
     final v = saved[g.baseCode];
-    if (jsTruthy(v) && v is String && g.variants.contains(v)) out[g.baseCode] = v;
+    if (jsTruthy(v) && v is String && g.variants.contains(v)) {
+      out[g.baseCode] = v;
+    }
   }
   return out;
 }
@@ -86,7 +92,9 @@ String normalizeOsLocale(String raw) {
   return bcp;
 }
 
-final List<String> spokenLanguageCodes = [for (final e in tables.spokenLanguages) e.$1];
+final List<String> spokenLanguageCodes = [
+  for (final e in tables.spokenLanguages) e.$1,
+];
 final Set<String> _spokenSet = spokenLanguageCodes.toSet();
 
 List<String> sanitizeSpokenLanguages(Object? raw) {
@@ -98,7 +106,13 @@ List<String> sanitizeSpokenLanguages(Object? raw) {
   ];
 }
 
-List<String> applyVariantsToSpokenLanguages(List<String> codes, Map<String, Object?> map) => [
-      for (final c in codes)
-        if (jsTruthy(map[c.split('-').first]) && _spokenSet.contains(c)) map[c.split('-').first].toString() else c,
-    ];
+List<String> applyVariantsToSpokenLanguages(
+  List<String> codes,
+  Map<String, Object?> map,
+) => [
+  for (final c in codes)
+    if (jsTruthy(map[c.split('-').first]) && _spokenSet.contains(c))
+      map[c.split('-').first].toString()
+    else
+      c,
+];
