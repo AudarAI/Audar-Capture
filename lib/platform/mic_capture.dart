@@ -22,8 +22,9 @@ class MicCaptureException implements Exception {
 /// format the speech pipeline expects. On Linux this shells out to
 /// `parecord` (pulseaudio-utils / pipewire-pulse).
 class RecordMicCapture implements AudioCapture {
-  RecordMicCapture({this.sampleRate = 24000});
+  RecordMicCapture({this.sampleRate = 24000, AudioRecorder Function()? recorder}) : _newRecorder = recorder ?? AudioRecorder.new;
   final int sampleRate;
+  final AudioRecorder Function() _newRecorder;
 
   AudioRecorder? _recorder;
   StreamController<AudioFrame>? _ctl;
@@ -40,16 +41,23 @@ class RecordMicCapture implements AudioCapture {
   }
 
   Future<void> _open(StreamController<AudioFrame> ctl, String? deviceId) async {
-    final rec = _recorder ??= AudioRecorder();
+    final rec = _recorder ??= _newRecorder();
     try {
       if (!await rec.hasPermission()) {
         throw MicCaptureException('microphone permission denied');
       }
+      // Listing devices wakes every audio driver (virtual ones included) and
+      // took up to 2.6 s on a cold start, delaying the first audio. It is
+      // only needed to resolve a chosen microphone; null means the default.
       InputDevice? device;
-      final devices = await rec.listInputDevices();
-      _log.info('input devices: ${devices.map((d) => '${d.label}(${d.id})').join(', ')}');
-      if (devices.isEmpty) _log.warn('no input devices reported; using system default');
-      if (deviceId != null) device = devices.where((d) => d.id == deviceId).firstOrNull;
+      if (deviceId != null) {
+        final devices = await rec.listInputDevices();
+        device = devices.where((d) => d.id == deviceId).firstOrNull;
+        if (device == null) {
+          _log.warn('microphone $deviceId not found among ${devices.map((d) => '${d.label}(${d.id})').join(', ')}; '
+              'using the system default');
+        }
+      }
       final config = RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: sampleRate,
