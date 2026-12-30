@@ -96,8 +96,9 @@ enum PermissionAction { grant, openSettings }
 /// Button of a panel row, or null when the row needs none (already granted).
 ///
 /// Screen Recording has no prompt API, so it always opens System Settings.
-/// System Audio always tries its probe prompt first (the native status
-/// collapses not-determined into denied). The others prompt only while
+/// System Audio always tries its probe prompt first: after a refusal the
+/// request returns at once, and a new build reports not-determined even when
+/// an earlier one was granted access. The others prompt only while
 /// not-determined, because the OS never prompts twice.
 PermissionAction? panelAction(PermissionKind kind, PermissionState state) {
   if (state == PermissionState.granted) return null;
