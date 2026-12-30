@@ -13,7 +13,7 @@ class MainFlutterWindow: NSWindow {
   private var clipboardPanel: ClipboardPanelChannel?
   private var screenCapture: ScreenCaptureChannel?
   private var systemAudio: SystemAudioChannel?
-  private var meetingMic: MeetingMicChannel?
+  private var mics: [MicChannel] = []
   private var player: AudioPlayerChannel?
   private var chrome: WindowChromeChannel?
   private(set) var tray: TrayController?
@@ -73,7 +73,11 @@ class MainFlutterWindow: NSWindow {
     clipboard = ClipboardChannel(messenger: messenger)
     screenCapture = ScreenCaptureChannel(messenger: messenger)
     systemAudio = SystemAudioChannel(messenger: messenger)
-    meetingMic = MeetingMicChannel(messenger: messenger)
+    mics = [
+      MicChannel(messenger: messenger, name: "audar/meeting-mic/pcm", voiceProcessing: true),
+      MicChannel(messenger: messenger, name: "audar/dictation-mic/pcm", voiceProcessing: false),
+      MicChannel(messenger: messenger, name: "audar/translate-mic/pcm", voiceProcessing: false),
+    ]
     player = AudioPlayerChannel(messenger: messenger)
     chrome = WindowChromeChannel(messenger: messenger, window: self)
     clipboardPanel = ClipboardPanelChannel(messenger: messenger) { [weak self] in

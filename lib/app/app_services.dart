@@ -16,7 +16,7 @@ import '../platform/float_bar_panel.dart';
 import '../platform/global_hotkeys.dart';
 import '../platform/meeting_detect_native.dart';
 import '../platform/clip_player.dart';
-import '../platform/meeting_mic_capture.dart';
+import '../platform/native_mic.dart';
 import '../platform/mic_capture.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
@@ -250,7 +250,9 @@ class AppServices {
       http: audarHttp,
     );
     late final ClipboardManager clipboard;
-    final mic = capture ?? RecordMicCapture();
+    // The runner's own capture: the record plugin turns a multi-channel
+    // microphone (recent MacBook Pros) into silence.
+    final mic = capture ?? NativeMic.dictation();
     final edgeModel = edge ?? EdgeModelManager(root: defaultEdgeDir());
     // Cloud unless the on-device engine is chosen and usable; when it is not
     // installed or broke, fall back to the cloud only if the user allowed it.
@@ -270,7 +272,10 @@ class AppServices {
           ? EdgeSttSession(
               endpoint: edgeModel.ensureRunning,
               readyEndpoint: () => edgeModel.endpoint,
-              sampleRate: mic is RecordMicCapture ? mic.sampleRate : 24000,
+              sampleRate: switch (mic) {
+                RecordMicCapture(:final sampleRate) || NativeMic(:final sampleRate) => sampleRate,
+                _ => NativeMic.speechSampleRate,
+              },
               options: EdgeSttOptions(mode: settings.edgeMode, beams: settings.edgeQuality == 'fast' ? 1 : 4),
             )
           : AudarSttSession(
@@ -366,13 +371,13 @@ class AppServices {
     // Translation shares it (it never runs alongside a meeting).
     // Meetings: the echo-cancelled microphone (16 kHz), so a call playing
     // through the speakers is not taken for your voice. Live Translation
-    // keeps the plain recorder.
-    final meetingMic = meetingCapture ?? NativeMeetingMic.forCurrentPlatform();
-    final translateMic = meetingCapture ?? RecordMicCapture();
+    // uses the plain microphone (24 kHz).
+    final meetingMic = meetingCapture ?? NativeMic.meeting();
+    final translateMic = meetingCapture ?? NativeMic.translation();
     late final MeetingPolisher polisher;
     final meetingRecorder = MeetingRecorder(
       capture: meetingMic,
-      inputSampleRate: meetingCapture == null ? NativeMeetingMic.sampleRate : 24000,
+      inputSampleRate: meetingCapture == null ? NativeMic.meetingSampleRate : NativeMic.speechSampleRate,
       api: meetingsApi,
       drafts: meetingDrafts,
       systemAudio: systemAudio ?? NativeSystemAudioCapture.forCurrentPlatform(),
