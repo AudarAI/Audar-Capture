@@ -11,7 +11,7 @@
 
 **Arabic-first, globally multilingual.** Designed for people who work across languages.
 
-[Get started](#getting-started) · [Processing and privacy](PRIVACY.md) · [Roadmap](ROADMAP.md) · [Pick a task](docs/BACKLOG.md)
+[Get started](#getting-started) · [Processing and privacy](PRIVACY.md) · [Roadmap](ROADMAP.md) · [Project board](https://github.com/orgs/AudarAI/projects/2/views/1) · [Pick a task](docs/BACKLOG.md)
 
 **Distribution:** Build from source for now. Check [GitHub Releases](https://github.com/AudarAI/Audar-Capture/releases) for published packages. Windows and Linux are experimental. No dedicated recorder is required.
 
