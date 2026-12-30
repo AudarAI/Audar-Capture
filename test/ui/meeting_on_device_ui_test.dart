@@ -84,7 +84,7 @@ void main() {
         systemAudioAllowed: () async => allowed,
         onDevice: () => true,
         local: LocalMeetingStore(Directory('${dir.path}/local')),
-        onDeviceTranscriber: (_) => live,
+        onDeviceTranscriber: (_, _) => live,
       );
       tester.view.physicalSize = const Size(1300, 1000);
       tester.view.devicePixelRatio = 1;

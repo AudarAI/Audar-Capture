@@ -16,8 +16,9 @@ import '../../support/fake_meetings.dart';
 
 /// An on-device transcriber that writes one line when it stops.
 class FakeOnDevice extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
-  FakeOnDevice(this.onSegment) : super(const LiveTranscript());
+  FakeOnDevice(this.onSegment, this.systemAudioPending) : super(const LiveTranscript());
   final void Function(LiveSegment) onSegment;
+  final bool Function() systemAudioPending;
   int samples = 0;
   bool sawSystem = false;
 
@@ -81,7 +82,7 @@ void main() {
       systemAudioAllowed: () async => allowed,
       onDevice: () => onDevice,
       local: local,
-      onDeviceTranscriber: (onSegment) => live = FakeOnDevice(onSegment),
+      onDeviceTranscriber: (onSegment, pending) => live = FakeOnDevice(onSegment, pending),
       onLocalSaved: saved.add,
     );
   }
@@ -123,6 +124,38 @@ void main() {
     expect(samples.length, 16000);
     expect(samples.toSet(), {1500}, reason: 'mic 1000 + system 500');
     expect(system.stops, 1);
+  });
+
+  test('on-device meetings tell the transcriber while system audio is still starting', () async {
+    onDevice = true;
+    await recorder.start();
+    await settle();
+    final pending = live!.systemAudioPending;
+    expect(pending(), isTrue, reason: 'capture started, nothing arrived yet');
+    capture.feed(1000, sample: 1000);
+    await settle();
+    expect(pending(), isTrue, reason: 'microphone alone does not settle it');
+    system.feed(1000, sample: 500);
+    capture.feed(1000, sample: 1000);
+    await settle();
+    expect(pending(), isFalse, reason: 'call audio arrived');
+    await recorder.stop();
+    await settle();
+  });
+
+  test('system audio that is off, refused or unsupported is never pending', () async {
+    onDevice = true;
+    for (final (rec, ok, supported) in [(false, true, true), (true, false, true), (true, true, false)]) {
+      record = rec;
+      allowed = ok;
+      recorder.dispose();
+      recorder = make(supported: supported);
+      await recorder.start();
+      await settle();
+      expect(live!.systemAudioPending(), isFalse, reason: 'record=$rec allowed=$ok supported=$supported');
+      await recorder.stop();
+      await settle();
+    }
   });
 
   test('without the permission the microphone records alone and the screen says why', () async {

@@ -386,12 +386,13 @@ class AppServices {
       // Same choice as dictation: Settings › Speech engine.
       onDevice: useEdge,
       local: localMeetings,
-      onDeviceTranscriber: (onSegment) => OnDeviceMeetingTranscriber(
+      onDeviceTranscriber: (onSegment, systemAudioPending) => OnDeviceMeetingTranscriber(
         // Live lines use the quick single-beam pass; the full-quality pass
         // runs after the meeting (see MeetingPolisher).
         asr: (pcm, {required fast}) => onDeviceText(pcm, beams: 1, fast: true),
         diarizer: speakerModel.connector,
         onSegment: onSegment,
+        systemAudioPending: systemAudioPending,
       ),
       onLocalSaved: (_) => polisher.poke(),
       liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(

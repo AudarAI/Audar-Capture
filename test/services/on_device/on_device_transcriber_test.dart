@@ -86,10 +86,12 @@ void main() {
     saved = [];
   });
 
-  OnDeviceMeetingTranscriber make({DiarizerConnector? diarizer}) => OnDeviceMeetingTranscriber(
+  OnDeviceMeetingTranscriber make({DiarizerConnector? diarizer, bool Function()? systemAudioPending}) =>
+      OnDeviceMeetingTranscriber(
         asr: asr,
         diarizer: diarizer,
         onSegment: saved.add,
+        systemAudioPending: systemAudioPending,
         partialEvery: const Duration(days: 365 * 200), // partials tested separately
       );
 
@@ -180,6 +182,43 @@ void main() {
       async.flushMicrotasks();
       expect(t.value.segments.single.speaker, 'speaker_1');
       expect(t.value.sides, {'speaker_1': SpeakerSide.room});
+      t.dispose();
+    });
+  });
+
+  test('call audio that starts late still goes to the speaker model', () {
+    fakeAsync((async) {
+      final d = FakeDiarizer();
+      var pending = true;
+      final t = make(diarizer: () async => d, systemAudioPending: () => pending)..start();
+      async.flushMicrotasks();
+
+      // System capture takes 2.4 s to start; the lane must not be decided meanwhile.
+      t.addAudio(audio(30, withSystem: false));
+      expect(d.receivedBytes, 0, reason: 'nothing is sent while call audio is still starting');
+
+      pending = false;
+      replies = ['Hello from the call.'];
+      t.addAudio(audio(20, system: true));
+      t.addAudio(audio(10));
+      d.emit(0, [...rows(30, null), ...rows(20, 2), ...rows(10, null)]);
+      async.flushMicrotasks();
+
+      expect(t.value.segments.map((s) => (s.speaker, s.track)), [('speaker_2', systemTrack)]);
+      expect(d.receivedBytes, 60 * frameSamples * 2, reason: 'the speaker model got the call track, held audio included');
+      t.dispose();
+    });
+  });
+
+  test('system audio that never arrives stops holding the lane decision after 10 s', () {
+    fakeAsync((async) {
+      final d = FakeDiarizer();
+      final t = make(diarizer: () async => d, systemAudioPending: () => true)..start();
+      async.flushMicrotasks();
+      t.addAudio(audio(100, withSystem: false));
+      expect(d.receivedBytes, 0);
+      t.addAudio(audio(30, mic: true, withSystem: false));
+      expect(d.receivedBytes, greaterThan(0), reason: 'decided on the microphone after 125 frames');
       t.dispose();
     });
   });

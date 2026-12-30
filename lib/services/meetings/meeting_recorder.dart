@@ -27,8 +27,10 @@ enum MeetingFailure { microphone, noAudio, tooLarge, upload, network, auth, quot
 typedef LiveTranscriberFactory = MeetingTranscriber Function(int Function() elapsedMs);
 
 /// Builds the on-device transcriber for one recording; it reports each
-/// finished line to [onSegment].
-typedef OnDeviceTranscriberFactory = MeetingTranscriber Function(void Function(LiveSegment segment) onSegment);
+/// finished line to [onSegment]. [systemAudioPending] is true while what the
+/// Mac plays is being set up but has not arrived yet.
+typedef OnDeviceTranscriberFactory = MeetingTranscriber Function(
+    void Function(LiveSegment segment) onSegment, bool Function() systemAudioPending);
 
 /// Whether what the Mac plays is part of the recording right now.
 enum SystemAudioState {
@@ -168,6 +170,9 @@ class MeetingRecorder extends ChangeNotifier {
   /// On-device meetings keep the call apart from the microphone ([_writer]).
   WavFileWriter? _systemWriter;
   bool _heardSystem = false;
+
+  /// System audio was asked for and has not arrived (or been refused) yet.
+  bool _systemPending = false;
   TwoTrackMixer? _mixer;
   StreamSubscription<AudioFrame>? _audioSub;
   StreamSubscription<Uint8List>? _systemSub;
@@ -246,7 +251,7 @@ class MeetingRecorder extends ChangeNotifier {
                 track: seg.track,
               ),
               sides: t.value.sides,
-            ));
+            ), () => _systemPending);
         live = t;
       } else {
         localId = null;
@@ -345,6 +350,7 @@ class MeetingRecorder extends ChangeNotifier {
     _audioSub = capture.start(deviceId: microphoneId?.call()).listen(
       (f) {
         final audio = mixer.addMic(f.data);
+        if (audio.system != null) _systemPending = false;
         if (_systemWriter case final sys?) {
           // On this Mac: the two tracks stay apart, sample-aligned.
           _writer?.add(audio.mic);
@@ -367,6 +373,7 @@ class MeetingRecorder extends ChangeNotifier {
   /// Adds what the Mac plays to the recording, when the setting is on and
   /// macOS allows it. The microphone carries on alone otherwise.
   void _openSystemAudio(TwoTrackMixer mixer) {
+    _systemPending = false;
     if (!(recordSystemAudio?.call() ?? false)) {
       systemAudioState = SystemAudioState.off;
       return;
@@ -375,11 +382,13 @@ class MeetingRecorder extends ChangeNotifier {
       systemAudioState = SystemAudioState.unsupported;
       return;
     }
+    _systemPending = true;
     unawaited(() async {
       final allowed = await (systemAudioAllowed?.call() ?? Future.value(true)).catchError((_) => false);
       // The recording may have paused or stopped meanwhile.
       if (!identical(_mixer, mixer) || _audioSub == null) return;
       if (!allowed) {
+        _systemPending = false;
         systemAudioState = SystemAudioState.notAllowed;
         notifyListeners();
         return;
@@ -392,6 +401,7 @@ class MeetingRecorder extends ChangeNotifier {
           mixer.dropSystem();
           unawaited(_systemSub?.cancel());
           _systemSub = null;
+          _systemPending = false;
           systemAudioState = SystemAudioState.failed;
           notifyListeners();
         },
@@ -401,6 +411,7 @@ class MeetingRecorder extends ChangeNotifier {
   }
 
   void _closeCapture() {
+    _systemPending = false;
     unawaited(_audioSub?.cancel());
     _audioSub = null;
     unawaited(capture.stop());

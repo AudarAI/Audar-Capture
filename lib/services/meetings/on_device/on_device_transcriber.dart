@@ -128,6 +128,8 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
     this.diarizerWait = const Duration(seconds: 90),
     this.finishTimeout = const Duration(seconds: 60),
     this.laneDecisionFrames = 12,
+    this.systemAudioPending,
+    this.systemWaitFrames = 125,
   }) : super(const LiveTranscript());
 
   final OnDeviceAsr asr;
@@ -149,6 +151,15 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
   /// The speaker model goes on the system track if call audio shows up
   /// within this many frames (1 s), else on the microphone (in person).
   final int laneDecisionFrames;
+
+  /// True while the recording has asked for what the Mac plays and it has
+  /// not arrived yet. System capture can take several seconds to start; the
+  /// lane decision waits for it (up to [systemWaitFrames]) instead of
+  /// putting the speaker model on the microphone during a call.
+  final bool Function()? systemAudioPending;
+
+  /// Longest wait for pending system audio before deciding anyway (10 s).
+  final int systemWaitFrames;
 
   final _mic = _Lane(micTrack, label: youLabel, minSpeechDb: -50, floorRise: 0.05);
 
@@ -289,12 +300,19 @@ class OnDeviceMeetingTranscriber extends ValueNotifier<LiveTranscript> implement
   }
 
   /// After the first second: the speaker model takes the call audio if there
-  /// is any, else the microphone (an in-person meeting).
+  /// is any, else the microphone (an in-person meeting). While system audio
+  /// is still starting, it waits for it.
   void _decideLane({bool now = false}) {
-    if (!_undecided || (!now && _mic.measuredFrames < laneDecisionFrames)) return;
+    if (!_undecided) return;
+    if (!now) {
+      if (_mic.measuredFrames < laneDecisionFrames) return;
+      final waiting = !_sawSystem && (systemAudioPending?.call() ?? false);
+      if (waiting && _mic.measuredFrames < systemWaitFrames) return;
+    }
     final lane = _diarLane = _sawSystem ? _sys : _mic;
     lane.diarized = true;
-    _log.info('speaker model listens to the ${lane.track} track');
+    _log.info('speaker model listens to the ${lane.track} track after ${_mic.measuredFrames * frameMs} ms'
+        '${!_sawSystem && (systemAudioPending?.call() ?? false) ? ' (system audio still not arrived)' : ''}');
     final other = lane == _mic ? _sys : _mic;
     other.held.clear();
     for (var f = other.seg.frame; f < other.measuredFrames; f++) {
