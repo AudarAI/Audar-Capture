@@ -391,4 +391,38 @@ void main() {
       expect(inserter.inserted, isEmpty);
     });
   });
+
+  test('a result sink takes the text instead of the inserter, per session', () {
+    fakeAsync((async) {
+      text = 'practice line';
+      final c = make(async);
+      final results = <DictationResult>[];
+      c.results.listen(results.add);
+      final routed = <String>[];
+      c.resultSink = routed.add;
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 1));
+      // Clearing the sink mid-session does not re-route the running session.
+      c.resultSink = null;
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(routed, ['practice line']);
+      expect(inserter.inserted, isEmpty);
+      expect(c.history, isEmpty, reason: 'practice is not dictation history');
+      expect(results, isEmpty, reason: 'practice does not count towards stats');
+      expect(c.value.phase, DictationPhase.done);
+
+      // The next session, without a sink, inserts as usual.
+      async.elapse(const Duration(seconds: 3));
+      text = 'real line';
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 1));
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(routed, ['practice line']);
+      expect(inserter.inserted, ['real line']);
+    });
+  });
 }

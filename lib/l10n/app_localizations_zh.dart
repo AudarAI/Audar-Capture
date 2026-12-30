@@ -1863,6 +1863,152 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnLive => '实时';
+
+  @override
+  String get frTitle => '设置听写';
+
+  @override
+  String frStepOf(int step, int total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get frSkip => '跳过设置';
+
+  @override
+  String get frBack => '上一步';
+
+  @override
+  String get frNextMicrophone => '检查麦克风';
+
+  @override
+  String get frNextPractice => '试用快捷键';
+
+  @override
+  String get frDone => '完成';
+
+  @override
+  String get frPermissionsTitle => '允许听写所需的权限';
+
+  @override
+  String get frPermissionsBody => '听写需要以下两项权限，现在不会请求其他权限。';
+
+  @override
+  String get frProcessingCloud => '在 Audar 云端处理';
+
+  @override
+  String get frProcessingCloudHint => '你说的内容会发送到 Audar 云端进行转写。你可以在设置中改为在本机处理。';
+
+  @override
+  String get frProcessingLocal => '在这台 Mac 上处理';
+
+  @override
+  String get frProcessingLocalHint => '你说的内容在这台 Mac 上转写，不会离开本机。';
+
+  @override
+  String get frMicNeeded => '让 Audar 在你按住快捷键时听到你的声音。';
+
+  @override
+  String get frAccessibilityNeeded => '让 Audar 在任何应用中识别快捷键，并把结果输入到光标所在位置。';
+
+  @override
+  String get frAllow => '允许';
+
+  @override
+  String get frMicDeniedHelp =>
+      '麦克风权限已关闭。请在“系统设置 › 隐私与安全性 › 麦克风”中打开 Audar Capture，然后返回。返回后本页会自动重新检查。';
+
+  @override
+  String get frCheckAgain => '重新检查';
+
+  @override
+  String get frChecking => '正在检查…';
+
+  @override
+  String get frMicTitle => '检查你的麦克风';
+
+  @override
+  String get frMicBody => '用平常的音量说几句话。检查期间不会录音，也不会发送任何内容。';
+
+  @override
+  String get frInputLabel => '输入设备';
+
+  @override
+  String get frInputDefault => '自动选择（系统默认）';
+
+  @override
+  String get frLoadingInputs => '正在查找输入设备…';
+
+  @override
+  String get frLevelLabel => '输入音量';
+
+  @override
+  String get frLevelWaiting => '允许麦克风权限后即可测试输入。';
+
+  @override
+  String get frLevelListening => '正在聆听…';
+
+  @override
+  String get frLevelNoSound => '还没有检测到声音。请大声一点、靠近一些，或换一个输入设备。';
+
+  @override
+  String get frLevelDetected => '已检测到声音';
+
+  @override
+  String get frLevelUnavailable => '无法打开此输入设备，请换一个试试。';
+
+  @override
+  String get frPracticeTitle => '试用快捷键';
+
+  @override
+  String frPracticeBody(String key) {
+    return '按住 $key，说一句话，然后松开。文字会出现在下方的练习框中，不会输入到其他应用。';
+  }
+
+  @override
+  String get frPracticeNoKey => '尚未设置听写快捷键。可以按住下方按钮练习，或在“快捷键”中设置。';
+
+  @override
+  String get frKeyLabel => '听写快捷键';
+
+  @override
+  String get frKeyReady => '就绪';
+
+  @override
+  String get frKeyListening => '正在聆听…';
+
+  @override
+  String get frKeyThinking => '正在转写…';
+
+  @override
+  String get frShortcutInactive => '允许辅助功能后快捷键才会生效。在此之前，可以按住下方按钮练习。';
+
+  @override
+  String get frHoldToPractice => '按住练习';
+
+  @override
+  String get frSampleLabel => '练习框';
+
+  @override
+  String get frSampleHint => '练习文字会显示在这里，你可以编辑。';
+
+  @override
+  String get frRetry => '再试一次';
+
+  @override
+  String get frDiscard => '清除';
+
+  @override
+  String get frChangeShortcut => '更改快捷键';
+
+  @override
+  String get helpSection => '帮助';
+
+  @override
+  String get frReplay => '重新查看设置引导';
+
+  @override
+  String get frReplayHint => '再次进行权限设置、麦克风检查和快捷键练习。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3723,4 +3869,150 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnLive => '即時';
+
+  @override
+  String get frTitle => '設定聽寫';
+
+  @override
+  String frStepOf(int step, int total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get frSkip => '略過設定';
+
+  @override
+  String get frBack => '上一步';
+
+  @override
+  String get frNextMicrophone => '檢查麥克風';
+
+  @override
+  String get frNextPractice => '試用快速鍵';
+
+  @override
+  String get frDone => '完成';
+
+  @override
+  String get frPermissionsTitle => '允許聽寫所需的權限';
+
+  @override
+  String get frPermissionsBody => '聽寫需要以下兩項權限，現在不會要求其他權限。';
+
+  @override
+  String get frProcessingCloud => '在 Audar 雲端處理';
+
+  @override
+  String get frProcessingCloudHint => '你說的內容會傳送到 Audar 雲端進行轉寫。你可以在設定中改為在本機處理。';
+
+  @override
+  String get frProcessingLocal => '在這台 Mac 上處理';
+
+  @override
+  String get frProcessingLocalHint => '你說的內容在這台 Mac 上轉寫，不會離開本機。';
+
+  @override
+  String get frMicNeeded => '讓 Audar 在你按住快速鍵時聽到你的聲音。';
+
+  @override
+  String get frAccessibilityNeeded => '讓 Audar 在任何 App 中辨識快速鍵，並把結果輸入到游標所在位置。';
+
+  @override
+  String get frAllow => '允許';
+
+  @override
+  String get frMicDeniedHelp =>
+      '麥克風權限已關閉。請在「系統設定 › 隱私權與安全性 › 麥克風」中開啟 Audar Capture，然後返回。返回後本頁會自動重新檢查。';
+
+  @override
+  String get frCheckAgain => '重新檢查';
+
+  @override
+  String get frChecking => '正在檢查…';
+
+  @override
+  String get frMicTitle => '檢查你的麥克風';
+
+  @override
+  String get frMicBody => '用平常的音量說幾句話。檢查期間不會錄音，也不會傳送任何內容。';
+
+  @override
+  String get frInputLabel => '輸入裝置';
+
+  @override
+  String get frInputDefault => '自動選擇（系統預設）';
+
+  @override
+  String get frLoadingInputs => '正在尋找輸入裝置…';
+
+  @override
+  String get frLevelLabel => '輸入音量';
+
+  @override
+  String get frLevelWaiting => '允許麥克風權限後即可測試輸入。';
+
+  @override
+  String get frLevelListening => '正在聆聽…';
+
+  @override
+  String get frLevelNoSound => '還沒有偵測到聲音。請大聲一點、靠近一些，或換一個輸入裝置。';
+
+  @override
+  String get frLevelDetected => '已偵測到聲音';
+
+  @override
+  String get frLevelUnavailable => '無法開啟此輸入裝置，請換一個試試。';
+
+  @override
+  String get frPracticeTitle => '試用快速鍵';
+
+  @override
+  String frPracticeBody(String key) {
+    return '按住 $key，說一句話，然後放開。文字會出現在下方的練習欄位中，不會輸入到其他 App。';
+  }
+
+  @override
+  String get frPracticeNoKey => '尚未設定聽寫快速鍵。可以按住下方按鈕練習，或在「快速鍵」中設定。';
+
+  @override
+  String get frKeyLabel => '聽寫快速鍵';
+
+  @override
+  String get frKeyReady => '就緒';
+
+  @override
+  String get frKeyListening => '正在聆聽…';
+
+  @override
+  String get frKeyThinking => '正在轉寫…';
+
+  @override
+  String get frShortcutInactive => '允許輔助使用後快速鍵才會生效。在此之前，可以按住下方按鈕練習。';
+
+  @override
+  String get frHoldToPractice => '按住練習';
+
+  @override
+  String get frSampleLabel => '練習欄位';
+
+  @override
+  String get frSampleHint => '練習文字會顯示在這裡，你可以編輯。';
+
+  @override
+  String get frRetry => '再試一次';
+
+  @override
+  String get frDiscard => '清除';
+
+  @override
+  String get frChangeShortcut => '變更快速鍵';
+
+  @override
+  String get helpSection => '說明';
+
+  @override
+  String get frReplay => '重新檢視設定引導';
+
+  @override
+  String get frReplayHint => '再次進行權限設定、麥克風檢查和快速鍵練習。';
 }

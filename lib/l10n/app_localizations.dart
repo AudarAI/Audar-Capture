@@ -3554,6 +3554,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live'**
   String get mnLive;
+
+  /// No description provided for @frTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up dictation'**
+  String get frTitle;
+
+  /// No description provided for @frStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {total}'**
+  String frStepOf(int step, int total);
+
+  /// No description provided for @frSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip setup'**
+  String get frSkip;
+
+  /// No description provided for @frBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get frBack;
+
+  /// No description provided for @frNextMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check microphone'**
+  String get frNextMicrophone;
+
+  /// No description provided for @frNextPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Test shortcut'**
+  String get frNextPractice;
+
+  /// No description provided for @frDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get frDone;
+
+  /// No description provided for @frPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow what dictation needs'**
+  String get frPermissionsTitle;
+
+  /// No description provided for @frPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation needs two permissions. Nothing else is asked for now.'**
+  String get frPermissionsBody;
+
+  /// No description provided for @frProcessingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing in Audar Cloud'**
+  String get frProcessingCloud;
+
+  /// No description provided for @frProcessingCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you say is sent to Audar Cloud to be transcribed. You can choose on-device processing in Settings.'**
+  String get frProcessingCloudHint;
+
+  /// No description provided for @frProcessingLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing on this Mac'**
+  String get frProcessingLocal;
+
+  /// No description provided for @frProcessingLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you say is transcribed on this Mac and does not leave it.'**
+  String get frProcessingLocalHint;
+
+  /// No description provided for @frMicNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'So Audar can hear you while you hold the shortcut.'**
+  String get frMicNeeded;
+
+  /// No description provided for @frAccessibilityNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'So Audar can notice the shortcut in any app and type the result where your cursor is.'**
+  String get frAccessibilityNeeded;
+
+  /// No description provided for @frAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get frAllow;
+
+  /// No description provided for @frMicDeniedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is off. In System Settings › Privacy & Security › Microphone, turn on Audar Capture, then come back. This page checks again when you return.'**
+  String get frMicDeniedHelp;
+
+  /// No description provided for @frCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get frCheckAgain;
+
+  /// No description provided for @frChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get frChecking;
+
+  /// No description provided for @frMicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your microphone'**
+  String get frMicTitle;
+
+  /// No description provided for @frMicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something at your normal volume. Nothing is recorded or sent during this check.'**
+  String get frMicBody;
+
+  /// No description provided for @frInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get frInputLabel;
+
+  /// No description provided for @frInputDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect (system default)'**
+  String get frInputDefault;
+
+  /// No description provided for @frLoadingInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for inputs…'**
+  String get frLoadingInputs;
+
+  /// No description provided for @frLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get frLevelLabel;
+
+  /// No description provided for @frLevelWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to test your input.'**
+  String get frLevelWaiting;
+
+  /// No description provided for @frLevelListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get frLevelListening;
+
+  /// No description provided for @frLevelNoSound.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound yet. Speak up, move closer or try another input.'**
+  String get frLevelNoSound;
+
+  /// No description provided for @frLevelDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound detected'**
+  String get frLevelDetected;
+
+  /// No description provided for @frLevelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This input could not be opened. Try another input.'**
+  String get frLevelUnavailable;
+
+  /// No description provided for @frPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the shortcut'**
+  String get frPracticeTitle;
+
+  /// No description provided for @frPracticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key}, say a sentence, then let go. The text appears in the practice field below and is never typed into another app.'**
+  String frPracticeBody(String key);
+
+  /// No description provided for @frPracticeNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictation shortcut is set. Hold the button below to practise, or set a shortcut in Shortcuts.'**
+  String get frPracticeNoKey;
+
+  /// No description provided for @frKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation shortcut'**
+  String get frKeyLabel;
+
+  /// No description provided for @frKeyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get frKeyReady;
+
+  /// No description provided for @frKeyListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get frKeyListening;
+
+  /// No description provided for @frKeyThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get frKeyThinking;
+
+  /// No description provided for @frShortcutInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The shortcut starts working once Accessibility is allowed. Until then, hold the button below to practise.'**
+  String get frShortcutInactive;
+
+  /// No description provided for @frHoldToPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to practise'**
+  String get frHoldToPractice;
+
+  /// No description provided for @frSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice field'**
+  String get frSampleLabel;
+
+  /// No description provided for @frSampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your practice text appears here. You can edit it.'**
+  String get frSampleHint;
+
+  /// No description provided for @frRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get frRetry;
+
+  /// No description provided for @frDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get frDiscard;
+
+  /// No description provided for @frChangeShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Change shortcut'**
+  String get frChangeShortcut;
+
+  /// No description provided for @helpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpSection;
+
+  /// No description provided for @frReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay setup guide'**
+  String get frReplay;
+
+  /// No description provided for @frReplayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through permissions, the microphone check and shortcut practice again.'**
+  String get frReplayHint;
 }
 
 class _AppLocalizationsDelegate

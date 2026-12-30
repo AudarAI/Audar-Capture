@@ -18,6 +18,7 @@ import '../platform/meeting_detect_native.dart';
 import '../platform/clip_player.dart';
 import '../platform/native_mic.dart';
 import '../platform/mic_capture.dart';
+import '../platform/microphones.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
 import '../platform/screen_capture_native.dart';
@@ -95,7 +96,11 @@ class AppServices {
     this.tray = const NoAppTray(),
     this.trayPresenter,
     this.floatBarPresenter,
+    this.microphones = const NoMicrophoneDevices(),
+    this.dictationOnDevice = _cloud,
   });
+
+  static bool _cloud() => false;
 
   final SettingsRepository settings;
   final HotkeyConfigService hotkeys;
@@ -171,6 +176,13 @@ class AppServices {
   /// Import / export panels.
   final FileDialogs fileDialogs;
 
+  /// Audio inputs to choose from (the setup guide's input selector).
+  final MicrophoneDevices microphones;
+
+  /// Whether dictation is transcribed on this Mac right now (the on-device
+  /// engine) rather than by Audar Cloud. Read per call, like dictation does.
+  final bool Function() dictationOnDevice;
+
   /// Locale the UI should render in right now.
   Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
 
@@ -217,6 +229,7 @@ class AppServices {
     SystemAudioCapture? systemAudio,
     ClipPlayer? clipPlayer,
     FileDialogs? fileDialogs,
+    MicrophoneDevices? microphones,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
     SystemPermissions? permissions,
@@ -686,6 +699,8 @@ class AppServices {
       fileDialogs: fileDialogs ?? const NativeFileDialogs(),
       trayPresenter: trayPresenter,
       floatBarPresenter: floatBar,
+      microphones: microphones ?? RecordMicrophoneDevices(),
+      dictationOnDevice: useEdge,
     );
   }
 

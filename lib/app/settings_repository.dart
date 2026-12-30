@@ -90,6 +90,28 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
       store.getBool('preferences', 'hasSeenTrayHint', false);
   set hasSeenTrayHint(bool v) => _set('preferences', 'hasSeenTrayHint', v);
 
+  // onboarding
+  /// The first-run guide (`onboarding.firstRun`): `''` while it has never
+  /// been finished or skipped (it then opens once at startup), `completed`
+  /// or `skipped`. Replaying it from Settings never resets this.
+  String get firstRunGuide {
+    final v = store.get('onboarding', 'firstRun');
+    return v == firstRunCompleted || v == firstRunSkipped ? v : '';
+  }
+
+  set firstRunGuide(String v) => _set(
+    'onboarding',
+    'firstRun',
+    v == firstRunCompleted || v == firstRunSkipped ? v : '',
+  );
+
+  static const firstRunCompleted = 'completed';
+  static const firstRunSkipped = 'skipped';
+
+  /// Someone has dictated with this install before (the usage stats count a
+  /// session): an existing user who updated, not a first-time one.
+  bool get hasDictatedBefore => store.getInt('stats', 'sessionCount', 0) > 0;
+
   // dictation languages
   /// `system` | `manual`; derived from legacy `autoDetectLanguages` when unset.
   String get languageVariantMode {

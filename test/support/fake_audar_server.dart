@@ -220,7 +220,8 @@ class FakeAudarHttp {
   }
 }
 
-/// Config sections that make `AudarAuth` start signed in.
+/// Config sections that make `AudarAuth` start signed in, with the first-run
+/// guide already finished (the guide's own tests remove `onboarding`).
 Map<String, Map<String, String>> signedInAudarConfig() => {
   'audarAuth': {
     'credentials': AudarCredentials(
@@ -228,6 +229,7 @@ Map<String, Map<String, String>> signedInAudarConfig() => {
       expiresAt: DateTime(2100),
     ).toJson(),
   },
+  'onboarding': {'firstRun': 'completed'},
 };
 
 /// Account and session-token routes a signed-in app needs.
