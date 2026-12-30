@@ -7,20 +7,13 @@
 <p align="center"><strong>Voice Beyond Words.</strong></p>
 
 <p align="center">
-  The voice interface for the AI era. Express yourself, capture ideas and get things done
-  with your voice.
-</p>
+  Dictate into any app, turn meetings into notes and follow live translations on your Mac.
 
-<p align="center">
-  <a href="https://audarai.com">Website</a> ·
-  <a href="https://github.com/AudarAI/Audar-Capture">GitHub</a> ·
-  <a href="https://huggingface.co/audarai">Hugging Face</a>
-</p>
+**Arabic-first, globally multilingual.** Designed for people who work across languages.
 
-<p align="center">
-  <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-111215">
-  <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-111215">
-</p>
+[Get started](#getting-started) · [Processing and privacy](PRIVACY.md) · [Roadmap](ROADMAP.md) · [Pick a task](docs/BACKLOG.md)
+
+**Distribution:** Build from source for now. Check [GitHub Releases](https://github.com/AudarAI/Audar-Capture/releases) for published packages. Windows and Linux are experimental. No dedicated recorder is required.
 
 <p align="center">Built by <a href="https://audarai.com">AudarAI</a>.</p>
 
@@ -28,24 +21,14 @@
 
 ## Why Audar Capture
 
-**Express. Remember. Act.**
+| Direction | What it means | Status |
+|---|---|---|
+| Express | Turn speech into text wherever you work. | Dictation and live translation available on macOS |
+| Remember | Keep a record of conversations and decisions. | Meeting transcripts and notes available on macOS |
+| Act | Turn a spoken instruction into a reviewed action. | Planned |
+| Protect | Help people assess unfamiliar recordings and protect their voice. | Research idea |
 
-| | |
-|---|---|
-| **Express** | Turn thoughts into communication. |
-| **Remember** | Turn conversations into knowledge. |
-| **Act** | Turn intentions into actions. |
-
-And five principles:
-
-- **Open Source**: built in the open.
-- **Privacy First**: your voice and your data are yours.
-- **Model Independent**: not tied to any single AI model or provider.
-- **Arabic First, Globally Multilingual**: designed for Arabic and the world's languages.
-- **Local and Cloud Flexibility**: run where it makes sense for you.
-
-Some of these principles describe where the project is heading rather than what ships today. The
-[Roadmap](#roadmap) shows the difference.
+Read our [product principles](MANIFESTO.md) and [roadmap](ROADMAP.md). The features below describe current capabilities.
 
 ## Key Features
 
@@ -133,18 +116,7 @@ and only opens without a warning on the Mac that built it.
 
 ## Roadmap
 
-Planned, not yet available:
-
-- [ ] Arabic-first multilingual support
-- [ ] Local and offline AI inference
-- [ ] Built-in AI model manager
-- [ ] AudarAI Cloud integration
-- [ ] Third-party AI providers and custom endpoints
-- [ ] Intelligent dictation and rewriting
-- [ ] Meeting intelligence and personal memory
-- [ ] Voice-driven AI agents and actions
-- [ ] Audar Capture hardware integration
-- [ ] Cross-platform support
+Our first milestone is a downloadable macOS preview with verified core workflows. See the [roadmap](ROADMAP.md), [design proposals](docs/design/README.md) and [release checklist](docs/RELEASE.md).
 
 ## Contributing
 
