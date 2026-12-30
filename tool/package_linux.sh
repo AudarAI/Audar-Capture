@@ -35,7 +35,7 @@ Version: $VERSION
 Section: sound
 Priority: optional
 Architecture: amd64
-Maintainer: AudarAI <support@audarai.com>
+Maintainer: AudarAI <AudarAI@users.noreply.github.com>
 Depends: libc6 (>= 2.39), libstdc++6, libgtk-3-0t64, libglib2.0-0t64, libpulse0, libasound2t64, libgl1, libayatana-appindicator3-1
 Recommends: pulseaudio-utils, ffmpeg
 Description: Audar Capture experimental desktop voice tools
@@ -44,7 +44,12 @@ base="$PWD/out/Audar-Capture-$VERSION-linux-x86_64-preview"
 dpkg-deb --root-owner-group --build "$deb" "$base.deb"
 dpkg-deb -x "$base.deb" "$work/test-deb"
 test -x "$work/test-deb/usr/bin/audar-capture"
-sudo apt-get -s install "$base.deb"
+if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+  sudo apt-get install -y --no-install-recommends "$base.deb"
+  test -x /usr/bin/audar-capture
+  sudo apt-get remove -y audar-capture-preview
+  test ! -e /usr/bin/audar-capture
+fi
 cd "$work"
 curl --fail --location --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o pack
 echo 'e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  pack' | sha256sum -c -

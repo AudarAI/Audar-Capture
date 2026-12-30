@@ -1,7 +1,7 @@
 name: Preview installers
 on:
   push:
-    branches: [main, ci/installers]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,11 @@ jobs:
           if (!$line) { throw 'Invalid version' }
           "VERSION=$($line.Matches[0].Groups[1].Value)" >> $env:GITHUB_ENV
           New-Item -ItemType Directory -Path out
+      - name: Verify distribution refuses missing credentials
+        if: runner.os == 'macOS'
+        run: |
+          if tool/sign_macos_ci.sh > "$RUNNER_TEMP/preflight" 2>&1; then exit 1; fi
+          grep -F 'missing Developer ID certificate' "$RUNNER_TEMP/preflight"
       - name: Ad-hoc DMG for packaging checks only
         if: runner.os == 'macOS'
         run: |

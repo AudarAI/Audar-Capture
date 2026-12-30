@@ -1,0 +1,122 @@
+name: Reviewed release draft
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing reviewed vX.Y.Z tag at main HEAD
+        required: true
+        type: string
+      preview_run:
+        description: Successful main Preview installers run ID for that same commit
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: audar-release
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag }}
+  PREVIEW: ${{ inputs.preview_run }}
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$PREVIEW" =~ ^[0-9]+$ ]]
+          test "$TAG" = "v$(awk '/^version:/ {split($2,v,"[+]"); print v[1]}' pubspec.yaml)"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW" | jq -e --arg sha "$GITHUB_SHA" '
+            .head_sha == $sha and .head_branch == "main" and .event == "push" and
+            .path == ".github/workflows/installers.yml" and .conclusion == "success"'
+          for workflow in checks desktop; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" |
+              jq -e '.workflow_runs[0].conclusion == "success"'
+          done
+  sign:
+    needs: validate
+    environment: macos-signing
+    runs-on: macos-26
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - name: Sign, notarize and inspect the mounted app
+        env:
+          MAC_P12_BASE64: ${{ secrets.MAC_P12_BASE64 }}
+          MAC_P12_PASSWORD: ${{ secrets.MAC_P12_PASSWORD }}
+          AUDAR_SIGN_IDENTITY: ${{ secrets.AUDAR_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: VERSION="${TAG#v}" tool/sign_macos_ci.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: signed-mac-${{ github.run_attempt }}
+          path: signed/
+          if-no-files-found: error
+          retention-days: 7
+  draft:
+    needs: sign
+    environment: release-review
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: signed-mac-${{ github.run_attempt }}
+          path: mac
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: preview-*
+          run-id: ${{ inputs.preview_run }}
+          github-token: ${{ github.token }}
+          path: previews
+      - name: Verify approved files and stage a draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          APPROVED_SHA: ${{ vars.APPROVED_RELEASE_SHA }}
+        run: |
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          v=${TAG#v}
+          mkdir assets verify
+          for dir in mac "previews/preview-windows-$v-$GITHUB_SHA" "previews/preview-linux-$v-$GITHUB_SHA"; do
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+          done
+          cp "mac/Audar-Capture-$v-macos-arm64.dmg" assets/
+          cp "previews/preview-windows-$v-$GITHUB_SHA/Audar-Capture-$v-windows-x64-unsigned-preview.exe" assets/
+          cp "previews/preview-linux-$v-$GITHUB_SHA/Audar-Capture-$v-linux-x86_64-preview."{AppImage,deb} assets/
+          (cd assets && sha256sum Audar-* > SHA256SUMS)
+          gh api --paginate "repos/$GH_REPO/releases" | jq -s -e --arg tag "$TAG" 'all(.[][]; .tag_name != $tag)'
+          cat > notes.md <<NOTES
+          Desktop preview from $GITHUB_SHA. Includes dictation, meetings and translation.
+          macOS 12+ Apple silicon, signed and notarized. Microphone and Accessibility are needed for dictation. System audio needs macOS 14.4+.
+          Experimental Windows x64 (unsigned) and Ubuntu 24.04 x64. Global shortcuts, insertion and overlays have platform limitations.
+          Verify SHA256SUMS before testing. For rollback use the prior verified compatible build after backing up data, or stop use if none exists.
+          NOTES
+          gh release create "$TAG" assets/* --draft --prerelease --verify-tag --title "Audar Capture $TAG preview" --notes-file notes.md
+          # Draft releases are selected by ID because the published-tag API excludes drafts.
+          rid=$(gh api --paginate "repos/$GH_REPO/releases" | jq -sr --arg tag "$TAG" '[.[][] | select(.tag_name == $tag and .draft)] | if length==1 then .[0].id else error("expected one draft") end')
+          gh api "repos/$GH_REPO/releases/$rid/assets" > assets.json
+          for file in assets/*; do
+            name=$(basename "$file")
+            id=$(jq -er --arg name "$name" '.[] | select(.name == $name) | .id' assets.json)
+            gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$id" > "verify/$name"
+          done
+          cmp assets/SHA256SUMS verify/SHA256SUMS
+          (cd verify && sha256sum -c SHA256SUMS)
