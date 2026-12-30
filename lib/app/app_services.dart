@@ -245,7 +245,9 @@ class AppServices {
     final store = UserConfigStore(
       backend ?? JsonFileConfigBackend(defaultConfigFile()),
     );
-    final settings = SettingsRepository(store);
+    final settings = SettingsRepository(store)
+      // Spoken languages moved to their own key; read the old ones once.
+      ..migrateSpeechLanguages();
     final hp = platform ?? currentHotkeyPlatform();
     final locale = systemLocale ?? Platform.localeName;
     // Validation messages, tray texts etc. use the currently selected UI language.
@@ -309,7 +311,7 @@ class AppServices {
                 _ => NativeMic.speechSampleRate,
               },
               options: EdgeSttOptions(
-                mode: settings.edgeMode,
+                mode: settings.edgeSpeechMode,
                 beams: settings.edgeQuality == 'fast' ? 1 : 4,
               ),
             )
@@ -318,9 +320,7 @@ class AppServices {
               connector: audarConnector ?? IoAudarSocket.connect,
               wsBase: settings.audarWsBase,
               codec: codec,
-              language: settings.audarLanguage.isEmpty
-                  ? null
-                  : settings.audarLanguage,
+              language: settings.cloudSpeechLanguage,
             ),
       clock: clock,
       settings: () => DictationSettings(
@@ -439,7 +439,7 @@ class AppServices {
         await edgeModel.ensureRunning(),
         pcm,
         sampleRate: 16000,
-        mode: settings.edgeMode,
+        mode: settings.edgeSpeechMode,
         beams: beams,
         fast: fast,
       );
@@ -489,9 +489,7 @@ class AppServices {
         tokens: audarTokens,
         connector: audarConnector ?? IoAudarSocket.connect,
         wsBase: settings.audarWsBase,
-        language: settings.audarLanguage.isEmpty
-            ? null
-            : settings.audarLanguage,
+        language: settings.cloudSpeechLanguage,
         elapsedMs: elapsedMs,
       ),
       microphoneId: () => settings.selectedMicrophone.isEmpty
@@ -523,9 +521,7 @@ class AppServices {
         tokens: audarTokens,
         connector: audarConnector ?? IoAudarSocket.connect,
         wsBase: settings.audarWsBase,
-        sourceLanguage: settings.audarLanguage.isEmpty
-            ? null
-            : settings.audarLanguage,
+        sourceLanguage: settings.cloudSpeechLanguage,
         targetLanguage: target,
         elapsedMs: elapsedMs,
       ),

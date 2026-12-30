@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/clipboard/clip_list.dart';
 import '../core/config/user_config.dart';
 import '../core/i18n/language_variants.dart';
+import '../core/i18n/speech_languages.dart';
 import '../services/clipboard/clipboard_manager.dart' show ClipboardSettings;
 import 'app_locale.dart';
 
@@ -246,10 +247,6 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   set transcriptFontSize(String v) =>
       _set('recordingPreferences', 'transcriptFontSize', v);
 
-  /// Recognition language sent to Audar (e.g. `zh`); empty = auto-detect.
-  String get audarLanguage => store.get('connection', 'audarLanguage').trim();
-  set audarLanguage(String v) => _set('connection', 'audarLanguage', v.trim());
-
   // speech engine
   /// Who transcribes dictation: `cloud` (Audar) or `edge` (the on-device
   /// model on this Mac).
@@ -258,13 +255,66 @@ class SettingsRepository extends ChangeNotifier implements ClipboardSettings {
   set speechEngine(String v) =>
       _set('speech', 'engine', v == 'edge' ? 'edge' : 'cloud');
 
-  /// On-device recognition language: `auto`, `ar`, `en` or `emirati`.
-  String get edgeMode {
-    final v = store.get('speech', 'edgeMode');
-    return const {'auto', 'ar', 'en', 'emirati'}.contains(v) ? v : 'auto';
+  // spoken languages (independent of the interface language)
+  /// The languages the user speaks, main language first; empty = Automatic.
+  /// Stored as JSON in `speech.languages`. Before that key exists, it is
+  /// read from the older per-engine keys (see [migrateSpeechLanguages]).
+  List<String> get speechLanguages {
+    if (!store.has('speech', 'languages')) return _legacySpeechLanguages();
+    try {
+      return sanitizeSpeechLanguages(
+        jsonDecode(store.get('speech', 'languages', '[]')),
+      );
+    } catch (_) {
+      return const [];
+    }
   }
 
-  set edgeMode(String v) => _set('speech', 'edgeMode', v);
+  /// Saves the choice. The older keys are kept in step with what each engine
+  /// now receives, so an earlier version reads the same languages.
+  set speechLanguages(List<String> v) {
+    final clean = sanitizeSpeechLanguages(v);
+    store.set(
+      'connection',
+      'audarLanguage',
+      cloudSpeechLanguages.valueFor(clean) ?? '',
+    );
+    store.set('speech', 'edgeMode', edgeSpeechLanguages.modeFor(clean));
+    _set('speech', 'languages', jsonEncode(clean));
+  }
+
+  /// Writes `speech.languages` once from the older keys: the free-text cloud
+  /// `connection.audarLanguage` and the on-device `speech.edgeMode`. The
+  /// selected engine's value wins; the older keys are left as they are.
+  void migrateSpeechLanguages() {
+    if (store.has('speech', 'languages')) return;
+    store.set('speech', 'languages', jsonEncode(_legacySpeechLanguages()));
+  }
+
+  List<String> _legacySpeechLanguages() {
+    if (speechEngine == speechEngineEdge) {
+      final mode = store.get('speech', 'edgeMode');
+      return EdgeSpeechLanguages.selectionForMode(
+        EdgeSpeechLanguages.modes.contains(mode) ? mode : 'auto',
+      );
+    }
+    return selectionForLegacyCloudLanguage(
+      store.get('connection', 'audarLanguage'),
+    );
+  }
+
+  /// `language` for Audar Cloud speech; null lets the server detect it.
+  String? get cloudSpeechLanguage =>
+      cloudSpeechLanguages.valueFor(speechLanguages);
+
+  /// `mode` for the on-device model: `auto`, `ar`, `en` or `emirati`.
+  String get edgeSpeechMode => edgeSpeechLanguages.modeFor(speechLanguages);
+
+  /// Why the saved languages don't suit the selected engine, if they don't.
+  /// The engine is never changed to fit; that engine's automatic detection
+  /// is used until the user picks again.
+  SpeechLanguageIssue? get speechLanguageIssue =>
+      speechLanguagesFor(speechEngine).check(speechLanguages);
 
   /// On-device accuracy: `best` (beam 4) or `fast` (beam 1).
   String get edgeQuality =>

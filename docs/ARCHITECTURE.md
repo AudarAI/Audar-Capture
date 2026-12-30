@@ -10,6 +10,7 @@ Read the [functional requirements](SPEC.md) for stable IDs and the [design brief
 | Local models | [Edge services](../lib/services/edge/), [speech settings](../lib/ui/pages/speech_engine_section.dart) | Edge launcher, model manager and session tests |
 | Meetings | [Recorder and API](../lib/services/meetings/), [local processing](../lib/services/meetings/on_device/) | Recorder, live transcription, API and on-device tests |
 | Translation | [Translation services](../lib/services/live_translate/) | Live translator and session tests |
+| Spoken languages | [Engine support and storage](SPEECH_LANGUAGES.md), [tables](../lib/core/i18n/speech_languages.dart), [picker](../lib/ui/widgets/spoken_language_picker.dart) | Speech language, routing and picker tests |
 
 ## Boundaries to preserve
 
