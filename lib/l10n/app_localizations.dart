@@ -3836,6 +3836,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go through permissions, the microphone check and shortcut practice again.'**
   String get frReplayHint;
+
+  /// No description provided for @mnNotesCloudLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes by Audar Cloud'**
+  String get mnNotesCloudLabel;
+
+  /// No description provided for @mnNotesCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI notes are written in Audar Cloud from this meeting\'s transcript. The transcript stays on screen and can be exported whatever happens to the notes.'**
+  String get mnNotesCloudHint;
+
+  /// No description provided for @mnNotesGeneratingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud is writing notes from your transcript. You can keep reading or export the transcript meanwhile.'**
+  String get mnNotesGeneratingCloud;
+
+  /// No description provided for @mnNotesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes ready'**
+  String get mnNotesReady;
+
+  /// No description provided for @mnNotesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes couldn\'t be generated from this transcript'**
+  String get mnNotesEmptyTitle;
+
+  /// No description provided for @mnNotesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud finished but returned no notes. Try regenerating, or pick another notes language.'**
+  String get mnNotesEmptyBody;
+
+  /// No description provided for @mnNotesFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t generate notes'**
+  String get mnNotesFailedTitle;
+
+  /// No description provided for @mnNotesFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud said: {reason}'**
+  String mnNotesFailedReason(String reason);
+
+  /// No description provided for @mnNotesFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Audar Cloud. Check your connection and try again.'**
+  String get mnNotesFailedOffline;
+
+  /// No description provided for @mnNotesFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud couldn\'t generate notes this time.'**
+  String get mnNotesFailedGeneric;
+
+  /// No description provided for @mnNotesTranscriptSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transcript is saved and can still be exported.'**
+  String get mnNotesTranscriptSafe;
+
+  /// No description provided for @mnRegenerateEmptyKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud returned no notes. Your current notes are unchanged.'**
+  String get mnRegenerateEmptyKept;
+
+  /// No description provided for @mnNoteOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get mnNoteOverview;
+
+  /// No description provided for @mnNoteKeyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get mnNoteKeyPoints;
+
+  /// No description provided for @mnNoteDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get mnNoteDecisions;
+
+  /// No description provided for @mnNoteActionItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Action items'**
+  String get mnNoteActionItems;
+
+  /// No description provided for @mnNoteNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Next steps'**
+  String get mnNoteNextSteps;
 }
 
 class _AppLocalizationsDelegate

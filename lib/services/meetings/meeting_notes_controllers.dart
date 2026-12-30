@@ -337,6 +337,40 @@ class MeetingListController extends ChangeNotifier {
 
 enum SaveState { idle, saving, saved, failed }
 
+/// What the notes side of a meeting's detail page shows. The transcript is
+/// independent of all of these: it stays readable and exportable whatever
+/// happens to the notes.
+enum NotesStatus {
+  /// Recorded on this Mac: Audar Cloud has no copy to write notes from.
+  unavailable,
+
+  /// The server is still uploading, transcribing or summarising.
+  processing,
+
+  /// The server's pipeline failed as a whole (retry re-runs it).
+  processingFailed,
+
+  /// A notes request is running (generate, regenerate or retry).
+  generating,
+
+  /// Notes with content.
+  ready,
+
+  /// The server answered with a note that has nothing in it
+  /// ([MeetingNote.isEmpty]): offer Regenerate.
+  empty,
+
+  /// The last notes request failed and there are no notes to show: offer
+  /// Retry with the reason when the server gave one.
+  failed,
+
+  /// A transcript and no note yet: offer Generate.
+  missing,
+}
+
+/// How a notes request ended.
+enum NotesResult { ready, empty, failed, skipped }
+
 /// One meeting's detail page: polls every [poll] until the server has
 /// finished, and saves title / note edits after [saveDebounce] of quiet.
 ///
@@ -379,6 +413,44 @@ class MeetingDetailController extends ChangeNotifier {
       detail != null &&
       (detail!.stage == MeetingStage.done ||
           detail!.stage == MeetingStage.failed);
+
+  /// The state of the AI notes, derived from the meeting, the note the server
+  /// sent and the last notes request.
+  NotesStatus get notesStatus {
+    final d = detail;
+    if (d == null) return NotesStatus.processing;
+    if (d.onDevice) return NotesStatus.unavailable;
+    switch (d.stage) {
+      case MeetingStage.uploading || MeetingStage.processing:
+        return NotesStatus.processing;
+      case MeetingStage.failed:
+        return NotesStatus.processingFailed;
+      case MeetingStage.done:
+        break;
+    }
+    if (generating) return NotesStatus.generating;
+    final note = d.note;
+    if (note != null && note.hasContent) return NotesStatus.ready;
+    if (generateError != null) return NotesStatus.failed;
+    if (note != null) return NotesStatus.empty;
+    return NotesStatus.missing;
+  }
+
+  /// Why the last notes request failed, as the server put it; null when it
+  /// gave no reason, could not be reached or nothing failed.
+  String? get notesFailureReason {
+    final e = generateError;
+    if (e is! AudarApiException || e.status == 0) return null;
+    final m = e.message.trim();
+    return m.isEmpty ? null : m;
+  }
+
+  /// The last notes request never got an answer (status 0 is MeetingsApi's
+  /// "no answer": network or transport failure).
+  bool get notesFailureOffline {
+    final e = generateError;
+    return e is AudarApiException && e.status == 0;
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -475,20 +547,22 @@ class MeetingDetailController extends ChangeNotifier {
     final note = detail?.note;
     if (md == null || note == null) return;
     _pendingNote = null;
-    await _save(() async {
+    final ok = await _save(() async {
       final saved = await api.editNote(id, note.version, summaryMd: md);
       if (!_disposed && detail != null) detail = detail!.copyWith(note: saved);
     });
+    // Keep an edit that could not be saved, unless a newer one replaced it.
+    if (!ok) _pendingNote ??= md;
   }
 
-  Future<void> _save(Future<void> Function() op) async {
+  Future<bool> _save(Future<void> Function() op) async {
     saveState = SaveState.saving;
     _notify();
     try {
       await op();
       saveState = SaveState.saved;
       _savedTimer?.cancel();
-      if (_disposed) return;
+      if (_disposed) return true;
       _savedTimer = Timer(const Duration(seconds: 3), () {
         if (saveState == SaveState.saved) {
           saveState = SaveState.idle;
@@ -498,24 +572,45 @@ class MeetingDetailController extends ChangeNotifier {
     } catch (e) {
       _log.warn('save failed: $e');
       saveState = SaveState.failed;
+      _notify();
+      return false;
     }
     _notify();
+    return true;
   }
 
-  /// Writes the notes again (or for the first time) from the transcript.
-  Future<bool> generateNotes({String? notesLanguage}) async {
-    if (isLocal) return false; // AI notes are written by Audar Cloud
+  /// Writes the notes again (or for the first time) from the stored
+  /// transcript. This is the only step it repeats: one `POST /notes`, never
+  /// an upload, a new meeting or a pipeline restart, and it leaves any
+  /// recording alone.
+  ///
+  /// An edit still waiting to be saved is saved first. A note with nothing in
+  /// it never replaces one that has content, so neither an empty answer nor a
+  /// failure loses what the user already had. One request runs at a time.
+  Future<NotesResult> generateNotes({String? notesLanguage}) async {
+    if (isLocal || generating || detail == null) return NotesResult.skipped;
     generating = true;
     generateError = null;
     _notify();
     try {
+      if (_pendingNote != null) {
+        await flushNote();
+        // The edit could not be saved: keep it rather than bury it under a
+        // new version.
+        if (_pendingNote != null) throw StateError('unsaved note edit');
+      }
       final note = await api.regenerateNotes(id, notesLanguage: notesLanguage);
-      if (!_disposed && detail != null) detail = detail!.copyWith(note: note);
-      return true;
+      if (!_disposed && detail != null) {
+        final current = detail!.note;
+        if (note.hasContent || current == null || current.isEmpty) {
+          detail = detail!.copyWith(note: note);
+        }
+      }
+      return note.hasContent ? NotesResult.ready : NotesResult.empty;
     } catch (e) {
       _log.warn('notes for $id failed: $e');
       generateError = e;
-      return false;
+      return NotesResult.failed;
     } finally {
       generating = false;
       _notify();

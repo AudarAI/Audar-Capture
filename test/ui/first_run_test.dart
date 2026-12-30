@@ -294,6 +294,10 @@ void main() {
             )
             .first,
       );
+      // scrollUntilVisible stops as soon as the row peeks in; bring it fully
+      // into view so the tap lands on it whatever the page height.
+      await tester.ensureVisible(find.byKey(const Key('replay-setup')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('replay-setup')));
       await tester.pumpAndSettle();
       expect(guide(), findsOneWidget);
