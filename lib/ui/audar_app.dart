@@ -9,7 +9,9 @@ import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
 import '../platform/window_chrome.dart';
 import '../services/auth/audar_auth.dart';
+import '../services/onboarding/first_run_controller.dart';
 import '../services/meetings/meeting_recorder.dart';
+import 'first_run/first_run_flow.dart';
 import 'meetings/meeting_format.dart';
 import '../services/live_translate/live_translate_session.dart';
 import 'pages/clipboard_page.dart';
@@ -85,6 +87,7 @@ class _HomeShellState extends State<HomeShell> {
   static const _meetingsIndex = 1;
   static const _liveTranslationIndex = 2;
   static const _clipboardIndex = 3;
+  static const _shortcutsIndex = 4;
   static const _settingsIndex = 5;
   static const _logsIndex = 6;
   int _index = 0;
@@ -94,9 +97,25 @@ class _HomeShellState extends State<HomeShell> {
   StreamSubscription<void>? _subtitleFocus;
   StreamSubscription<void>? _clipboardOpen;
 
+  /// The first-run guide; it replaces the whole shell while open.
+  late final FirstRunController _firstRun;
+  bool _firstRunVisible = false;
+
   @override
   void initState() {
     super.initState();
+    final s = widget.services;
+    _firstRun = FirstRunController(
+      settings: s.settings,
+      permissions: s.permissions,
+      hotkeys: s.hotkeys,
+      dictation: s.dictation,
+      microphones: s.microphones,
+      onDevice: s.dictationOnDevice,
+      shortcutActive: s.globalHotkeys?.active,
+    )..showIfFirstRun();
+    _firstRunVisible = _firstRun.visible;
+    _firstRun.addListener(_onFirstRunChanged);
     widget.services.dictation.askAudar.listen((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -129,8 +148,20 @@ class _HomeShellState extends State<HomeShell> {
 
   void _go(int index) => setState(() => _index = index);
 
+  void _onFirstRunChanged() {
+    if (mounted && _firstRun.visible != _firstRunVisible) {
+      setState(() => _firstRunVisible = _firstRun.visible);
+    }
+  }
+
+  /// Help › Replay setup guide (account menu and Settings).
+  void _replaySetup() => _firstRun.replay();
+
   @override
   void dispose() {
+    _firstRun
+      ..removeListener(_onFirstRunChanged)
+      ..dispose();
     unawaited(_traySettings?.cancel());
     unawaited(_meetingStart?.cancel());
     unawaited(_subtitleFocus?.cancel());
@@ -141,6 +172,15 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = widget.services;
+    if (_firstRunVisible) {
+      return FirstRunFlow(
+        controller: _firstRun,
+        onChangeShortcut: () {
+          _firstRun.skip();
+          _go(_shortcutsIndex);
+        },
+      );
+    }
     final l = AppLocalizations.of(context);
     final pages = [
       HomePage(services: s),
@@ -162,6 +202,7 @@ class _HomeShellState extends State<HomeShell> {
         edge: s.edge,
         speakers: s.speakers,
         fileDialogs: s.fileDialogs,
+        onReplaySetup: _replaySetup,
       ),
       const LogsPage(),
     ];
@@ -206,6 +247,7 @@ class _HomeShellState extends State<HomeShell> {
             onToggleSidebar: () => setState(() => _collapsed = !_collapsed),
             onSettings: () => _go(_settingsIndex),
             onLogs: () => _go(_logsIndex),
+            onReplaySetup: _replaySetup,
           ),
           Expanded(
             child: Row(
@@ -347,12 +389,14 @@ class _TopBar extends StatelessWidget {
     required this.onToggleSidebar,
     required this.onSettings,
     required this.onLogs,
+    required this.onReplaySetup,
   });
   final AppServices services;
   final bool collapsed;
   final VoidCallback onToggleSidebar;
   final VoidCallback onSettings;
   final VoidCallback onLogs;
+  final VoidCallback onReplaySetup;
 
   @override
   Widget build(BuildContext context) {
@@ -415,6 +459,7 @@ class _TopBar extends StatelessWidget {
               auth: services.audarAuth,
               onSettings: onSettings,
               onLogs: onLogs,
+              onReplaySetup: onReplaySetup,
             ),
           ],
         ),
@@ -423,17 +468,19 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The account, top right: who is signed in, the balance, Settings, Logs and
-/// sign out.
+/// The account, top right: who is signed in, the balance, Settings, Logs,
+/// Help (replay the setup guide) and sign out.
 class _AccountMenu extends StatelessWidget {
   const _AccountMenu({
     required this.auth,
     required this.onSettings,
     required this.onLogs,
+    required this.onReplaySetup,
   });
   final AudarAuth auth;
   final VoidCallback onSettings;
   final VoidCallback onLogs;
+  final VoidCallback onReplaySetup;
 
   @override
   Widget build(BuildContext context) {
@@ -558,6 +605,7 @@ class _AccountMenu extends StatelessWidget {
             Divider(height: 13, color: c.hairline),
             item(LucideIcons.settings, l.navSettings, onSettings),
             item(LucideIcons.scrollText, l.navLogs, onLogs),
+            item(LucideIcons.circleHelp, l.frReplay, onReplaySetup),
             Divider(height: 13, color: c.hairline),
             item(LucideIcons.logOut, l.audarSignOut, auth.signOut),
           ],

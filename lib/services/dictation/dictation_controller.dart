@@ -112,6 +112,14 @@ class DictationController extends ValueNotifier<DictationStatus> {
   /// Every non-empty recognition result, before it is inserted (stats).
   Stream<DictationResult> get results => _results.stream;
 
+  /// While set, a session started from now on hands its recognised text to
+  /// this sink instead of [inserter]: nothing is inserted into another app,
+  /// and the text is not added to [history] or [results] (setup practice).
+  /// The sink is captured when a session starts, so changing it never
+  /// re-routes a session already in progress.
+  void Function(String text)? resultSink;
+  void Function(String text)? _sessionSink;
+
   /// How long a finished, cancelled or too-short result stays on screen
   /// before the status returns to idle.
   final Duration settleAfter;
@@ -201,6 +209,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     value = DictationStatus(phase: DictationPhase.opening, mode: mode);
     final sid = _newSessionId();
     final session = _session = createSession(sid, capture.codec);
+    _sessionSink = resultSink;
     _log.info(
       'start $mode session $sid (${session.runtimeType}, capture=${capture.runtimeType}/${capture.codec})',
     );
@@ -268,6 +277,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
   Future<void> stop() async {
     final session = _session;
     if (session == null || !isRecording) return;
+    final sink = _sessionSink;
     _stopCapture();
     final life = _clock()
         .difference(_sessionCreatedAt ?? _clock())
@@ -305,6 +315,12 @@ class DictationController extends ValueNotifier<DictationStatus> {
             error: createErrorFromCode(ErrorCode.voiceNoAudioDetected),
           ),
         );
+        return;
+      }
+      if (sink != null) {
+        _log.info('result routed to the practice field, not inserted');
+        sink(text);
+        _endSession(DictationStatus(phase: DictationPhase.done, text: text));
         return;
       }
       history.insert(0, (text: text, at: _clock()));

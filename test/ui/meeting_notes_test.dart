@@ -197,6 +197,7 @@ void main() {
               expiresAt: DateTime(2100),
             ).toJson(),
           },
+          'onboarding': {'firstRun': 'completed'},
         }),
         audarHttp: http.request,
         audarConnector: FakeAudarServer().connect,

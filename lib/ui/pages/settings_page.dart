@@ -30,7 +30,11 @@ class SettingsPage extends StatelessWidget {
     this.edge,
     this.speakers,
     this.fileDialogs = const NativeFileDialogs(),
+    this.onReplaySetup,
   });
+
+  /// Help › Replay setup guide; null hides the Help section.
+  final VoidCallback? onReplaySetup;
 
   /// The on-device model; null hides the speech engine choice.
   final EdgeModelManager? edge;
@@ -181,6 +185,20 @@ class SettingsPage extends StatelessWidget {
               speakers: speakers,
               fileDialogs: fileDialogs,
             ),
+          if (onReplaySetup != null) ...[
+            GroupLabel(l.helpSection),
+            SettingsCard(
+              children: [
+                SettingsRow(
+                  key: const Key('replay-setup'),
+                  title: l.frReplay,
+                  description: l.frReplayHint,
+                  onTap: onReplaySetup,
+                  control: const Icon(Icons.chevron_right_rounded, size: 20),
+                ),
+              ],
+            ),
+          ],
           GroupLabel(l.audarSection),
           SettingsCard(
             children: [

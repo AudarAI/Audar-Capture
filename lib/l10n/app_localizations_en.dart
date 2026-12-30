@@ -1960,4 +1960,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnLive => 'Live';
+
+  @override
+  String get frTitle => 'Set up dictation';
+
+  @override
+  String frStepOf(int step, int total) {
+    return '$step of $total';
+  }
+
+  @override
+  String get frSkip => 'Skip setup';
+
+  @override
+  String get frBack => 'Back';
+
+  @override
+  String get frNextMicrophone => 'Check microphone';
+
+  @override
+  String get frNextPractice => 'Test shortcut';
+
+  @override
+  String get frDone => 'Done';
+
+  @override
+  String get frPermissionsTitle => 'Allow what dictation needs';
+
+  @override
+  String get frPermissionsBody =>
+      'Dictation needs two permissions. Nothing else is asked for now.';
+
+  @override
+  String get frProcessingCloud => 'Processing in Audar Cloud';
+
+  @override
+  String get frProcessingCloudHint =>
+      'What you say is sent to Audar Cloud to be transcribed. You can choose on-device processing in Settings.';
+
+  @override
+  String get frProcessingLocal => 'Processing on this Mac';
+
+  @override
+  String get frProcessingLocalHint =>
+      'What you say is transcribed on this Mac and does not leave it.';
+
+  @override
+  String get frMicNeeded =>
+      'So Audar can hear you while you hold the shortcut.';
+
+  @override
+  String get frAccessibilityNeeded =>
+      'So Audar can notice the shortcut in any app and type the result where your cursor is.';
+
+  @override
+  String get frAllow => 'Allow';
+
+  @override
+  String get frMicDeniedHelp =>
+      'Microphone access is off. In System Settings › Privacy & Security › Microphone, turn on Audar Capture, then come back. This page checks again when you return.';
+
+  @override
+  String get frCheckAgain => 'Check again';
+
+  @override
+  String get frChecking => 'Checking…';
+
+  @override
+  String get frMicTitle => 'Check your microphone';
+
+  @override
+  String get frMicBody =>
+      'Say something at your normal volume. Nothing is recorded or sent during this check.';
+
+  @override
+  String get frInputLabel => 'Input';
+
+  @override
+  String get frInputDefault => 'Auto-detect (system default)';
+
+  @override
+  String get frLoadingInputs => 'Looking for inputs…';
+
+  @override
+  String get frLevelLabel => 'Input level';
+
+  @override
+  String get frLevelWaiting => 'Allow microphone access to test your input.';
+
+  @override
+  String get frLevelListening => 'Listening…';
+
+  @override
+  String get frLevelNoSound =>
+      'No sound yet. Speak up, move closer or try another input.';
+
+  @override
+  String get frLevelDetected => 'Sound detected';
+
+  @override
+  String get frLevelUnavailable =>
+      'This input could not be opened. Try another input.';
+
+  @override
+  String get frPracticeTitle => 'Try the shortcut';
+
+  @override
+  String frPracticeBody(String key) {
+    return 'Hold $key, say a sentence, then let go. The text appears in the practice field below and is never typed into another app.';
+  }
+
+  @override
+  String get frPracticeNoKey =>
+      'No dictation shortcut is set. Hold the button below to practise, or set a shortcut in Shortcuts.';
+
+  @override
+  String get frKeyLabel => 'Dictation shortcut';
+
+  @override
+  String get frKeyReady => 'Ready';
+
+  @override
+  String get frKeyListening => 'Listening…';
+
+  @override
+  String get frKeyThinking => 'Transcribing…';
+
+  @override
+  String get frShortcutInactive =>
+      'The shortcut starts working once Accessibility is allowed. Until then, hold the button below to practise.';
+
+  @override
+  String get frHoldToPractice => 'Hold to practise';
+
+  @override
+  String get frSampleLabel => 'Practice field';
+
+  @override
+  String get frSampleHint =>
+      'Your practice text appears here. You can edit it.';
+
+  @override
+  String get frRetry => 'Try again';
+
+  @override
+  String get frDiscard => 'Clear';
+
+  @override
+  String get frChangeShortcut => 'Change shortcut';
+
+  @override
+  String get helpSection => 'Help';
+
+  @override
+  String get frReplay => 'Replay setup guide';
+
+  @override
+  String get frReplayHint =>
+      'Go through permissions, the microphone check and shortcut practice again.';
 }

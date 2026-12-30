@@ -192,6 +192,11 @@ void main() {
       expect(s.audarAuth.status, AudarAuthStatus.signedIn);
       expect(tray.shown, 1, reason: 'the app comes forward from the browser');
       expect(find.byKey(const Key('login-browser')), findsNothing);
+      // A first sign-in on a fresh install opens the setup guide; skip it.
+      expect(find.byKey(const Key('first-run')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('first-run-skip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('first-run')), findsNothing);
       // The account's name is in the account menu in the top bar.
       await tester.tap(find.byKey(const Key('sidebar-account')));
       await tester.pumpAndSettle();
