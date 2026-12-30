@@ -100,6 +100,16 @@ void main() {
       expect(platform.mainWindowShown, 1);
       expect(recorder.isActive, isFalse);
       expect(platform.endShown.last, isNull);
+      // "Stop now" runs the stop and upload in the background; let it finish
+      // before teardown disposes the recorder.
+      await _eventually(() => !recorder.isBusy);
     },
   );
+}
+
+/// Polls [done] every 10 ms for up to 5 s.
+Future<void> _eventually(bool Function() done) async {
+  for (var i = 0; i < 500 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }

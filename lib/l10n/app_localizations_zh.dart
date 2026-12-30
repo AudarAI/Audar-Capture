@@ -2009,6 +2009,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get frReplayHint => '再次进行权限设置、麦克风检查和快捷键练习。';
+
+  @override
+  String get mnNotesCloudLabel => '笔记由 Audar 云端生成';
+
+  @override
+  String get mnNotesCloudHint =>
+      'AI 笔记由 Audar 云端根据这场会议的转写稿生成。无论笔记是否生成成功，转写稿都会保留在屏幕上，并且可以导出。';
+
+  @override
+  String get mnNotesGeneratingCloud =>
+      'Audar 云端正在根据转写稿生成笔记。在此期间，你可以继续阅读或导出转写稿。';
+
+  @override
+  String get mnNotesReady => '笔记已生成';
+
+  @override
+  String get mnNotesEmptyTitle => '无法根据此转写稿生成笔记';
+
+  @override
+  String get mnNotesEmptyBody => 'Audar 云端已处理完成，但没有返回任何笔记内容。请尝试重新生成，或换一种笔记语言。';
+
+  @override
+  String get mnNotesFailedTitle => '笔记生成失败';
+
+  @override
+  String mnNotesFailedReason(String reason) {
+    return 'Audar 云端返回：$reason';
+  }
+
+  @override
+  String get mnNotesFailedOffline => '无法连接 Audar 云端。请检查网络连接后重试。';
+
+  @override
+  String get mnNotesFailedGeneric => 'Audar 云端这次未能生成笔记。';
+
+  @override
+  String get mnNotesTranscriptSafe => '转写稿已保存，仍可导出。';
+
+  @override
+  String get mnRegenerateEmptyKept => 'Audar 云端没有返回笔记内容，当前笔记未变更。';
+
+  @override
+  String get mnNoteOverview => '概述';
+
+  @override
+  String get mnNoteKeyPoints => '要点';
+
+  @override
+  String get mnNoteDecisions => '决策';
+
+  @override
+  String get mnNoteActionItems => '行动项';
+
+  @override
+  String get mnNoteNextSteps => '后续步骤';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4015,4 +4070,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get frReplayHint => '再次進行權限設定、麥克風檢查和快速鍵練習。';
+
+  @override
+  String get mnNotesCloudLabel => '筆記由 Audar 雲端產生';
+
+  @override
+  String get mnNotesCloudHint =>
+      'AI 筆記由 Audar 雲端根據這場會議的轉寫稿產生。無論筆記是否產生成功，轉寫稿都會保留在畫面上，並且可以匯出。';
+
+  @override
+  String get mnNotesGeneratingCloud =>
+      'Audar 雲端正在根據轉寫稿產生筆記。在此期間，你可以繼續閱讀或匯出轉寫稿。';
+
+  @override
+  String get mnNotesReady => '筆記已產生';
+
+  @override
+  String get mnNotesEmptyTitle => '無法根據此轉寫稿產生筆記';
+
+  @override
+  String get mnNotesEmptyBody => 'Audar 雲端已處理完成，但沒有傳回任何筆記內容。請嘗試重新產生，或換一種筆記語言。';
+
+  @override
+  String get mnNotesFailedTitle => '筆記產生失敗';
+
+  @override
+  String mnNotesFailedReason(String reason) {
+    return 'Audar 雲端回覆：$reason';
+  }
+
+  @override
+  String get mnNotesFailedOffline => '無法連線至 Audar 雲端。請檢查網路連線後再試一次。';
+
+  @override
+  String get mnNotesFailedGeneric => 'Audar 雲端這次未能產生筆記。';
+
+  @override
+  String get mnNotesTranscriptSafe => '轉寫稿已儲存，仍可匯出。';
+
+  @override
+  String get mnRegenerateEmptyKept => 'Audar 雲端沒有傳回筆記內容，目前筆記未變更。';
+
+  @override
+  String get mnNoteOverview => '概述';
+
+  @override
+  String get mnNoteKeyPoints => '重點';
+
+  @override
+  String get mnNoteDecisions => '決策';
+
+  @override
+  String get mnNoteActionItems => '行動項目';
+
+  @override
+  String get mnNoteNextSteps => '後續步驟';
 }

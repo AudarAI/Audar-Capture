@@ -179,6 +179,27 @@ class MeetingNote {
   final String? notesLanguage;
   final bool editedByUser;
   final DateTime? createdAt;
+
+  /// The server answered with a note that says nothing: the overview, next
+  /// steps and `summary_md` are blank, and every key point, action item and
+  /// decision is blank or missing (whitespace counts as blank). Metadata —
+  /// version, language, dates, `edited_by_user` — does not count as content.
+  ///
+  /// Seen on meetings that finish `ready` while the notes step produced
+  /// nothing (#28). It is a successful request with nothing to show, which
+  /// the detail screen treats differently from a request that failed.
+  bool get isEmpty =>
+      _blank(overview) &&
+      _blank(nextSteps) &&
+      _blank(summaryMd) &&
+      keyPoints.every((k) => _blank(k.title) && k.points.every(_blank)) &&
+      actionItems.every(_blank) &&
+      decisions.every(_blank);
+
+  /// Opposite of [isEmpty]: there is something to read.
+  bool get hasContent => !isEmpty;
+
+  static bool _blank(String? s) => s == null || s.trim().isEmpty;
 }
 
 /// Free-form action item object → one display line (`task — owner (due)`).

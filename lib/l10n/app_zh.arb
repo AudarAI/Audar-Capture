@@ -640,5 +640,22 @@
   "frChangeShortcut": "更改快捷键",
   "helpSection": "帮助",
   "frReplay": "重新查看设置引导",
-  "frReplayHint": "再次进行权限设置、麦克风检查和快捷键练习。"
+  "frReplayHint": "再次进行权限设置、麦克风检查和快捷键练习。",
+  "mnNotesCloudLabel": "笔记由 Audar 云端生成",
+  "mnNotesCloudHint": "AI 笔记由 Audar 云端根据这场会议的转写稿生成。无论笔记是否生成成功，转写稿都会保留在屏幕上，并且可以导出。",
+  "mnNotesGeneratingCloud": "Audar 云端正在根据转写稿生成笔记。在此期间，你可以继续阅读或导出转写稿。",
+  "mnNotesReady": "笔记已生成",
+  "mnNotesEmptyTitle": "无法根据此转写稿生成笔记",
+  "mnNotesEmptyBody": "Audar 云端已处理完成，但没有返回任何笔记内容。请尝试重新生成，或换一种笔记语言。",
+  "mnNotesFailedTitle": "笔记生成失败",
+  "mnNotesFailedReason": "Audar 云端返回：{reason}",
+  "mnNotesFailedOffline": "无法连接 Audar 云端。请检查网络连接后重试。",
+  "mnNotesFailedGeneric": "Audar 云端这次未能生成笔记。",
+  "mnNotesTranscriptSafe": "转写稿已保存，仍可导出。",
+  "mnRegenerateEmptyKept": "Audar 云端没有返回笔记内容，当前笔记未变更。",
+  "mnNoteOverview": "概述",
+  "mnNoteKeyPoints": "要点",
+  "mnNoteDecisions": "决策",
+  "mnNoteActionItems": "行动项",
+  "mnNoteNextSteps": "后续步骤"
 }

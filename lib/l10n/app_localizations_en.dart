@@ -2118,4 +2118,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get frReplayHint =>
       'Go through permissions, the microphone check and shortcut practice again.';
+
+  @override
+  String get mnNotesCloudLabel => 'Notes by Audar Cloud';
+
+  @override
+  String get mnNotesCloudHint =>
+      'AI notes are written in Audar Cloud from this meeting\'s transcript. The transcript stays on screen and can be exported whatever happens to the notes.';
+
+  @override
+  String get mnNotesGeneratingCloud =>
+      'Audar Cloud is writing notes from your transcript. You can keep reading or export the transcript meanwhile.';
+
+  @override
+  String get mnNotesReady => 'Notes ready';
+
+  @override
+  String get mnNotesEmptyTitle =>
+      'Notes couldn\'t be generated from this transcript';
+
+  @override
+  String get mnNotesEmptyBody =>
+      'Audar Cloud finished but returned no notes. Try regenerating, or pick another notes language.';
+
+  @override
+  String get mnNotesFailedTitle => 'Couldn\'t generate notes';
+
+  @override
+  String mnNotesFailedReason(String reason) {
+    return 'Audar Cloud said: $reason';
+  }
+
+  @override
+  String get mnNotesFailedOffline =>
+      'Couldn\'t reach Audar Cloud. Check your connection and try again.';
+
+  @override
+  String get mnNotesFailedGeneric =>
+      'Audar Cloud couldn\'t generate notes this time.';
+
+  @override
+  String get mnNotesTranscriptSafe =>
+      'Your transcript is saved and can still be exported.';
+
+  @override
+  String get mnRegenerateEmptyKept =>
+      'Audar Cloud returned no notes. Your current notes are unchanged.';
+
+  @override
+  String get mnNoteOverview => 'Overview';
+
+  @override
+  String get mnNoteKeyPoints => 'Key points';
+
+  @override
+  String get mnNoteDecisions => 'Decisions';
+
+  @override
+  String get mnNoteActionItems => 'Action items';
+
+  @override
+  String get mnNoteNextSteps => 'Next steps';
 }

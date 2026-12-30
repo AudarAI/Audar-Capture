@@ -616,7 +616,8 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
   }
 }
 
-/// Two or more mutually exclusive pills on a sunken track.
+/// Two or more mutually exclusive pills on a sunken track. Each pill can be
+/// reached with Tab, chosen with Space or Enter, and shows a focus ring.
 class SegmentedPills<T> extends StatelessWidget {
   const SegmentedPills({
     super.key,
@@ -632,58 +633,101 @@ class SegmentedPills<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
     return Container(
-      height: AudarTokens.control,
+      constraints: const BoxConstraints(minHeight: AudarTokens.control),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: c.panel2,
         borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (value, label) in segments)
-            GestureDetector(
-              onTap: () => onChanged(value),
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: AnimatedContainer(
-                  duration: AudarTokens.state,
-                  curve: AudarTokens.ease,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: value == selected ? c.bg : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
-                    boxShadow: value == selected
-                        ? [
-                            BoxShadow(
-                              color: c.shadow,
-                              blurRadius: 3,
-                              offset: const Offset(0, 1),
-                            ),
-                            BoxShadow(
-                              color: c.shadow.withValues(
-                                alpha: c.shadow.a * 0.5,
-                              ),
-                              blurRadius: 0.5,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: AudarTokens.fsBase,
-                      fontWeight: value == selected
-                          ? FontWeight.w600
-                          : FontWeight.w500,
-                      color: value == selected ? c.ink : c.muted,
-                    ),
-                  ),
-                ),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (value, label) in segments)
+              _Pill(
+                label: label,
+                selected: value == selected,
+                onTap: () => onChanged(value),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatefulWidget {
+  const _Pill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_Pill> createState() => _PillState();
+}
+
+class _PillState extends State<_Pill> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AudarColors.of(context);
+    final selected = widget.selected;
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => widget.onTap(),
+          ),
+        },
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: AudarTokens.state,
+            curve: AudarTokens.ease,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              color: selected ? c.bg : Colors.transparent,
+              borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
+              border: Border.all(
+                color: _focused ? c.accent : Colors.transparent,
+                width: 1.5,
+              ),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                        color: c.shadow,
+                        blurRadius: 3,
+                        offset: const Offset(0, 1),
+                      ),
+                      BoxShadow(
+                        color: c.shadow.withValues(alpha: c.shadow.a * 0.5),
+                        blurRadius: 0.5,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Text(
+              widget.label,
+              style: TextStyle(
+                fontSize: AudarTokens.fsBase,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected ? c.ink : c.muted,
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
