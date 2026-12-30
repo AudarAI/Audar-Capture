@@ -2724,7 +2724,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation and meeting transcripts work offline.'**
+  /// **'Audar-ASR-V2-Edge runs on your Mac. Unless you turn on the Audar Cloud fallback, your audio stays on it, and dictation and meeting transcripts work offline once you\'re signed in.'**
   String get seLocalHint;
 
   /// No description provided for @sePrivate.
@@ -2742,7 +2742,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalScope.
   ///
   /// In en, this message translates to:
-  /// **'Used for dictation and Meeting Notes transcripts. AI notes and Live Translation keep using Audar Cloud.'**
+  /// **'Used for dictation and meetings recorded in Audar. Imported files, AI notes and Live Translation keep using Audar Cloud.'**
   String get seLocalScope;
 
   /// No description provided for @edgeModelMeta.
@@ -3066,7 +3066,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeFallbackHint.
   ///
   /// In en, this message translates to:
-  /// **'Otherwise dictation waits for the model, or shows an error.'**
+  /// **'Applies to dictation and new meetings. When off, they wait for the model or show an error instead of sending audio to Audar Cloud.'**
   String get edgeFallbackHint;
 
   /// No description provided for @edgeTry.
@@ -3198,7 +3198,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeInstallMessage.
   ///
   /// In en, this message translates to:
-  /// **'Audar-ASR-V2-Edge ({model}) and the runtime it needs (about {runtime}) are downloaded from Hugging Face and installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.'**
+  /// **'Audar-ASR-V2-Edge ({model}) is downloaded from Hugging Face, and the runtime it needs (about {runtime}) from GitHub and the Python Package Index. Both are installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.'**
   String edgeInstallMessage(String model, String runtime);
 
   /// No description provided for @edgeInstallTime.
@@ -3234,7 +3234,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeErrNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Hugging Face couldn\'t be reached. Check your connection; the download continues from where it stopped.'**
+  /// **'A download server couldn\'t be reached. Check your connection; the download continues from where it stopped.'**
   String get edgeErrNetwork;
 
   /// No description provided for @edgeErrUnavailableTitle.

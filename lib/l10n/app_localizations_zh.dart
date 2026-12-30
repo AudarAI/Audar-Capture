@@ -1399,7 +1399,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge 在你的 Mac 上运行。音频不会离开设备，听写和会议转写离线也能使用。';
+      'Audar-ASR-V2-Edge 在你的 Mac 上运行。除非你开启 Audar 云端备用，音频不会离开设备；登录后，听写和会议转写离线也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -1408,7 +1408,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seLocalUnsupported => '需要搭载 Apple 芯片且运行 macOS 14 或更高版本的 Mac。';
 
   @override
-  String get seLocalScope => '用于听写和会议纪要的转写。AI 纪要和实时翻译仍使用 Audar 云端。';
+  String get seLocalScope =>
+      '用于在 Audar 中录制的听写和会议。导入的文件、AI 纪要和实时翻译仍使用 Audar 云端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -1588,7 +1589,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeFallback => '模型不可用时使用 Audar 云端';
 
   @override
-  String get edgeFallbackHint => '否则听写会等待模型，或显示错误。';
+  String get edgeFallbackHint =>
+      '适用于听写和新的会议。关闭时，它们会等待模型或显示错误，而不会把音频发送到 Audar 云端。';
 
   @override
   String get edgeTry => '用文件试一试';
@@ -1665,7 +1667,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String edgeInstallMessage(String model, String runtime) {
-    return '将从 Hugging Face 下载 Audar-ASR-V2-Edge（$model）及其所需的运行环境（约 $runtime），并安装到你的 Audar 文件夹。不会更改 Mac 上的其他内容，可随时移除。';
+    return '将从 Hugging Face 下载 Audar-ASR-V2-Edge（$model），并从 GitHub 和 Python 软件包索引（PyPI）下载其所需的运行环境（约 $runtime），二者都安装到你的 Audar 文件夹。不会更改 Mac 上的其他内容，可随时移除。';
   }
 
   @override
@@ -1684,7 +1686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeErrNetworkTitle => '下载已中断';
 
   @override
-  String get edgeErrNetwork => '无法连接 Hugging Face。请检查网络连接；下载会从中断处继续。';
+  String get edgeErrNetwork => '无法连接下载服务器。请检查网络连接；下载会从中断处继续。';
 
   @override
   String get edgeErrUnavailableTitle => '模型暂时不可用';
@@ -3257,7 +3259,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge 在你的 Mac 上運行。音頻不會離開設備，聽寫和會議轉寫離線也能使用。';
+      'Audar-ASR-V2-Edge 在你的 Mac 上運行。除非你開啟 Audar 雲端備用，音頻不會離開設備；登入後，聽寫和會議轉寫離線也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -3266,7 +3268,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seLocalUnsupported => '需要搭載 Apple 晶片且執行 macOS 14 或更新版本的 Mac。';
 
   @override
-  String get seLocalScope => '用於聽寫和會議紀要的轉寫。AI 紀要和實時翻譯仍使用 Audar 雲端。';
+  String get seLocalScope =>
+      '用於在 Audar 中錄製的聽寫和會議。匯入的檔案、AI 紀要和實時翻譯仍使用 Audar 雲端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -3446,7 +3449,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgeFallback => '模型不可用時使用 Audar 雲端';
 
   @override
-  String get edgeFallbackHint => '否則聽寫會等待模型，或顯示錯誤。';
+  String get edgeFallbackHint =>
+      '適用於聽寫和新的會議。關閉時，它們會等待模型或顯示錯誤，而不會把音頻傳送到 Audar 雲端。';
 
   @override
   String get edgeTry => '用文件試一試';
@@ -3523,7 +3527,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String edgeInstallMessage(String model, String runtime) {
-    return '將從 Hugging Face 下載 Audar-ASR-V2-Edge（$model）及其所需的運行環境（約 $runtime），並安裝到你的 Audar 文件夾。不會更改 Mac 上的其他內容，可隨時移除。';
+    return '將從 Hugging Face 下載 Audar-ASR-V2-Edge（$model），並從 GitHub 和 Python 套件索引（PyPI）下載其所需的運行環境（約 $runtime），兩者都安裝到你的 Audar 文件夾。不會更改 Mac 上的其他內容，可隨時移除。';
   }
 
   @override
@@ -3542,7 +3546,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgeErrNetworkTitle => '下載已中斷';
 
   @override
-  String get edgeErrNetwork => '無法連接 Hugging Face。請檢查網絡連接；下載會從中斷處繼續。';
+  String get edgeErrNetwork => '無法連接下載伺服器。請檢查網絡連接；下載會從中斷處繼續。';
 
   @override
   String get edgeErrUnavailableTitle => '模型暫時不可用';

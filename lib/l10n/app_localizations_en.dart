@@ -1468,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation and meeting transcripts work offline.';
+      'Audar-ASR-V2-Edge runs on your Mac. Unless you turn on the Audar Cloud fallback, your audio stays on it, and dictation and meeting transcripts work offline once you\'re signed in.';
 
   @override
   String get sePrivate => 'Private';
@@ -1479,7 +1479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seLocalScope =>
-      'Used for dictation and Meeting Notes transcripts. AI notes and Live Translation keep using Audar Cloud.';
+      'Used for dictation and meetings recorded in Audar. Imported files, AI notes and Live Translation keep using Audar Cloud.';
 
   @override
   String edgeModelMeta(String size) {
@@ -1666,7 +1666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edgeFallbackHint =>
-      'Otherwise dictation waits for the model, or shows an error.';
+      'Applies to dictation and new meetings. When off, they wait for the model or show an error instead of sending audio to Audar Cloud.';
 
   @override
   String get edgeTry => 'Try it on a file';
@@ -1745,7 +1745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String edgeInstallMessage(String model, String runtime) {
-    return 'Audar-ASR-V2-Edge ($model) and the runtime it needs (about $runtime) are downloaded from Hugging Face and installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.';
+    return 'Audar-ASR-V2-Edge ($model) is downloaded from Hugging Face, and the runtime it needs (about $runtime) from GitHub and the Python Package Index. Both are installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.';
   }
 
   @override
@@ -1766,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get edgeErrNetwork =>
-      'Hugging Face couldn\'t be reached. Check your connection; the download continues from where it stopped.';
+      'A download server couldn\'t be reached. Check your connection; the download continues from where it stopped.';
 
   @override
   String get edgeErrUnavailableTitle => 'The model isn\'t available right now';
