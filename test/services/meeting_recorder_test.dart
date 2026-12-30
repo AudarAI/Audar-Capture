@@ -334,6 +334,9 @@ void main() {
       final v = ByteData.sublistView(file.readAsBytesSync());
       expect(v.getUint32(40, Endian.little), 64000);
       r.dispose();
+      // The crashed writer's handle would be gone with its process; close it
+      // so the folder can be deleted (Windows refuses while a file is open).
+      await w.close();
     },
   );
 }

@@ -7,10 +7,12 @@ import 'package:audar/app/app_services.dart';
 import 'package:audar/core/config/user_config.dart';
 import 'package:audar/core/hotkeys/blacklist.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/ui/key_mapping.dart';
 import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
+import '../support/test_home.dart';
 
 class _Capture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
@@ -47,7 +49,14 @@ void main() {
 
   /// Builds the app inside the widget test's fake-time zone.
   Future<AppServices> pumpApp(WidgetTester tester) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
+      permissions: const UngatedPermissions(),
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: http.request,
       audarConnector: server.connect,

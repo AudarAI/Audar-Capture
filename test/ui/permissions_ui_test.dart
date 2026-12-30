@@ -11,6 +11,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_permissions.dart';
+import '../support/test_home.dart';
 
 void main() {
   Future<AppServices> pumpApp(
@@ -19,7 +20,13 @@ void main() {
     String language = '',
     FakeDragHelperPanel? helper,
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
         'preferences': {'language': language},

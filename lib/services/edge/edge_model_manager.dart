@@ -537,8 +537,15 @@ class EdgeModelManager extends ChangeNotifier {
     try {
       if (!await from.exists() || await from.length() != f.size) return false;
       await to.parent.create(recursive: true);
-      final r = await Process.run('/bin/ln', [from.path, to.path]);
-      if (r.exitCode != 0) await from.copy(to.path);
+      // Without /bin/ln (Windows) Process.run throws: copy instead.
+      var linked = false;
+      try {
+        final r = await Process.run('/bin/ln', [from.path, to.path]);
+        linked = r.exitCode == 0;
+      } on ProcessException {
+        linked = false;
+      }
+      if (!linked) await from.copy(to.path);
       return true;
     } catch (_) {
       return false;

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_audar_server.dart';
 import '../support/fake_edge.dart';
 import '../support/fake_permissions.dart';
+import '../support/test_home.dart';
 
 class _NoLinks implements DeepLinks {
   @override
@@ -61,7 +62,11 @@ void main() {
         await edge.install();
         await speakers.init();
       });
+      // Never the real ~/.audar.
+      final home = TestHome();
       final s = AppServices.create(
+        liveTranslateDir: home.liveTranslate,
+        clipboardDir: home.clipboard,
         backend: MemoryConfigBackend({...signedInAudarConfig()}),
         audarHttp: signedInAudarHttp().request,
         audarConnector: FakeAudarServer().connect,

@@ -12,6 +12,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_clipboard.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory dir;
@@ -31,7 +32,12 @@ void main() {
     Size size = const Size(1400, 1000),
     FakeFileOpener? files,
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      edge: home.edge(),
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
         if (enabled) 'clipboardManager': {'enabled': 'true'},

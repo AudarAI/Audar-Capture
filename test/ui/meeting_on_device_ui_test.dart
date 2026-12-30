@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 /// No deep links (the plugin has no test implementation).
 class _NoLinks implements DeepLinks {
@@ -266,7 +267,12 @@ void main() {
 
     Future<AppServices> pumpApp(WidgetTester tester) async {
       http = meetingsHttp(list: [meetingJson('mtg-1')..remove('segments')]);
+      // Never the real ~/.audar.
+      final home = TestHome();
       final services = AppServices.create(
+        liveTranslateDir: home.liveTranslate,
+        clipboardDir: home.clipboard,
+        edge: home.edge(),
         backend: MemoryConfigBackend({...signedInAudarConfig()}),
         audarHttp: http.request,
         audarConnector: FakeAudarServer().connect,

@@ -143,7 +143,15 @@ class LoginPage extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2, color: c.bg),
                 ),
                 const SizedBox(width: 12),
-                Text(l.loginSigningIn),
+                // Long translations or large system text sizes shorten the
+                // label instead of overflowing the fixed-width button.
+                Flexible(
+                  child: Text(
+                    l.loginSigningIn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             )
           : Text(l.loginWithBrowser),
@@ -158,10 +166,12 @@ class LoginPage extends StatelessWidget {
         key: const Key('login-pending'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          _LinkButton(
-            key: const Key('login-reopen'),
-            label: l.loginReopen,
-            onTap: () => unawaited(auth.reopenSignIn()),
+          Flexible(
+            child: _LinkButton(
+              key: const Key('login-reopen'),
+              label: l.loginReopen,
+              onTap: () => unawaited(auth.reopenSignIn()),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -170,10 +180,12 @@ class LoginPage extends StatelessWidget {
               style: TextStyle(fontSize: AudarTokens.fsLg, color: c.muted2),
             ),
           ),
-          _LinkButton(
-            key: const Key('login-cancel'),
-            label: l.cancel,
-            onTap: auth.cancelSignIn,
+          Flexible(
+            child: _LinkButton(
+              key: const Key('login-cancel'),
+              label: l.cancel,
+              onTap: auth.cancelSignIn,
+            ),
           ),
         ],
       );
@@ -211,6 +223,8 @@ class _LinkButton extends StatelessWidget {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           fontSize: AudarTokens.fsMd,
           fontWeight: FontWeight.w400,

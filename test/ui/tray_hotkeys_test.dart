@@ -11,9 +11,11 @@ import 'package:audar/platform/app_tray.dart';
 import 'package:audar/platform/float_bar_panel.dart';
 import 'package:audar/platform/global_hotkeys.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
+import '../support/test_home.dart';
 
 class _Capture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
@@ -124,7 +126,14 @@ void main() {
     WidgetTester tester, {
     String language = '',
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
+      permissions: const UngatedPermissions(),
       appVersion: '9.8.7',
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
@@ -253,7 +262,7 @@ void main() {
     final services = await pumpApp(tester, language: 'zh-CN');
     await tester.pumpAndSettle();
     expect(tray.menus.last.openSettings, '打开设置');
-    expect(tray.menus.last.quit, '退出 Audar');
+    expect(tray.menus.last.quit, '退出 Audar Capture');
     expect(tray.menus.last.microphone, '选择麦克风');
     expect(tray.menus.last.wordCount, '字数统计: 0 字');
     expect(

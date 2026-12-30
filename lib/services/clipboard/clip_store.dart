@@ -140,11 +140,14 @@ class ClipStore {
     final src = imageFile(id);
     if (t == null || !src.existsSync()) return false;
     try {
-      final thumb = await t(await src.readAsBytes(), thumbMaxEdge);
+      // Synchronous file access, like the rest of the store (insert wrote
+      // this image the same way): no file is left open while awaiting, which
+      // on Windows would stop the folder from being deleted.
+      final thumb = await t(src.readAsBytesSync(), thumbMaxEdge);
       if (thumb == null || thumb.isEmpty || !_rows.containsKey(id)) {
         return false;
       }
-      await thumbFile(id).writeAsBytes(thumb);
+      _write(thumbFile(id), thumb);
       return true;
     } catch (e) {
       _log.warn('thumbnail failed id:$id: $e');

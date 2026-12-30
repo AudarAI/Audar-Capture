@@ -14,10 +14,12 @@ import 'package:audar/core/hotkeys/blacklist.dart';
 import 'package:audar/core/hotkeys/hotkey_features.dart';
 import 'package:audar/l10n/app_localizations.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/ui/audar_app.dart';
 import 'package:audar/ui/strings.dart';
 
 import '../support/fake_audar_server.dart';
+import '../support/test_home.dart';
 
 class _Capture implements AudioCapture {
   @override
@@ -91,8 +93,13 @@ void main() {
     });
 
     test('Chinese catalogues are actually translated', () {
+      // The product name is a brand and stays in English, so strings that are
+      // nothing but the product name (the app title, login title and tray
+      // tooltip) are the same in every catalogue.
       final same = _messageKeys(en)
-          .where((k) => k != '@@locale' && k != 'appTitle' && zh[k] == en[k])
+          .where(
+            (k) => k != '@@locale' && en[k] != en['appTitle'] && zh[k] == en[k],
+          )
           .toList();
       expect(same, isEmpty, reason: 'untranslated zh keys');
     });
@@ -158,7 +165,14 @@ void main() {
       String systemLocale = 'zh_CN',
       String language = '',
     }) async {
+      // Never the real ~/.audar.
+      final home = TestHome();
       final services = AppServices.create(
+        meetingsDir: home.meetings,
+        liveTranslateDir: home.liveTranslate,
+        clipboardDir: home.clipboard,
+        edge: home.edge(),
+        permissions: const UngatedPermissions(),
         backend: MemoryConfigBackend({
           ...signedInAudarConfig(),
           if (language.isNotEmpty) 'preferences': {'language': language},

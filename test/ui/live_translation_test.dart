@@ -12,6 +12,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 class FakeSubtitlePanel implements SubtitlePanel {
   final List<SubtitleState> shown = [];
@@ -55,7 +56,11 @@ void main() {
     SubtitlePanel? panel,
     String target = 'en-US',
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: meetingsHttp().request,
       audarConnector: server.connect,

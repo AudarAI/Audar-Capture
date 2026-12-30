@@ -12,6 +12,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 class _Dialogs implements FileDialogs {
   String? savePath;
@@ -71,7 +72,12 @@ void main() {
     FakeUploader? uploader,
     FakeDetectPlatform? detect,
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
       backend: MemoryConfigBackend({if (signedIn) ...signedInAudarConfig()}),
       audarHttp: http.request,
       audarConnector: (server ?? FakeAudarServer()).connect,
@@ -177,7 +183,12 @@ void main() {
             'refresh_token': 'rt-1',
           });
         });
+      // Never the real ~/.audar.
+      final home = TestHome();
       final services = AppServices.create(
+        liveTranslateDir: home.liveTranslate,
+        clipboardDir: home.clipboard,
+        edge: home.edge(),
         backend: MemoryConfigBackend({
           'audarAuth': {
             'credentials': AudarCredentials(
@@ -329,11 +340,12 @@ void main() {
       await tester.tap(find.byKey(const Key('export-transcript-srt')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('export-go')));
-      final out = File(dialogs.savePath!);
-      // The file write is real I/O: give it real time.
+      // The file write is real I/O: give it real time. Wait for the message
+      // shown once the write has finished, so the file is closed again
+      // (Windows cannot delete the folder while it is open).
       for (
         var i = 0;
-        i < 50 && !(out.existsSync() && out.lengthSync() > 0);
+        i < 50 && find.text('Export successful').evaluate().isEmpty;
         i++
       ) {
         await tester.runAsync(
@@ -341,6 +353,7 @@ void main() {
         );
         await tester.pump();
       }
+      expect(find.text('Export successful'), findsOneWidget);
       expect(dialogs.suggested, 'Q4 sync-transcript.srt');
       expect(
         File(dialogs.savePath!).readAsStringSync(),

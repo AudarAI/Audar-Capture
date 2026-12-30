@@ -11,6 +11,7 @@ import 'package:audar/services/stt/audar_stt_session.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -162,7 +163,7 @@ void main() {
 
     tearDown(() async {
       session.dispose();
-      await dir.delete(recursive: true);
+      await deleteTempDir(dir);
     });
 
     test(

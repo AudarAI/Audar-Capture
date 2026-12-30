@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_audar_server.dart';
 import '../support/fake_edge.dart';
 import '../support/fake_permissions.dart';
+import '../support/test_home.dart';
 
 /// Settings › Speech engine: choosing the on-device model asks first, with
 /// the licence to accept, then installs it; dictation follows the choice.
@@ -34,7 +35,11 @@ void main() {
     WidgetTester tester,
     EdgeModelManager edge,
   ) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: signedInAudarHttp().request,
       audarConnector: FakeAudarServer().connect,

@@ -8,11 +8,13 @@ import 'package:audar/core/config/user_config.dart';
 import 'package:audar/core/hotkeys/blacklist.dart';
 import 'package:audar/platform/app_tray.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/services/auth/audar_auth.dart';
 import 'package:audar/services/stt/audar_stt_session.dart';
 import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
+import '../support/test_home.dart';
 
 class _Opener implements UrlOpener {
   final opened = <Uri>[];
@@ -72,7 +74,14 @@ void main() {
     Map<String, Map<String, String>> config = const {},
     bool signedIn = true,
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
+      permissions: const UngatedPermissions(),
       backend: MemoryConfigBackend({
         if (signedIn) ...signedInAudarConfig(),
         ...config,
@@ -127,7 +136,7 @@ void main() {
       expect(session, isA<AudarSttSession>());
       expect(
         (session as AudarSttSession).wsBase.toString(),
-        'wss://api.staging.audarai.com',
+        'wss://api.audarai.com',
       );
       expect(session.language, isNull);
 
@@ -183,7 +192,12 @@ void main() {
       expect(s.audarAuth.status, AudarAuthStatus.signedIn);
       expect(tray.shown, 1, reason: 'the app comes forward from the browser');
       expect(find.byKey(const Key('login-browser')), findsNothing);
-      expect(find.text('Ada'), findsOneWidget); // sidebar account
+      // The account's name is in the account menu in the top bar.
+      await tester.tap(find.byKey(const Key('sidebar-account')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ada'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sidebar-account')));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
@@ -253,7 +267,7 @@ void main() {
 
   testWidgets('the server can be changed before signing in', (tester) async {
     final s = await pumpApp(tester, signedIn: false);
-    expect(find.text('api.staging.audarai.com'), findsOneWidget);
+    expect(find.text('api.audarai.com'), findsOneWidget);
     await tester.tap(find.byKey(const Key('login-server')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -279,7 +293,7 @@ void main() {
     expect(settings.audarApiBase, defaultAudarApiBase);
     settings.audarApiBase = 'http://evil.example';
     expect(settings.audarApiBase, defaultAudarApiBase);
-    expect(settings.audarWsBase.toString(), 'wss://api.staging.audarai.com');
+    expect(settings.audarWsBase.toString(), 'wss://api.audarai.com');
   });
 
   testWidgets('a stored session shows as signed in at startup', (tester) async {

@@ -8,6 +8,7 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_permissions.dart';
+import '../support/test_home.dart';
 
 /// The window shell: collapsible sidebar, the top bar's theme switch and
 /// account menu, and the setup card at the foot of the sidebar.
@@ -16,7 +17,13 @@ void main() {
     WidgetTester tester, {
     SystemPermissions? permissions,
   }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: signedInAudarHttp().request,
       audarConnector: FakeAudarServer().connect,

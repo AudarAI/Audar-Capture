@@ -13,6 +13,7 @@ import 'package:audar/ui/theme/audar_theme.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory dir;
@@ -43,9 +44,9 @@ void main() {
     );
   });
 
-  tearDown(() {
+  tearDown(() async {
     session.dispose();
-    dir.deleteSync(recursive: true);
+    await deleteTempDir(dir);
   });
 
   Widget view({LtFontSize fontSize = LtFontSize.standard}) => MaterialApp(
