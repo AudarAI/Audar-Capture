@@ -2,6 +2,12 @@
 
 Thanks for helping build Audar Capture. This guide keeps contributions simple and reviewable.
 
+## Choose work
+
+Start in the [work queue](docs/BACKLOG.md). Check the linked issue and recent merges before implementing. For a new task, use the delivery issue template and reference its backlog ID. Document the intended user outcome, dependencies and [test cases](docs/ACCEPTANCE.md). Keep one reviewable outcome per pull request.
+
+Use the [architecture map](docs/ARCHITECTURE.md), [layout proposals](docs/design/README.md) and [release brief](docs/RELEASE.md). Keep proposed behaviour separate from the current [functional spec](docs/SPEC.md).
+
 ## Before you start
 
 - For anything larger than a small fix, open an issue first so we can agree on the approach.

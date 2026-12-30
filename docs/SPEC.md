@@ -4,6 +4,8 @@ Requirement IDs (for example `P-5`, `H-5`) are referenced from the code and the 
 
 > **Status:** this specification describes the current implementation and will evolve with new Audar Capture designs.
 
+See [architecture](ARCHITECTURE.md) for the optional Apple silicon speech engine and local meetings. The meeting API requirements below describe the cloud path. Proposed layouts and release work are tracked separately in the [backlog](BACKLOG.md).
+
 ## 0. Scope
 
 | In scope (implemented) | Out of scope (interface only / not implemented) |
@@ -13,7 +15,7 @@ Requirement IDs (for example `P-5`, `H-5`) are referenced from the code and the 
 | Ogg/Opus container, WAV | Text insertion via synthesized keystrokes / AX, selection verification |
 | Hotkey binding model, display, blacklist, validation | Screenshots, ScreenCaptureKit, system-audio tap |
 | Language variants, locale normalization, translation targets | Login UI flows, telemetry, Sentry, auto-update download |
-| Settings store with user-config string semantics | Local ASR, selection-translation popups |
+| Settings store with user-config string semantics | Selection-translation popups |
 | Error-code model, request signing (key injected, never bundled) | |
 | Pure helpers: transcripts, context formatter, masking, deep links, update feed, release notes, etc. | |
 | Flutter UI: dictation status / FloatBar, shortcuts, languages, settings | |
