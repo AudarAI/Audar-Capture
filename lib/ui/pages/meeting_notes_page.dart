@@ -18,10 +18,21 @@ import '../meetings/recording_view.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
 
+/// What Meeting Notes can be asked to start from elsewhere (Home).
+enum MeetingAction { newMeeting, importFile }
+
 /// Meeting Notes: the notes list, the recording screen and a note's detail.
 class MeetingNotesPage extends StatefulWidget {
-  const MeetingNotesPage({super.key, required this.services});
+  const MeetingNotesPage({
+    super.key,
+    required this.services,
+    this.actionRequests,
+  });
   final AppServices services;
+
+  /// An action to run through the page's own New Note / Import File flow
+  /// when it opens or while it is shown; cleared once taken.
+  final ValueNotifier<MeetingAction?>? actionRequests;
 
   @override
   State<MeetingNotesPage> createState() => _MeetingNotesPageState();
@@ -60,6 +71,26 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     });
     widget.services.meetingToOpen.addListener(_openRequested);
     _openRequested();
+    widget.actionRequests?.addListener(_actionRequested);
+    _actionRequested();
+  }
+
+  /// Home asked for a new meeting or an import: run the page's own flow.
+  void _actionRequested() {
+    final requests = widget.actionRequests;
+    final action = requests?.value;
+    if (requests == null || action == null) return;
+    requests.value = null;
+    // Called from initState too, before the first build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _auth.status != AudarAuthStatus.signedIn) return;
+      switch (action) {
+        case MeetingAction.newMeeting:
+          _newNote();
+        case MeetingAction.importFile:
+          unawaited(_import());
+      }
+    });
   }
 
   /// Live Translation asked to show a meeting (a session's AI notes).
@@ -103,6 +134,7 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
     _auth.removeListener(_onAuth);
     _recorder.removeListener(_onRecorder);
     widget.services.meetingToOpen.removeListener(_openRequested);
+    widget.actionRequests?.removeListener(_actionRequested);
     unawaited(_created?.cancel());
     _list.dispose();
     super.dispose();

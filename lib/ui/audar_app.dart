@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app/app_services.dart';
+import '../core/permissions/permission_rules.dart' show PermissionKind;
 import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
 import '../platform/window_chrome.dart';
@@ -12,6 +13,7 @@ import '../services/auth/audar_auth.dart';
 import '../services/onboarding/first_run_controller.dart';
 import '../services/meetings/meeting_recorder.dart';
 import 'first_run/first_run_flow.dart';
+import 'home/home_model.dart';
 import 'meetings/meeting_format.dart';
 import '../services/live_translate/live_translate_session.dart';
 import 'pages/clipboard_page.dart';
@@ -101,6 +103,18 @@ class _HomeShellState extends State<HomeShell> {
   late final FirstRunController _firstRun;
   bool _firstRunVisible = false;
 
+  /// Home's view state, kept here so a failure seen on another page is still
+  /// on Home when the user comes back.
+  late final HomeModel _home = HomeModel(
+    dictation: widget.services.dictation,
+    hotkeys: widget.services.hotkeys,
+    settings: widget.services.settings,
+    shortcutActive: widget.services.globalHotkeys?.active,
+  );
+
+  /// Home's New meeting / Import file, taken by Meeting Notes when it opens.
+  final _meetingActions = ValueNotifier<MeetingAction?>(null);
+
   @override
   void initState() {
     super.initState();
@@ -116,6 +130,7 @@ class _HomeShellState extends State<HomeShell> {
     )..showIfFirstRun();
     _firstRunVisible = _firstRun.visible;
     _firstRun.addListener(_onFirstRunChanged);
+    _home; // Start following dictation before Home is first shown.
     widget.services.dictation.askAudar.listen((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -157,6 +172,17 @@ class _HomeShellState extends State<HomeShell> {
   /// Help › Replay setup guide (account menu and Settings).
   void _replaySetup() => _firstRun.replay();
 
+  /// Opens Meeting Notes and has it run [action] through its own flow.
+  void _meetingAction(MeetingAction action) {
+    _meetingActions.value = action;
+    _go(_meetingsIndex);
+  }
+
+  /// The empty Home list's practice action. Until the first-run practice
+  /// flow exists (#49) it starts a hands-free dictation right on Home, whose
+  /// result lands in Recent dictations; point it at that flow once it does.
+  void _practice() => _home.startCapture();
+
   @override
   void dispose() {
     _firstRun
@@ -166,6 +192,8 @@ class _HomeShellState extends State<HomeShell> {
     unawaited(_meetingStart?.cancel());
     unawaited(_subtitleFocus?.cancel());
     unawaited(_clipboardOpen?.cancel());
+    _home.dispose();
+    _meetingActions.dispose();
     super.dispose();
   }
 
@@ -183,8 +211,16 @@ class _HomeShellState extends State<HomeShell> {
     }
     final l = AppLocalizations.of(context);
     final pages = [
-      HomePage(services: s),
-      MeetingNotesPage(services: s),
+      HomePage(
+        model: _home,
+        onNewMeeting: () => _meetingAction(MeetingAction.newMeeting),
+        onImportFile: () => _meetingAction(MeetingAction.importFile),
+        onPractice: _practice,
+        onOpenShortcuts: () => _go(_shortcutsIndex),
+        onFixShortcut: () =>
+            unawaited(s.permissions.openSettings(PermissionKind.accessibility)),
+      ),
+      MeetingNotesPage(services: s, actionRequests: _meetingActions),
       LiveTranslationPage(services: s, onOpenMeeting: _openMeeting),
       ClipboardPage(
         manager: s.clipboard,

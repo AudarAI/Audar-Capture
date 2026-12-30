@@ -508,6 +508,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Write, translate and capture ideas as naturally as you speak.';
 
   @override
+  String homeDictateWithKey(String key) {
+    return 'Hold $key to dictate';
+  }
+
+  @override
+  String get homeNoShortcut => 'No dictation shortcut is set.';
+
+  @override
+  String get homeSetShortcut => 'Set shortcut';
+
+  @override
+  String get homeShortcutInactiveTitle => 'Shortcut inactive';
+
+  @override
+  String get homeNewMeeting => 'New meeting';
+
+  @override
+  String get homeImportFile => 'Import file';
+
+  @override
+  String get homeInputDefault => 'System default microphone';
+
+  @override
+  String get homeEngineCloud => 'Dictation via Audar Cloud';
+
+  @override
+  String get homeEngineLocal => 'Dictation on this Mac';
+
+  @override
+  String get homeRecentDictations => 'Recent dictations';
+
+  @override
+  String get homeEmptyTitle => 'No dictations yet';
+
+  @override
+  String get homeEmptyHint =>
+      'Try a short practice dictation to see how it works.';
+
+  @override
+  String get homePractice => 'Practice dictation';
+
+  @override
+  String get homeFailureTitle => 'Dictation failed';
+
+  @override
+  String get homeRetry => 'Try again';
+
+  @override
+  String get homeCopyLast => 'Copy last text';
+
+  @override
+  String get homeDismiss => 'Dismiss';
+
+  @override
   String get copy => 'Copy';
 
   @override

@@ -491,6 +491,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSubtitle => '像说话一样自然地写作、翻译和记录想法。';
 
   @override
+  String homeDictateWithKey(String key) {
+    return '按住 $key 开始听写';
+  }
+
+  @override
+  String get homeNoShortcut => '尚未设置听写快捷键。';
+
+  @override
+  String get homeSetShortcut => '设置快捷键';
+
+  @override
+  String get homeShortcutInactiveTitle => '快捷键未生效';
+
+  @override
+  String get homeNewMeeting => '新建会议';
+
+  @override
+  String get homeImportFile => '导入文件';
+
+  @override
+  String get homeInputDefault => '系统默认麦克风';
+
+  @override
+  String get homeEngineCloud => '通过 Audar 云端听写';
+
+  @override
+  String get homeEngineLocal => '在这台 Mac 上听写';
+
+  @override
+  String get homeRecentDictations => '最近的听写';
+
+  @override
+  String get homeEmptyTitle => '还没有听写记录';
+
+  @override
+  String get homeEmptyHint => '试着做一次简短的练习听写，看看效果。';
+
+  @override
+  String get homePractice => '练习听写';
+
+  @override
+  String get homeFailureTitle => '听写失败';
+
+  @override
+  String get homeRetry => '重试';
+
+  @override
+  String get homeCopyLast => '复制上一段文字';
+
+  @override
+  String get homeDismiss => '关闭';
+
+  @override
   String get copy => '复制';
 
   @override
@@ -2550,6 +2603,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get homeSubtitle => '像說話一樣自然地寫作、翻譯和記錄想法。';
+
+  @override
+  String homeDictateWithKey(String key) {
+    return '按住 $key 開始聽寫';
+  }
+
+  @override
+  String get homeNoShortcut => '尚未設定聽寫快速鍵。';
+
+  @override
+  String get homeSetShortcut => '設定快速鍵';
+
+  @override
+  String get homeShortcutInactiveTitle => '快速鍵未生效';
+
+  @override
+  String get homeNewMeeting => '新增會議';
+
+  @override
+  String get homeImportFile => '匯入檔案';
+
+  @override
+  String get homeInputDefault => '系統預設麥克風';
+
+  @override
+  String get homeEngineCloud => '透過 Audar 雲端聽寫';
+
+  @override
+  String get homeEngineLocal => '在這台 Mac 上聽寫';
+
+  @override
+  String get homeRecentDictations => '最近的聽寫';
+
+  @override
+  String get homeEmptyTitle => '還沒有聽寫記錄';
+
+  @override
+  String get homeEmptyHint => '試著做一次簡短的練習聽寫，看看效果。';
+
+  @override
+  String get homePractice => '練習聽寫';
+
+  @override
+  String get homeFailureTitle => '聽寫失敗';
+
+  @override
+  String get homeRetry => '重試';
+
+  @override
+  String get homeCopyLast => '複製上一段文字';
+
+  @override
+  String get homeDismiss => '關閉';
 
   @override
   String get copy => '複製';

@@ -196,15 +196,17 @@ void main() {
       final s = await pump(tester);
       expect(find.text('首页'), findsOneWidget);
       expect(find.text('用声音，做更多。'), findsOneWidget);
-      expect(find.text('按住说话'), findsOneWidget);
+      expect(find.text('按住 Fn 开始听写'), findsOneWidget);
       expect(find.textContaining('按住 Fn'), findsOneWidget);
+      expect(find.text('最近的听写'), findsOneWidget);
       s.settings.store.flush();
     });
 
     testWidgets('system zh_HK renders Traditional Chinese', (tester) async {
       final s = await pump(tester, systemLocale: 'zh_HK');
       expect(find.text('首頁'), findsOneWidget);
-      expect(find.text('按住說話'), findsOneWidget);
+      expect(find.text('按住 Fn 開始聽寫'), findsOneWidget);
+      expect(find.text('最近的聽寫'), findsOneWidget);
       s.settings.store.flush();
     });
 
