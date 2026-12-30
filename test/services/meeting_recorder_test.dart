@@ -309,7 +309,8 @@ void main() {
       final file = drafts.fileFor('m1');
       final w = await WavFileWriter.create(file, sampleRate: 16000);
       w.add(Uint8List(64000)); // 2 s
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      // Wait for the writer to reach the disk instead of guessing a delay.
+      await _eventually(() => file.lengthSync() >= 44 + 64000);
       drafts.put(MeetingDraft(id: 'm1', path: file.path, createdAt: now));
       final tiny = drafts.fileFor('m2')..writeAsBytesSync(Uint8List(1000));
       drafts.put(MeetingDraft(id: 'm2', path: tiny.path, createdAt: now));
@@ -325,7 +326,12 @@ void main() {
         drafts: reloaded,
         liveTranscriber: (_) => throw UnimplementedError(),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Recovery runs in the background: wait until it has dropped the stub
+      // and marked the real draft, however slow the machine is.
+      await _eventually(
+        () =>
+            reloaded.drafts.length == 1 && reloaded.drafts.single.error != null,
+      );
       expect(reloaded.drafts.map((d) => d.id), [
         'm1',
       ], reason: 'stubs under 45 KB are dropped');
@@ -339,4 +345,12 @@ void main() {
       await w.close();
     },
   );
+}
+
+/// Polls [done] every 10 ms for up to 5 s; the following expectations report
+/// what is still wrong if it never becomes true.
+Future<void> _eventually(bool Function() done) async {
+  for (var i = 0; i < 500 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
