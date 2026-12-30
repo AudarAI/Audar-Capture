@@ -25,7 +25,10 @@ void main() {
     server = FakeAudarServer()..onConnect = ((s) => s.ready());
     segments = 0;
     final tokens = AudarTokenProvider.apiKey(
-        apiBase: Uri.parse('https://api.example.com'), apiKey: 'k', http: FakeTokenEndpoint().request);
+      apiBase: Uri.parse('https://api.example.com'),
+      apiKey: 'k',
+      http: FakeTokenEndpoint().request,
+    );
     session = LiveTranslateSession(
       capture: FakeCapture(),
       history: LtHistoryStore(Directory('${dir.path}/history')),
@@ -46,25 +49,25 @@ void main() {
   });
 
   Widget view({LtFontSize fontSize = LtFontSize.standard}) => MaterialApp(
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
-        theme: audarTheme(Brightness.light),
-        home: Scaffold(
-          body: LtWorkingView(
-            session: session,
-            fontSize: fontSize,
-            onFontSize: (_) {},
-            onTargetChanged: (_) {},
-            subtitlesSupported: false,
-            showEndCard: false,
-          ),
-        ),
-      );
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('en'),
+    theme: audarTheme(Brightness.light),
+    home: Scaffold(
+      body: LtWorkingView(
+        session: session,
+        fontSize: fontSize,
+        onFontSize: (_) {},
+        onTargetChanged: (_) {},
+        subtitlesSupported: false,
+        showEndCard: false,
+      ),
+    ),
+  );
 
   Future<void> start(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 700);
@@ -81,8 +84,16 @@ void main() {
     await tester.runAsync(() async {
       for (var k = 0; k < n; k++) {
         final i = segments++;
-        server.last.push({'type': 'stt_segment', 'text': 'Sentence $i ${'words ' * 30}', 'segment_index': i});
-        server.last.push({'type': 'translation_complete', 'text': 'Translation $i', 'segment_index': i});
+        server.last.push({
+          'type': 'stt_segment',
+          'text': 'Sentence $i ${'words ' * 30}',
+          'segment_index': i,
+        });
+        server.last.push({
+          'type': 'translation_complete',
+          'text': 'Translation $i',
+          'segment_index': i,
+        });
       }
       await Future<void>.delayed(const Duration(milliseconds: 20));
     });
@@ -90,8 +101,14 @@ void main() {
     await tester.pump();
   }
 
-  ScrollPosition position(WidgetTester tester) =>
-      tester.state<ScrollableState>(find.descendant(of: find.byKey(const Key('lt-transcript')), matching: find.byType(Scrollable))).position;
+  ScrollPosition position(WidgetTester tester) => tester
+      .state<ScrollableState>(
+        find.descendant(
+          of: find.byKey(const Key('lt-transcript')),
+          matching: find.byType(Scrollable),
+        ),
+      )
+      .position;
 
   bool visible(WidgetTester tester, String text) {
     final f = find.textContaining(text, findRichText: true);
@@ -100,19 +117,27 @@ void main() {
     return r.top >= 0 && r.bottom <= 700;
   }
 
-  testWidgets('follows the newest sentence as the transcript grows', (tester) async {
+  testWidgets('follows the newest sentence as the transcript grows', (
+    tester,
+  ) async {
     await start(tester);
     await tester.pumpWidget(view());
     await say(tester, 3);
     for (var round = 0; round < 5; round++) {
       await say(tester, 4);
       expect(position(tester).pixels, 0);
-      expect(visible(tester, 'Sentence ${segments - 1} '), isTrue, reason: 'round $round');
+      expect(
+        visible(tester, 'Sentence ${segments - 1} '),
+        isTrue,
+        reason: 'round $round',
+      );
     }
     expect(find.byKey(const Key('lt-back-to-live')), findsNothing);
   });
 
-  testWidgets('opens at the newest sentence when the page is shown again', (tester) async {
+  testWidgets('opens at the newest sentence when the page is shown again', (
+    tester,
+  ) async {
     await start(tester);
     await tester.pumpWidget(view());
     await say(tester, 20);
@@ -122,7 +147,9 @@ void main() {
     expect(visible(tester, 'Sentence 19 '), isTrue);
   });
 
-  testWidgets('stays at the newest sentence when the font size changes', (tester) async {
+  testWidgets('stays at the newest sentence when the font size changes', (
+    tester,
+  ) async {
     await start(tester);
     await tester.pumpWidget(view());
     await say(tester, 20);
@@ -136,11 +163,16 @@ void main() {
     expect(visible(tester, 'Sentence 19 '), isTrue);
   });
 
-  testWidgets('scrolled back, new sentences do not move what is being read', (tester) async {
+  testWidgets('scrolled back, new sentences do not move what is being read', (
+    tester,
+  ) async {
     await start(tester);
     await tester.pumpWidget(view());
     await say(tester, 20);
-    await tester.drag(find.byKey(const Key('lt-transcript')), const Offset(0, 1200));
+    await tester.drag(
+      find.byKey(const Key('lt-transcript')),
+      const Offset(0, 1200),
+    );
     await tester.pump();
     expect(find.byKey(const Key('lt-back-to-live')), findsOneWidget);
     final reading = find.textContaining('Sentence 12 ', findRichText: true);
@@ -156,12 +188,18 @@ void main() {
     expect(find.byKey(const Key('lt-back-to-live')), findsNothing);
   });
 
-  testWidgets('back to live from far back lands on the newest sentence', (tester) async {
+  testWidgets('back to live from far back lands on the newest sentence', (
+    tester,
+  ) async {
     await start(tester);
     await tester.pumpWidget(view());
     await say(tester, 80);
     for (var k = 0; k < 6; k++) {
-      await tester.fling(find.byKey(const Key('lt-transcript')), const Offset(0, 3000), 8000);
+      await tester.fling(
+        find.byKey(const Key('lt-transcript')),
+        const Offset(0, 3000),
+        8000,
+      );
       await tester.pump(const Duration(seconds: 3));
     }
     expect(position(tester).pixels, greaterThan(8000));

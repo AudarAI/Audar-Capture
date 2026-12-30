@@ -28,7 +28,8 @@ class _Row {
 /// The index is kept in memory and written 300 ms after the last change
 /// ([flush] writes at once). Clip content is never logged.
 class ClipStore {
-  ClipStore(this.dir, {this.thumbnailer, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  ClipStore(this.dir, {this.thumbnailer, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   /// Longest edge of list thumbnails (a 240 px card on a 2× display).
   static const thumbMaxEdge = 480;
@@ -99,8 +100,10 @@ class ClipStore {
     return null;
   }
 
-  ({int total, int pinned}) counts() =>
-      (total: _rows.length, pinned: _rows.values.where((r) => r.meta.isPinned).length);
+  ({int total, int pinned}) counts() => (
+    total: _rows.length,
+    pinned: _rows.values.where((r) => r.meta.isPinned).length,
+  );
 
   ClipMeta insert({
     required ClipContentType contentType,
@@ -114,7 +117,9 @@ class ClipStore {
     final now = _clock().toUtc();
     final hasImage = imagePng != null && imagePng.isNotEmpty;
     if (hasImage) _write(imageFile(id), imagePng);
-    if (representations.isNotEmpty) _write(_repsFile(id), encodeRepresentations(representations));
+    if (representations.isNotEmpty) {
+      _write(_repsFile(id), encodeRepresentations(representations));
+    }
     final meta = ClipMeta(
       id: id,
       contentType: contentType,
@@ -136,7 +141,9 @@ class ClipStore {
     if (t == null || !src.existsSync()) return false;
     try {
       final thumb = await t(await src.readAsBytes(), thumbMaxEdge);
-      if (thumb == null || thumb.isEmpty || !_rows.containsKey(id)) return false;
+      if (thumb == null || thumb.isEmpty || !_rows.containsKey(id)) {
+        return false;
+      }
       await thumbFile(id).writeAsBytes(thumb);
       return true;
     } catch (e) {
@@ -175,7 +182,10 @@ class ClipStore {
   void touch(int id) {
     final r = _rows[id];
     if (r == null) return;
-    r.meta = r.meta.copyWith(lastUsedAt: _clock().toUtc(), useCount: r.meta.useCount + 1);
+    r.meta = r.meta.copyWith(
+      lastUsedAt: _clock().toUtc(),
+      useCount: r.meta.useCount + 1,
+    );
     _scheduleSave();
   }
 
@@ -203,7 +213,10 @@ class ClipStore {
   }
 
   /// Deletes every unpinned clip; returns how many.
-  int clearHistory() => deleteMany([for (final r in _rows.values) if (!r.meta.isPinned) r.meta.id]);
+  int clearHistory() => deleteMany([
+    for (final r in _rows.values)
+      if (!r.meta.isPinned) r.meta.id,
+  ]);
 
   /// Deletes everything, pinned clips included.
   int clearAll() {
@@ -257,26 +270,28 @@ class ClipStore {
     try {
       dir.createSync(recursive: true);
       final tmp = File('${_index.path}.tmp');
-      tmp.writeAsStringSync(jsonEncode({
-        'version': 1,
-        'nextId': _nextId,
-        'clips': [
-          for (final r in _rows.values)
-            {
-              'id': r.meta.id,
-              'type': r.meta.contentType.wire,
-              'text': r.meta.textContent,
-              'image': r.meta.hasImage,
-              'source': r.meta.sourceApp,
-              'created': r.meta.createdAt.toUtc().toIso8601String(),
-              'used': r.meta.lastUsedAt.toUtc().toIso8601String(),
-              'uses': r.meta.useCount,
-              'pinned': r.meta.isPinned,
-              'hash': r.hash,
-              'reps': r.repCount,
-            },
-        ],
-      }));
+      tmp.writeAsStringSync(
+        jsonEncode({
+          'version': 1,
+          'nextId': _nextId,
+          'clips': [
+            for (final r in _rows.values)
+              {
+                'id': r.meta.id,
+                'type': r.meta.contentType.wire,
+                'text': r.meta.textContent,
+                'image': r.meta.hasImage,
+                'source': r.meta.sourceApp,
+                'created': r.meta.createdAt.toUtc().toIso8601String(),
+                'used': r.meta.lastUsedAt.toUtc().toIso8601String(),
+                'uses': r.meta.useCount,
+                'pinned': r.meta.isPinned,
+                'hash': r.hash,
+                'reps': r.repCount,
+              },
+          ],
+        }),
+      );
       tmp.renameSync(_index.path);
     } catch (e) {
       _log.error('could not save clips.json', e);
@@ -315,7 +330,12 @@ List<ClipRepresentation> decodeRepresentations(Uint8List bytes) {
     final name = utf8.decode(bytes.sublist(at + 4, at + 4 + n));
     at += 4 + n;
     final d = v.getUint32(at);
-    out.add(ClipRepresentation(name, Uint8List.sublistView(bytes, at + 4, at + 4 + d)));
+    out.add(
+      ClipRepresentation(
+        name,
+        Uint8List.sublistView(bytes, at + 4, at + 4 + d),
+      ),
+    );
     at += 4 + d;
   }
   return out;

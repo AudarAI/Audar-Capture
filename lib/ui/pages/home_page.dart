@@ -24,10 +24,15 @@ class HomePage extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
     final dictation = services.dictation;
-    final binding = services.hotkeys.getFeatureBindings('dictation').firstOrNull;
+    final binding = services.hotkeys
+        .getFeatureBindings('dictation')
+        .firstOrNull;
     final keyLabel = binding == null
         ? 'Fn'
-        : services.hotkeys.displayLabel(binding, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key));
+        : services.hotkeys.displayLabel(
+            binding,
+            mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key),
+          );
     return ValueListenableBuilder<DictationStatus>(
       valueListenable: dictation,
       builder: (context, status, _) => LayoutBuilder(
@@ -35,7 +40,12 @@ class HomePage extends StatelessWidget {
           final side = contentSidePadding(box.maxWidth);
           final recent = dictation.history.take(recentLimit).toList();
           return ListView(
-            padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, AudarTokens.s10 + AudarTokens.s4),
+            padding: EdgeInsets.fromLTRB(
+              side,
+              AudarTokens.s2,
+              side,
+              AudarTokens.s10 + AudarTokens.s4,
+            ),
             children: [
               const _Hero(),
               if (services.globalHotkeys case final g?)
@@ -54,8 +64,13 @@ class HomePage extends StatelessWidget {
                         ),
                 ),
               const SizedBox(height: AudarTokens.s6),
-              _VoicePanel(controller: dictation, status: status, keyLabel: keyLabel),
-              if (status.text != null && status.phase == DictationPhase.popup) ...[
+              _VoicePanel(
+                controller: dictation,
+                status: status,
+                keyLabel: keyLabel,
+              ),
+              if (status.text != null &&
+                  status.phase == DictationPhase.popup) ...[
                 const SizedBox(height: 16),
                 _ResultCard(text: status.text!),
               ],
@@ -77,8 +92,14 @@ class HomePage extends StatelessWidget {
                     if (recent.isNotEmpty) ...[
                       const SizedBox(width: AudarTokens.s2),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                        decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(999)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.panel2,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
                         child: Text(
                           '${dictation.history.length}',
                           style: TextStyle(
@@ -94,14 +115,24 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               Container(
-                decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(AudarTokens.radiusCard)),
+                decoration: BoxDecoration(
+                  color: c.panel,
+                  borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: recent.isEmpty
-                    ? EmptyState(icon: LucideIcons.audioLines, message: l.historyEmpty)
+                    ? EmptyState(
+                        icon: LucideIcons.audioLines,
+                        message: l.historyEmpty,
+                      )
                     : Column(
                         children: [
                           for (final (i, h) in recent.indexed)
-                            _EntryRow(text: h.text, at: h.at, last: i == recent.length - 1),
+                            _EntryRow(
+                              text: h.text,
+                              at: h.at,
+                              last: i == recent.length - 1,
+                            ),
                         ],
                       ),
               ),
@@ -121,7 +152,9 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final size = MediaQuery.sizeOf(context).width > 1100 ? AudarTokens.fsDisplayLg : 30.0;
+    final size = MediaQuery.sizeOf(context).width > 1100
+        ? AudarTokens.fsDisplayLg
+        : 30.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -139,7 +172,12 @@ class _Hero extends StatelessWidget {
         const SizedBox(height: AudarTokens.s2),
         Text(
           l.homeSubtitle,
-          style: TextStyle(fontSize: AudarTokens.fsLg + 1, height: 1.5, letterSpacing: -0.1, color: c.muted),
+          style: TextStyle(
+            fontSize: AudarTokens.fsLg + 1,
+            height: 1.5,
+            letterSpacing: -0.1,
+            color: c.muted,
+          ),
         ),
       ],
     );
@@ -150,7 +188,11 @@ class _Hero extends StatelessWidget {
 /// hands-free; the live capsule and transcript appear under it while
 /// dictation is in progress.
 class _VoicePanel extends StatelessWidget {
-  const _VoicePanel({required this.controller, required this.status, required this.keyLabel});
+  const _VoicePanel({
+    required this.controller,
+    required this.status,
+    required this.keyLabel,
+  });
   final DictationController controller;
   final DictationStatus status;
   final String keyLabel;
@@ -163,14 +205,19 @@ class _VoicePanel extends StatelessWidget {
     final live = status.phase == DictationPhase.recording;
     final showPartial = status.partial.isNotEmpty && live;
     const pill = StadiumBorder();
-    const buttonText = TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600);
+    const buttonText = TextStyle(
+      fontSize: AudarTokens.fsBase,
+      fontWeight: FontWeight.w600,
+    );
     return AnimatedContainer(
       duration: AudarTokens.slow,
       curve: AudarTokens.ease,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       decoration: BoxDecoration(
         color: c.panel,
-        border: Border.all(color: live ? c.rec.withValues(alpha: 0.35) : Colors.transparent),
+        border: Border.all(
+          color: live ? c.rec.withValues(alpha: 0.35) : Colors.transparent,
+        ),
         borderRadius: BorderRadius.circular(AudarTokens.radiusCard + 4),
       ),
       child: Column(
@@ -194,7 +241,13 @@ class _VoicePanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(l.homeHint(keyLabel), style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
+                    Text(
+                      l.homeHint(keyLabel),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsBase,
+                        color: c.muted,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -202,7 +255,11 @@ class _VoicePanel extends StatelessWidget {
               if (controller.isRecording) ...[
                 TextButton(
                   onPressed: controller.cancel,
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 36), shape: pill, textStyle: buttonText),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    shape: pill,
+                    textStyle: buttonText,
+                  ),
                   child: Text(l.cancel),
                 ),
                 const SizedBox(width: AudarTokens.s2),
@@ -218,8 +275,15 @@ class _VoicePanel extends StatelessWidget {
                   shape: pill,
                   textStyle: buttonText,
                 ),
-                icon: Icon(controller.isRecording ? LucideIcons.square : LucideIcons.audioLines, size: 16),
-                label: Text(controller.isRecording ? l.stopHandsFree : l.handsFree),
+                icon: Icon(
+                  controller.isRecording
+                      ? LucideIcons.square
+                      : LucideIcons.audioLines,
+                  size: 16,
+                ),
+                label: Text(
+                  controller.isRecording ? l.stopHandsFree : l.handsFree,
+                ),
               ),
             ],
           ),
@@ -240,7 +304,11 @@ class _VoicePanel extends StatelessWidget {
                               status.partial,
                               key: const Key('partial-text'),
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: AudarTokens.fsLg + 1, color: c.ink2, height: 1.5),
+                              style: TextStyle(
+                                fontSize: AudarTokens.fsLg + 1,
+                                color: c.ink2,
+                                height: 1.5,
+                              ),
                             ),
                           ),
                       ],
@@ -266,8 +334,12 @@ class _CaptureOrb extends StatefulWidget {
   State<_CaptureOrb> createState() => _CaptureOrbState();
 }
 
-class _CaptureOrbState extends State<_CaptureOrb> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+class _CaptureOrbState extends State<_CaptureOrb>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
   bool _hover = false;
   bool _down = false;
 
@@ -333,7 +405,11 @@ class _CaptureOrbState extends State<_CaptureOrb> with SingleTickerProviderState
             child: AnimatedBuilder(
               animation: _pulse,
               builder: (context, child) => CustomPaint(
-                painter: _RingPainter(progress: _pulse.value, color: c.rec, visible: live),
+                painter: _RingPainter(
+                  progress: _pulse.value,
+                  color: c.rec,
+                  visible: live,
+                ),
                 child: child,
               ),
               child: Center(
@@ -349,10 +425,18 @@ class _CaptureOrbState extends State<_CaptureOrb> with SingleTickerProviderState
                       color: fill,
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: fill.withValues(alpha: live ? 0.45 : 0.18), blurRadius: live ? 18 : 10, offset: const Offset(0, 4)),
+                        BoxShadow(
+                          color: fill.withValues(alpha: live ? 0.45 : 0.18),
+                          blurRadius: live ? 18 : 10,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
-                    child: Icon(LucideIcons.mic, size: 24, color: live ? Colors.white : c.bg),
+                    child: Icon(
+                      LucideIcons.mic,
+                      size: 24,
+                      color: live ? Colors.white : c.bg,
+                    ),
                   ),
                 ),
               ),
@@ -366,7 +450,11 @@ class _CaptureOrbState extends State<_CaptureOrb> with SingleTickerProviderState
 
 /// Two rings that grow out of the orb and fade, one after the other.
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress, required this.color, required this.visible});
+  const _RingPainter({
+    required this.progress,
+    required this.color,
+    required this.visible,
+  });
   final double progress;
   final Color color;
   final bool visible;
@@ -387,7 +475,8 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.visible != visible || old.color != color;
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress || old.visible != visible || old.color != color;
 }
 
 /// Text that could not be inserted and was copied instead.
@@ -419,9 +508,22 @@ class _ResultCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText(text, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink, height: 1.55)),
+                SelectableText(
+                  text,
+                  style: TextStyle(
+                    fontSize: AudarTokens.fsMd,
+                    color: c.ink,
+                    height: 1.55,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(l.resultCardSubtitle, style: TextStyle(fontSize: AudarTokens.fsSm + 0.5, color: c.muted)),
+                Text(
+                  l.resultCardSubtitle,
+                  style: TextStyle(
+                    fontSize: AudarTokens.fsSm + 0.5,
+                    color: c.muted,
+                  ),
+                ),
               ],
             ),
           ),
@@ -449,7 +551,8 @@ class _EntryRowState extends State<_EntryRow> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(widget.at));
+    final time = MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.fromDateTime(widget.at));
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -458,7 +561,15 @@ class _EntryRowState extends State<_EntryRow> {
         padding: const EdgeInsets.fromLTRB(20, 16, 10, 16),
         decoration: BoxDecoration(
           color: _hover ? c.panel2.withValues(alpha: 0.6) : Colors.transparent,
-          border: widget.last ? null : Border(bottom: BorderSide(color: c.hairlineStrong.withValues(alpha: c.hairlineStrong.a * 0.6))),
+          border: widget.last
+              ? null
+              : Border(
+                  bottom: BorderSide(
+                    color: c.hairlineStrong.withValues(
+                      alpha: c.hairlineStrong.a * 0.6,
+                    ),
+                  ),
+                ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,7 +594,11 @@ class _EntryRowState extends State<_EntryRow> {
                 widget.text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.55, color: c.ink),
+                style: TextStyle(
+                  fontSize: AudarTokens.fsMd,
+                  height: 1.55,
+                  color: c.ink,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -498,7 +613,8 @@ class _EntryRowState extends State<_EntryRow> {
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: widget.text));
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.copied)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l.copied)));
                   }
                 },
               ),

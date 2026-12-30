@@ -17,7 +17,8 @@ class _Capture implements AudioCapture {
   @override
   String get codec => 'pcm';
   @override
-  Stream<AudioFrame> start({String? deviceId}) => (ctl = StreamController<AudioFrame>()).stream;
+  Stream<AudioFrame> start({String? deviceId}) =>
+      (ctl = StreamController<AudioFrame>()).stream;
   @override
   Future<void> stop() async => unawaited(ctl?.close());
 }
@@ -47,9 +48,7 @@ void main() {
   /// Builds the app inside the widget test's fake-time zone.
   Future<AppServices> pumpApp(WidgetTester tester) async {
     final services = AppServices.create(
-      backend: MemoryConfigBackend({
-        ...signedInAudarConfig(),
-      }),
+      backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: http.request,
       audarConnector: server.connect,
       capture: capture,
@@ -68,13 +67,21 @@ void main() {
   /// Settings writes are flushed after 1 s; flush now so no timer is pending.
   void finish(AppServices s) => s.settings.store.flush();
 
-  testWidgets('home: hold-to-talk records, release inserts recognised text', (tester) async {
+  testWidgets('home: hold-to-talk records, release inserts recognised text', (
+    tester,
+  ) async {
     scriptAudarRecognizer(server, text: 'hello from flutter');
     final services = await pumpApp(tester);
-    expect(find.text('Ready'), findsNothing, reason: 'the capsule shows only while dictating');
+    expect(
+      find.text('Ready'),
+      findsNothing,
+      reason: 'the capsule shows only while dictating',
+    );
     expect(find.textContaining('Hold Fn'), findsOneWidget);
 
-    final gesture = await tester.startGesture(tester.getCenter(find.byKey(const Key('hold-to-talk'))));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('hold-to-talk'))),
+    );
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pump();
     expect(find.text('Listening'), findsOneWidget);
@@ -95,47 +102,82 @@ void main() {
     expect(http.calls.last.headers['Authorization'], 'Bearer at-1');
     expect(socket.texts.first, {'type': 'start'});
     expect(socket.audioBytes, greaterThan(0));
-    await tester.pump(const Duration(milliseconds: 1500)); // floating bar lingers, then hides
+    await tester.pump(
+      const Duration(milliseconds: 1500),
+    ); // floating bar lingers, then hides
     // Let the finished status return to idle.
     await tester.pump(const Duration(seconds: 3));
     finish(services);
   });
 
-  testWidgets('shortcuts: recorder validates against blacklist and saves a new binding', (tester) async {
-    final services = await pumpApp(tester);
-    await tester.tap(find.text('Shortcuts'));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(const Key('binding-dictation-0')), matching: find.text('Fn')),
-        findsOneWidget);
+  testWidgets(
+    'shortcuts: recorder validates against blacklist and saves a new binding',
+    (tester) async {
+      final services = await pumpApp(tester);
+      await tester.tap(find.text('Shortcuts'));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('binding-dictation-0')),
+          matching: find.text('Fn'),
+        ),
+        findsOneWidget,
+      );
 
-    Future<void> chord(List<PhysicalKeyboardKey> keys, {bool release = true}) async {
-      for (final k in keys) {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA, physicalKey: k);
+      Future<void> chord(
+        List<PhysicalKeyboardKey> keys, {
+        bool release = true,
+      }) async {
+        for (final k in keys) {
+          await tester.sendKeyDownEvent(
+            LogicalKeyboardKey.keyA,
+            physicalKey: k,
+          );
+        }
+        await tester.pump();
+        if (!release) return;
+        for (final k in keys.reversed) {
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA, physicalKey: k);
+        }
+        await tester.pump();
       }
-      await tester.pump();
-      if (!release) return;
-      for (final k in keys.reversed) {
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA, physicalKey: k);
-      }
-      await tester.pump();
-    }
 
-    await tester.tap(find.byKey(const Key('add-handsFree')));
-    await tester.pumpAndSettle();
-    await chord([PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.keyC]);
-    expect(find.text('LCmd + C'), findsOneWidget);
-    expect(find.text('This shortcut conflicts with system shortcuts or is reserved'), findsOneWidget);
-    await chord([PhysicalKeyboardKey.shiftLeft, PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.keyV]);
-    expect(find.text('This shortcut conflicts with [Clipboard panel]'), findsOneWidget);
-    await chord([PhysicalKeyboardKey.altRight]);
-    expect(find.text('Available'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('save-shortcut')));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(const Key('binding-handsFree-0')), matching: find.text('ROpt')),
-        findsOneWidget);
-    expect(services.hotkeys.getFeatureBindings('handsFree').single.keyCodes, [61]);
-    finish(services);
-  });
+      await tester.tap(find.byKey(const Key('add-handsFree')));
+      await tester.pumpAndSettle();
+      await chord([PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.keyC]);
+      expect(find.text('LCmd + C'), findsOneWidget);
+      expect(
+        find.text(
+          'This shortcut conflicts with system shortcuts or is reserved',
+        ),
+        findsOneWidget,
+      );
+      await chord([
+        PhysicalKeyboardKey.shiftLeft,
+        PhysicalKeyboardKey.metaLeft,
+        PhysicalKeyboardKey.keyV,
+      ]);
+      expect(
+        find.text('This shortcut conflicts with [Clipboard panel]'),
+        findsOneWidget,
+      );
+      await chord([PhysicalKeyboardKey.altRight]);
+      expect(find.text('Available'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('save-shortcut')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('binding-handsFree-0')),
+          matching: find.text('ROpt'),
+        ),
+        findsOneWidget,
+      );
+      expect(services.hotkeys.getFeatureBindings('handsFree').single.keyCodes, [
+        61,
+      ]);
+      finish(services);
+    },
+  );
 
   testWidgets('settings: dictation switches persist', (tester) async {
     final services = await pumpApp(tester);

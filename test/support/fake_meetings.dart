@@ -47,7 +47,12 @@ class FakeUploader {
   final List<({Uri url, Uint8List bytes, String? contentType})> uploads = [];
   Object? error;
 
-  Future<void> call(Uri url, File file, {String? contentType, void Function(int sent, int total)? onProgress}) async {
+  Future<void> call(
+    Uri url,
+    File file, {
+    String? contentType,
+    void Function(int sent, int total)? onProgress,
+  }) async {
     if (error case final e?) throw e;
     final bytes = await file.readAsBytes();
     onProgress?.call(bytes.length ~/ 2, bytes.length);
@@ -67,62 +72,90 @@ Map<String, Object?> meetingJson(
   List<Map<String, Object?>> speakers = const [],
   String? errorDetail,
   String? personalNotes,
-}) =>
-    {
-      'id': id,
-      'title': title,
-      'status': status,
-      'source_type': sourceType,
-      'duration_seconds': 754.0,
-      'transcript_language': 'en',
-      'notes_language': 'auto',
-      'created_at': '2026-10-22T09:30:00Z',
-      'updated_at': '2026-10-22T09:45:00Z',
-      'error_detail': ?errorDetail,
-      'personal_notes': ?personalNotes,
-      'has_audio': true,
-      'segments': segments ??
-          [
-            {'idx': 0, 'speaker': 'SPEAKER_00', 'start_ms': 0, 'end_ms': 2500, 'text': 'Morning everyone.'},
-            {'idx': 1, 'speaker': 'SPEAKER_01', 'start_ms': 2600, 'end_ms': 6100, 'text': 'Let us ship on Friday.'},
-          ],
-      'note': ?note,
-      'speakers': speakers,
-    };
+}) => {
+  'id': id,
+  'title': title,
+  'status': status,
+  'source_type': sourceType,
+  'duration_seconds': 754.0,
+  'transcript_language': 'en',
+  'notes_language': 'auto',
+  'created_at': '2026-10-22T09:30:00Z',
+  'updated_at': '2026-10-22T09:45:00Z',
+  'error_detail': ?errorDetail,
+  'personal_notes': ?personalNotes,
+  'has_audio': true,
+  'segments':
+      segments ??
+      [
+        {
+          'idx': 0,
+          'speaker': 'SPEAKER_00',
+          'start_ms': 0,
+          'end_ms': 2500,
+          'text': 'Morning everyone.',
+        },
+        {
+          'idx': 1,
+          'speaker': 'SPEAKER_01',
+          'start_ms': 2600,
+          'end_ms': 6100,
+          'text': 'Let us ship on Friday.',
+        },
+      ],
+  'note': ?note,
+  'speakers': speakers,
+};
 
-Map<String, Object?> noteJson({int version = 1, String md = '## Summary\n\n- Ship on **Friday**\n- Owner: Sara'}) => {
-      'version': version,
-      'overview': 'Release planning',
-      'key_points': [
-        {'title': 'Release', 'points': ['Friday']},
-      ],
-      'next_steps': null,
-      'summary_md': md,
-      'topics': [],
-      'decisions': ['Ship Friday'],
-      'action_items': [
-        {'task': 'Prepare release notes', 'owner': 'Sara', 'due': '2026-10-24'},
-      ],
-      'llm_model': 'audar-notes-1',
-      'notes_language': 'en',
-      'edited_by_user': false,
-      'created_at': '2026-10-22T09:45:00Z',
-    };
+Map<String, Object?> noteJson({
+  int version = 1,
+  String md = '## Summary\n\n- Ship on **Friday**\n- Owner: Sara',
+}) => {
+  'version': version,
+  'overview': 'Release planning',
+  'key_points': [
+    {
+      'title': 'Release',
+      'points': ['Friday'],
+    },
+  ],
+  'next_steps': null,
+  'summary_md': md,
+  'topics': [],
+  'decisions': ['Ship Friday'],
+  'action_items': [
+    {'task': 'Prepare release notes', 'owner': 'Sara', 'due': '2026-10-24'},
+  ],
+  'llm_model': 'audar-notes-1',
+  'notes_language': 'en',
+  'edited_by_user': false,
+  'created_at': '2026-10-22T09:45:00Z',
+};
 
 /// Signed-in HTTP fake with the Meeting Notes routes a happy path needs.
 FakeAudarHttp meetingsHttp({List<Map<String, Object?>> list = const []}) {
   final http = signedInAudarHttp();
   http
-    ..on('GET /v1/speech/meetings', (_, _) => FakeAudarHttp.ok({'meetings': list, 'total': list.length}))
-    ..on('POST /v1/speech/meetings', (_, _) => FakeAudarHttp.ok({
-          'meeting_id': 'mtg-1',
-          'upload_url': 'https://s3.example/upload/mtg-1?sig=x',
-          'method': 'PUT',
-          'expires_in': 900,
-          'max_bytes': 500 * 1024 * 1024,
-        }))
-    ..on('POST /v1/speech/meetings/mtg-1/start',
-        (_, _) => FakeAudarHttp.ok(meetingJson('mtg-1', status: 'transcribing')..remove('segments')))
+    ..on(
+      'GET /v1/speech/meetings',
+      (_, _) => FakeAudarHttp.ok({'meetings': list, 'total': list.length}),
+    )
+    ..on(
+      'POST /v1/speech/meetings',
+      (_, _) => FakeAudarHttp.ok({
+        'meeting_id': 'mtg-1',
+        'upload_url': 'https://s3.example/upload/mtg-1?sig=x',
+        'method': 'PUT',
+        'expires_in': 900,
+        'max_bytes': 500 * 1024 * 1024,
+      }),
+    )
+    ..on(
+      'POST /v1/speech/meetings/mtg-1/start',
+      (_, _) => FakeAudarHttp.ok(
+        meetingJson('mtg-1', status: 'transcribing')..remove('segments'),
+      ),
+    )
     ..on('DELETE /v1/speech/meetings/mtg-1', (_, _) => FakeAudarHttp.ok(null));
   return http;
 }
@@ -167,8 +200,11 @@ class FakeDetectPlatform implements MeetingDetectPlatform {
   @override
   Stream<List<MicApp>> get micApps => apps.stream;
   @override
-  Future<void> showPopup({required String appName, required String bundleId, required MeetingDetectTexts texts}) async =>
-      shown.add('$appName|$bundleId|${texts.title}');
+  Future<void> showPopup({
+    required String appName,
+    required String bundleId,
+    required MeetingDetectTexts texts,
+  }) async => shown.add('$appName|$bundleId|${texts.title}');
   @override
   Future<void> hidePopup() async => hides++;
   @override
@@ -184,7 +220,10 @@ class FakeDetectPlatform implements MeetingDetectPlatform {
   @override
   bool get hasNativePopups => true;
   @override
-  Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds}) async => endShown.add(seconds);
+  Future<void> showEndReminder({
+    required MeetingEndTexts texts,
+    required int seconds,
+  }) async => endShown.add(seconds);
   @override
   Future<void> hideEndReminder() async => endShown.add(null);
   @override

@@ -49,12 +49,13 @@ class SettingsPage extends StatelessWidget {
 
   /// Language names are shown in their own script so they stay recognisable
   /// whatever the current UI language is.
-  static String _languageLabel(AppLocalizations l, String code) => switch (code) {
-    'en' => 'English',
-    'zh-CN' => '简体中文',
-    'zh-TW' => '繁體中文',
-    _ => l.followSystem,
-  };
+  static String _languageLabel(AppLocalizations l, String code) =>
+      switch (code) {
+        'en' => 'English',
+        'zh-CN' => '简体中文',
+        'zh-TW' => '繁體中文',
+        _ => l.followSystem,
+      };
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -76,7 +77,10 @@ class SettingsPage extends StatelessWidget {
                   onChanged: (v) => settings.language = v ?? uiLanguageSystem,
                   items: [
                     for (final code in uiLanguageOptions)
-                      DropdownMenuItem(value: code, child: Text(_languageLabel(l, code))),
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(_languageLabel(l, code)),
+                      ),
                   ],
                 ),
               ),
@@ -85,7 +89,8 @@ class SettingsPage extends StatelessWidget {
                   key: const Key('auto-hide-dock'),
                   title: l.settingsAutoHideDock,
                   description: l.settingsAutoHideDockHint,
-                  onTap: () => settings.autoHideDockIcon = !settings.autoHideDockIcon,
+                  onTap: () =>
+                      settings.autoHideDockIcon = !settings.autoHideDockIcon,
                   control: AudarSwitch(
                     value: settings.autoHideDockIcon,
                     onChanged: (v) => settings.autoHideDockIcon = v,
@@ -102,7 +107,12 @@ class SettingsPage extends StatelessWidget {
                 settings.showDictationMiddleResult,
                 (v) => settings.showDictationMiddleResult = v,
               ),
-              _switchRow(null, l.dictationEnabled, settings.dictationEnabled, (v) => settings.dictationEnabled = v),
+              _switchRow(
+                null,
+                l.dictationEnabled,
+                settings.dictationEnabled,
+                (v) => settings.dictationEnabled = v,
+              ),
               _switchRow(
                 const Key('agent-mode'),
                 l.agentModeSetting,
@@ -119,13 +129,19 @@ class SettingsPage extends StatelessWidget {
                 description: l.mnSettingsNotesLanguageHint,
                 control: AudarDropdown<String>(
                   dropdownKey: const Key('meeting-notes-language'),
-                  value: notesLanguages.any((e) => e.$1 == settings.meetingNotesLanguage)
+                  value:
+                      notesLanguages.any(
+                        (e) => e.$1 == settings.meetingNotesLanguage,
+                      )
                       ? settings.meetingNotesLanguage
                       : 'auto',
                   onChanged: (v) => settings.meetingNotesLanguage = v ?? 'auto',
                   items: [
                     for (final (code, _) in notesLanguages)
-                      DropdownMenuItem(value: code, child: Text(notesLanguageLabel(l, code))),
+                      DropdownMenuItem(
+                        value: code,
+                        child: Text(notesLanguageLabel(l, code)),
+                      ),
                   ],
                 ),
               ),
@@ -133,7 +149,8 @@ class SettingsPage extends StatelessWidget {
                 key: const Key('meeting-auto-end'),
                 title: l.mnSettingsAutoEnd,
                 description: l.mnSettingsAutoEndHint,
-                onTap: () => settings.meetingAutoEndEnabled = !settings.meetingAutoEndEnabled,
+                onTap: () => settings.meetingAutoEndEnabled =
+                    !settings.meetingAutoEndEnabled,
                 control: AudarSwitch(
                   value: settings.meetingAutoEndEnabled,
                   onChanged: (v) => settings.meetingAutoEndEnabled = v,
@@ -143,7 +160,8 @@ class SettingsPage extends StatelessWidget {
                 key: const Key('meeting-system-audio'),
                 title: l.mnRecordSystemAudio,
                 description: l.mnRecordSystemAudioDesc,
-                onTap: () => settings.meetingRecordSystemAudio = !settings.meetingRecordSystemAudio,
+                onTap: () => settings.meetingRecordSystemAudio =
+                    !settings.meetingRecordSystemAudio,
                 control: AudarSwitch(
                   value: settings.meetingRecordSystemAudio,
                   onChanged: (v) => settings.meetingRecordSystemAudio = v,
@@ -151,9 +169,18 @@ class SettingsPage extends StatelessWidget {
               ),
             ],
           ),
-          PermissionsPanel(permissions: permissions, dragHelper: dragHelper, launchDiagnostics: launchDiagnostics),
+          PermissionsPanel(
+            permissions: permissions,
+            dragHelper: dragHelper,
+            launchDiagnostics: launchDiagnostics,
+          ),
           if (edge != null)
-            SpeechEngineSection(settings: settings, edge: edge!, speakers: speakers, fileDialogs: fileDialogs),
+            SpeechEngineSection(
+              settings: settings,
+              edge: edge!,
+              speakers: speakers,
+              fileDialogs: fileDialogs,
+            ),
           GroupLabel(l.audarSection),
           SettingsCard(
             children: [
@@ -172,7 +199,9 @@ class SettingsPage extends StatelessWidget {
                           child: TextFormField(
                             key: const Key('audar-api-base'),
                             initialValue: settings.audarApiBase,
-                            style: const TextStyle(fontSize: AudarTokens.fsBase),
+                            style: const TextStyle(
+                              fontSize: AudarTokens.fsBase,
+                            ),
                             onFieldSubmitted: (v) => settings.audarApiBase = v,
                           ),
                         ),
@@ -199,7 +228,12 @@ class SettingsPage extends StatelessWidget {
     },
   );
 
-  Widget _switchRow(Key? key, String title, bool value, ValueChanged<bool> onChanged) => SettingsRow(
+  Widget _switchRow(
+    Key? key,
+    String title,
+    bool value,
+    ValueChanged<bool> onChanged,
+  ) => SettingsRow(
     key: key,
     title: title,
     onTap: () => onChanged(!value),
@@ -225,7 +259,11 @@ class _LabeledField extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
+            style: TextStyle(
+              fontSize: AudarTokens.fsSm,
+              fontWeight: FontWeight.w500,
+              color: c.muted,
+            ),
           ),
         ),
         child,
@@ -247,13 +285,18 @@ class _AudarAccountTile extends StatelessWidget {
       width: 34,
       height: 34,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: filled ? c.ink : c.panel2, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: filled ? c.ink : c.panel2,
+        shape: BoxShape.circle,
+      ),
       child: child,
     );
     switch (auth.status) {
       case AudarAuthStatus.signedOut:
         return SettingsRow(
-          leading: avatar(Icon(Icons.person_outline_rounded, size: 18, color: c.muted)),
+          leading: avatar(
+            Icon(Icons.person_outline_rounded, size: 18, color: c.muted),
+          ),
           title: l.audarSignedOut,
           control: FilledButton(
             key: const Key('audar-sign-in'),
@@ -264,7 +307,10 @@ class _AudarAccountTile extends StatelessWidget {
       case AudarAuthStatus.signingIn:
         return SettingsRow(
           leading: avatar(
-            SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.ink)),
+            SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: c.ink),
+            ),
           ),
           title: l.audarSigningIn,
           control: TextButton(
@@ -275,21 +321,29 @@ class _AudarAccountTile extends StatelessWidget {
         );
       case AudarAuthStatus.signedIn:
         final a = auth.account;
-        final name = [
-          a?.email,
-          a?.displayName,
-        ].whereType<String>().firstWhere((s) => s.isNotEmpty, orElse: () => 'Audar');
+        final name = [a?.email, a?.displayName].whereType<String>().firstWhere(
+          (s) => s.isNotEmpty,
+          orElse: () => 'Audar',
+        );
         final balance = a?.balance;
         return SettingsRow(
           leading: avatar(
             Text(
               name.characters.first.toUpperCase(),
-              style: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: AudarTokens.fsMd),
+              style: TextStyle(
+                color: c.bg,
+                fontWeight: FontWeight.w600,
+                fontSize: AudarTokens.fsMd,
+              ),
             ),
             filled: true,
           ),
           title: l.audarSignedInAs(name),
-          description: balance == null ? null : l.audarBalance('${balance.toStringAsFixed(2)} ${a!.currency}'.trim()),
+          description: balance == null
+              ? null
+              : l.audarBalance(
+                  '${balance.toStringAsFixed(2)} ${a!.currency}'.trim(),
+                ),
           control: OutlinedButton(
             key: const Key('audar-sign-out'),
             onPressed: auth.signOut,

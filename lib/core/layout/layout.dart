@@ -6,11 +6,20 @@ class Rect {
   const Rect(this.x, this.y, this.width, this.height);
   final num x, y, width, height;
 
-  Map<String, Object?> toJson() => {'x': x, 'y': y, 'width': width, 'height': height};
+  Map<String, Object?> toJson() => {
+    'x': x,
+    'y': y,
+    'width': width,
+    'height': height,
+  };
 
   @override
   bool operator ==(Object other) =>
-      other is Rect && other.x == x && other.y == y && other.width == width && other.height == height;
+      other is Rect &&
+      other.x == x &&
+      other.y == y &&
+      other.width == width &&
+      other.height == height;
 
   @override
   int get hashCode => Object.hash(x, y, width, height);
@@ -22,7 +31,8 @@ const recordingTipFloatBarHeight = 100;
 const recordingTipBottomOffset = 106;
 const floatBarBottomPadding = 2;
 const floatBarCapsuleHeight = 36;
-const capsuleTopOffsetFromRecordingTipY = recordingTipFloatBarHeight - floatBarBottomPadding - floatBarCapsuleHeight;
+const capsuleTopOffsetFromRecordingTipY =
+    recordingTipFloatBarHeight - floatBarBottomPadding - floatBarCapsuleHeight;
 const floatBarOperationTipBottomOffset = 86;
 const floatBarDefaultAnchorBottomOffset = 38;
 const micTipGapAboveAnchorPx = 4;
@@ -31,18 +41,32 @@ const micTipWindowHeight = 32;
 num capsuleTopY(Rect b) => b.y + capsuleTopOffsetFromRecordingTipY;
 
 num micTipAnchorTopY(Rect b, bool operationTip) =>
-    b.y + b.height - (operationTip ? floatBarOperationTipBottomOffset : floatBarDefaultAnchorBottomOffset);
+    b.y +
+    b.height -
+    (operationTip
+        ? floatBarOperationTipBottomOffset
+        : floatBarDefaultAnchorBottomOffset);
 
-num micTipAnchorOffsetAboveRecordingTipY(Rect b, bool operationTip) => micTipAnchorTopY(b, operationTip) - b.y;
+num micTipAnchorOffsetAboveRecordingTipY(Rect b, bool operationTip) =>
+    micTipAnchorTopY(b, operationTip) - b.y;
 
 num micTipTopOffsetAboveRecordingTipY(Rect b, bool operationTip) =>
-    micTipAnchorTopY(b, operationTip) - micTipGapAboveAnchorPx - micTipWindowHeight - b.y;
+    micTipAnchorTopY(b, operationTip) -
+    micTipGapAboveAnchorPx -
+    micTipWindowHeight -
+    b.y;
 
-num modeTipAnchorOffsetAboveRecordingTipY(Rect b, {required bool micTipVisible, required bool operationTip}) =>
-    micTipVisible ? micTipTopOffsetAboveRecordingTipY(b, operationTip) : capsuleTopOffsetFromRecordingTipY;
+num modeTipAnchorOffsetAboveRecordingTipY(
+  Rect b, {
+  required bool micTipVisible,
+  required bool operationTip,
+}) => micTipVisible
+    ? micTipTopOffsetAboveRecordingTipY(b, operationTip)
+    : capsuleTopOffsetFromRecordingTipY;
 
 /// Bottom-centred slot; centring floors toward −∞ like JS `Math.floor`.
-Rect floatBarSlot(Rect workArea, num width, num height, num bottomOffset) => Rect(
+Rect floatBarSlot(Rect workArea, num width, num height, num bottomOffset) =>
+    Rect(
       workArea.x + ((workArea.width - width) / 2).floor(),
       workArea.y + workArea.height - bottomOffset,
       width,
@@ -59,8 +83,12 @@ const mainWindowMinWidth = 880;
 const mainWindowMinHeight = 660;
 
 /// Restores the saved size, clamped to [min, max(workArea, min)].
-({int width, int height}) resolveMainWindowSize(({num width, num height})? saved, ({num width, num height}) workArea) {
-  final usable = saved != null &&
+({int width, int height}) resolveMainWindowSize(
+  ({num width, num height})? saved,
+  ({num width, num height}) workArea,
+) {
+  final usable =
+      saved != null &&
       saved.width.isFinite &&
       saved.height.isFinite &&
       saved.width > 0 &&
@@ -93,7 +121,8 @@ const dragHelperHeight = 176;
 const _dragHelperWorkAreaBottomMargin = 28;
 const _dragHelperTargetBottomInset = 20;
 
-num _clampSlot(num value, num min, num max) => max < min ? min : math.min(math.max(value, min), max);
+num _clampSlot(num value, num min, num max) =>
+    max < min ? min : math.min(math.max(value, min), max);
 
 /// `dragHelperSlot`: centred on [target] (floored), [height] up from its bottom
 /// edge minus a 20 px inset; then clamped into [workArea]. A target with a

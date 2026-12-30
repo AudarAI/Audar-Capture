@@ -15,15 +15,20 @@ import '../../support/fake_audar_server.dart';
 import '../../support/fake_meetings.dart';
 
 /// An on-device transcriber that writes one line when it stops.
-class FakeOnDevice extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
-  FakeOnDevice(this.onSegment, this.systemAudioPending) : super(const LiveTranscript());
+class FakeOnDevice extends ValueNotifier<LiveTranscript>
+    implements MeetingTranscriber {
+  FakeOnDevice(this.onSegment, this.systemAudioPending)
+    : super(const LiveTranscript());
   final void Function(LiveSegment) onSegment;
   final bool Function() systemAudioPending;
   int samples = 0;
   bool sawSystem = false;
 
   @override
-  void start() => value = value.copyWith(status: LiveStatus.live, labels: SpeakerLabels.speakers);
+  void start() => value = value.copyWith(
+    status: LiveStatus.live,
+    labels: SpeakerLabels.speakers,
+  );
 
   @override
   void addAudio(MeetingAudio audio) {
@@ -39,8 +44,17 @@ class FakeOnDevice extends ValueNotifier<LiveTranscript> implements MeetingTrans
 
   @override
   Future<void> stop() async {
-    const seg = LiveSegment(startMs: 0, endMs: 900, text: 'From the call.', speaker: 'speaker_0');
-    value = value.copyWith(segments: [seg], sides: {'speaker_0': SpeakerSide.call}, status: LiveStatus.stopped);
+    const seg = LiveSegment(
+      startMs: 0,
+      endMs: 900,
+      text: 'From the call.',
+      speaker: 'speaker_0',
+    );
+    value = value.copyWith(
+      segments: [seg],
+      sides: {'speaker_0': SpeakerSide.call},
+      status: LiveStatus.stopped,
+    );
     onSegment(seg);
   }
 }
@@ -61,7 +75,11 @@ void main() {
 
   MeetingRecorder make({bool supported = true}) {
     system = FakeSystemAudio(supported: supported);
-    final tokens = AudarTokenProvider.apiKey(apiBase: Uri.parse('https://api.example.com'), apiKey: 'k', http: http.request);
+    final tokens = AudarTokenProvider.apiKey(
+      apiBase: Uri.parse('https://api.example.com'),
+      apiKey: 'k',
+      http: http.request,
+    );
     return MeetingRecorder(
       capture: capture,
       api: MeetingsApi(
@@ -82,7 +100,8 @@ void main() {
       systemAudioAllowed: () async => allowed,
       onDevice: () => onDevice,
       local: local,
-      onDeviceTranscriber: (onSegment, pending) => live = FakeOnDevice(onSegment, pending),
+      onDeviceTranscriber: (onSegment, pending) =>
+          live = FakeOnDevice(onSegment, pending),
       onLocalSaved: saved.add,
     );
   }
@@ -95,7 +114,10 @@ void main() {
     uploader = FakeUploader();
     capture = FakeCapture();
     drafts = MeetingDraftStore(dir);
-    local = LocalMeetingStore(Directory('${dir.path}/local'), saveDelay: Duration.zero);
+    local = LocalMeetingStore(
+      Directory('${dir.path}/local'),
+      saveDelay: Duration.zero,
+    );
     onDevice = false;
     record = true;
     allowed = true;
@@ -109,22 +131,26 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  List<int> wavSamples(Uint8List wav) => Int16List.sublistView(wav, 44).toList();
+  List<int> wavSamples(Uint8List wav) =>
+      Int16List.sublistView(wav, 44).toList();
 
-  test('cloud meetings upload the mix of the microphone and what the Mac plays', () async {
-    await recorder.start();
-    await settle();
-    expect(recorder.systemAudioState, SystemAudioState.capturing);
-    system.feed(1000, sample: 500);
-    capture.feed(1000, sample: 1000);
-    await settle();
-    await recorder.stop();
-    await settle();
-    final samples = wavSamples(uploader.uploads.single.bytes);
-    expect(samples.length, 16000);
-    expect(samples.toSet(), {1500}, reason: 'mic 1000 + system 500');
-    expect(system.stops, 1);
-  });
+  test(
+    'cloud meetings upload the mix of the microphone and what the Mac plays',
+    () async {
+      await recorder.start();
+      await settle();
+      expect(recorder.systemAudioState, SystemAudioState.capturing);
+      system.feed(1000, sample: 500);
+      capture.feed(1000, sample: 1000);
+      await settle();
+      await recorder.stop();
+      await settle();
+      final samples = wavSamples(uploader.uploads.single.bytes);
+      expect(samples.length, 16000);
+      expect(samples.toSet(), {1500}, reason: 'mic 1000 + system 500');
+      expect(system.stops, 1);
+    },
+  );
 
   test('on-device meetings tell the transcriber while system audio is still starting', () async {
     onDevice = true;
@@ -143,20 +169,31 @@ void main() {
     await settle();
   });
 
-  test('system audio that is off, refused or unsupported is never pending', () async {
-    onDevice = true;
-    for (final (rec, ok, supported) in [(false, true, true), (true, false, true), (true, true, false)]) {
-      record = rec;
-      allowed = ok;
-      recorder.dispose();
-      recorder = make(supported: supported);
-      await recorder.start();
-      await settle();
-      expect(live!.systemAudioPending(), isFalse, reason: 'record=$rec allowed=$ok supported=$supported');
-      await recorder.stop();
-      await settle();
-    }
-  });
+  test(
+    'system audio that is off, refused or unsupported is never pending',
+    () async {
+      onDevice = true;
+      for (final (rec, ok, supported) in [
+        (false, true, true),
+        (true, false, true),
+        (true, true, false),
+      ]) {
+        record = rec;
+        allowed = ok;
+        recorder.dispose();
+        recorder = make(supported: supported);
+        await recorder.start();
+        await settle();
+        expect(
+          live!.systemAudioPending(),
+          isFalse,
+          reason: 'record=$rec allowed=$ok supported=$supported',
+        );
+        await recorder.stop();
+        await settle();
+      }
+    },
+  );
 
   test('without the permission the microphone records alone and the screen says why', () async {
     allowed = false;
@@ -171,42 +208,48 @@ void main() {
     expect(wavSamples(uploader.uploads.single.bytes).toSet(), {1000});
   });
 
-  test('system audio failing mid-meeting leaves the microphone recording', () async {
-    await recorder.start();
-    await settle();
-    system.feed(500, sample: 500);
-    capture.feed(500, sample: 1000);
-    await settle();
-    system.fail();
-    await settle();
-    expect(recorder.systemAudioState, SystemAudioState.failed);
-    expect(recorder.phase, MeetingRecPhase.recording);
-    capture.feed(500, sample: 1000);
-    await settle();
-    await recorder.stop();
-    await settle();
-    final s = wavSamples(uploader.uploads.single.bytes);
-    expect(s.length, 16000);
-    expect(s.sublist(0, 8000).toSet(), {1500});
-    expect(s.sublist(8000).toSet(), {1000});
-  });
+  test(
+    'system audio failing mid-meeting leaves the microphone recording',
+    () async {
+      await recorder.start();
+      await settle();
+      system.feed(500, sample: 500);
+      capture.feed(500, sample: 1000);
+      await settle();
+      system.fail();
+      await settle();
+      expect(recorder.systemAudioState, SystemAudioState.failed);
+      expect(recorder.phase, MeetingRecPhase.recording);
+      capture.feed(500, sample: 1000);
+      await settle();
+      await recorder.stop();
+      await settle();
+      final s = wavSamples(uploader.uploads.single.bytes);
+      expect(s.length, 16000);
+      expect(s.sublist(0, 8000).toSet(), {1500});
+      expect(s.sublist(8000).toSet(), {1000});
+    },
+  );
 
-  test('the setting off, or an older Mac, records the microphone only', () async {
-    record = false;
-    await recorder.start();
-    await settle();
-    expect(recorder.systemAudioState, SystemAudioState.off);
-    expect(system.starts, 0);
-    await recorder.discard();
-    recorder.dispose();
+  test(
+    'the setting off, or an older Mac, records the microphone only',
+    () async {
+      record = false;
+      await recorder.start();
+      await settle();
+      expect(recorder.systemAudioState, SystemAudioState.off);
+      expect(system.starts, 0);
+      await recorder.discard();
+      recorder.dispose();
 
-    record = true;
-    recorder = make(supported: false);
-    await recorder.start();
-    await settle();
-    expect(recorder.systemAudioState, SystemAudioState.unsupported);
-    await recorder.discard();
-  });
+      record = true;
+      recorder = make(supported: false);
+      await recorder.start();
+      await settle();
+      expect(recorder.systemAudioState, SystemAudioState.unsupported);
+      await recorder.discard();
+    },
+  );
 
   test('pause stops both tracks and resume starts them again', () async {
     await recorder.start();
@@ -252,9 +295,19 @@ void main() {
       expect(m.segments.single.text, 'From the call.');
       expect(m.sides, {'speaker_0': SpeakerSide.call});
       // The two tracks are kept apart, sample-aligned.
-      expect(wavSamples(await local.trackFile(m.id, 'mic').readAsBytes()).toSet(), {700});
-      expect(wavSamples(await local.trackFile(m.id, 'system').readAsBytes()).toSet(), {300});
-      expect(await local.trackFile(m.id, null).exists(), isFalse, reason: 'no mixed file');
+      expect(
+        wavSamples(await local.trackFile(m.id, 'mic').readAsBytes()).toSet(),
+        {700},
+      );
+      expect(
+        wavSamples(await local.trackFile(m.id, 'system').readAsBytes()).toSet(),
+        {300},
+      );
+      expect(
+        await local.trackFile(m.id, null).exists(),
+        isFalse,
+        reason: 'no mixed file',
+      );
       expect(recorder.phase, MeetingRecPhase.idle);
       expect(recorder.isOnDevice, isFalse);
     });

@@ -20,7 +20,11 @@ class ScrollStitchWorker {
 
   static Future<ScrollStitchWorker> spawn() async {
     final replies = ReceivePort();
-    final isolate = await Isolate.spawn(_main, replies.sendPort, debugName: 'scroll-stitch');
+    final isolate = await Isolate.spawn(
+      _main,
+      replies.sendPort,
+      debugName: 'scroll-stitch',
+    );
     final ready = Completer<SendPort>();
     late final ScrollStitchWorker worker;
     replies.listen((m) {
@@ -45,7 +49,12 @@ class ScrollStitchWorker {
   /// Feeds a frame of 4-byte pixels; the engine's status, or null once
   /// disposed.
   Future<StitchStatus?> submit(int width, int height, Uint8List pixels) async {
-    final m = await _ask(['frame', width, height, TransferableTypedData.fromList([pixels])]);
+    final m = await _ask([
+      'frame',
+      width,
+      height,
+      TransferableTypedData.fromList([pixels]),
+    ]);
     return m is Map ? _status(m.cast<String, Object?>()) : null;
   }
 
@@ -68,18 +77,18 @@ class ScrollStitchWorker {
   }
 
   static StitchStatus _status(Map<String, Object?> m) => StitchStatus(
-        outcome: m['outcome'] as String,
-        width: m['width'] as int,
-        height: m['height'] as int,
-        frameCount: m['frameCount'] as int,
-        stitchedCount: m['stitchedCount'] as int,
-        direction: m['direction'] as String,
-        displacement: m['displacement'] as int?,
-        stickyHeader: m['stickyHeader'] as int,
-        stickyFooter: m['stickyFooter'] as int,
-        tooFast: m['tooFast'] as bool,
-        autoStop: m['autoStop'] as bool,
-      );
+    outcome: m['outcome'] as String,
+    width: m['width'] as int,
+    height: m['height'] as int,
+    frameCount: m['frameCount'] as int,
+    stitchedCount: m['stitchedCount'] as int,
+    direction: m['direction'] as String,
+    displacement: m['displacement'] as int?,
+    stickyHeader: m['stickyHeader'] as int,
+    stickyFooter: m['stickyFooter'] as int,
+    tooFast: m['tooFast'] as bool,
+    autoStop: m['autoStop'] as bool,
+  );
 
   static void _main(SendPort replies) {
     final requests = ReceivePort();
@@ -90,8 +99,15 @@ class ScrollStitchWorker {
       final id = r[0] as int;
       switch (r[1]) {
         case 'frame':
-          final pixels = (r[4] as TransferableTypedData).materialize().asUint8List();
-          replies.send([id, engine.submitFrame(StitchPlane(r[2] as int, r[3] as int, pixels)).toJson()]);
+          final pixels = (r[4] as TransferableTypedData)
+              .materialize()
+              .asUint8List();
+          replies.send([
+            id,
+            engine
+                .submitFrame(StitchPlane(r[2] as int, r[3] as int, pixels))
+                .toJson(),
+          ]);
         case 'finish':
           replies.send([id, _write(engine.canvas, r[2] as String)]);
       }

@@ -21,7 +21,13 @@ class FrameInfo {
 /// started. [systemFrames] counts its frames during which system audio was
 /// active: most of them means the voice came from the call, not the room.
 class Turn {
-  const Turn({required this.start, required this.end, required this.speaker, required this.speechFrames, required this.systemFrames});
+  const Turn({
+    required this.start,
+    required this.end,
+    required this.speaker,
+    required this.speechFrames,
+    required this.systemFrames,
+  });
   final int start;
   final int end;
   final String speaker;
@@ -35,7 +41,11 @@ class Turn {
 
 /// The turn still being spoken.
 class OpenTurn {
-  const OpenTurn({required this.start, required this.end, required this.speaker});
+  const OpenTurn({
+    required this.start,
+    required this.end,
+    required this.speaker,
+  });
   final int start;
   final int end;
   final String speaker;
@@ -86,7 +96,11 @@ class TurnSegmenter {
 
   OpenTurn? get open => _start == null || _speaker == null
       ? null
-      : OpenTurn(start: _start!, end: math.max(_lastSpeech + 1, _start! + 1), speaker: _speaker!);
+      : OpenTurn(
+          start: _start!,
+          end: math.max(_lastSpeech + 1, _start! + 1),
+          speaker: _speaker!,
+        );
 
   /// Adds the next frame; returns the turns it finished. [energyDb] (the mix
   /// level) picks where an over-long turn is cut.
@@ -204,7 +218,13 @@ class TurnSegmenter {
     _frames.clear();
     if (start == null || speaker == null || end <= start) return null;
     if (_speech < minSpeech) return null;
-    return Turn(start: start, end: end, speaker: speaker, speechFrames: _speech, systemFrames: _system);
+    return Turn(
+      start: start,
+      end: end,
+      speaker: speaker,
+      speechFrames: _speech,
+      systemFrames: _system,
+    );
   }
 
   /// The session ended: finishes the open turn.

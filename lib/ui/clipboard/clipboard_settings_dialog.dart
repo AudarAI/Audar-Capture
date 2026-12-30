@@ -16,24 +16,32 @@ Future<void> showClipboardSettings(
   BuildContext context, {
   required SettingsRepository settings,
   required ClipboardManager manager,
-}) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => _ClipboardSettingsDialog(settings: settings, manager: manager),
-    );
+}) => showDialog<void>(
+  context: context,
+  builder: (_) =>
+      _ClipboardSettingsDialog(settings: settings, manager: manager),
+);
 
 class _ClipboardSettingsDialog extends StatefulWidget {
-  const _ClipboardSettingsDialog({required this.settings, required this.manager});
+  const _ClipboardSettingsDialog({
+    required this.settings,
+    required this.manager,
+  });
   final SettingsRepository settings;
   final ClipboardManager manager;
 
   @override
-  State<_ClipboardSettingsDialog> createState() => _ClipboardSettingsDialogState();
+  State<_ClipboardSettingsDialog> createState() =>
+      _ClipboardSettingsDialogState();
 }
 
 class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
-  late final _maxClips = TextEditingController(text: '${widget.settings.clipboardMaxClips}');
-  late final _ignored = TextEditingController(text: widget.settings.clipboardIgnoredApps);
+  late final _maxClips = TextEditingController(
+    text: '${widget.settings.clipboardMaxClips}',
+  );
+  late final _ignored = TextEditingController(
+    text: widget.settings.clipboardIgnoredApps,
+  );
 
   bool _applying = false;
 
@@ -75,7 +83,10 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
           title: Text(l.cbMaxClipsConfirmTitle),
           content: Text(l.cbMaxClipsConfirmMessage(v)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel),
+            ),
             FilledButton(
               key: const Key('cb-max-confirm'),
               onPressed: () => Navigator.pop(context, true),
@@ -100,11 +111,16 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
         title: Text(l.cbClearAllDataConfirmTitle),
         content: Text(l.cbClearAllDataConfirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             key: const Key('cb-clear-all-confirm'),
             onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(backgroundColor: AudarColors.of(context).danger),
+            style: FilledButton.styleFrom(
+              backgroundColor: AudarColors.of(context).danger,
+            ),
             child: Text(l.cbClearAllData),
           ),
         ],
@@ -112,7 +128,8 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
     );
     if (ok != true || !mounted) return;
     widget.manager.clearAll();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.cbClearAllDataDone)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.cbClearAllDataDone)));
   }
 
   @override
@@ -153,7 +170,9 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                         controller: _maxClips,
                         textAlign: TextAlign.end,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         onSubmitted: (_) => unawaited(_applyMaxClips()),
                         style: const TextStyle(fontSize: AudarTokens.fsBase),
                         decoration: const InputDecoration(isDense: true),
@@ -169,7 +188,10 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                     controller: _ignored,
                     onChanged: (v) => s.clipboardIgnoredApps = v,
                     style: const TextStyle(fontSize: AudarTokens.fsBase),
-                    decoration: const InputDecoration(isDense: true, hintText: '1Password, Keychain Access, …'),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      hintText: '1Password, Keychain Access, …',
+                    ),
                   ),
                 ),
                 if (widget.manager.hasPanel)
@@ -188,7 +210,9 @@ class _ClipboardSettingsDialogState extends State<_ClipboardSettingsDialog> {
                   control: OutlinedButton(
                     key: const Key('cb-clear-all'),
                     onPressed: () => unawaited(_clearAll()),
-                    style: OutlinedButton.styleFrom(foregroundColor: AudarColors.of(context).danger),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AudarColors.of(context).danger,
+                    ),
                     child: Text(l.cbClearAllData),
                   ),
                 ),

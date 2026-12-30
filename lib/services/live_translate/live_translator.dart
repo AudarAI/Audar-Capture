@@ -96,19 +96,43 @@ LtEvent parseLtMessage(String frame) {
   if (decoded is! Map) return const LtIgnored('malformed');
   final Map m = decoded;
   String text(String k) => m[k] is String ? m[k] as String : '';
-  String? str(String k) => m[k] is String && (m[k] as String).isNotEmpty ? m[k] as String : null;
-  int? integer(String k) => switch (m[k]) { num n => n.toInt(), String s => int.tryParse(s), _ => null };
+  String? str(String k) =>
+      m[k] is String && (m[k] as String).isNotEmpty ? m[k] as String : null;
+  int? integer(String k) => switch (m[k]) {
+    num n => n.toInt(),
+    String s => int.tryParse(s),
+    _ => null,
+  };
 
   return switch (m['type']) {
     'ready' => const LtReady(),
-    'stt_partial' || 'partial' => LtPartial(text('text'), segment: integer('segment')),
-    'stt_segment' || 'segment' => LtSegment(text('text'), index: integer('segment_index'), language: str('language')),
-    'translation_complete' => LtTranslated(text('text'), index: integer('segment_index')),
-    'segment_complete' => LtSegmentDone(index: integer('segment_index'), translated: text('translated_text')),
+    'stt_partial' ||
+    'partial' => LtPartial(text('text'), segment: integer('segment')),
+    'stt_segment' || 'segment' => LtSegment(
+      text('text'),
+      index: integer('segment_index'),
+      language: str('language'),
+    ),
+    'translation_complete' => LtTranslated(
+      text('text'),
+      index: integer('segment_index'),
+    ),
+    'segment_complete' => LtSegmentDone(
+      index: integer('segment_index'),
+      translated: text('translated_text'),
+    ),
     'pipeline_complete' || 'final' => const LtComplete(),
-    'error' => LtError(code: integer('code'), message: text('message'), stage: str('stage'), index: integer('segment_index')),
+    'error' => LtError(
+      code: integer('code'),
+      message: text('message'),
+      stage: str('stage'),
+      index: integer('segment_index'),
+    ),
     // The gateway rejects a bad token or an empty balance with an untyped frame.
-    null when m['code'] != null => LtError(code: integer('code'), message: text('message')),
+    null when m['code'] != null => LtError(
+      code: integer('code'),
+      message: text('message'),
+    ),
     final String t => LtIgnored(t),
     _ => const LtIgnored('malformed'),
   };
@@ -116,16 +140,21 @@ LtEvent parseLtMessage(String frame) {
 
 /// `wss://<host>/v1/speech/audio/translations/ws?token=…&target_lang=…`.
 /// TTS is switched off: only the text is shown.
-Uri buildAudarTranslationWsUrl(Uri wsBase, {required String token, required String targetLanguage, String? sourceLanguage}) =>
-    wsBase.replace(
-      path: '${wsBase.path.replaceAll(RegExp(r'/+$'), '')}/v1/speech/audio/translations/ws',
-      queryParameters: {
-        'token': token,
-        'target_lang': targetLanguage,
-        if (sourceLanguage case final s? when s.isNotEmpty) 'source_lang': s,
-        'tts_enabled': 'false',
-      },
-    );
+Uri buildAudarTranslationWsUrl(
+  Uri wsBase, {
+  required String token,
+  required String targetLanguage,
+  String? sourceLanguage,
+}) => wsBase.replace(
+  path:
+      '${wsBase.path.replaceAll(RegExp(r'/+$'), '')}/v1/speech/audio/translations/ws',
+  queryParameters: {
+    'token': token,
+    'target_lang': targetLanguage,
+    if (sourceLanguage case final s? when s.isNotEmpty) 'source_lang': s,
+    'tts_enabled': 'false',
+  },
+);
 
 /// RMS level of s16le audio in dBFS (−120 for silence).
 double pcmDbfs(Uint8List pcm) {
@@ -149,7 +178,10 @@ String _shape(String frame) {
     return jsonEncode({
       for (final e in m.entries)
         e.key: switch (e.key) {
-          'text' || 'source_text' || 'translated_text' || 'audio' => '<${'${e.value}'.length} chars>',
+          'text' ||
+          'source_text' ||
+          'translated_text' ||
+          'audio' => '<${'${e.value}'.length} chars>',
           _ => e.value,
         },
     });
@@ -163,7 +195,13 @@ String _shape(String frame) {
 /// A finished sentence and, when translation is on, its translation.
 @immutable
 class LtRow {
-  const LtRow({required this.id, required this.startMs, required this.text, this.translation, this.pending = false});
+  const LtRow({
+    required this.id,
+    required this.startMs,
+    required this.text,
+    this.translation,
+    this.pending = false,
+  });
   final int id;
 
   /// Session time when its first words appeared.
@@ -174,8 +212,14 @@ class LtRow {
   /// A translation is still on its way.
   final bool pending;
 
-  LtRow resolved(String? translation) =>
-      LtRow(id: id, startMs: startMs, text: text, translation: translation == null || translation.trim().isEmpty ? null : translation.trim());
+  LtRow resolved(String? translation) => LtRow(
+    id: id,
+    startMs: startMs,
+    text: text,
+    translation: translation == null || translation.trim().isEmpty
+        ? null
+        : translation.trim(),
+  );
 }
 
 @immutable
@@ -211,15 +255,16 @@ class LiveTranslation {
     String? targetLanguage,
     LiveStatus? status,
     int? errorCode,
-  }) =>
-      LiveTranslation(
-        rows: rows ?? this.rows,
-        partial: partial ?? this.partial,
-        partialStartMs: clearPartialStart ? null : partialStartMs ?? this.partialStartMs,
-        targetLanguage: targetLanguage ?? this.targetLanguage,
-        status: status ?? this.status,
-        errorCode: errorCode ?? this.errorCode,
-      );
+  }) => LiveTranslation(
+    rows: rows ?? this.rows,
+    partial: partial ?? this.partial,
+    partialStartMs: clearPartialStart
+        ? null
+        : partialStartMs ?? this.partialStartMs,
+    targetLanguage: targetLanguage ?? this.targetLanguage,
+    status: status ?? this.status,
+    errorCode: errorCode ?? this.errorCode,
+  );
 }
 
 // ============================================================= 3. session
@@ -258,7 +303,8 @@ class _Conn {
     if (db >= -40) loudBytes += pcm.length;
   }
 
-  String get summary => '${target.isEmpty ? 'transcription' : 'translation→$target'}: '
+  String get summary =>
+      '${target.isEmpty ? 'transcription' : 'translation→$target'}: '
       'sent ${(audioBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio '
       '(${(loudBytes / audarBytesPerSecond).toStringAsFixed(1)}s above −40 dBFS, peak ${peakDb.toStringAsFixed(0)} dBFS), '
       'received $frames';
@@ -301,7 +347,10 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
 
   _Conn? _active;
   final Set<_Conn> _draining = {};
-  late final PcmResampler _resampler = PcmResampler(inputSampleRate, audarSampleRate);
+  late final PcmResampler _resampler = PcmResampler(
+    inputSampleRate,
+    audarSampleRate,
+  );
 
   /// 16 kHz audio heard while no connection is ready (connecting, switching
   /// language, reconnecting); sent as soon as one is, so the first words are
@@ -329,7 +378,12 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   void setTargetLanguage(String lang) {
     if (lang == value.targetLanguage) return;
     value = value.copyWith(targetLanguage: lang);
-    if (!_started || _stopping || _closed || value.status == LiveStatus.unavailable) return;
+    if (!_started ||
+        _stopping ||
+        _closed ||
+        value.status == LiveStatus.unavailable) {
+      return;
+    }
     _log.info('target language → ${lang.isEmpty ? 'off' : lang}');
     final old = _active;
     _active = null;
@@ -350,15 +404,22 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
       if (_closed || _stopping || seq != _connectSeq) return;
       final url = target.isEmpty
           ? buildAudarWsUrl(wsBase, token: token, language: sourceLanguage)
-          : buildAudarTranslationWsUrl(wsBase, token: token, targetLanguage: target, sourceLanguage: sourceLanguage);
+          : buildAudarTranslationWsUrl(
+              wsBase,
+              token: token,
+              targetLanguage: target,
+              sourceLanguage: sourceLanguage,
+            );
       final socket = await connector(url);
       if (_closed || _stopping || seq != _connectSeq) {
         unawaited(socket.close(1000));
         return;
       }
       final conn = _active = _Conn(socket, target);
-      _log.info('connected to ${url.path} (target ${target.isEmpty ? 'off' : target}; '
-          'token ${tokenMs}ms, connect ${DateTime.now().difference(t0).inMilliseconds - tokenMs}ms)');
+      _log.info(
+        'connected to ${url.path} (target ${target.isEmpty ? 'off' : target}; '
+        'token ${tokenMs}ms, connect ${DateTime.now().difference(t0).inMilliseconds - tokenMs}ms)',
+      );
       conn.sub = socket.messages.listen(
         (m) {
           if (m is! String) return;
@@ -369,16 +430,21 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
           };
           conn.frames.update(type, (n) => n + 1, ifAbsent: () => 1);
           // The first of each kind is enough to see what the server speaks.
-          if (conn.frames[type] == 1) _log.info('first $type frame: ${_shape(m)}');
+          if (conn.frames[type] == 1) {
+            _log.info('first $type frame: ${_shape(m)}');
+          }
           _onMessage(conn, e);
         },
-        onError: (Object e, StackTrace st) => _log.warn('websocket error', e, st),
+        onError: (Object e, StackTrace st) =>
+            _log.warn('websocket error', e, st),
         onDone: () => _onClosed(conn),
       );
     } catch (e, st) {
       if (seq != _connectSeq) return;
       _log.warn('connect failed', e, st);
-      if (e is SttError && (e.code == ErrorCode.authInvalidCredentials || e.code == ErrorCode.authExpired)) {
+      if (e is SttError &&
+          (e.code == ErrorCode.authInvalidCredentials ||
+              e.code == ErrorCode.authExpired)) {
         _giveUp(e.code);
       } else {
         _scheduleRetry();
@@ -395,7 +461,9 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
         c.ready = true;
         if (identical(c, _active)) {
           if (_pending.isNotEmpty) {
-            _log.info('sending ${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio heard while connecting');
+            _log.info(
+              'sending ${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio heard while connecting',
+            );
             while (_pending.isNotEmpty) {
               c.sent(_pending.removeFirst());
             }
@@ -406,28 +474,44 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
           if (_paused) _armKeepAlive();
         }
       case LtPartial(:final text, :final segment):
-        final start = c.partialStarts.putIfAbsent(segment ?? c.nextIndex, elapsedMs);
+        final start = c.partialStarts.putIfAbsent(
+          segment ?? c.nextIndex,
+          elapsedMs,
+        );
         c.partial = text;
         c.partialStart = start;
         _publishPartial();
       case LtSegment(:final text, :final index):
         final i = index ?? c.nextIndex;
         c.nextIndex = i + 1;
-        final start = c.partialStarts.remove(i) ?? c.partialStart ?? elapsedMs();
+        final start =
+            c.partialStarts.remove(i) ?? c.partialStart ?? elapsedMs();
         c.partial = '';
         c.partialStart = null;
         final t = text.trim();
         if (t.isNotEmpty) {
           final id = _nextRowId++;
           c.rows[i] = id;
-          value = value.copyWith(rows: [...value.rows, LtRow(id: id, startMs: start, text: t, pending: c.target.isNotEmpty)]);
+          value = value.copyWith(
+            rows: [
+              ...value.rows,
+              LtRow(
+                id: id,
+                startMs: start,
+                text: t,
+                pending: c.target.isNotEmpty,
+              ),
+            ],
+          );
         }
         _publishPartial();
       case LtTranslated(:final text, :final index):
         _resolve(c, index, text);
       case LtSegmentDone(:final index, :final translated):
         final id = c.rows[index];
-        if (id != null && value.rows.any((r) => r.id == id && r.pending)) _resolve(c, index, translated);
+        if (id != null && value.rows.any((r) => r.id == id && r.pending)) {
+          _resolve(c, index, translated);
+        }
       case LtComplete():
         _settleConn(c);
         c.done?.complete();
@@ -437,7 +521,9 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
         _log.warn('server error ${code ?? ''} ${stage ?? ''} $message');
         if (stage == 'translation') {
           _resolve(c, index, null);
-        } else if (stage == null && (code == 1008 || code == 402) && identical(c, _active)) {
+        } else if (stage == null &&
+            (code == 1008 || code == 402) &&
+            identical(c, _active)) {
           if (code == 1008) tokens.invalidate();
           _giveUp(mapAudarErrorCode(code));
         }
@@ -449,12 +535,19 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   void _resolve(_Conn c, int? index, String? translation) {
     final id = c.rows[index];
     if (id == null) return;
-    value = value.copyWith(rows: [for (final r in value.rows) r.id == id ? r.resolved(translation) : r]);
+    value = value.copyWith(
+      rows: [
+        for (final r in value.rows) r.id == id ? r.resolved(translation) : r,
+      ],
+    );
   }
 
   /// Shows the active connection's partial, or a draining one's.
   void _publishPartial() {
-    final c = [?_active, ..._draining].where((c) => c.partial.trim().isNotEmpty).firstOrNull;
+    final c = [
+      ?_active,
+      ..._draining,
+    ].where((c) => c.partial.trim().isNotEmpty).firstOrNull;
     value = c == null
         ? value.copyWith(partial: '', clearPartialStart: true)
         : value.copyWith(partial: c.partial, partialStartMs: c.partialStart);
@@ -464,9 +557,19 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   /// rows whose translation will not come any more.
   void _settleConn(_Conn c) {
     final ids = c.rows.values.toSet();
-    var rows = [for (final r in value.rows) ids.contains(r.id) && r.pending ? r.resolved(null) : r];
+    var rows = [
+      for (final r in value.rows)
+        ids.contains(r.id) && r.pending ? r.resolved(null) : r,
+    ];
     if (c.partial.trim().isNotEmpty) {
-      rows = [...rows, LtRow(id: _nextRowId++, startMs: c.partialStart ?? elapsedMs(), text: c.partial.trim())];
+      rows = [
+        ...rows,
+        LtRow(
+          id: _nextRowId++,
+          startMs: c.partialStart ?? elapsedMs(),
+          text: c.partial.trim(),
+        ),
+      ];
     }
     c.partial = '';
     c.partialStart = null;
@@ -526,7 +629,9 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
   void _scheduleRetry() {
     if (_closed || _stopping || value.status == LiveStatus.unavailable) return;
     _attempt++;
-    final delay = Duration(seconds: _attempt <= 1 ? 1 : (1 << (_attempt - 1)).clamp(1, 30));
+    final delay = Duration(
+      seconds: _attempt <= 1 ? 1 : (1 << (_attempt - 1)).clamp(1, 30),
+    );
     value = value.copyWith(status: LiveStatus.reconnecting);
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () => unawaited(_connect()));
@@ -574,7 +679,9 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
     _keepAlive = Timer.periodic(keepAliveEvery, (_) {
       final c = _active;
       // 100 ms of silence.
-      if (c != null && c.ready) c.socket.sendBinary(Uint8List(audarBytesPerSecond ~/ 10));
+      if (c != null && c.ready) {
+        c.socket.sendBinary(Uint8List(audarBytesPerSecond ~/ 10));
+      }
     });
   }
 
@@ -584,8 +691,10 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
     if (_stopping || _closed) return;
     _stopping = true;
     if (_pendingBytes > 0) {
-      _log.warn('stopped before any connection was ready: '
-          '${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio never sent');
+      _log.warn(
+        'stopped before any connection was ready: '
+        '${(_pendingBytes / audarBytesPerSecond).toStringAsFixed(1)}s of audio never sent',
+      );
       _pending.clear();
       _pendingBytes = 0;
     }
@@ -612,7 +721,9 @@ class LiveTranslator extends ValueNotifier<LiveTranslation> {
       await _closeConn(c);
     }
     _active = null;
-    if (value.status != LiveStatus.unavailable) value = value.copyWith(status: LiveStatus.stopped);
+    if (value.status != LiveStatus.unavailable) {
+      value = value.copyWith(status: LiveStatus.stopped);
+    }
   }
 
   @override

@@ -6,13 +6,14 @@ import '../../platform/screen_capture_native.dart';
 import '../../services/clipboard/clipboard_manager.dart';
 
 String clipTypeLabel(AppLocalizations l, ClipMeta c) => switch (c.contentType) {
-      ClipContentType.text => isJsonText(c.textContent) ? 'JSON' : l.cbFilterText,
-      ClipContentType.html => l.cbFilterRich,
-      ClipContentType.image => l.cbFilterImage,
-      ClipContentType.filePath => l.cbFilterFile,
-    };
+  ClipContentType.text => isJsonText(c.textContent) ? 'JSON' : l.cbFilterText,
+  ClipContentType.html => l.cbFilterRich,
+  ClipContentType.image => l.cbFilterImage,
+  ClipContentType.filePath => l.cbFilterFile,
+};
 
-String clipAgeLabel(AppLocalizations l, DateTime then, DateTime now) => switch (relativeAge(then, now)) {
+String clipAgeLabel(AppLocalizations l, DateTime then, DateTime now) =>
+    switch (relativeAge(then, now)) {
       (AgeUnit.justNow, _) => l.cbJustNow,
       (AgeUnit.minutes, final n) => l.cbMinutesAgo(n),
       (AgeUnit.hours, final n) => l.cbHoursAgo(n),
@@ -21,13 +22,13 @@ String clipAgeLabel(AppLocalizations l, DateTime then, DateTime now) => switch (
     };
 
 String clipFilterLabel(AppLocalizations l, ClipFilter? f) => switch (f) {
-      null => l.cbFilterAll,
-      ClipFilter.text => l.cbFilterText,
-      ClipFilter.html => l.cbFilterRich,
-      ClipFilter.image => l.cbFilterImage,
-      ClipFilter.file => l.cbFilterFile,
-      ClipFilter.pinned => l.cbFilterPinned,
-    };
+  null => l.cbFilterAll,
+  ClipFilter.text => l.cbFilterText,
+  ClipFilter.html => l.cbFilterRich,
+  ClipFilter.image => l.cbFilterImage,
+  ClipFilter.file => l.cbFilterFile,
+  ClipFilter.pinned => l.cbFilterPinned,
+};
 
 /// [ClipboardTexts] in the current UI language.
 class L10nClipboardTexts implements ClipboardTexts {
@@ -64,7 +65,10 @@ class L10nClipboardTexts implements ClipboardTexts {
   @override
   String footer(int count, int pinned, {required bool pinnedFilter}) {
     final l = l10n();
-    return [l.cbClipCount(count), if (pinned > 0 && !pinnedFilter) l.cbPinnedCount(pinned)].join(' ');
+    return [
+      l.cbClipCount(count),
+      if (pinned > 0 && !pinnedFilter) l.cbPinnedCount(pinned),
+    ].join(' ');
   }
 
   @override

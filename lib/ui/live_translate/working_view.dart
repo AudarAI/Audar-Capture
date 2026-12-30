@@ -67,22 +67,29 @@ class _LtWorkingViewState extends State<LtWorkingView> {
     super.initState();
     _scroll.addListener(() {
       if (!_scroll.hasClients) return;
-      final bottom = _scroll.position.pixels <= _scroll.position.minScrollExtent + 24;
+      final bottom =
+          _scroll.position.pixels <= _scroll.position.minScrollExtent + 24;
       if (bottom != _atBottom) setState(() => _follow(bottom));
     });
-    if (widget.endPending) WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
+    if (widget.endPending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
+    }
   }
 
   @override
   void didUpdateWidget(LtWorkingView old) {
     super.didUpdateWidget(old);
-    if (widget.endPending && !old.endPending) WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
+    if (widget.endPending && !old.endPending) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _consumeEndPending());
+    }
   }
 
   void _follow(bool bottom) {
     _atBottom = bottom;
     final v = _s.live?.value;
-    _frozen = bottom || v == null ? null : v.rows.length + (v.partial.trim().isEmpty ? 0 : 1);
+    _frozen = bottom || v == null
+        ? null
+        : v.rows.length + (v.partial.trim().isEmpty ? 0 : 1);
   }
 
   void _consumeEndPending() {
@@ -102,13 +109,21 @@ class _LtWorkingViewState extends State<LtWorkingView> {
     _dialogOpen = true;
     try {
       if (!_s.hasContent) {
-        if (await showLtConfirm(context, message: AppLocalizations.of(context).ltEmptyEndMessage)) {
+        if (await showLtConfirm(
+          context,
+          message: AppLocalizations.of(context).ltEmptyEndMessage,
+        )) {
           await _s.end();
         }
         return;
       }
-      final choice = await showLtEndDialog(context, targetLanguage: _s.targetLanguage);
-      if (choice != null) await _s.end(notes: choice.notes, notesLanguage: choice.notesLanguage);
+      final choice = await showLtEndDialog(
+        context,
+        targetLanguage: _s.targetLanguage,
+      );
+      if (choice != null) {
+        await _s.end(notes: choice.notes, notesLanguage: choice.notesLanguage);
+      }
     } finally {
       _dialogOpen = false;
     }
@@ -119,7 +134,10 @@ class _LtWorkingViewState extends State<LtWorkingView> {
     _dialogOpen = true;
     try {
       final l = AppLocalizations.of(context);
-      final ok = await showLtConfirm(context, message: _s.hasContent ? l.ltEndSavedHint : l.ltEmptyEndMessage);
+      final ok = await showLtConfirm(
+        context,
+        message: _s.hasContent ? l.ltEndSavedHint : l.ltEmptyEndMessage,
+      );
       if (ok) await _s.end();
     } finally {
       _dialogOpen = false;
@@ -139,11 +157,18 @@ class _LtWorkingViewState extends State<LtWorkingView> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Header(session: _s, value: v, onBack: _onBack, onTarget: (lang) {
-                  _s.setTargetLanguage(lang);
-                  widget.onTargetChanged(lang);
-                }),
-                if (v.status == LiveStatus.reconnecting || v.status == LiveStatus.unavailable) _StatusBanner(value: v),
+                _Header(
+                  session: _s,
+                  value: v,
+                  onBack: _onBack,
+                  onTarget: (lang) {
+                    _s.setTargetLanguage(lang);
+                    widget.onTargetChanged(lang);
+                  },
+                ),
+                if (v.status == LiveStatus.reconnecting ||
+                    v.status == LiveStatus.unavailable)
+                  _StatusBanner(value: v),
                 Expanded(child: _transcript(context, v)),
               ],
             ),
@@ -171,7 +196,8 @@ class _LtWorkingViewState extends State<LtWorkingView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (_s.autoEndRemaining case final left? when widget.showEndCard) ...[
+                  if (_s.autoEndRemaining case final left?
+                      when widget.showEndCard) ...[
                     LtIdleCard(
                       seconds: (left.inMilliseconds / 1000).ceil(),
                       onStop: () => unawaited(_s.end()),
@@ -181,7 +207,10 @@ class _LtWorkingViewState extends State<LtWorkingView> {
                     const SizedBox(height: 12),
                   ],
                   if (_s.phase == LtPhase.live)
-                    LtListeningIndicator(level: _s.level, translating: v.translating || v.partial.isNotEmpty),
+                    LtListeningIndicator(
+                      level: _s.level,
+                      translating: v.translating || v.partial.isNotEmpty,
+                    ),
                   const SizedBox(height: 12),
                   _Toolbar(
                     session: _s,
@@ -197,7 +226,9 @@ class _LtWorkingViewState extends State<LtWorkingView> {
               Positioned.fill(
                 child: ColoredBox(
                   color: c.bg.withValues(alpha: 0.6),
-                  child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
               ),
           ],
@@ -247,7 +278,9 @@ class _LtWorkingViewState extends State<LtWorkingView> {
         padding: const EdgeInsets.fromLTRB(26, 20, 26, 240),
         itemCount: count,
         findChildIndexCallback: (key) {
-          if (key == _partialKey) return partial == 1 && count > rows.length ? 0 : null;
+          if (key == _partialKey) {
+            return partial == 1 && count > rows.length ? 0 : null;
+          }
           if (key is! ValueKey<int>) return null;
           byId ??= {for (var j = 0; j < rows.length; j++) rows[j].id: j};
           final j = byId![key.value];
@@ -283,7 +316,10 @@ class _LtWorkingViewState extends State<LtWorkingView> {
             key: key,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 820),
-              child: Padding(padding: const EdgeInsets.only(bottom: 20), child: SizedBox(width: double.infinity, child: block)),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: SizedBox(width: double.infinity, child: block),
+              ),
             ),
           );
         },
@@ -295,7 +331,12 @@ class _LtWorkingViewState extends State<LtWorkingView> {
 const _partialKey = ValueKey<String>('lt-partial');
 
 class _Header extends StatelessWidget {
-  const _Header({required this.session, required this.value, required this.onBack, required this.onTarget});
+  const _Header({
+    required this.session,
+    required this.value,
+    required this.onBack,
+    required this.onTarget,
+  });
   final LiveTranslateSession session;
   final LiveTranslation value;
   final VoidCallback onBack;
@@ -308,7 +349,9 @@ class _Header extends StatelessWidget {
     final live = value.status == LiveStatus.live && !session.isPaused;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 24, 14),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.hairline))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.hairline)),
+      ),
       child: Row(
         children: [
           IconButton(
@@ -322,7 +365,12 @@ class _Header extends StatelessWidget {
             child: Text(
               l.navLiveTranslation,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AudarTokens.fsXl, fontWeight: FontWeight.w600, color: c.ink, letterSpacing: -0.3),
+              style: TextStyle(
+                fontSize: AudarTokens.fsXl,
+                fontWeight: FontWeight.w600,
+                color: c.ink,
+                letterSpacing: -0.3,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -339,7 +387,11 @@ class _Header extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   session.isPaused ? l.mnPause : l.ltLive,
-                  style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w600, color: live ? c.ok : c.muted),
+                  style: TextStyle(
+                    fontSize: AudarTokens.fsSm,
+                    fontWeight: FontWeight.w600,
+                    color: live ? c.ok : c.muted,
+                  ),
                 ),
               ],
             ),
@@ -366,7 +418,8 @@ class _StatusBanner extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = switch (value) {
       LiveTranslation(status: LiveStatus.reconnecting) => l.ltReconnecting,
-      LiveTranslation(errorCode: ErrorCode.quotaExceeded) => l.ltUnavailableQuota,
+      LiveTranslation(errorCode: ErrorCode.quotaExceeded) =>
+        l.ltUnavailableQuota,
       _ => l.ltUnavailableAuth,
     };
     final reconnecting = value.status == LiveStatus.reconnecting;
@@ -403,7 +456,9 @@ class _Toolbar extends StatelessWidget {
     final c = AudarColors.of(context);
     final s = session;
     final paused = s.isPaused;
-    final shadow = const [BoxShadow(color: Color(0x1F141828), blurRadius: 24, offset: Offset(0, 6))];
+    final shadow = const [
+      BoxShadow(color: Color(0x1F141828), blurRadius: 24, offset: Offset(0, 6)),
+    ];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -431,7 +486,10 @@ class _Toolbar extends StatelessWidget {
               OutlinedButton.icon(
                 key: const Key('lt-pause'),
                 onPressed: s.phase == LtPhase.ending ? null : s.togglePause,
-                icon: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 16),
+                icon: Icon(
+                  paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                  size: 16,
+                ),
                 label: Text(paused ? l.mnResume : l.mnPause),
               ),
               const SizedBox(width: 8),

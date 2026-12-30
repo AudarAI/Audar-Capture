@@ -15,7 +15,10 @@ abstract final class WindowChrome {
     if (next == _last) return;
     _last = next;
     try {
-      await _channel.invokeMethod<void>('setChrome', {'mode': mode, 'color': next.$2});
+      await _channel.invokeMethod<void>('setChrome', {
+        'mode': mode,
+        'color': next.$2,
+      });
     } on MissingPluginException {
       // No native side (widget tests): nothing to tint.
     } on PlatformException {

@@ -50,7 +50,11 @@ void main() {
 
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Future<AppServices> pumpApp(WidgetTester tester, {SubtitlePanel? panel, String target = 'en-US'}) async {
+  Future<AppServices> pumpApp(
+    WidgetTester tester, {
+    SubtitlePanel? panel,
+    String target = 'en-US',
+  }) async {
     final services = AppServices.create(
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: meetingsHttp().request,
@@ -91,67 +95,103 @@ void main() {
   /// Real time for the file I/O, fake time for the widgets.
   Future<void> until(WidgetTester tester, bool Function() done) async {
     for (var i = 0; i < 100 && !done(); i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(done(), isTrue);
   }
 
-  testWidgets('start, see sentences with their translations, end, open the saved session', (tester) async {
-    final s = await pumpApp(tester);
-    expect(find.text('Real-time speech, transcribed and translated as you talk.'), findsOneWidget);
-    expect(find.byKey(const Key('lt-history-empty')), findsOneWidget);
-    expect(find.text('English'), findsOneWidget, reason: 'the stored target');
+  testWidgets(
+    'start, see sentences with their translations, end, open the saved session',
+    (tester) async {
+      final s = await pumpApp(tester);
+      expect(
+        find.text('Real-time speech, transcribed and translated as you talk.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('lt-history-empty')), findsOneWidget);
+      expect(find.text('English'), findsOneWidget, reason: 'the stored target');
 
-    await tester.tap(find.byKey(const Key('lt-start')));
-    await until(tester, () => mic.ctl != null && server.sockets.isNotEmpty && find.byKey(const Key('lt-timer')).evaluate().isNotEmpty);
-    expect(server.last.url.queryParameters['target_lang'], 'en-US');
-    expect(find.byKey(const Key('lt-empty-hint')), findsOneWidget);
-    expect(find.byKey(const Key('nav-live-translate')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('lt-start')));
+      await until(
+        tester,
+        () =>
+            mic.ctl != null &&
+            server.sockets.isNotEmpty &&
+            find.byKey(const Key('lt-timer')).evaluate().isNotEmpty,
+      );
+      expect(server.last.url.queryParameters['target_lang'], 'en-US');
+      expect(find.byKey(const Key('lt-empty-hint')), findsOneWidget);
+      expect(find.byKey(const Key('nav-live-translate')), findsOneWidget);
 
-    mic.feed(2000);
-    server.last
-      ..push({'type': 'stt_segment', 'text': '大家好。', 'segment_index': 0})
-      ..push({'type': 'translation_complete', 'text': 'Hello, everyone.', 'segment_index': 0})
-      ..push({'type': 'stt_partial', 'text': '今天', 'segment': 1});
-    await tester.pump();
-    expect(find.text('大家好。'), findsOneWidget);
-    expect(find.text('Hello, everyone.', findRichText: true), findsOneWidget);
-    expect(find.text('今天'), findsOneWidget, reason: 'the sentence being spoken, on the gray line');
-    expect(find.text('Translating…'), findsOneWidget);
+      mic.feed(2000);
+      server.last
+        ..push({'type': 'stt_segment', 'text': '大家好。', 'segment_index': 0})
+        ..push({
+          'type': 'translation_complete',
+          'text': 'Hello, everyone.',
+          'segment_index': 0,
+        })
+        ..push({'type': 'stt_partial', 'text': '今天', 'segment': 1});
+      await tester.pump();
+      expect(find.text('大家好。'), findsOneWidget);
+      expect(find.text('Hello, everyone.', findRichText: true), findsOneWidget);
+      expect(
+        find.text('今天'),
+        findsOneWidget,
+        reason: 'the sentence being spoken, on the gray line',
+      );
+      expect(find.text('Translating…'), findsOneWidget);
 
-    // Hide the original.
-    await tester.tap(find.byKey(const Key('lt-display')));
-    await settle(tester);
-    await tester.tap(find.byKey(const Key('lt-show-original')));
-    await settle(tester);
-    expect(find.text('大家好。'), findsNothing);
-    expect(s.liveTranslate.showOriginal, isFalse);
+      // Hide the original.
+      await tester.tap(find.byKey(const Key('lt-display')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('lt-show-original')));
+      await settle(tester);
+      expect(find.text('大家好。'), findsNothing);
+      expect(s.liveTranslate.showOriginal, isFalse);
 
-    await tester.tap(find.byKey(const Key('lt-end')));
-    await settle(tester);
-    expect(find.text('Generate AI notes'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('lt-end-notes')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('lt-end-confirm')));
-    await until(tester, () => find.byKey(const Key('lt-detail-back')).evaluate().isNotEmpty);
-    expect(mic.ctl, isNull);
-    expect(find.text('Hello, everyone.', findRichText: true), findsOneWidget);
-    expect(find.text('今天', findRichText: true), findsOneWidget, reason: 'the unfinished sentence is kept');
-    expect(find.byKey(const Key('lt-open-notes')), findsNothing);
+      await tester.tap(find.byKey(const Key('lt-end')));
+      await settle(tester);
+      expect(find.text('Generate AI notes'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('lt-end-notes')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('lt-end-confirm')));
+      await until(
+        tester,
+        () => find.byKey(const Key('lt-detail-back')).evaluate().isNotEmpty,
+      );
+      expect(mic.ctl, isNull);
+      expect(find.text('Hello, everyone.', findRichText: true), findsOneWidget);
+      expect(
+        find.text('今天', findRichText: true),
+        findsOneWidget,
+        reason: 'the unfinished sentence is kept',
+      );
+      expect(find.byKey(const Key('lt-open-notes')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('lt-detail-back')));
-    await tester.pump();
-    final id = s.liveTranslateHistory.records.single.id;
-    expect(find.byKey(Key('lt-history-$id')), findsOneWidget);
-    expect(find.textContaining('Microphone → English'), findsOneWidget);
-    await finish(tester, s);
-  });
+      await tester.tap(find.byKey(const Key('lt-detail-back')));
+      await tester.pump();
+      final id = s.liveTranslateHistory.records.single.id;
+      expect(find.byKey(Key('lt-history-$id')), findsOneWidget);
+      expect(find.textContaining('Microphone → English'), findsOneWidget);
+      await finish(tester, s);
+    },
+  );
 
-  testWidgets('switching language mid-session reconnects and is remembered', (tester) async {
+  testWidgets('switching language mid-session reconnects and is remembered', (
+    tester,
+  ) async {
     final s = await pumpApp(tester, target: '');
     await tester.tap(find.byKey(const Key('lt-start')));
-    await until(tester, () => server.sockets.isNotEmpty && find.byKey(const Key('lt-language-chip')).evaluate().isNotEmpty);
+    await until(
+      tester,
+      () =>
+          server.sockets.isNotEmpty &&
+          find.byKey(const Key('lt-language-chip')).evaluate().isNotEmpty,
+    );
     expect(server.last.url.path, '/v1/speech/audio/transcriptions/ws');
     expect(find.text('Auto → Off'), findsOneWidget);
 
@@ -168,45 +208,64 @@ void main() {
     await settle(tester);
     expect(find.textContaining('No speech was captured'), findsOneWidget);
     await tester.tap(find.byKey(const Key('lt-confirm-end')));
-    await until(tester, () => find.byKey(const Key('lt-start')).evaluate().isNotEmpty);
+    await until(
+      tester,
+      () => find.byKey(const Key('lt-start')).evaluate().isNotEmpty,
+    );
     expect(s.liveTranslateHistory.records, isEmpty);
     await finish(tester, s);
   });
 
-  testWidgets('subtitle mode floats the sentences; End on the strip asks in the window', (tester) async {
-    final panel = FakeSubtitlePanel();
-    final s = await pumpApp(tester, panel: panel);
-    await tester.tap(find.byKey(const Key('lt-mode-subtitle')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('lt-start')));
-    await until(tester, () => server.sockets.isNotEmpty && panel.shown.isNotEmpty);
-    expect(panel.shown.last.emptyHint, 'Start speaking — the translation will appear here…');
+  testWidgets(
+    'subtitle mode floats the sentences; End on the strip asks in the window',
+    (tester) async {
+      final panel = FakeSubtitlePanel();
+      final s = await pumpApp(tester, panel: panel);
+      await tester.tap(find.byKey(const Key('lt-mode-subtitle')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('lt-start')));
+      await until(
+        tester,
+        () => server.sockets.isNotEmpty && panel.shown.isNotEmpty,
+      );
+      expect(
+        panel.shown.last.emptyHint,
+        'Start speaking — the translation will appear here…',
+      );
 
-    server.last
-      ..push({'type': 'stt_segment', 'text': 'Bonjour.', 'segment_index': 0})
-      ..push({'type': 'translation_complete', 'text': 'Hello.', 'segment_index': 0});
-    await tester.pump();
-    expect(panel.shown.last.lines.single, (original: 'Bonjour.', translation: 'Hello.'));
+      server.last
+        ..push({'type': 'stt_segment', 'text': 'Bonjour.', 'segment_index': 0})
+        ..push({
+          'type': 'translation_complete',
+          'text': 'Hello.',
+          'segment_index': 0,
+        });
+      await tester.pump();
+      expect(panel.shown.last.lines.single, (
+        original: 'Bonjour.',
+        translation: 'Hello.',
+      ));
 
-    panel.actions_.add(SubtitleAction.pause);
-    await tester.pump();
-    expect(s.liveTranslate.isPaused, isTrue);
-    expect(panel.shown.last.paused, isTrue);
+      panel.actions_.add(SubtitleAction.pause);
+      await tester.pump();
+      expect(s.liveTranslate.isPaused, isTrue);
+      expect(panel.shown.last.paused, isTrue);
 
-    panel.actions_.add(SubtitleAction.end);
-    await settle(tester);
-    expect(panel.hides, 1);
-    expect(find.text('Generate AI notes'), findsOneWidget);
-    await tester.tap(find.text('Cancel').last);
-    await settle(tester);
-    expect(s.liveTranslate.isActive, isTrue);
+      panel.actions_.add(SubtitleAction.end);
+      await settle(tester);
+      expect(panel.hides, 1);
+      expect(find.text('Generate AI notes'), findsOneWidget);
+      await tester.tap(find.text('Cancel').last);
+      await settle(tester);
+      expect(s.liveTranslate.isActive, isTrue);
 
-    await tester.tap(find.byKey(const Key('lt-subtitles')));
-    await tester.pump();
-    expect(s.liveTranslate.subtitleMode, isTrue);
-    unawaited(s.liveTranslate.end());
-    await until(tester, () => !s.liveTranslate.isActive);
-    expect(panel.hides, 2);
-    await finish(tester, s);
-  });
+      await tester.tap(find.byKey(const Key('lt-subtitles')));
+      await tester.pump();
+      expect(s.liveTranslate.subtitleMode, isTrue);
+      unawaited(s.liveTranslate.end());
+      await until(tester, () => !s.liveTranslate.isActive);
+      expect(panel.hides, 2);
+      await finish(tester, s);
+    },
+  );
 }

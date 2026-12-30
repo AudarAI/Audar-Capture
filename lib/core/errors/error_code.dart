@@ -58,16 +58,18 @@ class ErrorResponse {
   final Map<String, Object?>? details;
 
   Map<String, Object?> toJson() => {
-        'errorCode': errorCode,
-        'errorMsg': errorMsg,
-        'errorMsgKey': errorMsgKey,
-        'rawMsg': rawMsg,
-        'details': details,
-      };
+    'errorCode': errorCode,
+    'errorMsg': errorMsg,
+    'errorMsgKey': errorMsgKey,
+    'rawMsg': rawMsg,
+    'details': details,
+  };
 }
 
-String defaultErrorMessage(int code) => tables.defaultErrorMessages[code] ?? tables.defaultErrorMessages[999]!;
-String errorMessageKey(int code) => tables.errorMessageKeys[code] ?? tables.errorMessageKeys[999]!;
+String defaultErrorMessage(int code) =>
+    tables.defaultErrorMessages[code] ?? tables.defaultErrorMessages[999]!;
+String errorMessageKey(int code) =>
+    tables.errorMessageKeys[code] ?? tables.errorMessageKeys[999]!;
 
 /// Classifies a free-form error message by ordered substring rules. Returns
 /// null for unmatched messages when [fallbackToInternal] is false.
@@ -76,16 +78,27 @@ int? mapErrorToCode(String message, [bool fallbackToInternal = true]) {
   bool has(String s) => m.contains(s);
   bool any(List<String> xs) => xs.any(has);
 
-  if (any(['unexpected server response: 403', 'authentication failed (403)', 'auth_failed_403'])) {
+  if (any([
+    'unexpected server response: 403',
+    'authentication failed (403)',
+    'auth_failed_403',
+  ])) {
     return ErrorCode.authFailed403;
   }
-  if (any(['error committing input audio buffer: buffer too small', 'audio too short, please speak longer'])) {
+  if (any([
+    'error committing input audio buffer: buffer too small',
+    'audio too short, please speak longer',
+  ])) {
     return ErrorCode.voiceAudioTooShort;
   }
-  if (any(['audio buffer empty', 'no audio detected, please try again'])) return ErrorCode.voiceBufferEmpty;
+  if (any(['audio buffer empty', 'no audio detected, please try again'])) {
+    return ErrorCode.voiceBufferEmpty;
+  }
   if (has('authentication') || has('credential')) {
     if (has('expired')) return ErrorCode.authExpired;
-    if (any(['invalid header', 'invalid authentication'])) return ErrorCode.authInvalidHeader;
+    if (any(['invalid header', 'invalid authentication'])) {
+      return ErrorCode.authInvalidHeader;
+    }
     if (has('invalid credential')) return ErrorCode.authInvalidCredentials;
   }
   if (has('websocket connection')) {
@@ -93,44 +106,76 @@ int? mapErrorToCode(String message, [bool fallbackToInternal = true]) {
     if (has('closed')) return ErrorCode.connectionClosed;
     return ErrorCode.webSocketError;
   }
-  if (any(['connection failed', 'failed to connect'])) return ErrorCode.connectionFailed;
+  if (any(['connection failed', 'failed to connect'])) {
+    return ErrorCode.connectionFailed;
+  }
   if (has('connection timeout')) return ErrorCode.connectionTimeout;
   if (has('connection closed')) return ErrorCode.connectionClosed;
-  if (has('microphone permission denied')) return ErrorCode.voicePermissionDenied;
-  if (any(['microphone error', 'microphone failed'])) return ErrorCode.voiceMicrophoneError;
+  if (has('microphone permission denied')) {
+    return ErrorCode.voicePermissionDenied;
+  }
+  if (any(['microphone error', 'microphone failed'])) {
+    return ErrorCode.voiceMicrophoneError;
+  }
   if (has('audio too long')) return ErrorCode.voiceAudioTooLong;
   if (has('invalid audio format')) return ErrorCode.voiceInvalidFormat;
-  if (any(['voice recognition failed', 'recognition error'])) return ErrorCode.voiceRecognitionFailed;
+  if (any(['voice recognition failed', 'recognition error'])) {
+    return ErrorCode.voiceRecognitionFailed;
+  }
   if (has('session not found')) return ErrorCode.sessionNotFound;
   if (has('session expired')) return ErrorCode.sessionExpired;
-  if (any(['session terminated', 'session closed'])) return ErrorCode.sessionTerminated;
+  if (any(['session terminated', 'session closed'])) {
+    return ErrorCode.sessionTerminated;
+  }
   if (has('session') && has('invalid')) return ErrorCode.sessionInvalidState;
-  if (any(['native module', 'native error'])) return ErrorCode.nativeModuleError;
-  if (any(['file system error', 'filesystem error'])) return ErrorCode.fileSystemError;
-  if (has('permission denied') && !has('microphone')) return ErrorCode.permissionError;
+  if (any(['native module', 'native error'])) {
+    return ErrorCode.nativeModuleError;
+  }
+  if (any(['file system error', 'filesystem error'])) {
+    return ErrorCode.fileSystemError;
+  }
+  if (has('permission denied') && !has('microphone')) {
+    return ErrorCode.permissionError;
+  }
   if (any(['network error', 'network failed'])) return ErrorCode.networkError;
   return fallbackToInternal ? ErrorCode.internalError : null;
 }
 
 /// Note: an unmatched message with
 /// [fallbackToInternal] = false yields code 0 ("Success").
-ErrorResponse createErrorResponse(String? message, [Map<String, Object?>? details, bool fallbackToInternal = true]) {
+ErrorResponse createErrorResponse(
+  String? message, [
+  Map<String, Object?>? details,
+  bool fallbackToInternal = true,
+]) {
   final msg = message ?? '';
   if (jsTrim(msg).isEmpty) {
     return ErrorResponse(
-        errorCode: 0, errorMsg: defaultErrorMessage(0), errorMsgKey: errorMessageKey(0), rawMsg: '', details: details);
+      errorCode: 0,
+      errorMsg: defaultErrorMessage(0),
+      errorMsgKey: errorMessageKey(0),
+      rawMsg: '',
+      details: details,
+    );
   }
   final code = mapErrorToCode(msg, fallbackToInternal) ?? ErrorCode.success;
   return ErrorResponse(
-      errorCode: code,
-      errorMsg: defaultErrorMessage(code),
-      errorMsgKey: errorMessageKey(code),
-      rawMsg: msg,
-      details: details);
+    errorCode: code,
+    errorMsg: defaultErrorMessage(code),
+    errorMsgKey: errorMessageKey(code),
+    rawMsg: msg,
+    details: details,
+  );
 }
 
-ErrorResponse createErrorFromCode(int code, [String? customMsg, Map<String, Object?>? details]) {
-  final msg = (customMsg != null && customMsg.isNotEmpty) ? customMsg : defaultErrorMessage(code);
+ErrorResponse createErrorFromCode(
+  int code, [
+  String? customMsg,
+  Map<String, Object?>? details,
+]) {
+  final msg = (customMsg != null && customMsg.isNotEmpty)
+      ? customMsg
+      : defaultErrorMessage(code);
   final key = errorMessageKey(code);
   return ErrorResponse(
     errorCode: code,
@@ -141,7 +186,11 @@ ErrorResponse createErrorFromCode(int code, [String? customMsg, Map<String, Obje
   );
 }
 
-int? _codeOf(Object? v) => v is int ? v : (v is ErrorResponse ? v.errorCode : (v is Map ? v['errorCode'] as int? : null));
+int? _codeOf(Object? v) => v is int
+    ? v
+    : (v is ErrorResponse
+          ? v.errorCode
+          : (v is Map ? v['errorCode'] as int? : null));
 
 bool _inRange(Object? v, int lo, int hi) {
   if (v == null) throw ArgumentError.notNull('error');
@@ -157,6 +206,9 @@ bool isFeedbackError(Object? v) => _inRange(v, 600, 699);
 
 bool isCancelledError(Object? v) {
   if (!jsTruthy(v)) return false;
-  return const {ErrorCode.cancelled, ErrorCode.voiceCancelledBySystem, ErrorCode.voiceCancelledByUser}
-      .contains(_codeOf(v));
+  return const {
+    ErrorCode.cancelled,
+    ErrorCode.voiceCancelledBySystem,
+    ErrorCode.voiceCancelledByUser,
+  }.contains(_codeOf(v));
 }

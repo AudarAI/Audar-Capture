@@ -348,10 +348,12 @@ const Map<int, String> defaultErrorMessages = {
   6004: 'Audio too short, please speak longer',
   6005: 'No audio detected, please try again',
   6006: 'Invalid request parameters',
-  7001: 'Usage quota exceeded. Please upgrade your plan or wait for quota reset.',
+  7001:
+      'Usage quota exceeded. Please upgrade your plan or wait for quota reset.',
   7002: 'Quota check not ready',
   8001: 'Internal server error: Failed to connect to speech service',
-  8002: 'Internal server error: Speech service connection lost, please try again',
+  8002:
+      'Internal server error: Speech service connection lost, please try again',
   8003: 'Internal server error: Speech service timeout, please try again',
   8004: 'Internal server error: Speech service error, please try again',
   8101: 'Local recognition model is not ready, please check the model in Settings',
@@ -525,14 +527,29 @@ const List<Map<String, String>> translationLanguages = [
   {'code': 'es', 'name': 'Spanish', 'nativeName': 'Español', 'flag': '🇪🇸'},
   {'code': 'fr', 'name': 'French', 'nativeName': 'Français', 'flag': '🇫🇷'},
   {'code': 'de', 'name': 'German', 'nativeName': 'Deutsch', 'flag': '🇩🇪'},
-  {'code': 'pt', 'name': 'Portuguese', 'nativeName': 'Português', 'flag': '🇵🇹'},
+  {
+    'code': 'pt',
+    'name': 'Portuguese',
+    'nativeName': 'Português',
+    'flag': '🇵🇹',
+  },
   {'code': 'it', 'name': 'Italian', 'nativeName': 'Italiano', 'flag': '🇮🇹'},
   {'code': 'ru', 'name': 'Russian', 'nativeName': 'Русский', 'flag': '🇷🇺'},
   {'code': 'ar', 'name': 'Arabic', 'nativeName': 'العربية', 'flag': '🇦🇪'},
   {'code': 'hi', 'name': 'Hindi', 'nativeName': 'हिन्दी', 'flag': '🇮🇳'},
   {'code': 'th', 'name': 'Thai', 'nativeName': 'ไทย', 'flag': '🇹🇭'},
-  {'code': 'vi', 'name': 'Vietnamese', 'nativeName': 'Tiếng Việt', 'flag': '🇻🇳'},
-  {'code': 'id', 'name': 'Indonesian', 'nativeName': 'Bahasa Indonesia', 'flag': '🇮🇩'},
+  {
+    'code': 'vi',
+    'name': 'Vietnamese',
+    'nativeName': 'Tiếng Việt',
+    'flag': '🇻🇳',
+  },
+  {
+    'code': 'id',
+    'name': 'Indonesian',
+    'nativeName': 'Bahasa Indonesia',
+    'flag': '🇮🇩',
+  },
 ];
 
 const String defaultTargetLanguage = 'en';

@@ -17,7 +17,9 @@ class PcmWindow {
 
   void add(Uint8List pcm) {
     if (pcm.length < 2) return;
-    final whole = pcm.length.isOdd ? Uint8List.sublistView(pcm, 0, pcm.length - 1) : pcm;
+    final whole = pcm.length.isOdd
+        ? Uint8List.sublistView(pcm, 0, pcm.length - 1)
+        : pcm;
     _chunks.add(whole);
     _samples += whole.length ~/ 2;
   }

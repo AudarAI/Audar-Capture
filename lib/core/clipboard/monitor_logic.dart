@@ -75,11 +75,11 @@ class ClassifiedClip {
 /// the next poll looks at it again).
 class MonitorDecision {
   const MonitorDecision.ingest(ClassifiedClip this.clip, this.sourceApp)
-      : reason = null,
-        committed = true;
+    : reason = null,
+      committed = true;
   const MonitorDecision.skip(String this.reason, {required this.committed})
-      : clip = null,
-        sourceApp = null;
+    : clip = null,
+      sourceApp = null;
 
   final ClassifiedClip? clip;
   final String? sourceApp;
@@ -91,7 +91,9 @@ class MonitorDecision {
 /// `sha256(prefix + content)` with per-type prefixes (`text:`,
 /// `html:`, `image:`, `filepath:`). Strings hash as UTF-8.
 String computeContentHash(ClipContentType type, Object content) {
-  final prefix = type == ClipContentType.filePath ? 'filepath:' : '${type.wire}:';
+  final prefix = type == ClipContentType.filePath
+      ? 'filepath:'
+      : '${type.wire}:';
   final bytes = content is String ? utf8.encode(content) : content as List<int>;
   return sha256.convert([...utf8.encode(prefix), ...bytes]).toString();
 }
@@ -109,9 +111,15 @@ const _htmlEntities = {
 /// Display/search text for an HTML-only copy: scripts and styles dropped,
 /// tags stripped, common entities decoded, whitespace collapsed.
 String htmlToDisplayText(String html) => html
-    .replaceAll(RegExp(r'<(script|style)\b[^>]*>[\s\S]*?</\1>', caseSensitive: false), ' ')
+    .replaceAll(
+      RegExp(r'<(script|style)\b[^>]*>[\s\S]*?</\1>', caseSensitive: false),
+      ' ',
+    )
     .replaceAll(RegExp(r'<[^>]*>'), ' ')
-    .replaceAllMapped(RegExp(r'&(amp|lt|gt|quot|#39|apos|nbsp);'), (m) => _htmlEntities[m[0]] ?? m[0]!)
+    .replaceAllMapped(
+      RegExp(r'&(amp|lt|gt|quot|#39|apos|nbsp);'),
+      (m) => _htmlEntities[m[0]] ?? m[0]!,
+    )
     .replaceAll(RegExp(r'\s+'), ' ')
     .trim();
 
@@ -139,7 +147,8 @@ bool isIgnoredApp(String? sourceApp, String ignoredApps) {
 ///   count beyond the post-write watermark is a user copy that landed in the
 ///   same poll window and is kept.
 class ClipboardMonitorLogic {
-  ClipboardMonitorLogic({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  ClipboardMonitorLogic({DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   static const maxNoPayloadRetries = 3;
 
@@ -161,13 +170,15 @@ class ClipboardMonitorLogic {
 
   bool get isSuppressed => _now().isBefore(_suppressedUntil);
 
-  void clearSuppression() => _suppressedUntil = DateTime.fromMillisecondsSinceEpoch(0);
+  void clearSuppression() =>
+      _suppressedUntil = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Call before every write of our own.
   void markSelfTriggered() => _selfTriggers++;
 
   /// The change count right after our own write.
-  void setSelfTriggerWatermark(int changeCount) => _selfWriteWatermark = changeCount;
+  void setSelfTriggerWatermark(int changeCount) =>
+      _selfWriteWatermark = changeCount;
 
   /// Drops pending self-write tokens (a write that wrote nothing must not
   /// eat the user's next copy).
@@ -187,9 +198,15 @@ class ClipboardMonitorLogic {
   /// [isSuppressed]).
   void commitSilently() => _commitAndDrain();
 
-  MonitorDecision decide(ClipboardReadResult result, String? sourceApp, String ignoredApps) {
+  MonitorDecision decide(
+    ClipboardReadResult result,
+    String? sourceApp,
+    String ignoredApps,
+  ) {
     if (result.changeCount != 0) _pending = result.changeCount;
-    if (result.transientFailure) return const MonitorDecision.skip('transient_failure', committed: false);
+    if (result.transientFailure) {
+      return const MonitorDecision.skip('transient_failure', committed: false);
+    }
     if (result.kind == 'oversize') return _finalizeSkip('oversize');
     // Password managers' concealed / transient markers: consume, keep nothing.
     if (result.kind == 'concealed') return _finalizeSkip('concealed');
@@ -201,16 +218,23 @@ class ClipboardMonitorLogic {
         _retryCount = 0;
       }
       _retryCount++;
-      if (_retryCount < maxNoPayloadRetries) return const MonitorDecision.skip('retry_pending', committed: false);
+      if (_retryCount < maxNoPayloadRetries) {
+        return const MonitorDecision.skip('retry_pending', committed: false);
+      }
       return _finalizeSkip('gave_up');
     }
     final pending = _pending;
     final watermark = _selfWriteWatermark;
     if (_commitAndDrain()) {
-      final copiedAfterOurWrite = watermark != null && pending != null && pending > watermark;
-      if (!copiedAfterOurWrite) return const MonitorDecision.skip('self_copy', committed: true);
+      final copiedAfterOurWrite =
+          watermark != null && pending != null && pending > watermark;
+      if (!copiedAfterOurWrite) {
+        return const MonitorDecision.skip('self_copy', committed: true);
+      }
     }
-    if (isIgnoredApp(sourceApp, ignoredApps)) return const MonitorDecision.skip('ignored_app', committed: true);
+    if (isIgnoredApp(sourceApp, ignoredApps)) {
+      return const MonitorDecision.skip('ignored_app', committed: true);
+    }
     return MonitorDecision.ingest(clip, sourceApp);
   }
 
@@ -220,7 +244,9 @@ class ClipboardMonitorLogic {
     switch (r.kind) {
       case 'file_path':
         final paths = r.filePaths;
-        final joined = paths != null && paths.isNotEmpty ? paths.join('\n') : (r.text ?? '');
+        final joined = paths != null && paths.isNotEmpty
+            ? paths.join('\n')
+            : (r.text ?? '');
         if (joined.isEmpty) return null;
         return ClassifiedClip(
           contentType: ClipContentType.filePath,
@@ -232,7 +258,9 @@ class ClipboardMonitorLogic {
       case 'html':
         final html = r.html ?? '';
         if (html.isEmpty) return null;
-        final text = r.text != null && r.text!.isNotEmpty ? r.text! : htmlToDisplayText(html);
+        final text = r.text != null && r.text!.isNotEmpty
+            ? r.text!
+            : htmlToDisplayText(html);
         return ClassifiedClip(
           contentType: ClipContentType.html,
           textContent: text,

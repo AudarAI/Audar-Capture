@@ -18,7 +18,13 @@ const _log = Logger('meeting-live');
 /// time when its first words appeared (on-device: when the turn started).
 @immutable
 class LiveSegment {
-  const LiveSegment({required this.startMs, required this.text, this.endMs, this.speaker, this.track});
+  const LiveSegment({
+    required this.startMs,
+    required this.text,
+    this.endMs,
+    this.speaker,
+    this.track,
+  });
   final int startMs;
   final String text;
 
@@ -101,23 +107,27 @@ class LiveTranscript {
     SpeakerLabels? labels,
     Map<String, SpeakerSide>? sides,
     bool? speakerModelFailed,
-  }) =>
-      LiveTranscript(
-        segments: segments ?? this.segments,
-        partial: partial ?? this.partial,
-        partialStartMs: clearPartialStart ? null : partialStartMs ?? this.partialStartMs,
-        partialSpeaker: clearPartialSpeaker ? null : partialSpeaker ?? this.partialSpeaker,
-        status: status ?? this.status,
-        errorCode: errorCode ?? this.errorCode,
-        labels: labels ?? this.labels,
-        sides: sides ?? this.sides,
-        speakerModelFailed: speakerModelFailed ?? this.speakerModelFailed,
-      );
+  }) => LiveTranscript(
+    segments: segments ?? this.segments,
+    partial: partial ?? this.partial,
+    partialStartMs: clearPartialStart
+        ? null
+        : partialStartMs ?? this.partialStartMs,
+    partialSpeaker: clearPartialSpeaker
+        ? null
+        : partialSpeaker ?? this.partialSpeaker,
+    status: status ?? this.status,
+    errorCode: errorCode ?? this.errorCode,
+    labels: labels ?? this.labels,
+    sides: sides ?? this.sides,
+    speakerModelFailed: speakerModelFailed ?? this.speakerModelFailed,
+  );
 }
 
 /// The live transcript shown while a meeting records: the Audar cloud
 /// preview ([MeetingLiveTranscriber]) or the on-device transcript.
-abstract interface class MeetingTranscriber implements ValueListenable<LiveTranscript> {
+abstract interface class MeetingTranscriber
+    implements ValueListenable<LiveTranscript> {
   void start();
 
   /// The next stretch of recorded audio (both tracks, 16 kHz).
@@ -137,7 +147,8 @@ abstract interface class MeetingTranscriber implements ValueListenable<LiveTrans
 /// up to 30 s) and only auth/quota errors give up. The server ends a session
 /// after 60 s without input, so while paused a short silence frame goes out
 /// every [keepAliveEvery].
-class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements MeetingTranscriber {
+class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript>
+    implements MeetingTranscriber {
   MeetingLiveTranscriber({
     required this.tokens,
     required this.connector,
@@ -182,7 +193,9 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
     try {
       final token = await tokens.token();
       if (_closed || _stopping) return;
-      final socket = await connector(buildAudarWsUrl(wsBase, token: token, language: language));
+      final socket = await connector(
+        buildAudarWsUrl(wsBase, token: token, language: language),
+      );
       if (_closed || _stopping) {
         unawaited(socket.close(1000));
         return;
@@ -192,12 +205,15 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
         (m) {
           if (m is String) _onMessage(socket, parseAudarMessage(m));
         },
-        onError: (Object e, StackTrace st) => _log.warn('websocket error', e, st),
+        onError: (Object e, StackTrace st) =>
+            _log.warn('websocket error', e, st),
         onDone: () => _onClosed(socket),
       );
     } catch (e, st) {
       _log.warn('connect failed', e, st);
-      if (e is SttError && (e.code == ErrorCode.authInvalidCredentials || e.code == ErrorCode.authExpired)) {
+      if (e is SttError &&
+          (e.code == ErrorCode.authInvalidCredentials ||
+              e.code == ErrorCode.authExpired)) {
         _giveUp(e.code);
       } else {
         _scheduleRetry();
@@ -222,10 +238,15 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
         final start = _partialStart.putIfAbsent(key, elapsedMs);
         value = value.copyWith(partial: text, partialStartMs: start);
       case AudarSegment(:final text, :final index):
-        final start = _partialStart.remove(index ?? -1) ?? value.partialStartMs ?? elapsedMs();
+        final start =
+            _partialStart.remove(index ?? -1) ??
+            value.partialStartMs ??
+            elapsedMs();
         final t = text.trim();
         value = value.copyWith(
-          segments: t.isEmpty ? null : [...value.segments, LiveSegment(startMs: start, text: t)],
+          segments: t.isEmpty
+              ? null
+              : [...value.segments, LiveSegment(startMs: start, text: t)],
           partial: '',
           clearPartialStart: true,
         );
@@ -233,7 +254,13 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
         // Promote whatever was still partial.
         if (value.partial.trim().isNotEmpty) {
           value = value.copyWith(
-            segments: [...value.segments, LiveSegment(startMs: value.partialStartMs ?? elapsedMs(), text: value.partial.trim())],
+            segments: [
+              ...value.segments,
+              LiveSegment(
+                startMs: value.partialStartMs ?? elapsedMs(),
+                text: value.partial.trim(),
+              ),
+            ],
             partial: '',
             clearPartialStart: true,
           );
@@ -274,13 +301,21 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
     // Keep the half-said sentence: it would otherwise vanish on reconnect.
     if (value.partial.trim().isNotEmpty) {
       value = value.copyWith(
-        segments: [...value.segments, LiveSegment(startMs: value.partialStartMs ?? elapsedMs(), text: value.partial.trim())],
+        segments: [
+          ...value.segments,
+          LiveSegment(
+            startMs: value.partialStartMs ?? elapsedMs(),
+            text: value.partial.trim(),
+          ),
+        ],
         partial: '',
         clearPartialStart: true,
       );
     }
     _attempt++;
-    final delay = Duration(seconds: _attempt <= 1 ? 1 : (1 << (_attempt - 1)).clamp(1, 30));
+    final delay = Duration(
+      seconds: _attempt <= 1 ? 1 : (1 << (_attempt - 1)).clamp(1, 30),
+    );
     value = value.copyWith(status: LiveStatus.reconnecting);
     _retryTimer?.cancel();
     _retryTimer = Timer(delay, () => unawaited(_connect()));
@@ -340,12 +375,20 @@ class MeetingLiveTranscriber extends ValueNotifier<LiveTranscript> implements Me
     }
     if (value.partial.trim().isNotEmpty) {
       value = value.copyWith(
-        segments: [...value.segments, LiveSegment(startMs: value.partialStartMs ?? elapsedMs(), text: value.partial.trim())],
+        segments: [
+          ...value.segments,
+          LiveSegment(
+            startMs: value.partialStartMs ?? elapsedMs(),
+            text: value.partial.trim(),
+          ),
+        ],
         partial: '',
         clearPartialStart: true,
       );
     }
-    if (value.status != LiveStatus.unavailable) value = value.copyWith(status: LiveStatus.stopped);
+    if (value.status != LiveStatus.unavailable) {
+      value = value.copyWith(status: LiveStatus.stopped);
+    }
     await _shut();
   }
 

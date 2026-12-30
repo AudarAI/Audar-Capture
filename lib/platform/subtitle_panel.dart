@@ -43,7 +43,8 @@ abstract interface class SubtitlePanel {
 /// `audar/live_translate/subtitle` (macos/Runner/SubtitleChannel.swift).
 class NativeSubtitlePanel implements SubtitlePanel {
   NativeSubtitlePanel({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('audar/live_translate/subtitle') {
+    : _channel =
+          channel ?? const MethodChannel('audar/live_translate/subtitle') {
     _channel.setMethodCallHandler((call) async {
       final a = switch (call.method) {
         'pause' => SubtitleAction.pause,
@@ -56,7 +57,8 @@ class NativeSubtitlePanel implements SubtitlePanel {
     });
   }
 
-  static SubtitlePanel forCurrentPlatform() => Platform.isMacOS ? NativeSubtitlePanel() : const NoSubtitlePanel();
+  static SubtitlePanel forCurrentPlatform() =>
+      Platform.isMacOS ? NativeSubtitlePanel() : const NoSubtitlePanel();
 
   final MethodChannel _channel;
   final _actions = StreamController<SubtitleAction>.broadcast();
@@ -76,19 +78,22 @@ class NativeSubtitlePanel implements SubtitlePanel {
 
   @override
   Future<void> show(SubtitleState s) => _call('show', {
-        'lines': [for (final l in s.lines) {'original': l.original, 'translation': l.translation}],
-        'partial': s.partial,
-        'paused': s.paused,
-        'elapsed': s.elapsedSeconds,
-        'fontScale': s.fontScale,
-        'showOriginal': s.showOriginal,
-        'showTranslation': s.showTranslation,
-        'emptyHint': s.emptyHint,
-        'pauseLabel': s.pauseLabel,
-        'resumeLabel': s.resumeLabel,
-        'endLabel': s.endLabel,
-        'openAppLabel': s.openAppLabel,
-      });
+    'lines': [
+      for (final l in s.lines)
+        {'original': l.original, 'translation': l.translation},
+    ],
+    'partial': s.partial,
+    'paused': s.paused,
+    'elapsed': s.elapsedSeconds,
+    'fontScale': s.fontScale,
+    'showOriginal': s.showOriginal,
+    'showTranslation': s.showTranslation,
+    'emptyHint': s.emptyHint,
+    'pauseLabel': s.pauseLabel,
+    'resumeLabel': s.resumeLabel,
+    'endLabel': s.endLabel,
+    'openAppLabel': s.openAppLabel,
+  });
 
   @override
   Future<void> hide() => _call('hide');

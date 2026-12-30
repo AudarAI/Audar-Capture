@@ -6,7 +6,12 @@ void main() {
     final limit = edgeLauncherScript.indexOf('mx.set_cache_limit(');
     final server = edgeLauncherScript.indexOf('import uvicorn');
     expect(limit, greaterThan(0));
-    expect(limit, lessThan(server), reason: 'a limit set after loading would not cover the model\'s first passes');
+    expect(
+      limit,
+      lessThan(server),
+      reason:
+          'a limit set after loading would not cover the model\'s first passes',
+    );
     expect(edgeLauncherScript, contains('1 << 30'));
   });
 

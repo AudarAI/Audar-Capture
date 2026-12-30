@@ -22,14 +22,19 @@ class RecordingOpener implements UrlOpener {
   }
 }
 
-Map<String, Object?> tokenSet(String access, {String? refresh = 'rt-1', int expiresIn = 300, int? refreshExpiresIn}) => {
-      'access_token': access,
-      'token_type': 'Bearer',
-      'expires_in': expiresIn,
-      'refresh_token': refresh,
-      'id_token': 'idt-1',
-      'refresh_expires_in': refreshExpiresIn,
-    };
+Map<String, Object?> tokenSet(
+  String access, {
+  String? refresh = 'rt-1',
+  int expiresIn = 300,
+  int? refreshExpiresIn,
+}) => {
+  'access_token': access,
+  'token_type': 'Bearer',
+  'expires_in': expiresIn,
+  'refresh_token': refresh,
+  'id_token': 'idt-1',
+  'refresh_expires_in': refreshExpiresIn,
+};
 
 void main() {
   late FakeAudarHttp http;
@@ -39,33 +44,56 @@ void main() {
 
   setUp(() {
     http = FakeAudarHttp()
-      ..on('POST /v1/auth/exchange', (_, body) => FakeAudarHttp.ok(tokenSet('at-1')))
-      ..on('POST /v1/account/sync',
-          (_, _) => FakeAudarHttp.ok({'id': 'u1', 'email': 'ada@audar.ai', 'display_name': 'Ada'}))
-      ..on('GET /v1/account/me', (_, _) => FakeAudarHttp.ok({'email': 'ada@audar.ai', 'display_name': 'Ada'}))
-      ..on('GET /v1/account/balance', (_, _) => FakeAudarHttp.ok({'currency': 'USD', 'balance': 12.5, 'reserved': 0}));
+      ..on(
+        'POST /v1/auth/exchange',
+        (_, body) => FakeAudarHttp.ok(tokenSet('at-1')),
+      )
+      ..on(
+        'POST /v1/account/sync',
+        (_, _) => FakeAudarHttp.ok({
+          'id': 'u1',
+          'email': 'ada@audar.ai',
+          'display_name': 'Ada',
+        }),
+      )
+      ..on(
+        'GET /v1/account/me',
+        (_, _) =>
+            FakeAudarHttp.ok({'email': 'ada@audar.ai', 'display_name': 'Ada'}),
+      )
+      ..on(
+        'GET /v1/account/balance',
+        (_, _) => FakeAudarHttp.ok({
+          'currency': 'USD',
+          'balance': 12.5,
+          'reserved': 0,
+        }),
+      );
     opener = RecordingOpener();
     links = StreamController<Uri>.broadcast();
     store = UserConfigStore(MemoryConfigBackend());
   });
 
   AudarAuth makeAuth(FakeAsync async) => AudarAuth(
-        apiBase: () => Uri.parse('https://api.test'),
-        store: store,
-        opener: opener,
-        callbacks: links.stream,
-        http: http.request,
-        clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
-        random: Random(1),
-      );
+    apiBase: () => Uri.parse('https://api.test'),
+    store: store,
+    opener: opener,
+    callbacks: links.stream,
+    http: http.request,
+    clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
+    random: Random(1),
+  );
 
   /// The `state` the app put into the login URL it opened.
   String openedState() {
-    final returnTo = Uri.parse(opener.opened.last.queryParameters['return_to']!);
+    final returnTo = Uri.parse(
+      opener.opened.last.queryParameters['return_to']!,
+    );
     return returnTo.queryParameters['state']!;
   }
 
-  Uri callback(Map<String, String> q) => Uri.parse('audar://auth/callback').replace(queryParameters: q);
+  Uri callback(Map<String, String> q) =>
+      Uri.parse('audar://auth/callback').replace(queryParameters: q);
 
   /// Drives a full successful sign-in.
   AudarAuth signedIn(FakeAsync async) {
@@ -86,10 +114,19 @@ void main() {
         async.flushMicrotasks();
         expect(auth.status, AudarAuthStatus.signingIn);
         final url = opener.opened.single;
-        expect('${url.scheme}://${url.host}${url.path}', 'https://api.test/v1/auth/login');
+        expect(
+          '${url.scheme}://${url.host}${url.path}',
+          'https://api.test/v1/auth/login',
+        );
         final returnTo = Uri.parse(url.queryParameters['return_to']!);
-        expect('${returnTo.scheme}://${returnTo.host}${returnTo.path}', 'audar://auth/callback');
-        expect(returnTo.queryParameters['state'], hasLength(greaterThanOrEqualTo(40)));
+        expect(
+          '${returnTo.scheme}://${returnTo.host}${returnTo.path}',
+          'audar://auth/callback',
+        );
+        expect(
+          returnTo.queryParameters['state'],
+          hasLength(greaterThanOrEqualTo(40)),
+        );
         auth.cancelSignIn();
       });
     });
@@ -106,7 +143,10 @@ void main() {
         expect(ok, isTrue);
         expect(auth.status, AudarAuthStatus.signedIn);
         expect(http.calls.first.body, {'transfer_code': 'tc-1'});
-        expect(http.routesCalled.take(2), ['POST /v1/auth/exchange', 'POST /v1/account/sync']);
+        expect(http.routesCalled.take(2), [
+          'POST /v1/auth/exchange',
+          'POST /v1/account/sync',
+        ]);
         expect(http.calls[1].headers['Authorization'], 'Bearer at-1');
         expect(auth.credentials!.email, 'ada@audar.ai');
         expect(auth.account!.balance, 12.5); // fetchAccount after sign-in
@@ -133,8 +173,16 @@ void main() {
         async.flushMicrotasks();
         links
           ..add(callback({'state': 'forged', 'transfer_code': 'tc-x'}))
-          ..add(Uri.parse('audar://auth/other?state=${openedState()}&transfer_code=tc-x'))
-          ..add(Uri.parse('https://evil.test/auth/callback?state=${openedState()}&transfer_code=tc-x'));
+          ..add(
+            Uri.parse(
+              'audar://auth/other?state=${openedState()}&transfer_code=tc-x',
+            ),
+          )
+          ..add(
+            Uri.parse(
+              'https://evil.test/auth/callback?state=${openedState()}&transfer_code=tc-x',
+            ),
+          );
         async.flushMicrotasks();
         expect(http.calls, isEmpty);
         expect(auth.status, AudarAuthStatus.signingIn);
@@ -150,7 +198,13 @@ void main() {
         bool? ok;
         auth.signIn().then((v) => ok = v);
         async.flushMicrotasks();
-        links.add(callback({'state': openedState(), 'error': 'access_denied', 'error_description': 'denied'}));
+        links.add(
+          callback({
+            'state': openedState(),
+            'error': 'access_denied',
+            'error_description': 'denied',
+          }),
+        );
         async.flushMicrotasks();
         expect(ok, isFalse);
         expect(auth.status, AudarAuthStatus.signedOut);
@@ -160,7 +214,10 @@ void main() {
 
     test('rejected transfer code', () {
       fakeAsync((async) {
-        http.on('POST /v1/auth/exchange', (_, _) => FakeAudarHttp.fail(400, 'invalid transfer_code'));
+        http.on(
+          'POST /v1/auth/exchange',
+          (_, _) => FakeAudarHttp.fail(400, 'invalid transfer_code'),
+        );
         final auth = makeAuth(async);
         final failures = <SttError>[];
         auth.failures.listen(failures.add);
@@ -174,26 +231,29 @@ void main() {
       });
     });
 
-    test('times out after 5 minutes; cancel resolves false without a notice', () {
-      fakeAsync((async) {
-        final auth = makeAuth(async);
-        final failures = <SttError>[];
-        auth.failures.listen(failures.add);
-        bool? ok;
-        auth.signIn().then((v) => ok = v);
-        async.elapse(const Duration(minutes: 5));
-        expect(ok, isFalse);
-        expect(failures.single.code, ErrorCode.connectionTimeout);
+    test(
+      'times out after 5 minutes; cancel resolves false without a notice',
+      () {
+        fakeAsync((async) {
+          final auth = makeAuth(async);
+          final failures = <SttError>[];
+          auth.failures.listen(failures.add);
+          bool? ok;
+          auth.signIn().then((v) => ok = v);
+          async.elapse(const Duration(minutes: 5));
+          expect(ok, isFalse);
+          expect(failures.single.code, ErrorCode.connectionTimeout);
 
-        auth.signIn().then((v) => ok = v);
-        async.flushMicrotasks();
-        auth.cancelSignIn();
-        async.flushMicrotasks();
-        expect(ok, isFalse);
-        expect(failures, hasLength(1));
-        expect(async.pendingTimers, isEmpty);
-      });
-    });
+          auth.signIn().then((v) => ok = v);
+          async.flushMicrotasks();
+          auth.cancelSignIn();
+          async.flushMicrotasks();
+          expect(ok, isFalse);
+          expect(failures, hasLength(1));
+          expect(async.pendingTimers, isEmpty);
+        });
+      },
+    );
 
     test('browser cannot be opened', () {
       fakeAsync((async) {
@@ -225,7 +285,9 @@ void main() {
         final auth = signedIn(async);
         http.on('POST /v1/auth/refresh', (_, body) {
           expect(body, {'refresh_token': 'rt-1'});
-          return FakeAudarHttp.ok(tokenSet('at-2', refresh: null)); // refresh token kept
+          return FakeAudarHttp.ok(
+            tokenSet('at-2', refresh: null),
+          ); // refresh token kept
         });
         String? t;
         async.elapse(const Duration(seconds: 269));
@@ -244,7 +306,10 @@ void main() {
     test('concurrent callers share one refresh', () {
       fakeAsync((async) {
         final auth = signedIn(async);
-        http.on('POST /v1/auth/refresh', (_, _) => FakeAudarHttp.ok(tokenSet('at-2')));
+        http.on(
+          'POST /v1/auth/refresh',
+          (_, _) => FakeAudarHttp.ok(tokenSet('at-2')),
+        );
         async.elapse(const Duration(minutes: 10));
         final got = <String>[];
         auth.accessToken().then(got.add);
@@ -252,29 +317,45 @@ void main() {
         auth.forceRefresh();
         async.flushMicrotasks();
         expect(got, ['at-2', 'at-2']);
-        expect(http.routesCalled.where((r) => r == 'POST /v1/auth/refresh'), hasLength(1));
+        expect(
+          http.routesCalled.where((r) => r == 'POST /v1/auth/refresh'),
+          hasLength(1),
+        );
       });
     });
 
-    test('refresh rejected → signed out, credentials cleared, expiry reported', () {
-      fakeAsync((async) {
-        final auth = signedIn(async);
-        final failures = <SttError>[];
-        auth.failures.listen(failures.add);
-        http.on('POST /v1/auth/refresh', (_, _) => FakeAudarHttp.fail(400, 'invalid_grant'));
-        async.elapse(const Duration(minutes: 10));
-        Object? err;
-        auth.accessToken().catchError((Object e) {
-          err = e;
-          return '';
+    test(
+      'refresh rejected → signed out, credentials cleared, expiry reported',
+      () {
+        fakeAsync((async) {
+          final auth = signedIn(async);
+          final failures = <SttError>[];
+          auth.failures.listen(failures.add);
+          http.on(
+            'POST /v1/auth/refresh',
+            (_, _) => FakeAudarHttp.fail(400, 'invalid_grant'),
+          );
+          async.elapse(const Duration(minutes: 10));
+          Object? err;
+          auth.accessToken().catchError((Object e) {
+            err = e;
+            return '';
+          });
+          async.flushMicrotasks();
+          expect(
+            err,
+            isA<SttError>().having(
+              (e) => e.code,
+              'code',
+              ErrorCode.authExpired,
+            ),
+          );
+          expect(auth.status, AudarAuthStatus.signedOut);
+          expect(store.get('audarAuth', 'credentials'), isEmpty);
+          expect(failures.single.code, ErrorCode.authExpired);
         });
-        async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired));
-        expect(auth.status, AudarAuthStatus.signedOut);
-        expect(store.get('audarAuth', 'credentials'), isEmpty);
-        expect(failures.single.code, ErrorCode.authExpired);
-      });
-    });
+      },
+    );
 
     test('network error during refresh keeps the credentials', () {
       fakeAsync((async) {
@@ -287,14 +368,20 @@ void main() {
           return '';
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.networkError));
+        expect(
+          err,
+          isA<SttError>().having((e) => e.code, 'code', ErrorCode.networkError),
+        );
         expect(auth.status, AudarAuthStatus.signedIn);
       });
     });
 
     test('expired refresh token → signed out without a request', () {
       fakeAsync((async) {
-        http.on('POST /v1/auth/exchange', (_, _) => FakeAudarHttp.ok(tokenSet('at-1', refreshExpiresIn: 1800)));
+        http.on(
+          'POST /v1/auth/exchange',
+          (_, _) => FakeAudarHttp.ok(tokenSet('at-1', refreshExpiresIn: 1800)),
+        );
         final auth = signedIn(async);
         final before = http.calls.length;
         async.elapse(const Duration(minutes: 31));
@@ -313,7 +400,10 @@ void main() {
           return '';
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired));
+        expect(
+          err,
+          isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired),
+        );
       });
     });
   });

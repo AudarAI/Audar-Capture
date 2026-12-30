@@ -54,7 +54,9 @@ class MeetingPolisher {
   }
 
   Future<void> _tick() async {
-    if (_busy || _disposed || !enabled() || !idle() || _nextLine() == null) return;
+    if (_busy || _disposed || !enabled() || !idle() || _nextLine() == null) {
+      return;
+    }
     _busy = true;
     try {
       while (!_disposed && enabled() && idle()) {
@@ -72,7 +74,9 @@ class MeetingPolisher {
       if (m.recording) continue;
       for (var i = 0; i < m.segments.length; i++) {
         final s = m.segments[i];
-        if (!s.polished && (_failed['${m.id}@${s.startMs}'] ?? 0) < 2) return (m, i);
+        if (!s.polished && (_failed['${m.id}@${s.startMs}'] ?? 0) < 2) {
+          return (m, i);
+        }
       }
     }
     return null;
@@ -82,7 +86,11 @@ class MeetingPolisher {
     final seg = m.segments[index];
     final key = '${m.id}@${seg.startMs}';
     try {
-      final pcm = await readWavSlice(store.trackFile(m.id, seg.track), seg.startMs - 160, seg.endMs + 160);
+      final pcm = await readWavSlice(
+        store.trackFile(m.id, seg.track),
+        seg.startMs - 160,
+        seg.endMs + 160,
+      );
       if (pcm.length < 16000 * 2 ~/ 5) {
         // Under 0.2 s: nothing to improve.
         store.polishSegment(m.id, index, seg.text);
@@ -91,8 +99,16 @@ class MeetingPolisher {
       final text = wordsOrEmpty(await asr(pcm));
       // The meeting may have been edited or deleted meanwhile.
       final now = store.byId(m.id);
-      if (now == null || index >= now.segments.length || now.segments[index].startMs != seg.startMs) return;
-      store.polishSegment(m.id, index, text.trim().isEmpty && seg.text.trim().isNotEmpty ? seg.text : text);
+      if (now == null ||
+          index >= now.segments.length ||
+          now.segments[index].startMs != seg.startMs) {
+        return;
+      }
+      store.polishSegment(
+        m.id,
+        index,
+        text.trim().isEmpty && seg.text.trim().isNotEmpty ? seg.text : text,
+      );
     } catch (e) {
       _failed[key] = (_failed[key] ?? 0) + 1;
       _log.warn('line ${seg.startMs} of ${m.id} not polished: $e');

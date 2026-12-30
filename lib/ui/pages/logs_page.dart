@@ -59,7 +59,10 @@ class _LogsPageState extends State<LogsPage> {
     );
     return LayoutBuilder(
       builder: (context, box) {
-        final side = math.max(28.0, (box.maxWidth - AudarTokens.contentMaxWidth) / 2);
+        final side = math.max(
+          28.0,
+          (box.maxWidth - AudarTokens.contentMaxWidth) / 2,
+        );
         return Padding(
           padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, 24),
           child: Column(
@@ -74,10 +77,14 @@ class _LogsPageState extends State<LogsPage> {
                     icon: const Icon(Icons.copy_rounded, size: 15),
                     label: Text(l.logsCopy),
                     onPressed: () async {
-                      final text = _log.recent.map((r) => r.format()).join('\n');
+                      final text = _log.recent
+                          .map((r) => r.format())
+                          .join('\n');
                       await Clipboard.setData(ClipboardData(text: text));
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.logsCopied)));
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(l.logsCopied)));
                       }
                     },
                   ),
@@ -85,9 +92,16 @@ class _LogsPageState extends State<LogsPage> {
                     OutlinedButton.icon(
                       icon: const Icon(Icons.folder_open_rounded, size: 15),
                       label: Text(l.logsOpenFolder),
-                      onPressed: () => unawaited(widget.opener.open(Uri.directory(dir.path)).catchError((Object _) {})),
+                      onPressed: () => unawaited(
+                        widget.opener
+                            .open(Uri.directory(dir.path))
+                            .catchError((Object _) {}),
+                      ),
                     ),
-                  TextButton(onPressed: () => setState(_log.clear), child: Text(l.logsClear)),
+                  TextButton(
+                    onPressed: () => setState(_log.clear),
+                    child: Text(l.logsClear),
+                  ),
                 ],
               ),
               Expanded(
@@ -102,15 +116,23 @@ class _LogsPageState extends State<LogsPage> {
                       ? Center(
                           child: Text(
                             l.logsEmpty,
-                            style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted),
+                            style: TextStyle(
+                              fontSize: AudarTokens.fsMd,
+                              color: c.muted,
+                            ),
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           itemCount: records.length,
                           itemBuilder: (context, i) => SelectableText(
                             records[i].format(),
-                            style: mono.copyWith(color: _color(c, records[i].level)),
+                            style: mono.copyWith(
+                              color: _color(c, records[i].level),
+                            ),
                           ),
                         ),
                 ),
@@ -119,7 +141,10 @@ class _LogsPageState extends State<LogsPage> {
                 const SizedBox(height: 10),
                 SelectableText(
                   l.logsLocation(dir.path),
-                  style: monoCaps(c, color: c.muted2).copyWith(letterSpacing: 0),
+                  style: monoCaps(
+                    c,
+                    color: c.muted2,
+                  ).copyWith(letterSpacing: 0),
                 ),
               ],
             ],

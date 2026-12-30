@@ -13,9 +13,14 @@ const selectionReadMaxUnits = 2048;
 /// Splits into 250-UTF-16-unit chunks exactly like the native helper, which
 /// does not respect surrogate pairs (an emoji can straddle two chunks).
 List<String> keyboardChunks(String text) => [
-      for (var i = 0; i < text.length; i += keyboardChunkUnits)
-        text.substring(i, i + keyboardChunkUnits > text.length ? text.length : i + keyboardChunkUnits),
-    ];
+  for (var i = 0; i < text.length; i += keyboardChunkUnits)
+    text.substring(
+      i,
+      i + keyboardChunkUnits > text.length
+          ? text.length
+          : i + keyboardChunkUnits,
+    ),
+];
 
 /// One step the platform layer performs to paste via the clipboard.
 sealed class PasteStep {
@@ -32,7 +37,11 @@ class SetPasteboardString extends PasteStep {
 }
 
 class KeyEventStep extends PasteStep {
-  const KeyEventStep(this.keyCode, {required this.down, this.commandFlag = false});
+  const KeyEventStep(
+    this.keyCode, {
+    required this.down,
+    this.commandFlag = false,
+  });
   final int keyCode;
   final bool down;
   final bool commandFlag;
@@ -53,21 +62,24 @@ const _macKeyV = 9, _macKeyCommand = 55;
 /// Every saved type is restored into ONE item, so multi-item clipboards come
 /// back merged; platform implementations should note that.
 List<PasteStep> clipboardPastePlan(String text) => [
-      const SavePasteboard(),
-      SetPasteboardString(text),
-      const KeyEventStep(_macKeyCommand, down: true, commandFlag: true),
-      const WaitStep(pasteModifierLead),
-      const KeyEventStep(_macKeyV, down: true, commandFlag: true),
-      const KeyEventStep(_macKeyV, down: false, commandFlag: true),
-      const KeyEventStep(_macKeyCommand, down: false),
-      const WaitStep(pasteRestoreDelay),
-      const RestorePasteboard(),
-    ];
+  const SavePasteboard(),
+  SetPasteboardString(text),
+  const KeyEventStep(_macKeyCommand, down: true, commandFlag: true),
+  const WaitStep(pasteModifierLead),
+  const KeyEventStep(_macKeyV, down: true, commandFlag: true),
+  const KeyEventStep(_macKeyV, down: false, commandFlag: true),
+  const KeyEventStep(_macKeyCommand, down: false),
+  const WaitStep(pasteRestoreDelay),
+  const RestorePasteboard(),
+];
 
 /// Whether the original selection is captured for post-insert verification.
 /// Verification is skipped for `skip`, and for AX-editable targets unless the
 /// (native-only) `force` mode is used.
-bool shouldVerifyInsertion({required String verifyMode, required bool elementEditable}) {
+bool shouldVerifyInsertion({
+  required String verifyMode,
+  required bool elementEditable,
+}) {
   if (verifyMode == 'skip') return false;
   if (elementEditable && verifyMode != 'force') return false;
   return true;
@@ -94,25 +106,36 @@ VerifyResult verifyInsertion({
   required String verifyFallback,
 }) {
   if (rereadSelection.isNotEmpty && rereadSelection == originalSelection) {
-    return const VerifyResult(VerifyVerdict.fail, 'non-editable area (content unchanged)');
+    return const VerifyResult(
+      VerifyVerdict.fail,
+      'non-editable area (content unchanged)',
+    );
   }
   if (originalSelection.isNotEmpty && rereadSelection.isEmpty) {
     return const VerifyResult(VerifyVerdict.pass, 'selection was replaced');
   }
-  if (rereadSelection != originalSelection) return const VerifyResult(VerifyVerdict.pass, 'content changed');
+  if (rereadSelection != originalSelection) {
+    return const VerifyResult(VerifyVerdict.pass, 'content changed');
+  }
   if (elementRole == 'AXWebArea' || elementRole == 'AXStaticText') {
     return VerifyResult(VerifyVerdict.fail, 'undetermined in $elementRole');
   }
   return verifyFallback == 'failure'
       ? const VerifyResult(VerifyVerdict.fail, 'undetermined; fallback failure')
-      : const VerifyResult(VerifyVerdict.pass, 'undetermined; assuming success');
+      : const VerifyResult(
+          VerifyVerdict.pass,
+          'undetermined; assuming success',
+        );
 }
 
 /// Which concrete insert path the native helper takes for [options].
 enum InsertPath { keyboard, accessibility, clipboard }
 
-InsertPath chooseInsertPath(ResolvedTextOperation options, {required bool hasElement}) => switch (options.insertMethod) {
-      'keyboard' => InsertPath.keyboard,
-      'ax' when hasElement => InsertPath.accessibility,
-      _ => InsertPath.clipboard,
-    };
+InsertPath chooseInsertPath(
+  ResolvedTextOperation options, {
+  required bool hasElement,
+}) => switch (options.insertMethod) {
+  'keyboard' => InsertPath.keyboard,
+  'ax' when hasElement => InsertPath.accessibility,
+  _ => InsertPath.clipboard,
+};

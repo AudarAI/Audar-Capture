@@ -50,7 +50,10 @@ TlvFrame? parseTlvFrame(Uint8List frame) {
   final type = view.getUint32(0, Endian.little);
   final len = view.getUint32(4, Endian.little);
   if (frame.length < tlvHeaderSize + len) return null;
-  return TlvFrame(type, Uint8List.sublistView(frame, tlvHeaderSize, tlvHeaderSize + len));
+  return TlvFrame(
+    type,
+    Uint8List.sublistView(frame, tlvHeaderSize, tlvHeaderSize + len),
+  );
 }
 
 class TlvFrameTooLarge implements Exception {
@@ -92,7 +95,9 @@ class TlvStreamDecoder {
         if (len > maxFrameLen) throw TlvFrameTooLarge(len, maxFrameLen);
         if (_buf.length - offset < tlvHeaderSize + len) break;
         final start = offset + tlvHeaderSize;
-        frames.add(TlvFrame(type, Uint8List.fromList(_buf.sublist(start, start + len))));
+        frames.add(
+          TlvFrame(type, Uint8List.fromList(_buf.sublist(start, start + len))),
+        );
         offset = start + len;
       }
     } finally {

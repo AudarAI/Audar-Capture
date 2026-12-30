@@ -20,7 +20,12 @@ class NoClipPlayer implements ClipPlayer {
   @override
   ValueListenable<Object?> get playing => _playing;
   @override
-  Future<bool> play(Object key, File file, {required int startMs, int? endMs}) async => false;
+  Future<bool> play(
+    Object key,
+    File file, {
+    required int startMs,
+    int? endMs,
+  }) async => false;
   @override
   Future<void> stop() async {}
 }
@@ -33,7 +38,8 @@ class NativeClipPlayer implements ClipPlayer {
     });
   }
 
-  static ClipPlayer forCurrentPlatform() => Platform.isMacOS ? NativeClipPlayer._() : NoClipPlayer();
+  static ClipPlayer forCurrentPlatform() =>
+      Platform.isMacOS ? NativeClipPlayer._() : NoClipPlayer();
 
   static const _channel = MethodChannel('audar/player');
   final _playing = ValueNotifier<Object?>(null);
@@ -42,8 +48,19 @@ class NativeClipPlayer implements ClipPlayer {
   ValueListenable<Object?> get playing => _playing;
 
   @override
-  Future<bool> play(Object key, File file, {required int startMs, int? endMs}) async {
-    final ok = await _channel.invokeMethod<bool>('play', {'path': file.path, 'startMs': startMs, 'endMs': endMs}) ?? false;
+  Future<bool> play(
+    Object key,
+    File file, {
+    required int startMs,
+    int? endMs,
+  }) async {
+    final ok =
+        await _channel.invokeMethod<bool>('play', {
+          'path': file.path,
+          'startMs': startMs,
+          'endMs': endMs,
+        }) ??
+        false;
     _playing.value = ok ? key : null;
     return ok;
   }

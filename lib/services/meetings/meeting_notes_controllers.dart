@@ -15,7 +15,9 @@ const _log = Logger('meeting-notes');
 
 /// MIME type for an imported file, by extension.
 String audioContentType(String path) {
-  final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1).toLowerCase() : '';
+  final ext = path.contains('.')
+      ? path.substring(path.lastIndexOf('.') + 1).toLowerCase()
+      : '';
   return switch (ext) {
     'wav' => 'audio/wav',
     'mp3' => 'audio/mpeg',
@@ -33,7 +35,20 @@ String audioContentType(String path) {
 }
 
 /// Extensions offered by the import dialog.
-const importableExtensions = ['m4a', 'mp3', 'mp4', 'wav', 'ogg', 'opus', 'flac', 'aac', 'mov', 'avi', 'mkv', 'webm'];
+const importableExtensions = [
+  'm4a',
+  'mp3',
+  'mp4',
+  'wav',
+  'ogg',
+  'opus',
+  'flac',
+  'aac',
+  'mov',
+  'avi',
+  'mkv',
+  'webm',
+];
 
 /// Imported files are refused above 1 GB.
 const maxImportBytes = 1024 * 1024 * 1024;
@@ -103,12 +118,15 @@ class MeetingListController extends ChangeNotifier {
   bool _disposed = false;
 
   bool get hasMore => meetings.length < total;
-  bool get anyProcessing =>
-      meetings.any((m) => m.stage == MeetingStage.processing || m.stage == MeetingStage.uploading);
+  bool get anyProcessing => meetings.any(
+    (m) =>
+        m.stage == MeetingStage.processing || m.stage == MeetingStage.uploading,
+  );
 
   /// Drafts not currently being recorded (those show on the recording screen).
-  List<MeetingDraft> get visibleDrafts =>
-      drafts.drafts.where((d) => !(recorder.isActive && d.id == recorder.draftId)).toList();
+  List<MeetingDraft> get visibleDrafts => drafts.drafts
+      .where((d) => !(recorder.isActive && d.id == recorder.draftId))
+      .toList();
 
   /// Meetings recorded on this Mac that match [query] (title or transcript),
   /// except the one being recorded now.
@@ -131,7 +149,8 @@ class MeetingListController extends ChangeNotifier {
     final mine = localMeetings;
     if (mine.isEmpty) return meetings;
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    return [...meetings, ...mine]..sort((a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
+    return [...meetings, ...mine]
+      ..sort((a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch));
   }
 
   void _notify() {
@@ -145,7 +164,10 @@ class MeetingListController extends ChangeNotifier {
       _notify();
     }
     try {
-      final r = await api.list(query: query, limit: meetings.length > pageSize ? meetings.length : pageSize);
+      final r = await api.list(
+        query: query,
+        limit: meetings.length > pageSize ? meetings.length : pageSize,
+      );
       if (gen != _generation || _disposed) return;
       meetings = r.meetings;
       total = r.total;
@@ -174,10 +196,17 @@ class MeetingListController extends ChangeNotifier {
     _notify();
     final gen = _generation;
     try {
-      final r = await api.list(query: query, limit: pageSize, offset: meetings.length);
+      final r = await api.list(
+        query: query,
+        limit: pageSize,
+        offset: meetings.length,
+      );
       if (gen != _generation || _disposed) return;
       final known = {for (final m in meetings) m.id};
-      meetings = [...meetings, ...r.meetings.where((m) => !known.contains(m.id))];
+      meetings = [
+        ...meetings,
+        ...r.meetings.where((m) => !known.contains(m.id)),
+      ];
       total = r.total;
     } catch (e) {
       _log.warn('load more failed: $e');
@@ -197,7 +226,10 @@ class MeetingListController extends ChangeNotifier {
   void _schedulePoll() {
     _poll?.cancel();
     if (_disposed) return;
-    _poll = Timer(anyProcessing ? processingPoll : idlePoll, () => unawaited(refresh(silent: true)));
+    _poll = Timer(
+      anyProcessing ? processingPoll : idlePoll,
+      () => unawaited(refresh(silent: true)),
+    );
   }
 
   /// Removes the row at once, then deletes on the server (refetching on failure).
@@ -245,7 +277,9 @@ class MeetingListController extends ChangeNotifier {
         contentType: audioContentType(path),
         sourceType: 'upload',
         notesLanguage: notesLanguage,
-        title: name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name,
+        title: name.contains('.')
+            ? name.substring(0, name.lastIndexOf('.'))
+            : name,
       );
       if (ticket.maxBytes > 0 && size > ticket.maxBytes) {
         job.tooLarge = true;
@@ -255,10 +289,15 @@ class MeetingListController extends ChangeNotifier {
       job.stage = ImportStage.uploading;
       _notify();
       try {
-        await api.upload(ticket, file, contentType: audioContentType(path), onProgress: (sent, total) {
-          job.progress = total == 0 ? 0 : sent / total;
-          _notify();
-        });
+        await api.upload(
+          ticket,
+          file,
+          contentType: audioContentType(path),
+          onProgress: (sent, total) {
+            job.progress = total == 0 ? 0 : sent / total;
+            _notify();
+          },
+        );
       } catch (_) {
         unawaited(api.delete(ticket.meetingId).catchError((_) {}));
         rethrow;
@@ -336,7 +375,10 @@ class MeetingDetailController extends ChangeNotifier {
   String? _pendingTitle, _pendingNote;
   bool _disposed = false;
 
-  bool get isFinished => detail != null && (detail!.stage == MeetingStage.done || detail!.stage == MeetingStage.failed);
+  bool get isFinished =>
+      detail != null &&
+      (detail!.stage == MeetingStage.done ||
+          detail!.stage == MeetingStage.failed);
 
   void _notify() {
     if (!_disposed) notifyListeners();
@@ -346,7 +388,9 @@ class MeetingDetailController extends ChangeNotifier {
     final m = localMeeting;
     if (m == null || _disposed) return;
     final d = m.toDetail();
-    detail = _pendingTitle == null ? d : d.copyWith(summary: _withTitle(d.summary, _pendingTitle!));
+    detail = _pendingTitle == null
+        ? d
+        : d.copyWith(summary: _withTitle(d.summary, _pendingTitle!));
     _notify();
   }
 
@@ -369,7 +413,9 @@ class MeetingDetailController extends ChangeNotifier {
       final d = await api.get(id);
       if (_disposed) return;
       // Keep local edits that have not been saved yet.
-      detail = _pendingTitle == null ? d : d.copyWith(summary: _withTitle(d.summary, _pendingTitle!));
+      detail = _pendingTitle == null
+          ? d
+          : d.copyWith(summary: _withTitle(d.summary, _pendingTitle!));
       error = null;
     } catch (e) {
       if (_disposed) return;
@@ -381,7 +427,8 @@ class MeetingDetailController extends ChangeNotifier {
     if (!isFinished && !_disposed) _poll = Timer(poll, () => unawaited(load()));
   }
 
-  static MeetingSummary _withTitle(MeetingSummary s, String title) => MeetingSummary(
+  static MeetingSummary _withTitle(MeetingSummary s, String title) =>
+      MeetingSummary(
         id: s.id,
         title: title,
         status: s.status,
@@ -396,7 +443,9 @@ class MeetingDetailController extends ChangeNotifier {
 
   void editTitle(String title) {
     final t = title.replaceAll('\n', ' ');
-    if (detail != null) detail = detail!.copyWith(summary: _withTitle(detail!.summary, t));
+    if (detail != null) {
+      detail = detail!.copyWith(summary: _withTitle(detail!.summary, t));
+    }
     _pendingTitle = t;
     _titleTimer?.cancel();
     _titleTimer = Timer(saveDebounce, () => unawaited(flushTitle()));
@@ -480,7 +529,9 @@ class MeetingDetailController extends ChangeNotifier {
         return true;
       }
       await api.renameSpeaker(id, label, name);
-      if (!_disposed && detail != null) detail = detail!.copyWith(speakers: {...detail!.speakers, label: name});
+      if (!_disposed && detail != null) {
+        detail = detail!.copyWith(speakers: {...detail!.speakers, label: name});
+      }
       _notify();
       return true;
     } catch (e) {

@@ -9,7 +9,11 @@ import '../../core/log/logger.dart';
 const _log = Logger('meeting-drafts');
 
 /// 44-byte RIFF/WAVE header for [dataBytes] of s16le PCM.
-Uint8List wavHeader({required int dataBytes, required int sampleRate, int channels = 1}) {
+Uint8List wavHeader({
+  required int dataBytes,
+  required int sampleRate,
+  int channels = 1,
+}) {
   final out = Uint8List(44);
   final v = ByteData.sublistView(out);
   void tag(int at, String s) => out.setRange(at, at + 4, ascii.encode(s));
@@ -35,7 +39,10 @@ Uint8List wavHeader({required int dataBytes, required int sampleRate, int channe
 class WavFileWriter {
   WavFileWriter._(this.file, this.sampleRate, this._raf);
 
-  static Future<WavFileWriter> create(File file, {required int sampleRate}) async {
+  static Future<WavFileWriter> create(
+    File file, {
+    required int sampleRate,
+  }) async {
     await file.parent.create(recursive: true);
     final raf = await file.open(mode: FileMode.write);
     await raf.writeFrom(wavHeader(dataBytes: 0, sampleRate: sampleRate));
@@ -52,7 +59,8 @@ class WavFileWriter {
   Future<void> _chain = Future.value();
 
   int get dataBytes => _dataBytes;
-  Duration get duration => Duration(microseconds: _dataBytes * 500000 ~/ sampleRate);
+  Duration get duration =>
+      Duration(microseconds: _dataBytes * 500000 ~/ sampleRate);
 
   void add(Uint8List pcm) {
     if (_closed || pcm.isEmpty) return;
@@ -71,7 +79,9 @@ class WavFileWriter {
     _closed = true;
     await _chain;
     await _raf.setPosition(0);
-    await _raf.writeFrom(wavHeader(dataBytes: _dataBytes, sampleRate: sampleRate));
+    await _raf.writeFrom(
+      wavHeader(dataBytes: _dataBytes, sampleRate: sampleRate),
+    );
     await _raf.close();
   }
 }
@@ -108,17 +118,19 @@ class MeetingDraft {
   });
 
   factory MeetingDraft.fromJson(Map<String, Object?> j) => MeetingDraft(
-        id: j['id'] as String,
-        path: j['path'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch((j['created_at'] as num?)?.toInt() ?? 0),
-        title: j['title'] as String? ?? '',
-        personalNotes: j['personal_notes'] as String? ?? '',
-        notesLanguage: j['notes_language'] as String? ?? 'auto',
-        durationMs: (j['duration_ms'] as num?)?.toInt() ?? 0,
-        meetingId: j['meeting_id'] as String?,
-        error: j['error'] as String?,
-        liveTranscript: j['live_transcript'] as String? ?? '',
-      );
+    id: j['id'] as String,
+    path: j['path'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      (j['created_at'] as num?)?.toInt() ?? 0,
+    ),
+    title: j['title'] as String? ?? '',
+    personalNotes: j['personal_notes'] as String? ?? '',
+    notesLanguage: j['notes_language'] as String? ?? 'auto',
+    durationMs: (j['duration_ms'] as num?)?.toInt() ?? 0,
+    meetingId: j['meeting_id'] as String?,
+    error: j['error'] as String?,
+    liveTranscript: j['live_transcript'] as String? ?? '',
+  );
 
   final String id;
 
@@ -151,32 +163,31 @@ class MeetingDraft {
     bool clearError = false,
     bool clearMeetingId = false,
     String? liveTranscript,
-  }) =>
-      MeetingDraft(
-        id: id,
-        path: path,
-        createdAt: createdAt,
-        title: title ?? this.title,
-        personalNotes: personalNotes ?? this.personalNotes,
-        notesLanguage: notesLanguage ?? this.notesLanguage,
-        durationMs: durationMs ?? this.durationMs,
-        meetingId: clearMeetingId ? null : meetingId ?? this.meetingId,
-        error: clearError ? null : error ?? this.error,
-        liveTranscript: liveTranscript ?? this.liveTranscript,
-      );
+  }) => MeetingDraft(
+    id: id,
+    path: path,
+    createdAt: createdAt,
+    title: title ?? this.title,
+    personalNotes: personalNotes ?? this.personalNotes,
+    notesLanguage: notesLanguage ?? this.notesLanguage,
+    durationMs: durationMs ?? this.durationMs,
+    meetingId: clearMeetingId ? null : meetingId ?? this.meetingId,
+    error: clearError ? null : error ?? this.error,
+    liveTranscript: liveTranscript ?? this.liveTranscript,
+  );
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'path': path,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'title': title,
-        'personal_notes': personalNotes,
-        'notes_language': notesLanguage,
-        'duration_ms': durationMs,
-        'meeting_id': ?meetingId,
-        'error': ?error,
-        'live_transcript': liveTranscript,
-      };
+    'id': id,
+    'path': path,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'title': title,
+    'personal_notes': personalNotes,
+    'notes_language': notesLanguage,
+    'duration_ms': durationMs,
+    'meeting_id': ?meetingId,
+    'error': ?error,
+    'live_transcript': liveTranscript,
+  };
 }
 
 /// `drafts.json` plus the `.wav` files next to it.
@@ -218,7 +229,9 @@ class MeetingDraftStore extends ChangeNotifier {
   void _save() {
     try {
       dir.createSync(recursive: true);
-      _index.writeAsStringSync(jsonEncode([for (final d in _drafts) d.toJson()]));
+      _index.writeAsStringSync(
+        jsonEncode([for (final d in _drafts) d.toJson()]),
+      );
     } catch (e, st) {
       _log.warn('cannot write drafts', e, st);
     }

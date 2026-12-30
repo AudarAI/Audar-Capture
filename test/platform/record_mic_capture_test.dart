@@ -24,7 +24,9 @@ class _Recorder implements AudioRecorder {
   }
 
   @override
-  Future<void> setOnConfigChanged(void Function(RecordConfig config)? onConfigChanged) async {}
+  Future<void> setOnConfigChanged(
+    void Function(RecordConfig config)? onConfigChanged,
+  ) async {}
   @override
   Future<Stream<Uint8List>> startStream(RecordConfig config) async {
     this.config = config;

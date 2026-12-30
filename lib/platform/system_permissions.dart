@@ -43,7 +43,8 @@ class UngatedPermissions implements SystemPermissions {
   @override
   Future<PermissionState> checkSystemAudio() async => PermissionState.granted;
   @override
-  Future<PermissionState> checkScreenRecording() async => PermissionState.granted;
+  Future<PermissionState> checkScreenRecording() async =>
+      PermissionState.granted;
   @override
   Future<bool> isSystemAudioCaptureSupported() async => Platform.isWindows;
   @override
@@ -62,22 +63,27 @@ class UngatedPermissions implements SystemPermissions {
 /// missing plugin degrades exactly like a missing native library.
 class NativeSystemPermissions implements SystemPermissions {
   NativeSystemPermissions({MethodChannel? channel, UrlOpener? opener})
-      : _channel = channel ?? const MethodChannel('audar/permissions'),
-        _opener = opener ?? const SystemUrlOpener();
+    : _channel = channel ?? const MethodChannel('audar/permissions'),
+      _opener = opener ?? const SystemUrlOpener();
 
   final MethodChannel _channel;
   final UrlOpener _opener;
 
   /// The platform default: the permission UI is macOS-only.
   static SystemPermissions forCurrentPlatform({UrlOpener? opener}) =>
-      Platform.isMacOS ? NativeSystemPermissions(opener: opener) : const UngatedPermissions();
+      Platform.isMacOS
+      ? NativeSystemPermissions(opener: opener)
+      : const UngatedPermissions();
 
   @override
   bool get gated => true;
 
   Future<NativeAck> _send(String action, [Map<String, Object?>? args]) async {
     try {
-      final data = await _channel.invokeMapMethod<String, Object?>(action, args);
+      final data = await _channel.invokeMapMethod<String, Object?>(
+        action,
+        args,
+      );
       return (success: true, data: data, error: null);
     } on MissingPluginException {
       return (success: false, data: null, error: nativeNotLoadedError);
@@ -87,7 +93,8 @@ class NativeSystemPermissions implements SystemPermissions {
   }
 
   @override
-  Future<PermissionState> checkMicrophone() async => microphoneStatusFromAck(await _send('checkMicrophonePermission'));
+  Future<PermissionState> checkMicrophone() async =>
+      microphoneStatusFromAck(await _send('checkMicrophonePermission'));
 
   @override
   Future<bool> checkAccessibility() async =>
@@ -98,14 +105,16 @@ class NativeSystemPermissions implements SystemPermissions {
       statusFromAck(await _send('checkSystemAudioRecordingPermission'));
 
   @override
-  Future<PermissionState> checkScreenRecording() async => statusFromAck(await _send('checkScreenRecordingState'));
+  Future<PermissionState> checkScreenRecording() async =>
+      statusFromAck(await _send('checkScreenRecordingState'));
 
   @override
   Future<bool> isSystemAudioCaptureSupported() async =>
       flagFromAck(await _send('isSystemAudioCaptureSupported'), 'supported');
 
   @override
-  Future<bool> requestMicrophone() async => flagFromAck(await _send('requestMicrophonePermission'), 'granted');
+  Future<bool> requestMicrophone() async =>
+      flagFromAck(await _send('requestMicrophonePermission'), 'granted');
 
   @override
   Future<bool> requestAccessibility() async =>

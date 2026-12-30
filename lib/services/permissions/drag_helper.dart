@@ -67,7 +67,12 @@ class PermissionDragHelper {
     final target = probe.target;
     if (target == null && _placedByTarget) return null;
     _placedByTarget = target != null;
-    return dragHelperSlot(probe.workArea, dragHelperWidth, dragHelperHeight, target);
+    return dragHelperSlot(
+      probe.workArea,
+      dragHelperWidth,
+      dragHelperHeight,
+      target,
+    );
   }
 
   Future<void> _realign() async {
@@ -90,10 +95,13 @@ class PermissionDragHelper {
     if (kind == null) return;
     try {
       final granted = switch (kind) {
-        PermissionKind.microphone => await permissions.checkMicrophone() == PermissionState.granted,
+        PermissionKind.microphone =>
+          await permissions.checkMicrophone() == PermissionState.granted,
         PermissionKind.accessibility => await permissions.checkAccessibility(),
-        PermissionKind.systemAudio => await permissions.checkSystemAudio() == PermissionState.granted,
-        PermissionKind.screenRecording => await permissions.checkScreenRecording() == PermissionState.granted,
+        PermissionKind.systemAudio =>
+          await permissions.checkSystemAudio() == PermissionState.granted,
+        PermissionKind.screenRecording =>
+          await permissions.checkScreenRecording() == PermissionState.granted,
       };
       if (granted && _kind == kind) await hide();
     } catch (e) {

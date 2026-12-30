@@ -37,7 +37,8 @@ class LtBilingualBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
-    final hasTranslation = showTranslation && (translation?.isNotEmpty ?? false);
+    final hasTranslation =
+        showTranslation && (translation?.isNotEmpty ?? false);
     final awaiting = showTranslation && pending && !hasTranslation;
     final String? top;
     final String primary;
@@ -51,12 +52,23 @@ class LtBilingualBlock extends StatelessWidget {
       top = null;
       primary = original;
     }
-    final primaryStyle = TextStyle(fontSize: fontSize, color: c.ink, height: 1.55);
+    final primaryStyle = TextStyle(
+      fontSize: fontSize,
+      color: c.ink,
+      height: 1.55,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (top != null && top.isNotEmpty) ...[
-          Text(top, style: TextStyle(fontSize: fontSize * ltOriginalRatio, color: c.muted2, height: 1.55)),
+          Text(
+            top,
+            style: TextStyle(
+              fontSize: fontSize * ltOriginalRatio,
+              color: c.muted2,
+              height: 1.55,
+            ),
+          ),
           const SizedBox(height: 6),
         ],
         if (primary.isNotEmpty || awaiting || streaming)
@@ -64,7 +76,11 @@ class LtBilingualBlock extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(text: primary),
-                if (awaiting || streaming) const WidgetSpan(alignment: PlaceholderAlignment.middle, child: LtCaret()),
+                if (awaiting || streaming)
+                  const WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: LtCaret(),
+                  ),
               ],
             ),
             style: primaryStyle,
@@ -83,7 +99,10 @@ class LtCaret extends StatefulWidget {
 }
 
 class _LtCaretState extends State<LtCaret> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -93,12 +112,15 @@ class _LtCaretState extends State<LtCaret> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: _c,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: Text('••', style: TextStyle(color: AudarColors.of(context).muted2)),
-        ),
-      );
+    opacity: _c,
+    child: Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        '••',
+        style: TextStyle(color: AudarColors.of(context).muted2),
+      ),
+    ),
+  );
 }
 
 class LtPulseDot extends StatefulWidget {
@@ -110,8 +132,12 @@ class LtPulseDot extends StatefulWidget {
   State<LtPulseDot> createState() => _LtPulseDotState();
 }
 
-class _LtPulseDotState extends State<LtPulseDot> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+class _LtPulseDotState extends State<LtPulseDot>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
 
   @override
   void initState() {
@@ -135,14 +161,23 @@ class _LtPulseDotState extends State<LtPulseDot> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: Tween(begin: 1.0, end: 0.35).animate(_c),
-        child: Container(width: 7, height: 7, decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle)),
-      );
+    opacity: Tween(begin: 1.0, end: 0.35).animate(_c),
+    child: Container(
+      width: 7,
+      height: 7,
+      decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
+    ),
+  );
 }
 
 /// Pill dropdown of translation targets (Off first).
 class LtLanguageChip extends StatelessWidget {
-  const LtLanguageChip({super.key, required this.value, required this.onChanged, this.prefix = ''});
+  const LtLanguageChip({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.prefix = '',
+  });
   final String value;
   final ValueChanged<String> onChanged;
   final String prefix;
@@ -153,14 +188,27 @@ class LtLanguageChip extends StatelessWidget {
     final c = AudarColors.of(context);
     final items = [('', l.ltLanguageOff), ...ltTargetLanguages];
     // A value from an older preference may not be in the list.
-    final current = items.any((e) => e.$1 == value) ? value : items.where((e) => e.$1.split('-').first == value.split('-').first).firstOrNull?.$1 ?? '';
+    final current = items.any((e) => e.$1 == value)
+        ? value
+        : items
+                  .where((e) => e.$1.split('-').first == value.split('-').first)
+                  .firstOrNull
+                  ?.$1 ??
+              '';
     return PopupMenuButton<String>(
       tooltip: '',
       initialValue: current,
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final (code, name) in items)
-          PopupMenuItem(value: code, height: 32, child: Text(name, style: const TextStyle(fontSize: AudarTokens.fsBase))),
+          PopupMenuItem(
+            value: code,
+            height: 32,
+            child: Text(
+              name,
+              style: const TextStyle(fontSize: AudarTokens.fsBase),
+            ),
+          ),
       ],
       // Drawn like AudarDropdown so every select on the page matches.
       child: Container(
@@ -170,14 +218,24 @@ class LtLanguageChip extends StatelessWidget {
           color: c.bg,
           border: Border.all(color: c.hairlineStrong),
           borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
-          boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.4), blurRadius: 1, offset: const Offset(0, 1))],
+          boxShadow: [
+            BoxShadow(
+              color: c.shadow.withValues(alpha: c.shadow.a * 0.4),
+              blurRadius: 1,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               '$prefix${current.isEmpty ? l.ltLanguageOff : ltLanguageName(current)}',
-              style: TextStyle(fontSize: AudarTokens.fsBase, color: c.ink, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: AudarTokens.fsBase,
+                color: c.ink,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             const SizedBox(width: 6),
             Icon(Icons.unfold_more_rounded, size: 15, color: c.muted),
@@ -190,7 +248,11 @@ class LtLanguageChip extends StatelessWidget {
 
 /// Five-bar level meter over "Listening…" / "Translating…".
 class LtListeningIndicator extends StatelessWidget {
-  const LtListeningIndicator({super.key, required this.level, required this.translating});
+  const LtListeningIndicator({
+    super.key,
+    required this.level,
+    required this.translating,
+  });
   final double level;
   final bool translating;
 
@@ -214,15 +276,21 @@ class LtListeningIndicator extends StatelessWidget {
                   duration: const Duration(milliseconds: 60),
                   width: 2,
                   height: 2 + level.clamp(0.0, 1.0) * 12 * e,
-                  decoration: BoxDecoration(color: c.muted2, borderRadius: BorderRadius.circular(1)),
+                  decoration: BoxDecoration(
+                    color: c.muted2,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
                 ),
               ],
             ],
           ),
         ),
         const SizedBox(height: 9),
-        Text(translating ? l.ltTranslating : l.ltListening,
-            key: const Key('lt-indicator'), style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted2)),
+        Text(
+          translating ? l.ltTranslating : l.ltListening,
+          key: const Key('lt-indicator'),
+          style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted2),
+        ),
       ],
     );
   }
@@ -230,7 +298,14 @@ class LtListeningIndicator extends StatelessWidget {
 
 /// 38 px round toolbar button.
 class LtRoundButton extends StatelessWidget {
-  const LtRoundButton({super.key, required this.tooltip, this.icon, this.label, required this.onTap, this.active = false});
+  const LtRoundButton({
+    super.key,
+    required this.tooltip,
+    this.icon,
+    this.label,
+    required this.onTap,
+    this.active = false,
+  });
   final String tooltip;
   final IconData? icon;
   final String? label;
@@ -255,7 +330,14 @@ class LtRoundButton extends StatelessWidget {
             height: 38,
             child: Center(
               child: label != null
-                  ? Text(label!, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c.ink))
+                  ? Text(
+                      label!,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: c.ink,
+                      ),
+                    )
                   : Icon(icon, size: 17, color: c.ink2),
             ),
           ),
@@ -266,16 +348,20 @@ class LtRoundButton extends StatelessWidget {
 }
 
 String ltFontSizeLabel(AppLocalizations l, LtFontSize s) => switch (s) {
-      LtFontSize.xsmall => l.ltFontXsmall,
-      LtFontSize.small => l.ltFontSmall,
-      LtFontSize.standard => l.ltFontStandard,
-      LtFontSize.large => l.ltFontLarge,
-      LtFontSize.xlarge => l.ltFontXlarge,
-    };
+  LtFontSize.xsmall => l.ltFontXsmall,
+  LtFontSize.small => l.ltFontSmall,
+  LtFontSize.standard => l.ltFontStandard,
+  LtFontSize.large => l.ltFontLarge,
+  LtFontSize.xlarge => l.ltFontXlarge,
+};
 
 /// "Aa": five font steps.
 class LtFontSizeButton extends StatelessWidget {
-  const LtFontSizeButton({super.key, required this.value, required this.onChanged});
+  const LtFontSizeButton({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
   final LtFontSize value;
   final ValueChanged<LtFontSize> onChanged;
 
@@ -298,7 +384,8 @@ class LtFontSizeButton extends StatelessWidget {
       offset: const Offset(0, -80),
       onSelected: onChanged,
       itemBuilder: (context) => [
-        PopupMenuItem(height: 32, 
+        PopupMenuItem(
+          height: 32,
           enabled: false,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -325,14 +412,20 @@ class LtFontSizeButton extends StatelessWidget {
                         SizedBox(
                           height: 26,
                           child: Center(
-                            child: Text('Aa',
-                                style: TextStyle(
-                                    fontSize: _preview[s],
-                                    fontWeight: FontWeight.w600,
-                                    color: s == value ? c.ink : c.muted)),
+                            child: Text(
+                              'Aa',
+                              style: TextStyle(
+                                fontSize: _preview[s],
+                                fontWeight: FontWeight.w600,
+                                color: s == value ? c.ink : c.muted,
+                              ),
+                            ),
                           ),
                         ),
-                        Text(ltFontSizeLabel(l, s), style: TextStyle(fontSize: 10, color: c.muted2)),
+                        Text(
+                          ltFontSizeLabel(l, s),
+                          style: TextStyle(fontSize: 10, color: c.muted2),
+                        ),
                       ],
                     ),
                   ),
@@ -341,7 +434,9 @@ class LtFontSizeButton extends StatelessWidget {
           ),
         ),
       ],
-      child: IgnorePointer(child: LtRoundButton(tooltip: l.ltFontSize, label: 'Aa', onTap: () {})),
+      child: IgnorePointer(
+        child: LtRoundButton(tooltip: l.ltFontSize, label: 'Aa', onTap: () {}),
+      ),
     );
   }
 }
@@ -360,13 +455,15 @@ class LtDisplayButton extends StatelessWidget {
       position: PopupMenuPosition.over,
       offset: const Offset(0, -110),
       itemBuilder: (context) => [
-        CheckedPopupMenuItem(height: 32, 
+        CheckedPopupMenuItem(
+          height: 32,
           key: const Key('lt-show-original'),
           value: 0,
           checked: session.showOriginal,
           child: Text(l.ltShowOriginal),
         ),
-        CheckedPopupMenuItem(height: 32, 
+        CheckedPopupMenuItem(
+          height: 32,
           key: const Key('lt-show-translation'),
           value: 1,
           checked: session.showTranslation,
@@ -376,14 +473,26 @@ class LtDisplayButton extends StatelessWidget {
       onSelected: (v) => v == 0
           ? session.setDisplay(original: !session.showOriginal)
           : session.setDisplay(translation: !session.showTranslation),
-      child: IgnorePointer(child: LtRoundButton(tooltip: l.ltSettings, icon: Icons.tune_rounded, onTap: () {})),
+      child: IgnorePointer(
+        child: LtRoundButton(
+          tooltip: l.ltSettings,
+          icon: Icons.tune_rounded,
+          onTap: () {},
+        ),
+      ),
     );
   }
 }
 
 /// The idle end countdown when it cannot float over other apps.
 class LtIdleCard extends StatelessWidget {
-  const LtIdleCard({super.key, required this.seconds, required this.onStop, required this.onKeep, required this.onSnooze});
+  const LtIdleCard({
+    super.key,
+    required this.seconds,
+    required this.onStop,
+    required this.onKeep,
+    required this.onSnooze,
+  });
   final int seconds;
   final VoidCallback onStop;
   final VoidCallback onKeep;
@@ -401,7 +510,13 @@ class LtIdleCard extends StatelessWidget {
         color: c.bg,
         border: Border.all(color: c.hairlineStrong),
         borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-        boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 24, offset: Offset(0, 8))],
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,38 +524,73 @@ class LtIdleCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(l.ltHardStopTitle,
-                    style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
-              ),
-              Text(l.mnAutoStopIn(seconds),
+                child: Text(
+                  l.ltHardStopTitle,
                   style: TextStyle(
-                    fontSize: AudarTokens.fsSm,
-                    color: c.rec,
+                    fontSize: AudarTokens.fsLg,
                     fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  )),
+                    color: c.ink,
+                  ),
+                ),
+              ),
+              Text(
+                l.mnAutoStopIn(seconds),
+                style: TextStyle(
+                  fontSize: AudarTokens.fsSm,
+                  color: c.rec,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(l.ltHardStopSubtitle, style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted)),
+          Text(
+            l.ltHardStopSubtitle,
+            style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted),
+          ),
           const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(onPressed: onStop, child: Text(l.mnStopNow)),
               const SizedBox(width: 8),
-              FilledButton(key: const Key('lt-keep-translating'), onPressed: onKeep, child: Text(l.ltKeepTranslating)),
+              FilledButton(
+                key: const Key('lt-keep-translating'),
+                onPressed: onKeep,
+                child: Text(l.ltKeepTranslating),
+              ),
               PopupMenuButton<int>(
                 tooltip: l.mnSnoozeTitle,
                 icon: const Icon(Icons.expand_more_rounded, size: 18),
                 onSelected: onSnooze,
                 itemBuilder: (context) => [
-                  PopupMenuItem(height: 32, enabled: false, child: Text(l.mnSnoozeTitle)),
+                  PopupMenuItem(
+                    height: 32,
+                    enabled: false,
+                    child: Text(l.mnSnoozeTitle),
+                  ),
                   const PopupMenuDivider(),
-                  PopupMenuItem(height: 32, value: 15, child: Text(l.mnSnoozeMinutes(15))),
-                  PopupMenuItem(height: 32, value: 30, child: Text(l.mnSnoozeMinutes(30))),
-                  PopupMenuItem(height: 32, value: 60, child: Text(l.mnSnoozeHour)),
-                  PopupMenuItem(height: 32, value: 24 * 60, child: Text(l.mnSnoozeDay)),
+                  PopupMenuItem(
+                    height: 32,
+                    value: 15,
+                    child: Text(l.mnSnoozeMinutes(15)),
+                  ),
+                  PopupMenuItem(
+                    height: 32,
+                    value: 30,
+                    child: Text(l.mnSnoozeMinutes(30)),
+                  ),
+                  PopupMenuItem(
+                    height: 32,
+                    value: 60,
+                    child: Text(l.mnSnoozeHour),
+                  ),
+                  PopupMenuItem(
+                    height: 32,
+                    value: 24 * 60,
+                    child: Text(l.mnSnoozeDay),
+                  ),
                 ],
               ),
             ],

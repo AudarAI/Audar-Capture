@@ -10,23 +10,28 @@ class TextOperationConfig {
   });
 
   factory TextOperationConfig.localDefault() => TextOperationConfig(
-        version: 0,
-        // Selection capture via ^C stays off until the server allow-lists apps,
-        // so terminals never receive a stray Ctrl+C.
-        defaults: {'insertMethod': 'clipboard', 'selectMethod': 'none', 'verifyMode': 'auto', 'verifyFallback': 'success'},
-        levels: {for (final l in levelKeys) l: {}},
-        browserBundleIds: const [
-          'com.google.Chrome',
-          'com.apple.Safari',
-          'com.microsoft.edgemac',
-          'org.chromium.Chromium',
-          'com.brave.Browser',
-          'com.vivaldi.Vivaldi',
-          'com.operasoftware.Opera',
-          'com.openai.atlas',
-        ],
-        postInsertDelayMs: 5000,
-      );
+    version: 0,
+    // Selection capture via ^C stays off until the server allow-lists apps,
+    // so terminals never receive a stray Ctrl+C.
+    defaults: {
+      'insertMethod': 'clipboard',
+      'selectMethod': 'none',
+      'verifyMode': 'auto',
+      'verifyFallback': 'success',
+    },
+    levels: {for (final l in levelKeys) l: {}},
+    browserBundleIds: const [
+      'com.google.Chrome',
+      'com.apple.Safari',
+      'com.microsoft.edgemac',
+      'org.chromium.Chromium',
+      'com.brave.Browser',
+      'com.vivaldi.Vivaldi',
+      'com.operasoftware.Opera',
+      'com.openai.atlas',
+    ],
+    postInsertDelayMs: 5000,
+  );
 
   static const levelKeys = ['level0', 'level1', 'level2', 'level3'];
 
@@ -37,11 +42,11 @@ class TextOperationConfig {
   final num postInsertDelayMs;
 
   Map<String, Object?> toJson() => {
-        'version': version,
-        'rules': {'defaults': defaults, ...levels},
-        'browserBundleIds': browserBundleIds,
-        'postInsertDelayMs': postInsertDelayMs,
-      };
+    'version': version,
+    'rules': {'defaults': defaults, ...levels},
+    'browserBundleIds': browserBundleIds,
+    'postInsertDelayMs': postInsertDelayMs,
+  };
 }
 
 const _allowed = {
@@ -65,7 +70,10 @@ Map<String, String>? validateTextOperationOptions(Object? raw) {
 /// Merges a remote text-operation config response into [local]. Returns null when
 /// the response is unusable or not strictly newer. Remote uses `rules.default`
 /// (singular) while the local shape uses `defaults`.
-TextOperationConfig? mergeRemoteTextOperationConfig(TextOperationConfig local, Object? response) {
+TextOperationConfig? mergeRemoteTextOperationConfig(
+  TextOperationConfig local,
+  Object? response,
+) {
   if (response is! Map || response['status'] != 0) return null;
   final data = response['data'];
   final remote = data is Map ? data['text_operation_config'] : null;
@@ -74,7 +82,12 @@ TextOperationConfig? mergeRemoteTextOperationConfig(TextOperationConfig local, O
   if (rv <= local.version) return null;
 
   final defaults = {...local.defaults};
-  final levels = {for (final e in local.levels.entries) e.key: {for (final r in e.value.entries) r.key: {...r.value}}};
+  final levels = {
+    for (final e in local.levels.entries)
+      e.key: {
+        for (final r in e.value.entries) r.key: {...r.value},
+      },
+  };
   final rules = remote['rules'];
   if (rules is Map) {
     final d = validateTextOperationOptions(rules['default']);
@@ -95,7 +108,14 @@ TextOperationConfig? mergeRemoteTextOperationConfig(TextOperationConfig local, O
     version: rv,
     defaults: defaults,
     levels: levels,
-    browserBundleIds: browsers is List ? [for (final b in browsers) if (b is String) b] : local.browserBundleIds,
-    postInsertDelayMs: delay is num && delay >= 0 ? delay : local.postInsertDelayMs,
+    browserBundleIds: browsers is List
+        ? [
+            for (final b in browsers)
+              if (b is String) b,
+          ]
+        : local.browserBundleIds,
+    postInsertDelayMs: delay is num && delay >= 0
+        ? delay
+        : local.postInsertDelayMs,
   );
 }

@@ -33,7 +33,10 @@ class LoginPage extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 32,
+                    ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 420),
                       child: Column(
@@ -56,22 +59,37 @@ class LoginPage extends StatelessWidget {
                           Text(
                             l.loginSubtitle,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 20, letterSpacing: -0.2, height: 1.3, color: c.ink2),
+                            style: TextStyle(
+                              fontSize: 20,
+                              letterSpacing: -0.2,
+                              height: 1.3,
+                              color: c.ink2,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           Text(
                             l.loginBrowserDesc,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, height: 1.55, color: c.muted),
+                            style: TextStyle(
+                              fontSize: 16,
+                              height: 1.55,
+                              color: c.muted,
+                            ),
                           ),
                           if (settings.audarApiBaseEditable) ...[
                             const SizedBox(height: 18),
-                            _ServerChip(settings: settings, enabled: !signingIn),
+                            _ServerChip(
+                              settings: settings,
+                              enabled: !signingIn,
+                            ),
                           ],
                           const SizedBox(height: 40),
                           _signInButton(context, l, c, signingIn),
                           const SizedBox(height: 14),
-                          SizedBox(height: 44, child: Center(child: _status(l, c, signingIn))),
+                          SizedBox(
+                            height: 44,
+                            child: Center(child: _status(l, c, signingIn)),
+                          ),
                         ],
                       ),
                     ),
@@ -93,7 +111,12 @@ class LoginPage extends StatelessWidget {
     );
   }
 
-  Widget _signInButton(BuildContext context, AppLocalizations l, AudarColors c, bool signingIn) => SizedBox(
+  Widget _signInButton(
+    BuildContext context,
+    AppLocalizations l,
+    AudarColors c,
+    bool signingIn,
+  ) => SizedBox(
     width: 320,
     height: 50,
     child: FilledButton(
@@ -105,13 +128,20 @@ class LoginPage extends StatelessWidget {
         disabledBackgroundColor: c.ink.withValues(alpha: 0.82),
         disabledForegroundColor: c.bg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: -0.1),
+        textStyle: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          letterSpacing: -0.1,
+        ),
       ),
       child: signingIn
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.bg)),
+                SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: c.bg),
+                ),
                 const SizedBox(width: 12),
                 Text(l.loginSigningIn),
               ],
@@ -128,12 +158,23 @@ class LoginPage extends StatelessWidget {
         key: const Key('login-pending'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          _LinkButton(key: const Key('login-reopen'), label: l.loginReopen, onTap: () => unawaited(auth.reopenSignIn())),
+          _LinkButton(
+            key: const Key('login-reopen'),
+            label: l.loginReopen,
+            onTap: () => unawaited(auth.reopenSignIn()),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text('·', style: TextStyle(fontSize: AudarTokens.fsLg, color: c.muted2)),
+            child: Text(
+              '·',
+              style: TextStyle(fontSize: AudarTokens.fsLg, color: c.muted2),
+            ),
           ),
-          _LinkButton(key: const Key('login-cancel'), label: l.cancel, onTap: auth.cancelSignIn),
+          _LinkButton(
+            key: const Key('login-cancel'),
+            label: l.cancel,
+            onTap: auth.cancelSignIn,
+          ),
         ],
       );
     }
@@ -141,7 +182,9 @@ class LoginPage extends StatelessWidget {
     return Text(
       error.code == ErrorCode.authExpired && error.message == 'session expired'
           ? l.audarSessionExpired
-          : l.audarSignInFailed(error.message.isEmpty ? '${error.code}' : error.message),
+          : l.audarSignInFailed(
+              error.message.isEmpty ? '${error.code}' : error.message,
+            ),
       key: const Key('login-error'),
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: AudarTokens.fsMd, height: 1.5, color: c.rec),
@@ -166,7 +209,13 @@ class _LinkButton extends StatelessWidget {
         minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      child: Text(label, style: const TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w400)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: AudarTokens.fsMd,
+          fontWeight: FontWeight.w400,
+        ),
+      ),
     );
   }
 }
@@ -184,7 +233,9 @@ class _ServerChip extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
     final uri = Uri.tryParse(settings.audarApiBase);
-    final host = uri == null || uri.host.isEmpty ? settings.audarApiBase : uri.host;
+    final host = uri == null || uri.host.isEmpty
+        ? settings.audarApiBase
+        : uri.host;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -213,7 +264,11 @@ class _ServerChip extends StatelessWidget {
                     child: Text(
                       host,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.ink),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsSm,
+                        fontWeight: FontWeight.w500,
+                        color: c.ink,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -271,7 +326,10 @@ class _ServerDialogState extends State<_ServerDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
         FilledButton(
           key: const Key('login-server-save'),
           onPressed: () => Navigator.pop(context, _ctl.text),

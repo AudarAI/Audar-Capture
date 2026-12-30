@@ -32,7 +32,11 @@ class FlowEnvelope {
   /// Decoded JSON object; arrays are allowed (JS `typeof [] === 'object'`).
   final Object payload;
 
-  Map<String, Object?> toJson() => {'sid': sid, 'name': name, 'payload': payload};
+  Map<String, Object?> toJson() => {
+    'sid': sid,
+    'name': name,
+    'payload': payload,
+  };
 }
 
 sealed class FlowPayload {
@@ -75,18 +79,27 @@ Uint8List buildFlowSessionValue(String sessionId, List<int> body) {
   if (value.length < 2) return null;
   final sidLen = ByteData.sublistView(value).getUint16(0, Endian.little);
   if (sidLen > flowMaxSidLen || value.length < 2 + sidLen) return null;
-  final sid = sidLen == 0 ? '' : utf8.decode(value.sublist(2, 2 + sidLen), allowMalformed: true);
+  final sid = sidLen == 0
+      ? ''
+      : utf8.decode(value.sublist(2, 2 + sidLen), allowMalformed: true);
   return (sessionId: sid, body: Uint8List.sublistView(value, 2 + sidLen));
 }
 
 Uint8List buildFlowAudioTlv(String sessionId, List<int> audio) =>
     buildTlvFrame(BinaryType.audio, buildFlowSessionValue(sessionId, audio));
 
-Uint8List buildFlowEnvelopeTlv(String sid, String name, Object? payload,
-    [int gzipThreshold = flowEnvelopeGzipThreshold]) {
+Uint8List buildFlowEnvelopeTlv(
+  String sid,
+  String name,
+  Object? payload, [
+  int gzipThreshold = flowEnvelopeGzipThreshold,
+]) {
   final body = utf8.encode(jsJsonStringify({'name': name, 'payload': payload}));
   if (body.length >= gzipThreshold) {
-    return buildTlvFrame(BinaryType.jsonGzip, buildFlowSessionValue(sid, gzip.encode(body)));
+    return buildTlvFrame(
+      BinaryType.jsonGzip,
+      buildFlowSessionValue(sid, gzip.encode(body)),
+    );
   }
   return buildTlvFrame(BinaryType.json, buildFlowSessionValue(sid, body));
 }
@@ -98,7 +111,10 @@ Uint8List buildFlowEnvelopeTlv(String sid, String name, Object? payload,
   final name = raw['name'];
   if (name is! String) return null;
   final p = raw['payload'];
-  return (name: name, payload: jsIsObject(p) ? p as Object : <String, Object?>{});
+  return (
+    name: name,
+    payload: jsIsObject(p) ? p as Object : <String, Object?>{},
+  );
 }
 
 FlowPayload? parseFlowTlvPayload(int type, Uint8List value) {
@@ -115,7 +131,10 @@ FlowPayload? parseFlowTlvPayload(int type, Uint8List value) {
   }
   final msg = parseFlowMessage(decoded);
   if (msg == null) return null;
-  return FlowEnvelopeFrame(type, FlowEnvelope(v.sessionId, msg.name, msg.payload));
+  return FlowEnvelopeFrame(
+    type,
+    FlowEnvelope(v.sessionId, msg.name, msg.payload),
+  );
 }
 
 /// Streaming decoder that yields parsed flow payloads and silently drops
@@ -126,6 +145,6 @@ class FlowTlvStreamDecoder {
   int pendingBytes() => _tlv.pendingBytes();
 
   List<FlowPayload> feed(List<int> data) => [
-        for (final f in _tlv.feed(data)) ?parseFlowTlvPayload(f.type, f.payload),
-      ];
+    for (final f in _tlv.feed(data)) ?parseFlowTlvPayload(f.type, f.payload),
+  ];
 }

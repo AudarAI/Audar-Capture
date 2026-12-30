@@ -12,8 +12,9 @@ import '../widgets/components.dart';
 import 'lt_widgets.dart';
 
 /// "Microphone → English".
-String ltCaptureLabel(AppLocalizations l, String target) =>
-    target.isEmpty ? l.ltMicrophone : '${l.ltMicrophone} → ${ltLanguageName(target)}';
+String ltCaptureLabel(AppLocalizations l, String target) => target.isEmpty
+    ? l.ltMicrophone
+    : '${l.ltMicrophone} → ${ltLanguageName(target)}';
 
 /// The History block under the landing.
 class LtHistoryList extends StatelessWidget {
@@ -32,7 +33,14 @@ class LtHistoryList extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.ltHistory, style: TextStyle(fontSize: AudarTokens.fsLg, fontWeight: FontWeight.w600, color: c.ink)),
+            Text(
+              l.ltHistory,
+              style: TextStyle(
+                fontSize: AudarTokens.fsLg,
+                fontWeight: FontWeight.w600,
+                color: c.ink,
+              ),
+            ),
             const SizedBox(height: 12),
             if (records.isEmpty)
               Container(
@@ -54,37 +62,62 @@ class LtHistoryList extends StatelessWidget {
                   hoverColor: c.panelHover,
                   onTap: () => onOpen(r.id),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         Container(
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
-                          child: Icon(Icons.translate_rounded, size: 17, color: c.ink2),
+                          decoration: BoxDecoration(
+                            color: c.panel2,
+                            borderRadius: BorderRadius.circular(
+                              AudarTokens.radiusChip,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.translate_rounded,
+                            size: 17,
+                            color: c.ink2,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(r.preview,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
+                              Text(
+                                r.preview,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: AudarTokens.fsMd,
+                                  fontWeight: FontWeight.w600,
+                                  color: c.ink,
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 '${formatListTime(context, r.createdAt)} · ${formatRecordingTime(Duration(milliseconds: r.durationMs))} · ${ltCaptureLabel(l, r.targetLanguage)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted),
+                                style: TextStyle(
+                                  fontSize: AudarTokens.fsSm,
+                                  color: c.muted,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         if (r.meetingId != null) ...[
                           const SizedBox(width: 8),
-                          Icon(Icons.sticky_note_2_outlined, size: 16, color: c.muted2),
+                          Icon(
+                            Icons.sticky_note_2_outlined,
+                            size: 16,
+                            color: c.muted2,
+                          ),
                         ],
                       ],
                     ),
@@ -128,10 +161,16 @@ class LtHistoryDetail extends StatelessWidget {
         title: Text(l.mnDeleteConfirmTitle),
         content: SizedBox(width: 360, child: Text(l.ltDeleteConfirm)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             key: const Key('lt-confirm-delete'),
-            style: FilledButton.styleFrom(backgroundColor: c.danger, foregroundColor: Colors.white),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.danger,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.mnDelete),
           ),
@@ -161,7 +200,8 @@ class LtHistoryDetail extends StatelessWidget {
                 children: [
                   IconButton(
                     key: const Key('lt-detail-back'),
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
                     icon: const Icon(Icons.arrow_back_rounded, size: 20),
                     onPressed: onBack,
                   ),
@@ -176,9 +216,19 @@ class LtHistoryDetail extends StatelessWidget {
                   else if (uploading(r.id))
                     Row(
                       children: [
-                        const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6)),
+                        const SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(strokeWidth: 1.6),
+                        ),
                         const SizedBox(width: 8),
-                        Text(l.ltNotesUploading, style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
+                        Text(
+                          l.ltNotesUploading,
+                          style: TextStyle(
+                            fontSize: AudarTokens.fsSm,
+                            color: c.muted,
+                          ),
+                        ),
                       ],
                     ),
                   IconButton(
@@ -186,8 +236,11 @@ class LtHistoryDetail extends StatelessWidget {
                     tooltip: l.copy,
                     icon: const Icon(Icons.copy_rounded, size: 18),
                     onPressed: () {
-                      unawaited(Clipboard.setData(ClipboardData(text: r.toText())));
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.ltCopied)));
+                      unawaited(
+                        Clipboard.setData(ClipboardData(text: r.toText())),
+                      );
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(l.ltCopied)));
                     },
                   ),
                   IconButton(
@@ -209,12 +262,20 @@ class LtHistoryDetail extends StatelessWidget {
                       children: [
                         Text(
                           formatNoteDate(context, r.createdAt),
-                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: c.ink, letterSpacing: -0.4),
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: c.ink,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           '${formatRecordingTime(Duration(milliseconds: r.durationMs))} · ${ltCaptureLabel(l, r.targetLanguage)}',
-                          style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted),
+                          style: TextStyle(
+                            fontSize: AudarTokens.fsBase,
+                            color: c.muted,
+                          ),
                         ),
                         const SizedBox(height: 24),
                         for (final row in r.rows)
@@ -228,11 +289,15 @@ class LtHistoryDetail extends StatelessWidget {
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 3),
                                     child: Text(
-                                      formatRecordingTime(Duration(milliseconds: row.startMs)),
+                                      formatRecordingTime(
+                                        Duration(milliseconds: row.startMs),
+                                      ),
                                       style: TextStyle(
                                         fontSize: AudarTokens.fsSm,
                                         color: c.muted2,
-                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                   ),

@@ -21,7 +21,10 @@ class HotkeyTrigger {
 /// Registered chords, keyed by the set of codes (mouse buttons pre-encoded as
 /// `0x10000 + button`, matching `onUpdateHotkeys`).
 class ChordMatcher {
-  ChordMatcher(Map<String, Set<int>> hotkeys) : _hotkeys = {for (final e in hotkeys.entries) e.key: {...e.value}};
+  ChordMatcher(Map<String, Set<int>> hotkeys)
+    : _hotkeys = {
+        for (final e in hotkeys.entries) e.key: {...e.value},
+      };
 
   final Map<String, Set<int>> _hotkeys;
   final Set<int> _pressed = {};
@@ -30,7 +33,8 @@ class ChordMatcher {
   Set<int> get pressedKeys => {..._pressed};
   Set<String> get activeHotkeys => {..._triggered};
 
-  bool _setEquals(Set<int> a, Set<int> b) => a.length == b.length && a.containsAll(b);
+  bool _setEquals(Set<int> a, Set<int> b) =>
+      a.length == b.length && a.containsAll(b);
 
   /// A key/mouse press. On a press edge the current pressed set is matched
   /// exactly (order-independent, no extra keys, no timing window); a newly

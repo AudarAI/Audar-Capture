@@ -24,10 +24,7 @@ abstract interface class AudioCapture {
 }
 
 class InsertResult {
-  const InsertResult.ok()
-      : success = true,
-        errorCode = 0,
-        reason = null;
+  const InsertResult.ok() : success = true, errorCode = 0, reason = null;
   const InsertResult.failed(this.errorCode, [this.reason]) : success = false;
   final bool success;
 
@@ -45,18 +42,23 @@ abstract interface class TextInserter {
 /// clipboard paste into the frontmost app). Without the plugin it reports a
 /// failure. Global hotkeys live in global_hotkeys.dart.
 class NativeBridge implements TextInserter {
-  NativeBridge({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/native');
+  NativeBridge({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/native');
 
   final MethodChannel _channel;
 
   @override
   Future<InsertResult> insert(String text) async {
     try {
-      final r = await _channel.invokeMapMethod<String, Object?>('insertText', {'text': text});
+      final r = await _channel.invokeMapMethod<String, Object?>('insertText', {
+        'text': text,
+      });
       if (r?['success'] == true) return const InsertResult.ok();
       final data = r?['data'];
       return InsertResult.failed(
-          data is Map ? (data['errorCode'] as int? ?? -1) : -1, data is Map ? data['reason'] as String? : null);
+        data is Map ? (data['errorCode'] as int? ?? -1) : -1,
+        data is Map ? data['reason'] as String? : null,
+      );
     } on MissingPluginException {
       return const InsertResult.failed(-1, 'native helper unavailable');
     } on PlatformException catch (e) {
@@ -74,8 +76,9 @@ class FallbackInserter implements TextInserter {
   final TextInserter fallback;
 
   /// Native paste on macOS, clipboard only elsewhere.
-  static TextInserter forCurrentPlatform() =>
-      Platform.isMacOS ? FallbackInserter(NativeBridge(), ClipboardInserter()) : ClipboardInserter();
+  static TextInserter forCurrentPlatform() => Platform.isMacOS
+      ? FallbackInserter(NativeBridge(), ClipboardInserter())
+      : ClipboardInserter();
 
   @override
   Future<InsertResult> insert(String text) async {
@@ -114,10 +117,20 @@ class SyntheticPcmCapture implements AudioCapture {
     _timer = Timer.periodic(period, (_) {
       final bytes = ByteData(chunkSamples * 2);
       for (var i = 0; i < chunkSamples; i++) {
-        bytes.setInt16(i * 2, (math.sin((phase + i) * 2 * math.pi * 220 / sampleRate) * 3000).round(), Endian.little);
+        bytes.setInt16(
+          i * 2,
+          (math.sin((phase + i) * 2 * math.pi * 220 / sampleRate) * 3000)
+              .round(),
+          Endian.little,
+        );
       }
       phase += chunkSamples;
-      ctl.add(AudioFrame(bytes.buffer.asUint8List(), level: 0.3 + 0.2 * math.sin(phase / 9000)));
+      ctl.add(
+        AudioFrame(
+          bytes.buffer.asUint8List(),
+          level: 0.3 + 0.2 * math.sin(phase / 9000),
+        ),
+      );
     });
     return ctl.stream;
   }
@@ -147,10 +160,12 @@ class SystemUrlOpener implements UrlOpener {
         ? ('open', [url.toString()])
         // rundll32 takes the URL verbatim; `cmd /c start` would split it at `&`.
         : Platform.isWindows
-            ? ('rundll32', ['url.dll,FileProtocolHandler', url.toString()])
-            : ('xdg-open', [url.toString()]);
+        ? ('rundll32', ['url.dll,FileProtocolHandler', url.toString()])
+        : ('xdg-open', [url.toString()]);
     final r = await Process.run(cmd, args);
-    if (r.exitCode != 0) throw ProcessException(cmd, args, '${r.stderr}', r.exitCode);
+    if (r.exitCode != 0) {
+      throw ProcessException(cmd, args, '${r.stderr}', r.exitCode);
+    }
   }
 }
 
@@ -165,17 +180,27 @@ class SystemFileOpener implements FileOpener {
   const SystemFileOpener();
 
   Future<bool> _run(List<String> paths, {required bool reveal}) async {
-    if (paths.isEmpty || !paths.every((p) => FileSystemEntity.typeSync(p) != FileSystemEntityType.notFound)) {
+    if (paths.isEmpty ||
+        !paths.every(
+          (p) => FileSystemEntity.typeSync(p) != FileSystemEntityType.notFound,
+        )) {
       return false;
     }
     final List<(String, List<String>)> cmds = Platform.isMacOS
-        ? [('open', [if (reveal) '-R', ...paths])]
+        ? [
+            ('open', [if (reveal) '-R', ...paths]),
+          ]
         : Platform.isWindows
         ? [
             for (final p in paths)
-              reveal ? ('explorer', ['/select,', p]) : ('rundll32', ['url.dll,FileProtocolHandler', p]),
+              reveal
+                  ? ('explorer', ['/select,', p])
+                  : ('rundll32', ['url.dll,FileProtocolHandler', p]),
           ]
-        : [for (final p in paths) ('xdg-open', [reveal ? File(p).parent.path : p])];
+        : [
+            for (final p in paths)
+              ('xdg-open', [reveal ? File(p).parent.path : p]),
+          ];
     try {
       var ok = true;
       for (final (cmd, args) in cmds) {
@@ -230,7 +255,8 @@ List<List<String>> windowsUrlSchemeCommands(String exe) {
 }
 
 /// Linux desktop entry routing `x-scheme-handler/audar` to [exe].
-String linuxDesktopEntry(String exe) => '''
+String linuxDesktopEntry(String exe) =>
+    '''
 [Desktop Entry]
 Type=Application
 Name=Audar Capture
@@ -256,13 +282,19 @@ Future<Object?> registerUrlScheme({
         await exec('reg', args);
       }
     } else if (Platform.isLinux) {
-      final dir = Directory('${home ?? Platform.environment['HOME']}/.local/share/applications');
+      final dir = Directory(
+        '${home ?? Platform.environment['HOME']}/.local/share/applications',
+      );
       final file = File('${dir.path}/$_desktopFileName');
       final entry = linuxDesktopEntry(exe);
       if (file.existsSync() && file.readAsStringSync() == entry) return null;
       dir.createSync(recursive: true);
       file.writeAsStringSync(entry);
-      await exec('xdg-mime', ['default', _desktopFileName, 'x-scheme-handler/$urlScheme']);
+      await exec('xdg-mime', [
+        'default',
+        _desktopFileName,
+        'x-scheme-handler/$urlScheme',
+      ]);
       await exec('update-desktop-database', [dir.path]);
     }
     return null;

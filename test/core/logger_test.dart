@@ -8,16 +8,24 @@ import 'package:audar/platform/mic_capture.dart';
 
 void main() {
   test('records are formatted with level, tag and error', () {
-    final r = LogRecord(DateTime(2026, 10, 22, 9, 5, 7, 42), LogLevel.warn, 'mic', 'no frames', 'boom');
+    final r = LogRecord(
+      DateTime(2026, 10, 22, 9, 5, 7, 42),
+      LogLevel.warn,
+      'mic',
+      'no frames',
+      'boom',
+    );
     expect(r.format(), '2026-10-22 09:05:07.042 WARN  [mic] no frames | boom');
   });
 
   test('AppLog keeps a bounded ring buffer and honours minLevel', () {
     final log = AppLog.instance..clear();
     final saved = log.minLevel;
-    addTearDown(() => log
-      ..minLevel = saved
-      ..clear());
+    addTearDown(
+      () => log
+        ..minLevel = saved
+        ..clear(),
+    );
     for (var i = 0; i < AppLog.capacity + 5; i++) {
       const Logger('t').info('m$i');
     }
@@ -33,7 +41,9 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     final sink = FileLogSink(dir, maxBytes: 200);
     for (var i = 0; i < 10; i++) {
-      sink.write(LogRecord(DateTime(2026), LogLevel.info, 't', 'line $i ${'x' * 20}'));
+      sink.write(
+        LogRecord(DateTime(2026), LogLevel.info, 't', 'line $i ${'x' * 20}'),
+      );
     }
     await sink.close();
     expect(File('${dir.path}/audar.1.log').existsSync(), isTrue);

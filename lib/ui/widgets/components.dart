@@ -17,12 +17,19 @@ TextStyle monoCaps(AudarColors c, {Color? color}) => TextStyle(
 
 /// Horizontal padding that centres a column of [AudarTokens.contentMaxWidth]
 /// in a box of [width], never closer than 32 px to the edge.
-double contentSidePadding(double width) => math.max(AudarTokens.s8, (width - AudarTokens.contentMaxWidth) / 2);
+double contentSidePadding(double width) =>
+    math.max(AudarTokens.s8, (width - AudarTokens.contentMaxWidth) / 2);
 
 /// Scrollable page body: a centred column with the page title, an optional
 /// subtitle and right-aligned actions.
 class AudarPage extends StatelessWidget {
-  const AudarPage({super.key, required this.title, this.subtitle, this.actions = const [], required this.children});
+  const AudarPage({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    required this.children,
+  });
   final String title;
   final Widget? subtitle;
   final List<Widget> actions;
@@ -33,7 +40,12 @@ class AudarPage extends StatelessWidget {
     builder: (context, box) {
       final side = contentSidePadding(box.maxWidth);
       return ListView(
-        padding: EdgeInsets.fromLTRB(side, AudarTokens.s2, side, AudarTokens.s10 + AudarTokens.s4),
+        padding: EdgeInsets.fromLTRB(
+          side,
+          AudarTokens.s2,
+          side,
+          AudarTokens.s10 + AudarTokens.s4,
+        ),
         children: [
           PageHeader(title: title, subtitle: subtitle, actions: actions),
           ...children,
@@ -44,7 +56,12 @@ class AudarPage extends StatelessWidget {
 }
 
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, this.subtitle, this.actions = const []});
+  const PageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+  });
   final String title;
   final Widget? subtitle;
   final List<Widget> actions;
@@ -76,7 +93,12 @@ class PageHeader extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: DefaultTextStyle.merge(
-                      style: TextStyle(fontSize: AudarTokens.fsMd, color: c.muted, height: 1.5, letterSpacing: -0.1),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsMd,
+                        color: c.muted,
+                        height: 1.5,
+                        letterSpacing: -0.1,
+                      ),
                       child: subtitle!,
                     ),
                   ),
@@ -87,7 +109,11 @@ class PageHeader extends StatelessWidget {
             const SizedBox(width: AudarTokens.s6),
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Wrap(spacing: AudarTokens.s2, runSpacing: AudarTokens.s2, children: actions),
+              child: Wrap(
+                spacing: AudarTokens.s2,
+                runSpacing: AudarTokens.s2,
+                children: actions,
+              ),
             ),
           ],
         ],
@@ -168,7 +194,11 @@ class GroupLabel extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(
                       description!,
-                      style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted, height: 1.45),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsBase,
+                        color: c.muted,
+                        height: 1.45,
+                      ),
                     ),
                   ),
               ],
@@ -198,7 +228,9 @@ class SettingsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
-    final visible = children.where((w) => w is! SizedBox || w.child != null).toList();
+    final visible = children
+        .where((w) => w is! SizedBox || w.child != null)
+        .toList();
     return Container(
       margin: margin,
       decoration: flat
@@ -215,7 +247,15 @@ class SettingsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (i, w) in visible.indexed) ...[
-              if (i > 0) Divider(height: 1, indent: AudarTokens.s5, endIndent: AudarTokens.s5, color: c.hairlineStrong.withValues(alpha: c.hairlineStrong.a * 0.7)),
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  indent: AudarTokens.s5,
+                  endIndent: AudarTokens.s5,
+                  color: c.hairlineStrong.withValues(
+                    alpha: c.hairlineStrong.a * 0.7,
+                  ),
+                ),
               w,
             ],
           ],
@@ -249,15 +289,23 @@ class SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
     final body = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AudarTokens.s5, vertical: 18),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AudarTokens.s5,
+        vertical: 18,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AudarTokens.control - 4),
+            constraints: const BoxConstraints(
+              minHeight: AudarTokens.control - 4,
+            ),
             child: Row(
               children: [
-                if (leading != null) ...[leading!, const SizedBox(width: AudarTokens.s3)],
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: AudarTokens.s3),
+                ],
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -277,17 +325,28 @@ class SettingsRow extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             description!,
-                            style: TextStyle(fontSize: AudarTokens.fsBase, color: c.muted, height: 1.45),
+                            style: TextStyle(
+                              fontSize: AudarTokens.fsBase,
+                              color: c.muted,
+                              height: 1.45,
+                            ),
                           ),
                         ),
                     ],
                   ),
                 ),
-                if (control != null) ...[const SizedBox(width: AudarTokens.s6), control!],
+                if (control != null) ...[
+                  const SizedBox(width: AudarTokens.s6),
+                  control!,
+                ],
               ],
             ),
           ),
-          if (child != null) Padding(padding: const EdgeInsets.only(top: AudarTokens.s3), child: child),
+          if (child != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AudarTokens.s3),
+              child: child,
+            ),
         ],
       ),
     );
@@ -332,13 +391,17 @@ class _AudarSwitchState extends State<AudarSwitch> {
               width: w,
               height: h,
               decoration: BoxDecoration(
-                color: _hover && enabled ? Color.lerp(track, c.ink, 0.08) : track,
+                color: _hover && enabled
+                    ? Color.lerp(track, c.ink, 0.08)
+                    : track,
                 borderRadius: BorderRadius.circular(h),
               ),
               child: AnimatedAlign(
                 duration: AudarTokens.state,
                 curve: AudarTokens.ease,
-                alignment: widget.value ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: widget.value
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
                 child: Container(
                   margin: const EdgeInsets.all(pad),
                   width: thumb,
@@ -348,7 +411,11 @@ class _AudarSwitchState extends State<AudarSwitch> {
                     color: widget.value ? c.onAccent : Colors.white,
                     shape: BoxShape.circle,
                     boxShadow: const [
-                      BoxShadow(color: Color(0x33000000), blurRadius: 2, offset: Offset(0, 1)),
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 2,
+                        offset: Offset(0, 1),
+                      ),
                       BoxShadow(color: Color(0x14000000), blurRadius: 0.5),
                     ],
                   ),
@@ -373,7 +440,10 @@ class KeyCap extends StatelessWidget {
     final c = AudarColors.of(context);
     return Container(
       constraints: BoxConstraints(minWidth: large ? 44 : 22),
-      padding: EdgeInsets.symmetric(horizontal: large ? 14 : 6, vertical: large ? 8 : 1),
+      padding: EdgeInsets.symmetric(
+        horizontal: large ? 14 : 6,
+        vertical: large ? 8 : 1,
+      ),
       decoration: BoxDecoration(
         color: c.bg2,
         border: Border(
@@ -382,7 +452,9 @@ class KeyCap extends StatelessWidget {
           right: BorderSide(color: c.hairlineStrong),
           bottom: BorderSide(color: c.hairlineStrong, width: 2),
         ),
-        borderRadius: BorderRadius.circular(large ? AudarTokens.radiusButton : 5),
+        borderRadius: BorderRadius.circular(
+          large ? AudarTokens.radiusButton : 5,
+        ),
       ),
       child: Text(
         label,
@@ -402,7 +474,13 @@ class KeyCap extends StatelessWidget {
 
 /// Bordered dropdown with the native-feeling chevron.
 class AudarDropdown<T> extends StatefulWidget {
-  const AudarDropdown({super.key, required this.value, required this.items, this.onChanged, this.dropdownKey});
+  const AudarDropdown({
+    super.key,
+    required this.value,
+    required this.items,
+    this.onChanged,
+    this.dropdownKey,
+  });
   final T? value;
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?>? onChanged;
@@ -422,8 +500,15 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
     final enabled = widget.onChanged != null;
-    final selected = widget.items.where((i) => i.value == widget.value).firstOrNull;
-    final text = TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500, color: c.ink, height: 1.2);
+    final selected = widget.items
+        .where((i) => i.value == widget.value)
+        .firstOrNull;
+    final text = TextStyle(
+      fontSize: AudarTokens.fsBase,
+      fontWeight: FontWeight.w500,
+      color: c.ink,
+      height: 1.2,
+    );
     return MenuAnchor(
       controller: _menu,
       alignmentOffset: const Offset(0, 4),
@@ -434,25 +519,44 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
       menuChildren: [
         for (final item in widget.items)
           MenuItemButton(
-            onPressed: item.enabled ? () => widget.onChanged?.call(item.value) : null,
+            onPressed: item.enabled
+                ? () => widget.onChanged?.call(item.value)
+                : null,
             style: ButtonStyle(
               minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
-              padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 10),
+              ),
               shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusChip - 1)),
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    AudarTokens.radiusChip - 1,
+                  ),
+                ),
               ),
               backgroundColor: WidgetStateProperty.resolveWith(
-                (s) => s.contains(WidgetState.hovered) || s.contains(WidgetState.focused) ? c.panel2 : null,
+                (s) =>
+                    s.contains(WidgetState.hovered) ||
+                        s.contains(WidgetState.focused)
+                    ? c.panel2
+                    : null,
               ),
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              textStyle: WidgetStatePropertyAll(text.copyWith(fontWeight: FontWeight.w400)),
+              textStyle: WidgetStatePropertyAll(
+                text.copyWith(fontWeight: FontWeight.w400),
+              ),
               foregroundColor: WidgetStatePropertyAll(c.ink),
             ),
             leadingIcon: SizedBox(
               width: 16,
-              child: item.value == widget.value ? Icon(LucideIcons.check, size: 15, color: c.ink) : null,
+              child: item.value == widget.value
+                  ? Icon(LucideIcons.check, size: 15, color: c.ink)
+                  : null,
             ),
-            child: Padding(padding: const EdgeInsets.only(right: 12), child: item.child),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: item.child,
+            ),
           ),
       ],
       builder: (context, controller, _) => MouseRegion(
@@ -466,7 +570,9 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
               ? () {
                   if (controller.isOpen) return controller.close();
                   // The menu is at least as wide as the control that opened it.
-                  setState(() => _width = _trigger.currentContext?.size?.width ?? 0);
+                  setState(
+                    () => _width = _trigger.currentContext?.size?.width ?? 0,
+                  );
                   controller.open();
                 }
               : null,
@@ -477,11 +583,15 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
             constraints: const BoxConstraints(minWidth: 132),
             padding: const EdgeInsets.only(left: 13, right: 10),
             decoration: BoxDecoration(
-              color: !enabled ? c.panel : (_hover || controller.isOpen ? c.panelHover : c.bg),
+              color: !enabled
+                  ? c.panel
+                  : (_hover || controller.isOpen ? c.panelHover : c.bg),
               border: Border.all(
                 color: controller.isOpen
                     ? c.accent
-                    : (_hover && enabled ? c.muted2.withValues(alpha: 0.6) : c.hairlineStrong),
+                    : (_hover && enabled
+                          ? c.muted2.withValues(alpha: 0.6)
+                          : c.hairlineStrong),
               ),
               borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
             ),
@@ -508,7 +618,12 @@ class _AudarDropdownState<T> extends State<AudarDropdown<T>> {
 
 /// Two or more mutually exclusive pills on a sunken track.
 class SegmentedPills<T> extends StatelessWidget {
-  const SegmentedPills({super.key, required this.segments, required this.selected, required this.onChanged});
+  const SegmentedPills({
+    super.key,
+    required this.segments,
+    required this.selected,
+    required this.onChanged,
+  });
   final List<(T, String)> segments;
   final T selected;
   final ValueChanged<T> onChanged;
@@ -519,7 +634,10 @@ class SegmentedPills<T> extends StatelessWidget {
     return Container(
       height: AudarTokens.control,
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
+      decoration: BoxDecoration(
+        color: c.panel2,
+        borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -538,8 +656,17 @@ class SegmentedPills<T> extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AudarTokens.radiusChip),
                     boxShadow: value == selected
                         ? [
-                            BoxShadow(color: c.shadow, blurRadius: 3, offset: const Offset(0, 1)),
-                            BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.5), blurRadius: 0.5),
+                            BoxShadow(
+                              color: c.shadow,
+                              blurRadius: 3,
+                              offset: const Offset(0, 1),
+                            ),
+                            BoxShadow(
+                              color: c.shadow.withValues(
+                                alpha: c.shadow.a * 0.5,
+                              ),
+                              blurRadius: 0.5,
+                            ),
                           ]
                         : null,
                   ),
@@ -547,7 +674,9 @@ class SegmentedPills<T> extends StatelessWidget {
                     label,
                     style: TextStyle(
                       fontSize: AudarTokens.fsBase,
-                      fontWeight: value == selected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: value == selected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       color: value == selected ? c.ink : c.muted,
                     ),
                   ),
@@ -562,7 +691,12 @@ class SegmentedPills<T> extends StatelessWidget {
 
 /// Small coloured dot followed by a label.
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.color, required this.label, this.labelKey});
+  const StatusPill({
+    super.key,
+    required this.color,
+    required this.label,
+    this.labelKey,
+  });
   final Color color;
   final String label;
   final Key? labelKey;
@@ -588,7 +722,11 @@ class StatusPill extends StatelessWidget {
           Text(
             label,
             key: labelKey,
-            style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.ink2),
+            style: TextStyle(
+              fontSize: AudarTokens.fsSm,
+              fontWeight: FontWeight.w500,
+              color: c.ink2,
+            ),
           ),
         ],
       ),
@@ -598,7 +736,13 @@ class StatusPill extends StatelessWidget {
 
 /// Rounded square tile holding an icon (`.invite-ic`).
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.size = 32, this.color, this.background});
+  const IconTile(
+    this.icon, {
+    super.key,
+    this.size = 32,
+    this.color,
+    this.background,
+  });
   final IconData icon;
   final double size;
   final Color? color;
@@ -646,12 +790,17 @@ class AudarNotice extends StatelessWidget {
   /// One tight line, for rows stacked inside another card.
   final bool dense;
 
-  static (Color, Color, IconData) toneStyle(AudarColors c, NoticeTone tone) => switch (tone) {
-    NoticeTone.info => (c.info, c.infoBg, Icons.info_outline_rounded),
-    NoticeTone.success => (c.ok, c.okBg, Icons.check_circle_outline_rounded),
-    NoticeTone.warning => (c.warn, c.warnBg, Icons.error_outline_rounded),
-    NoticeTone.danger => (c.danger, c.dangerBg, Icons.block_rounded),
-  };
+  static (Color, Color, IconData) toneStyle(AudarColors c, NoticeTone tone) =>
+      switch (tone) {
+        NoticeTone.info => (c.info, c.infoBg, Icons.info_outline_rounded),
+        NoticeTone.success => (
+          c.ok,
+          c.okBg,
+          Icons.check_circle_outline_rounded,
+        ),
+        NoticeTone.warning => (c.warn, c.warnBg, Icons.error_outline_rounded),
+        NoticeTone.danger => (c.danger, c.dangerBg, Icons.block_rounded),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -659,12 +808,17 @@ class AudarNotice extends StatelessWidget {
     final (fg, bg, fallback) = toneStyle(c, tone);
     final chip = dense ? 24.0 : 28.0;
     final body = Row(
-      crossAxisAlignment: title == null ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: title == null
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         Container(
           width: chip,
           height: chip,
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(chip * 0.3)),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(chip * 0.3),
+          ),
           child: Icon(icon ?? fallback, size: chip * 0.56, color: fg),
         ),
         const SizedBox(width: AudarTokens.s3),
@@ -678,7 +832,11 @@ class AudarNotice extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 2, top: 1),
                   child: Text(
                     title!,
-                    style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+                    style: TextStyle(
+                      fontSize: AudarTokens.fsBase,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
                   ),
                 ),
               Text(
@@ -696,16 +854,34 @@ class AudarNotice extends StatelessWidget {
         ),
         if (actions.isNotEmpty) ...[
           const SizedBox(width: AudarTokens.s3),
-          Wrap(spacing: AudarTokens.s2, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+          Wrap(
+            spacing: AudarTokens.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: actions,
+          ),
         ],
       ],
     );
     if (dense) {
-      return Padding(padding: const EdgeInsets.symmetric(horizontal: AudarTokens.s3, vertical: 10), child: body);
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AudarTokens.s3,
+          vertical: 10,
+        ),
+        child: body,
+      );
     }
     return Container(
-      padding: const EdgeInsets.fromLTRB(AudarTokens.s4, AudarTokens.s3 + 2, AudarTokens.s4, AudarTokens.s3 + 2),
-      decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(AudarTokens.radiusCard - 2)),
+      padding: const EdgeInsets.fromLTRB(
+        AudarTokens.s4,
+        AudarTokens.s3 + 2,
+        AudarTokens.s4,
+        AudarTokens.s3 + 2,
+      ),
+      decoration: BoxDecoration(
+        color: c.panel,
+        borderRadius: BorderRadius.circular(AudarTokens.radiusCard - 2),
+      ),
       child: body,
     );
   }
@@ -713,7 +889,12 @@ class AudarNotice extends StatelessWidget {
 
 /// A small action button sized for notices and table rows.
 class CompactButton extends StatelessWidget {
-  const CompactButton({super.key, required this.label, required this.onPressed, this.primary = false});
+  const CompactButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.primary = false,
+  });
   final String label;
   final VoidCallback? onPressed;
   final bool primary;
@@ -722,17 +903,32 @@ class CompactButton extends StatelessWidget {
   Widget build(BuildContext context) {
     const size = Size(0, 32);
     const padding = EdgeInsets.symmetric(horizontal: 13);
-    const text = TextStyle(fontSize: AudarTokens.fsSm + 0.5, fontWeight: FontWeight.w600);
-    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1));
+    const text = TextStyle(
+      fontSize: AudarTokens.fsSm + 0.5,
+      fontWeight: FontWeight.w600,
+    );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
+    );
     return primary
         ? FilledButton(
             onPressed: onPressed,
-            style: FilledButton.styleFrom(minimumSize: size, padding: padding, textStyle: text, shape: shape),
+            style: FilledButton.styleFrom(
+              minimumSize: size,
+              padding: padding,
+              textStyle: text,
+              shape: shape,
+            ),
             child: Text(label),
           )
         : OutlinedButton(
             onPressed: onPressed,
-            style: OutlinedButton.styleFrom(minimumSize: size, padding: padding, textStyle: text, shape: shape),
+            style: OutlinedButton.styleFrom(
+              minimumSize: size,
+              padding: padding,
+              textStyle: text,
+              shape: shape,
+            ),
             child: Text(label),
           );
   }
@@ -740,7 +936,13 @@ class CompactButton extends StatelessWidget {
 
 /// Centred icon, line and optional hint for a list with nothing in it.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.message, this.hint, this.messageKey});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.hint,
+    this.messageKey,
+  });
   final IconData icon;
   final String message;
   final String? hint;
@@ -756,7 +958,10 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: c.panel2, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(
+              color: c.panel2,
+              borderRadius: BorderRadius.circular(12),
+            ),
             child: Icon(icon, size: 19, color: c.muted),
           ),
           const SizedBox(height: AudarTokens.s3),
@@ -764,7 +969,11 @@ class EmptyState extends StatelessWidget {
             message,
             key: messageKey,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AudarTokens.fsBase + 0.5, fontWeight: FontWeight.w500, color: c.ink2),
+            style: TextStyle(
+              fontSize: AudarTokens.fsBase + 0.5,
+              fontWeight: FontWeight.w500,
+              color: c.ink2,
+            ),
           ),
           if (hint != null)
             Padding(
@@ -772,7 +981,10 @@ class EmptyState extends StatelessWidget {
               child: Text(
                 hint!,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AudarTokens.fsSm + 0.5, color: c.muted),
+                style: TextStyle(
+                  fontSize: AudarTokens.fsSm + 0.5,
+                  color: c.muted,
+                ),
               ),
             ),
         ],
@@ -783,7 +995,11 @@ class EmptyState extends StatelessWidget {
 
 /// Rebuilds [builder] with whether the pointer is over it.
 class Hoverable extends StatefulWidget {
-  const Hoverable({super.key, required this.builder, this.cursor = MouseCursor.defer});
+  const Hoverable({
+    super.key,
+    required this.builder,
+    this.cursor = MouseCursor.defer,
+  });
   final Widget Function(BuildContext context, bool hovered) builder;
   final MouseCursor cursor;
 
@@ -813,7 +1029,8 @@ class AudarLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Image.asset(
-      dark ? 'assets/branding/audarcapture_b2_mark_white_transparent.png'
+      dark
+          ? 'assets/branding/audarcapture_b2_mark_white_transparent.png'
           : 'assets/branding/audarcapture_b2_mark_black_transparent.png',
       width: size,
       height: size,

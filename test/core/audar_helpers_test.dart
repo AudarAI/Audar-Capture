@@ -14,7 +14,10 @@ Uint8List pcm(List<int> samples) {
 
 List<int> samplesOf(Uint8List bytes) {
   final v = ByteData.sublistView(bytes);
-  return [for (var i = 0; i < bytes.length ~/ 2; i++) v.getInt16(i * 2, Endian.little)];
+  return [
+    for (var i = 0; i < bytes.length ~/ 2; i++)
+      v.getInt16(i * 2, Endian.little),
+  ];
 }
 
 void main() {
@@ -29,7 +32,10 @@ void main() {
       final r = PcmResampler(24000, 16000);
       final out = samplesOf(r.convert(pcm(List.filled(2400, 1000))));
       expect(out.length, closeTo(1600, 1));
-      expect(out.every((s) => s == 1000), isTrue); // constant signal stays constant
+      expect(
+        out.every((s) => s == 1000),
+        isTrue,
+      ); // constant signal stays constant
     });
 
     test('linear interpolation between samples', () {
@@ -63,7 +69,10 @@ void main() {
   group('joinSegments', () {
     test('no spaces around CJK, spaces between other scripts', () {
       expect(joinSegments(['今天天气不错。', '我们出去走走吧。']), '今天天气不错。我们出去走走吧。');
-      expect(joinSegments(['Hello there.', 'How are you?']), 'Hello there. How are you?');
+      expect(
+        joinSegments(['Hello there.', 'How are you?']),
+        'Hello there. How are you?',
+      );
       expect(joinSegments(['我在用', 'Audar', '听写']), '我在用Audar听写');
       expect(joinSegments(['こんにちは。', 'ありがとう']), 'こんにちは。ありがとう');
     });
