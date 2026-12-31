@@ -192,9 +192,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get audarApiBase => 'Audar API 地址（https://…）';
 
   @override
-  String get audarLanguage => '识别语言，如 zh（留空自动识别）';
-
-  @override
   String get audarSignedOut => '未登录 Audar';
 
   @override
@@ -1609,19 +1606,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeUnload => '卸载内存';
 
   @override
-  String get edgeLanguage => '识别语言';
-
-  @override
-  String get edgeLanguageHint => '仅阿拉伯语对阿拉伯语语音最准确。';
-
-  @override
-  String get edgeModeAuto => '阿拉伯语和英语';
-
-  @override
   String get edgeModeAr => '阿拉伯语';
-
-  @override
-  String get edgeModeEn => '英语';
 
   @override
   String get edgeModeGulf => '海湾阿拉伯语（口语）';
@@ -2117,6 +2102,145 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnNoteNextSteps => '后续步骤';
+
+  @override
+  String get slTitle => '说话语言';
+
+  @override
+  String get slHint => '你在听写、会议和实时翻译中说的语言，与界面语言分开设置。';
+
+  @override
+  String get slChange => '更改…';
+
+  @override
+  String get slAutomatic => '自动识别';
+
+  @override
+  String get slAutomaticCloudHint => 'Audar 云端会在你说话时识别语言。';
+
+  @override
+  String get slAutomaticEdgeHint => '设备端模型会判断每段录音是阿拉伯语还是英语。';
+
+  @override
+  String get slMixedEdgeHint => '同时选择两种语言时，每段录音会被识别为阿拉伯语或英语。阿拉伯语中夹杂的英语词可能无法识别。';
+
+  @override
+  String slEngine(String engine) {
+    return '显示$engine支持的选项。语音引擎在“设置 › 语音引擎”中选择。';
+  }
+
+  @override
+  String get slSearch => '搜索语言';
+
+  @override
+  String slNoResults(String query) {
+    return '没有与“$query”匹配的语言。';
+  }
+
+  @override
+  String slNoResultsHint(String engine) {
+    return '$engine仅支持这里列出的语言。';
+  }
+
+  @override
+  String get slSelected => '已选择';
+
+  @override
+  String get slMain => '主要';
+
+  @override
+  String get slAlso => '也会说';
+
+  @override
+  String get slAdd => '添加';
+
+  @override
+  String get slChoose => '选择';
+
+  @override
+  String slRemove(String language) {
+    return '移除$language';
+  }
+
+  @override
+  String slOneAtATime(String engine) {
+    return '$engine一次只能使用一种语言。要在多种语言之间切换，请选择“自动识别”。';
+  }
+
+  @override
+  String slNotCombinable(String engine) {
+    return '无法在$engine上组合使用';
+  }
+
+  @override
+  String get slVariant => '地区变体';
+
+  @override
+  String get slKept => '沿用旧版本的设置';
+
+  @override
+  String slUnavailable(String engine) {
+    return '$engine不支持';
+  }
+
+  @override
+  String slIssueTitle(String engine) {
+    return '说话语言与$engine不匹配';
+  }
+
+  @override
+  String slIssueUnsupported(String engine, String languages) {
+    return '$engine无法使用$languages。在你重新选择之前将自动识别语言，语音引擎保持不变。';
+  }
+
+  @override
+  String slIssueTooMany(String engine) {
+    return '$engine一次只能使用一种说话语言。在你重新选择之前将自动识别语言，语音引擎保持不变。';
+  }
+
+  @override
+  String slIssueCombination(String engine, String languages) {
+    return '$engine无法同时使用$languages。在你重新选择之前将自动识别语言，语音引擎保持不变。';
+  }
+
+  @override
+  String get slUseAutomatic => '使用自动识别';
+
+  @override
+  String get slChooseLanguages => '选择语言';
+
+  @override
+  String get slKeepSupported => '移除不支持的语言';
+
+  @override
+  String get slLangAr => '阿拉伯语';
+
+  @override
+  String get slLangEn => '英语';
+
+  @override
+  String get slLangZh => '中文';
+
+  @override
+  String get slLangJa => '日语';
+
+  @override
+  String get slLangKo => '韩语';
+
+  @override
+  String get slLangEs => '西班牙语';
+
+  @override
+  String get slLangFr => '法语';
+
+  @override
+  String get slLangDe => '德语';
+
+  @override
+  String get slLangPt => '葡萄牙语';
+
+  @override
+  String get slLangRu => '俄语';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2304,9 +2428,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get audarApiBase => 'Audar API 位址（https://…）';
-
-  @override
-  String get audarLanguage => '辨識語言，如 zh（留空自動辨識）';
 
   @override
   String get audarSignedOut => '未登入 Audar';
@@ -3723,19 +3844,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgeUnload => '釋放記憶體';
 
   @override
-  String get edgeLanguage => '識別語言';
-
-  @override
-  String get edgeLanguageHint => '仅阿拉伯語对阿拉伯語語音最準確。';
-
-  @override
-  String get edgeModeAuto => '阿拉伯語和英語';
-
-  @override
   String get edgeModeAr => '阿拉伯語';
-
-  @override
-  String get edgeModeEn => '英語';
 
   @override
   String get edgeModeGulf => '海灣阿拉伯語（口語）';
@@ -4231,4 +4340,143 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnNoteNextSteps => '後續步驟';
+
+  @override
+  String get slTitle => '說話語言';
+
+  @override
+  String get slHint => '你在聽寫、會議和即時翻譯中說的語言，與介面語言分開設定。';
+
+  @override
+  String get slChange => '變更…';
+
+  @override
+  String get slAutomatic => '自動辨識';
+
+  @override
+  String get slAutomaticCloudHint => 'Audar 雲端會在你說話時辨識語言。';
+
+  @override
+  String get slAutomaticEdgeHint => '裝置端模型會判斷每段錄音是阿拉伯語還是英語。';
+
+  @override
+  String get slMixedEdgeHint => '同時選擇兩種語言時，每段錄音會被辨識為阿拉伯語或英語。阿拉伯語中夾雜的英語詞可能無法辨識。';
+
+  @override
+  String slEngine(String engine) {
+    return '顯示$engine支援的選項。語音引擎在「設定 › 語音引擎」中選擇。';
+  }
+
+  @override
+  String get slSearch => '搜尋語言';
+
+  @override
+  String slNoResults(String query) {
+    return '沒有符合「$query」的語言。';
+  }
+
+  @override
+  String slNoResultsHint(String engine) {
+    return '$engine僅支援這裡列出的語言。';
+  }
+
+  @override
+  String get slSelected => '已選擇';
+
+  @override
+  String get slMain => '主要';
+
+  @override
+  String get slAlso => '也會說';
+
+  @override
+  String get slAdd => '新增';
+
+  @override
+  String get slChoose => '選擇';
+
+  @override
+  String slRemove(String language) {
+    return '移除$language';
+  }
+
+  @override
+  String slOneAtATime(String engine) {
+    return '$engine一次只能使用一種語言。要在多種語言之間切換，請選擇「自動辨識」。';
+  }
+
+  @override
+  String slNotCombinable(String engine) {
+    return '無法在$engine上組合使用';
+  }
+
+  @override
+  String get slVariant => '地區變體';
+
+  @override
+  String get slKept => '沿用舊版本的設定';
+
+  @override
+  String slUnavailable(String engine) {
+    return '$engine不支援';
+  }
+
+  @override
+  String slIssueTitle(String engine) {
+    return '說話語言與$engine不相符';
+  }
+
+  @override
+  String slIssueUnsupported(String engine, String languages) {
+    return '$engine無法使用$languages。在你重新選擇之前將自動辨識語言，語音引擎維持不變。';
+  }
+
+  @override
+  String slIssueTooMany(String engine) {
+    return '$engine一次只能使用一種說話語言。在你重新選擇之前將自動辨識語言，語音引擎維持不變。';
+  }
+
+  @override
+  String slIssueCombination(String engine, String languages) {
+    return '$engine無法同時使用$languages。在你重新選擇之前將自動辨識語言，語音引擎維持不變。';
+  }
+
+  @override
+  String get slUseAutomatic => '使用自動辨識';
+
+  @override
+  String get slChooseLanguages => '選擇語言';
+
+  @override
+  String get slKeepSupported => '移除不支援的語言';
+
+  @override
+  String get slLangAr => '阿拉伯語';
+
+  @override
+  String get slLangEn => '英語';
+
+  @override
+  String get slLangZh => '中文';
+
+  @override
+  String get slLangJa => '日語';
+
+  @override
+  String get slLangKo => '韓語';
+
+  @override
+  String get slLangEs => '西班牙語';
+
+  @override
+  String get slLangFr => '法語';
+
+  @override
+  String get slLangDe => '德語';
+
+  @override
+  String get slLangPt => '葡萄牙語';
+
+  @override
+  String get slLangRu => '俄語';
 }

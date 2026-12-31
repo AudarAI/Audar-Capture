@@ -16,6 +16,7 @@ import '../meetings/meeting_format.dart';
 import '../permissions_ui.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
+import '../widgets/spoken_language_picker.dart';
 import 'speech_engine_section.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -88,6 +89,8 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
+              // Speech languages are their own setting, apart from the UI language.
+              SpokenLanguagesSettingsRow(settings: settings),
               if (hasTray)
                 SettingsRow(
                   key: const Key('auto-hide-dock'),
@@ -203,42 +206,19 @@ class SettingsPage extends StatelessWidget {
           SettingsCard(
             children: [
               _AudarAccountTile(auth: audarAuth),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                child: Row(
-                  spacing: 12,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (settings.audarApiBaseEditable)
-                      Expanded(
-                        flex: 3,
-                        child: _LabeledField(
-                          label: l.audarApiBase,
-                          child: TextFormField(
-                            key: const Key('audar-api-base'),
-                            initialValue: settings.audarApiBase,
-                            style: const TextStyle(
-                              fontSize: AudarTokens.fsBase,
-                            ),
-                            onFieldSubmitted: (v) => settings.audarApiBase = v,
-                          ),
-                        ),
-                      ),
-                    Expanded(
-                      flex: 2,
-                      child: _LabeledField(
-                        label: l.audarLanguage,
-                        child: TextFormField(
-                          key: const Key('audar-language'),
-                          initialValue: settings.audarLanguage,
-                          style: const TextStyle(fontSize: AudarTokens.fsBase),
-                          onFieldSubmitted: (v) => settings.audarLanguage = v,
-                        ),
-                      ),
+              if (settings.audarApiBaseEditable)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                  child: _LabeledField(
+                    label: l.audarApiBase,
+                    child: TextFormField(
+                      key: const Key('audar-api-base'),
+                      initialValue: settings.audarApiBase,
+                      style: const TextStyle(fontSize: AudarTokens.fsBase),
+                      onFieldSubmitted: (v) => settings.audarApiBase = v,
                     ),
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         ],

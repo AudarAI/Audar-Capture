@@ -195,10 +195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audarApiBase => 'Audar API (https://…)';
 
   @override
-  String get audarLanguage =>
-      'Recognition language, e.g. zh (empty = auto-detect)';
-
-  @override
   String get audarSignedOut => 'Not signed in to Audar';
 
   @override
@@ -1684,20 +1680,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get edgeUnload => 'Unload';
 
   @override
-  String get edgeLanguage => 'Recognition language';
-
-  @override
-  String get edgeLanguageHint =>
-      'Arabic only is the most accurate for Arabic speech.';
-
-  @override
-  String get edgeModeAuto => 'Arabic and English';
-
-  @override
   String get edgeModeAr => 'Arabic';
-
-  @override
-  String get edgeModeEn => 'English';
 
   @override
   String get edgeModeGulf => 'Gulf Arabic (conversational)';
@@ -2233,4 +2216,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnNoteNextSteps => 'Next steps';
+
+  @override
+  String get slTitle => 'Spoken languages';
+
+  @override
+  String get slHint =>
+      'The languages you speak when dictating, in meetings and in Live Translation. Set separately from the interface language.';
+
+  @override
+  String get slChange => 'Change…';
+
+  @override
+  String get slAutomatic => 'Automatic';
+
+  @override
+  String get slAutomaticCloudHint =>
+      'Audar Cloud detects the language as you speak.';
+
+  @override
+  String get slAutomaticEdgeHint =>
+      'The on-device model detects whether each recording is in Arabic or English.';
+
+  @override
+  String get slMixedEdgeHint =>
+      'With both selected, each recording is detected as Arabic or English. English words inside Arabic speech may be missed.';
+
+  @override
+  String slEngine(String engine) {
+    return 'Showing what $engine supports. The speech engine is chosen in Settings › Speech engine.';
+  }
+
+  @override
+  String get slSearch => 'Search languages';
+
+  @override
+  String slNoResults(String query) {
+    return 'No languages match “$query”.';
+  }
+
+  @override
+  String slNoResultsHint(String engine) {
+    return '$engine supports only the languages listed here.';
+  }
+
+  @override
+  String get slSelected => 'Selected';
+
+  @override
+  String get slMain => 'Main';
+
+  @override
+  String get slAlso => 'Also spoken';
+
+  @override
+  String get slAdd => 'Add';
+
+  @override
+  String get slChoose => 'Choose';
+
+  @override
+  String slRemove(String language) {
+    return 'Remove $language';
+  }
+
+  @override
+  String slOneAtATime(String engine) {
+    return '$engine takes one language at a time. To switch between languages, choose Automatic.';
+  }
+
+  @override
+  String slNotCombinable(String engine) {
+    return 'Can\'t be combined on $engine';
+  }
+
+  @override
+  String get slVariant => 'Regional variant';
+
+  @override
+  String get slKept => 'Kept from an earlier version';
+
+  @override
+  String slUnavailable(String engine) {
+    return 'Not available with $engine';
+  }
+
+  @override
+  String slIssueTitle(String engine) {
+    return 'Spoken languages don\'t match $engine';
+  }
+
+  @override
+  String slIssueUnsupported(String engine, String languages) {
+    return '$engine can\'t use $languages. Speech is detected automatically until you choose again; the speech engine stays as it is.';
+  }
+
+  @override
+  String slIssueTooMany(String engine) {
+    return '$engine takes one spoken language at a time. Speech is detected automatically until you choose again; the speech engine stays as it is.';
+  }
+
+  @override
+  String slIssueCombination(String engine, String languages) {
+    return '$engine can\'t use $languages together. Speech is detected automatically until you choose again; the speech engine stays as it is.';
+  }
+
+  @override
+  String get slUseAutomatic => 'Use automatic';
+
+  @override
+  String get slChooseLanguages => 'Choose languages';
+
+  @override
+  String get slKeepSupported => 'Remove unsupported';
+
+  @override
+  String get slLangAr => 'Arabic';
+
+  @override
+  String get slLangEn => 'English';
+
+  @override
+  String get slLangZh => 'Chinese';
+
+  @override
+  String get slLangJa => 'Japanese';
+
+  @override
+  String get slLangKo => 'Korean';
+
+  @override
+  String get slLangEs => 'Spanish';
+
+  @override
+  String get slLangFr => 'French';
+
+  @override
+  String get slLangDe => 'German';
+
+  @override
+  String get slLangPt => 'Portuguese';
+
+  @override
+  String get slLangRu => 'Russian';
 }

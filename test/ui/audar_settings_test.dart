@@ -142,7 +142,7 @@ void main() {
 
       s.settings
         ..audarApiBase = 'http://localhost:8080'
-        ..audarLanguage = 'zh';
+        ..speechLanguages = ['zh'];
       final next = s.dictation.createSession('sid', 'pcm') as AudarSttSession;
       expect(next.wsBase.toString(), 'ws://localhost:8080');
       expect(next.language, 'zh');
@@ -150,20 +150,20 @@ void main() {
     },
   );
 
-  testWidgets('API base and language fields', (tester) async {
+  // The free-text recognition language field moved to Settings › Spoken
+  // languages (test/ui/spoken_language_picker_test.dart).
+  testWidgets('API base field', (tester) async {
     final s = await pumpApp(tester);
-    await reveal(tester, find.byKey(const Key('audar-language')));
+    await reveal(tester, find.byKey(const Key('audar-api-base')));
+    expect(find.byKey(const Key('audar-language')), findsNothing);
     await tester.enterText(
       find.byKey(const Key('audar-api-base')),
       'http://localhost:8080 ',
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.enterText(find.byKey(const Key('audar-language')), 'zh');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(s.settings.audarApiBase, 'http://localhost:8080');
     expect(s.settings.audarWsBase.toString(), 'ws://localhost:8080');
-    expect(s.settings.audarLanguage, 'zh');
     s.settings.store.flush();
   });
 

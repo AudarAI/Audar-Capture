@@ -447,12 +447,6 @@ abstract class AppLocalizations {
   /// **'Audar API (https://…)'**
   String get audarApiBase;
 
-  /// No description provided for @audarLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Recognition language, e.g. zh (empty = auto-detect)'**
-  String get audarLanguage;
-
   /// No description provided for @audarSignedOut.
   ///
   /// In en, this message translates to:
@@ -3099,35 +3093,11 @@ abstract class AppLocalizations {
   /// **'Unload'**
   String get edgeUnload;
 
-  /// No description provided for @edgeLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Recognition language'**
-  String get edgeLanguage;
-
-  /// No description provided for @edgeLanguageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic only is the most accurate for Arabic speech.'**
-  String get edgeLanguageHint;
-
-  /// No description provided for @edgeModeAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic and English'**
-  String get edgeModeAuto;
-
   /// No description provided for @edgeModeAr.
   ///
   /// In en, this message translates to:
   /// **'Arabic'**
   String get edgeModeAr;
-
-  /// No description provided for @edgeModeEn.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get edgeModeEn;
 
   /// No description provided for @edgeModeGulf.
   ///
@@ -4040,6 +4010,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next steps'**
   String get mnNoteNextSteps;
+
+  /// No description provided for @slTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken languages'**
+  String get slTitle;
+
+  /// No description provided for @slHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The languages you speak when dictating, in meetings and in Live Translation. Set separately from the interface language.'**
+  String get slHint;
+
+  /// No description provided for @slChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change…'**
+  String get slChange;
+
+  /// No description provided for @slAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get slAutomatic;
+
+  /// No description provided for @slAutomaticCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud detects the language as you speak.'**
+  String get slAutomaticCloudHint;
+
+  /// No description provided for @slAutomaticEdgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model detects whether each recording is in Arabic or English.'**
+  String get slAutomaticEdgeHint;
+
+  /// No description provided for @slMixedEdgeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With both selected, each recording is detected as Arabic or English. English words inside Arabic speech may be missed.'**
+  String get slMixedEdgeHint;
+
+  /// No description provided for @slEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing what {engine} supports. The speech engine is chosen in Settings › Speech engine.'**
+  String slEngine(String engine);
+
+  /// No description provided for @slSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search languages'**
+  String get slSearch;
+
+  /// No description provided for @slNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No languages match “{query}”.'**
+  String slNoResults(String query);
+
+  /// No description provided for @slNoResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} supports only the languages listed here.'**
+  String slNoResultsHint(String engine);
+
+  /// No description provided for @slSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get slSelected;
+
+  /// No description provided for @slMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get slMain;
+
+  /// No description provided for @slAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'Also spoken'**
+  String get slAlso;
+
+  /// No description provided for @slAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get slAdd;
+
+  /// No description provided for @slChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get slChoose;
+
+  /// No description provided for @slRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {language}'**
+  String slRemove(String language);
+
+  /// No description provided for @slOneAtATime.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} takes one language at a time. To switch between languages, choose Automatic.'**
+  String slOneAtATime(String engine);
+
+  /// No description provided for @slNotCombinable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be combined on {engine}'**
+  String slNotCombinable(String engine);
+
+  /// No description provided for @slVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional variant'**
+  String get slVariant;
+
+  /// No description provided for @slKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept from an earlier version'**
+  String get slKept;
+
+  /// No description provided for @slUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with {engine}'**
+  String slUnavailable(String engine);
+
+  /// No description provided for @slIssueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken languages don\'t match {engine}'**
+  String slIssueTitle(String engine);
+
+  /// No description provided for @slIssueUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} can\'t use {languages}. Speech is detected automatically until you choose again; the speech engine stays as it is.'**
+  String slIssueUnsupported(String engine, String languages);
+
+  /// No description provided for @slIssueTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} takes one spoken language at a time. Speech is detected automatically until you choose again; the speech engine stays as it is.'**
+  String slIssueTooMany(String engine);
+
+  /// No description provided for @slIssueCombination.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} can\'t use {languages} together. Speech is detected automatically until you choose again; the speech engine stays as it is.'**
+  String slIssueCombination(String engine, String languages);
+
+  /// No description provided for @slUseAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Use automatic'**
+  String get slUseAutomatic;
+
+  /// No description provided for @slChooseLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose languages'**
+  String get slChooseLanguages;
+
+  /// No description provided for @slKeepSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove unsupported'**
+  String get slKeepSupported;
+
+  /// No description provided for @slLangAr.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic'**
+  String get slLangAr;
+
+  /// No description provided for @slLangEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get slLangEn;
+
+  /// No description provided for @slLangZh.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese'**
+  String get slLangZh;
+
+  /// No description provided for @slLangJa.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese'**
+  String get slLangJa;
+
+  /// No description provided for @slLangKo.
+  ///
+  /// In en, this message translates to:
+  /// **'Korean'**
+  String get slLangKo;
+
+  /// No description provided for @slLangEs.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get slLangEs;
+
+  /// No description provided for @slLangFr.
+  ///
+  /// In en, this message translates to:
+  /// **'French'**
+  String get slLangFr;
+
+  /// No description provided for @slLangDe.
+  ///
+  /// In en, this message translates to:
+  /// **'German'**
+  String get slLangDe;
+
+  /// No description provided for @slLangPt.
+  ///
+  /// In en, this message translates to:
+  /// **'Portuguese'**
+  String get slLangPt;
+
+  /// No description provided for @slLangRu.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian'**
+  String get slLangRu;
 }
 
 class _AppLocalizationsDelegate

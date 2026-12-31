@@ -139,7 +139,8 @@ void main() {
         find.text('Ready. Dictation and meetings are transcribed on this Mac.'),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('edge-mode')), findsOneWidget);
+      // The on-device language now comes from Settings › Spoken languages.
+      expect(find.byKey(const Key('edge-mode')), findsNothing);
       expect(s.dictation.createSession('sid', 'pcm'), isA<EdgeSttSession>());
 
       // Back to the cloud: the model is unloaded to free its memory.

@@ -15,6 +15,7 @@ import '../../services/edge/speaker_model_manager.dart';
 import '../../services/stt/edge_stt_session.dart';
 import '../theme/tokens.dart';
 import '../widgets/components.dart';
+import '../widgets/spoken_language_picker.dart';
 
 /// Sizes the way Finder shows them (1 GB = 10⁹ bytes).
 String formatBytes(num bytes) {
@@ -84,6 +85,13 @@ class SpeechEngineSection extends StatelessWidget {
                     : () => unawaited(_chooseLocal(context)),
               ),
             ],
+          ),
+          // Switching engines never rewrites the spoken languages (or the
+          // engine to suit them): a mismatch is explained here instead.
+          SpokenLanguageIssueNotice(
+            key: const Key('engine-language-issue'),
+            settings: settings,
+            padding: const EdgeInsets.only(bottom: AudarTokens.s3),
           ),
           if (!unsupported)
             _ModelCard(
@@ -512,21 +520,6 @@ class _ModelCard extends StatelessWidget {
   }
 
   List<Widget> _options(BuildContext context, AppLocalizations l) => [
-    SettingsRow(
-      title: l.edgeLanguage,
-      description: l.edgeLanguageHint,
-      control: AudarDropdown<String>(
-        dropdownKey: const Key('edge-mode'),
-        value: settings.edgeMode,
-        onChanged: (v) => settings.edgeMode = v ?? 'auto',
-        items: [
-          DropdownMenuItem(value: 'auto', child: Text(l.edgeModeAuto)),
-          DropdownMenuItem(value: 'ar', child: Text(l.edgeModeAr)),
-          DropdownMenuItem(value: 'en', child: Text(l.edgeModeEn)),
-          DropdownMenuItem(value: 'emirati', child: Text(l.edgeModeGulf)),
-        ],
-      ),
-    ),
     SettingsRow(
       title: l.edgeQuality,
       description: l.edgeQualityHint,
@@ -1227,7 +1220,7 @@ class _TryItState extends State<_TryIt> {
         base,
         File(path),
         EdgeSttOptions(
-          mode: widget.settings.edgeMode,
+          mode: widget.settings.edgeSpeechMode,
           beams: widget.settings.edgeQuality == 'fast' ? 1 : 4,
         ),
       );
