@@ -20,14 +20,16 @@ const speakerModelPage = 'https://huggingface.co/$speakerRepo';
 
 /// Pinned so the weights can't change under an installed app.
 const speakerRevision = '230e5afed3f87637c12c8fb819dd0be9b1ddf6cb';
-const speakerWeightsSha256 = '86444dd50d63cad3875ef3aab679ebc842466511c49753f9869b8e4ad5395cba';
+const speakerWeightsSha256 =
+    '86444dd50d63cad3875ef3aab679ebc842466511c49753f9869b8e4ad5395cba';
 
 /// What an install downloads (the fp32 weights and the packages) and what
 /// stays on disk (packages and half-precision weights), measured.
 const speakerDownloadBytes = 1100 * 1000 * 1000;
 const speakerInstallBytes = 1000 * 1000 * 1000;
 
-bool _speakerFileWanted(String p) => p == 'config.yaml' || p == 'model.safetensors';
+bool _speakerFileWanted(String p) =>
+    p == 'config.yaml' || p == 'model.safetensors';
 
 enum SpeakerPhase {
   /// The on-device speech model (whose runtime this builds on) isn't installed.
@@ -53,8 +55,12 @@ typedef AssetText = Future<String> Function(String key);
 /// labels never changes the speech model's environment.
 ///
 /// Starts the speaker service process (`Process.start` without the parent's environment).
-typedef ServiceStarter = Future<Process> Function(String executable, List<String> args,
-    {Map<String, String>? environment, String? workingDirectory});
+typedef ServiceStarter = Future<Process> Function(
+  String executable,
+  List<String> args, {
+  Map<String, String>? environment,
+  String? workingDirectory,
+});
 
 /// Layout under `<edge root>/speakers/`: `model/` (config + fp16 weights),
 /// `site/` (packages), `speaker_service.py`, `state.json`; logs in
@@ -68,10 +74,15 @@ class SpeakerModelManager extends ChangeNotifier {
     this.startTimeout = const Duration(minutes: 3),
     this.connectOverride,
     ServiceStarter? startService,
-  })  : _startProcess = startService ?? _defaultStart,
-        hub = hub ??
-            EdgeHub(repo: speakerRepo, wanted: _speakerFileWanted, required: const ['config.yaml', 'model.safetensors']),
-        _assets = assets ?? rootBundle.loadString {
+  }) : _startProcess = startService ?? _defaultStart,
+       hub =
+           hub ??
+           EdgeHub(
+             repo: speakerRepo,
+             wanted: _speakerFileWanted,
+             required: const ['config.yaml', 'model.safetensors'],
+           ),
+       _assets = assets ?? rootBundle.loadString {
     edge.addListener(_onEdge);
   }
 
@@ -84,10 +95,18 @@ class SpeakerModelManager extends ChangeNotifier {
 
   /// Starts the service process; a fake in tests.
   final ServiceStarter _startProcess;
-  static Future<Process> _defaultStart(String executable, List<String> args,
-          {Map<String, String>? environment, String? workingDirectory}) =>
-      Process.start(executable, args,
-          environment: environment, workingDirectory: workingDirectory, includeParentEnvironment: false);
+  static Future<Process> _defaultStart(
+    String executable,
+    List<String> args, {
+    Map<String, String>? environment,
+    String? workingDirectory,
+  }) => Process.start(
+    executable,
+    args,
+    environment: environment,
+    workingDirectory: workingDirectory,
+    includeParentEnvironment: false,
+  );
 
   /// The service stops this long after the last meeting used it.
   final Duration idleStop;
@@ -146,7 +165,8 @@ class SpeakerModelManager extends ChangeNotifier {
   }
 
   /// Whether the speech model's runtime is there to build on.
-  bool get _edgeReady => edge.isInstalled && File(edge.runtime.python).existsSync();
+  bool get _edgeReady =>
+      edge.isInstalled && File(edge.runtime.python).existsSync();
 
   // ------------------------------------------------------------------ state
 
@@ -154,7 +174,8 @@ class SpeakerModelManager extends ChangeNotifier {
     try {
       if (await _state.exists()) {
         final j = jsonDecode(await _state.readAsString()) as Map;
-        _installed = j['revision'] == speakerRevision &&
+        _installed =
+            j['revision'] == speakerRevision &&
             j['requirements'] == await _requirementsHash() &&
             await File('${modelDir.path}/model.safetensors').exists();
       }
@@ -165,8 +186,11 @@ class SpeakerModelManager extends ChangeNotifier {
     _syncPhase();
   }
 
-  Future<String> _requirementsHash() async =>
-      sha256.convert(utf8.encode(await _assets('assets/on_device/speaker-requirements.txt'))).toString();
+  Future<String> _requirementsHash() async => sha256
+      .convert(
+        utf8.encode(await _assets('assets/on_device/speaker-requirements.txt')),
+      )
+      .toString();
 
   void _syncPhase() {
     if (_op != null || _phase == SpeakerPhase.failed) return _notify();
@@ -185,7 +209,9 @@ class SpeakerModelManager extends ChangeNotifier {
       unawaited(_stopService());
       if (_phase == SpeakerPhase.failed) _phase = SpeakerPhase.needsEdge;
     }
-    if (_phase == SpeakerPhase.needsEdge || _phase == SpeakerPhase.notInstalled || _phase == SpeakerPhase.ready) {
+    if (_phase == SpeakerPhase.needsEdge ||
+        _phase == SpeakerPhase.notInstalled ||
+        _phase == SpeakerPhase.ready) {
       _syncPhase();
     }
   }
@@ -201,7 +227,9 @@ class SpeakerModelManager extends ChangeNotifier {
     _set(SpeakerPhase.installing);
     await installLog.parent.create(recursive: true);
     final log = installLog.openWrite(mode: FileMode.write);
-    log.writeln('[${DateTime.now().toIso8601String()}] installing $speakerModelName @ $speakerRevision');
+    log.writeln(
+      '[${DateTime.now().toIso8601String()}] installing $speakerModelName @ $speakerRevision',
+    );
     try {
       final free = await EdgeSystemProbe.freeBytes(edge.root);
       if (free > 0 && free < speakerInstallBytes + 600 * 1024 * 1024) {
@@ -215,45 +243,93 @@ class SpeakerModelManager extends ChangeNotifier {
 
       // 1. Weights, from the pinned revision, checked against the pinned hash.
       final snap = await hub.snapshot(revision: speakerRevision, cancel: token);
-      final weights = snap.files.firstWhere((f) => f.path == 'model.safetensors');
-      if (snap.revision != speakerRevision || weights.sha256 != speakerWeightsSha256) {
-        throw EdgeException(EdgeFailure.integrity, 'unexpected revision of $speakerRepo');
+      final weights = snap.files.firstWhere(
+        (f) => f.path == 'model.safetensors',
+      );
+      if (snap.revision != speakerRevision ||
+          weights.sha256 != speakerWeightsSha256) {
+        throw EdgeException(
+          EdgeFailure.integrity,
+          'unexpected revision of $speakerRepo',
+        );
       }
       totalBytes = snap.totalBytes;
       for (final f in snap.files) {
         token.throwIfCancelled();
-        await hub.download(f, snap.revision, File('${_staging.path}/download/${f.path}'), cancel: token, onBytes: (d) {
-          doneBytes = (doneBytes + d).clamp(0, totalBytes);
-          _notify();
-        });
+        await hub.download(
+          f,
+          snap.revision,
+          File('${_staging.path}/download/${f.path}'),
+          cancel: token,
+          onBytes: (d) {
+            doneBytes = (doneBytes + d).clamp(0, totalBytes);
+            _notify();
+          },
+        );
       }
 
       // 2. Packages, layered over the speech model's runtime.
       stage = 'packages';
       _notify();
       final reqs = File('${_staging.path}/speaker-requirements.txt');
-      await reqs.writeAsString(await _assets('assets/on_device/speaker-requirements.txt'));
-      await edge.runtime.uv([
-        'pip', 'install', '--python', edge.runtime.python, '--target', stageSite.path,
-        '--no-deps', '--require-hashes', '--compile-bytecode', '--no-config', '-r', reqs.path,
-      ], log, token);
+      await reqs.writeAsString(
+        await _assets('assets/on_device/speaker-requirements.txt'),
+      );
+      await edge.runtime.uv(
+        [
+          'pip',
+          'install',
+          '--python',
+          edge.runtime.python,
+          '--target',
+          stageSite.path,
+          '--no-deps',
+          '--require-hashes',
+          '--compile-bytecode',
+          '--no-config',
+          '-r',
+          reqs.path,
+        ],
+        log,
+        token,
+      );
       await edge.runtime.uv(['cache', 'clean'], log, token).catchError((_) {});
 
       // 3. Half-precision weights (the download is fp32).
       stage = 'convert';
       _notify();
       await _writeScript(_script);
-      await File('${_staging.path}/download/config.yaml').copy('${stageModel.path}/config.yaml');
-      await edge.runtime.runPython([
-        '-I', _script.path, 'convert', '${_staging.path}/download/model.safetensors', '${stageModel.path}/model.safetensors',
-      ], log, token);
+      await File('${_staging.path}/download/config.yaml')
+          .copy('${stageModel.path}/config.yaml');
+      await edge.runtime.runPython(
+        [
+          '-I',
+          _script.path,
+          'convert',
+          '${_staging.path}/download/model.safetensors',
+          '${stageModel.path}/model.safetensors',
+        ],
+        log,
+        token,
+      );
       await Directory('${_staging.path}/download').delete(recursive: true);
 
       // 4. Load it once: proves the install and warms the caches so the
       //    first meeting starts quickly.
       stage = 'check';
       _notify();
-      await edge.runtime.runPython(['-I', _script.path, 'check', stageModel.path, '--site', stageSite.path], log, token);
+      await edge.runtime.runPython(
+        [
+          '-I',
+          _script.path,
+          'check',
+          stageModel.path,
+          '--site',
+          stageSite.path,
+        ],
+        log,
+        token,
+      );
 
       for (final d in [modelDir, siteDir]) {
         if (await d.exists()) await d.delete(recursive: true);
@@ -261,12 +337,14 @@ class SpeakerModelManager extends ChangeNotifier {
       await stageModel.rename(modelDir.path);
       await stageSite.rename(siteDir.path);
       await _staging.delete(recursive: true);
-      await _state.writeAsString(jsonEncode({
-        'revision': speakerRevision,
-        'requirements': await _requirementsHash(),
-        'precision': 'fp16',
-        'installedAt': DateTime.now().toIso8601String(),
-      }));
+      await _state.writeAsString(
+        jsonEncode({
+          'revision': speakerRevision,
+          'requirements': await _requirementsHash(),
+          'precision': 'fp16',
+          'installedAt': DateTime.now().toIso8601String(),
+        }),
+      );
       _installed = true;
       _op = null;
       stage = null;
@@ -383,7 +461,12 @@ class SpeakerModelManager extends ChangeNotifier {
     }
     if (!_installed || !_edgeReady) return;
     _idleTimer?.cancel();
-    unawaited(_ensureRunning().then((_) {}, onError: (Object e) => _log.warn('could not warm the speaker model', e)));
+    unawaited(
+      _ensureRunning().then(
+        (_) {},
+        onError: (Object e) => _log.warn('could not warm the speaker model', e),
+      ),
+    );
   }
 
   Future<Uri> _ensureRunning() {
@@ -400,10 +483,20 @@ class SpeakerModelManager extends ChangeNotifier {
       await s.close();
       await serviceLog.parent.create(recursive: true);
       final log = serviceLog.openWrite(mode: FileMode.write);
-      log.writeln('[${DateTime.now().toIso8601String()}] starting on 127.0.0.1:$port');
+      log.writeln(
+        '[${DateTime.now().toIso8601String()}] starting on 127.0.0.1:$port',
+      );
       final p = await _startProcess(
         edge.runtime.python,
-        ['-I', _script.path, '$pid', '$port', modelDir.path, '--site', siteDir.path],
+        [
+          '-I',
+          _script.path,
+          '$pid',
+          '$port',
+          modelDir.path,
+          '--site',
+          siteDir.path,
+        ],
         environment: edge.runtime.environment(),
         workingDirectory: root.path,
       );
@@ -411,28 +504,44 @@ class SpeakerModelManager extends ChangeNotifier {
       p.stdout.transform(utf8.decoder).listen(log.write, onError: (_) {});
       p.stderr.transform(utf8.decoder).listen(log.write, onError: (_) {});
       var exited = false;
-      unawaited(p.exitCode.then((code) {
-        exited = true;
-        unawaited(log.flush().then((_) => log.close()).catchError((_) {}));
-        if (identical(_process, p)) {
-          _log.warn('service exited with $code');
-          _process = null;
-          _base = null;
-          if (_phase == SpeakerPhase.running || _phase == SpeakerPhase.starting) _set(SpeakerPhase.ready);
-        }
-      }));
+      unawaited(
+        p.exitCode.then((code) {
+          exited = true;
+          unawaited(log.flush().then((_) => log.close()).catchError((_) {}));
+          if (identical(_process, p)) {
+            _log.warn('service exited with $code');
+            _process = null;
+            _base = null;
+            if (_phase == SpeakerPhase.running ||
+                _phase == SpeakerPhase.starting) {
+              _set(SpeakerPhase.ready);
+            }
+          }
+        }),
+      );
       final base = Uri.parse('http://127.0.0.1:$port');
       final deadline = DateTime.now().add(startTimeout);
-      final client = HttpClient()..connectionTimeout = const Duration(seconds: 2);
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 2);
       try {
         while (true) {
-          if (exited) throw EdgeException(EdgeFailure.server, 'the speaker service stopped while loading');
+          if (exited) {
+            throw EdgeException(
+              EdgeFailure.server,
+              'the speaker service stopped while loading',
+            );
+          }
           if (DateTime.now().isAfter(deadline)) {
             p.kill();
-            throw EdgeException(EdgeFailure.server, 'timed out loading the speaker model');
+            throw EdgeException(
+              EdgeFailure.server,
+              'timed out loading the speaker model',
+            );
           }
           try {
-            final res = await (await client.getUrl(base.resolve('/health'))).close().timeout(const Duration(seconds: 3));
+            final res = await (await client.getUrl(base.resolve('/health')))
+                .close()
+                .timeout(const Duration(seconds: 3));
             final body = jsonDecode(await utf8.decodeStream(res)) as Map;
             if (body['status'] == 'ok') break;
             if (body['status'] == 'error') {
@@ -466,11 +575,16 @@ class SpeakerModelManager extends ChangeNotifier {
     _base = null;
     if (p == null) return;
     p.kill(ProcessSignal.sigterm);
-    await p.exitCode.timeout(const Duration(seconds: 5), onTimeout: () {
-      p.kill(ProcessSignal.sigkill);
-      return -9;
-    });
-    if (_phase == SpeakerPhase.running || _phase == SpeakerPhase.starting) _set(SpeakerPhase.ready);
+    await p.exitCode.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {
+        p.kill(ProcessSignal.sigkill);
+        return -9;
+      },
+    );
+    if (_phase == SpeakerPhase.running || _phase == SpeakerPhase.starting) {
+      _set(SpeakerPhase.ready);
+    }
   }
 
   @override

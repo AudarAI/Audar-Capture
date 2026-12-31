@@ -7,15 +7,22 @@ import 'package:flutter/services.dart';
 abstract interface class FloatBarPanel {
   /// [phase] is a `DictationPhase` name; [label] is already localised.
   /// [text] is the live transcript while recording (shown instead of [label]).
-  Future<void> update({required String phase, required String label, String text = '', double level = 0});
+  Future<void> update({
+    required String phase,
+    required String label,
+    String text = '',
+    double level = 0,
+  });
   Future<void> hide();
 }
 
 /// `audar/floatbar` (macos/Runner/FloatBarPanel.swift).
 class NativeFloatBarPanel implements FloatBarPanel {
-  NativeFloatBarPanel({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/floatbar');
+  NativeFloatBarPanel({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/floatbar');
 
-  static FloatBarPanel forCurrentPlatform() => Platform.isMacOS ? NativeFloatBarPanel() : const NoFloatBarPanel();
+  static FloatBarPanel forCurrentPlatform() =>
+      Platform.isMacOS ? NativeFloatBarPanel() : const NoFloatBarPanel();
 
   final MethodChannel _channel;
 
@@ -30,8 +37,17 @@ class NativeFloatBarPanel implements FloatBarPanel {
   }
 
   @override
-  Future<void> update({required String phase, required String label, String text = '', double level = 0}) =>
-      _call('update', {'phase': phase, 'label': label, 'text': text, 'level': level});
+  Future<void> update({
+    required String phase,
+    required String label,
+    String text = '',
+    double level = 0,
+  }) => _call('update', {
+    'phase': phase,
+    'label': label,
+    'text': text,
+    'level': level,
+  });
 
   @override
   Future<void> hide() => _call('hide');
@@ -40,7 +56,12 @@ class NativeFloatBarPanel implements FloatBarPanel {
 class NoFloatBarPanel implements FloatBarPanel {
   const NoFloatBarPanel();
   @override
-  Future<void> update({required String phase, required String label, String text = '', double level = 0}) async {}
+  Future<void> update({
+    required String phase,
+    required String label,
+    String text = '',
+    double level = 0,
+  }) async {}
   @override
   Future<void> hide() async {}
 }

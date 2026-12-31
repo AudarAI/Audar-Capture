@@ -45,7 +45,11 @@ class WsDiarizerSession implements DiarizerSession {
               for (final r in (j['probs'] as List? ?? const []))
                 [for (final v in r as List) (v as num).toDouble()],
             ];
-            if (!_frames.isClosed) _frames.add(DiarizerFrames((j['start'] as num?)?.toInt() ?? 0, rows));
+            if (!_frames.isClosed) {
+              _frames.add(
+                DiarizerFrames((j['start'] as num?)?.toInt() ?? 0, rows),
+              );
+            }
           case 'done':
             if (!(_done?.isCompleted ?? true)) _done!.complete();
         }
@@ -58,7 +62,11 @@ class WsDiarizerSession implements DiarizerSession {
         _log.info('stream closed (${_ws.closeCode})');
         if (!(_done?.isCompleted ?? true)) _done!.complete();
         if (!_frames.isClosed) {
-          if (!_finishing) _frames.addError(const SocketException('the speaker service closed the stream'));
+          if (!_finishing) {
+            _frames.addError(
+              const SocketException('the speaker service closed the stream'),
+            );
+          }
           unawaited(_frames.close());
         }
       },
@@ -67,8 +75,9 @@ class WsDiarizerSession implements DiarizerSession {
 
   /// Connects to `ws://127.0.0.1:<port>/stream` once the service is up.
   static Future<WsDiarizerSession> connect(Uri base) async {
-    final ws = await WebSocket.connect(base.replace(scheme: 'ws', path: '/stream').toString())
-        .timeout(const Duration(seconds: 10));
+    final ws = await WebSocket.connect(
+      base.replace(scheme: 'ws', path: '/stream').toString(),
+    ).timeout(const Duration(seconds: 10));
     ws.pingInterval = const Duration(seconds: 15);
     return WsDiarizerSession._(ws);
   }
@@ -101,7 +110,9 @@ class WsDiarizerSession implements DiarizerSession {
   @override
   Future<void> close() async {
     _finishing = true;
-    await _ws.close(WebSocketStatus.normalClosure).timeout(const Duration(seconds: 2), onTimeout: () {});
+    await _ws
+        .close(WebSocketStatus.normalClosure)
+        .timeout(const Duration(seconds: 2), onTimeout: () {});
     // Not awaited: once the listener has gone these never need to finish.
     unawaited(_sub.cancel());
     if (!_frames.isClosed) unawaited(_frames.close());

@@ -22,7 +22,8 @@ int _coerceMs(Object? ms) {
 
 String _pad(int n, [int w = 2]) => n.toString().padLeft(w, '0');
 
-String _hms(int totalSec) => '${_pad(totalSec ~/ 3600)}:${_pad(totalSec % 3600 ~/ 60)}:${_pad(totalSec % 60)}';
+String _hms(int totalSec) =>
+    '${_pad(totalSec ~/ 3600)}:${_pad(totalSec % 3600 ~/ 60)}:${_pad(totalSec % 60)}';
 
 /// TXT rounds half-up to whole seconds.
 String _txtTimestamp(Object? ms) => _hms((_coerceMs(ms) + 500) ~/ 1000);
@@ -34,7 +35,11 @@ String _srtClock(Object? ms) {
 }
 
 /// Alias lookup: per-index alias first, then per-label alias, else the raw label.
-String resolveSegmentSpeaker(String? raw, int index, Map<String, Object?>? aliasMap) {
+String resolveSegmentSpeaker(
+  String? raw,
+  int index,
+  Map<String, Object?>? aliasMap,
+) {
   final label = raw ?? '';
   final map = aliasMap ?? const {};
   for (final key in ['__index__$index', label]) {
@@ -51,7 +56,8 @@ bool _isExportable(TranscriptSegment? s) {
   return jsTrim(s.text ?? '').isNotEmpty;
 }
 
-bool hasExportableTranscript(List<TranscriptSegment?>? segments) => (segments ?? const []).any(_isExportable);
+bool hasExportableTranscript(List<TranscriptSegment?>? segments) =>
+    (segments ?? const []).any(_isExportable);
 
 String buildTranscriptTxt(
   List<TranscriptSegment?>? segments,
@@ -88,7 +94,9 @@ String buildTranscriptSrt(
     final text = jsTrim(s!.text ?? '');
     final name = resolveSegmentSpeaker(s.speaker, i, aliasMap);
     final body = withSpeakers && name.isNotEmpty ? '$name: $text' : text;
-    blocks.add('${cue++}\n${_srtClock(s.start)} --> ${_srtClock(s.end)}\n$body\n');
+    blocks.add(
+      '${cue++}\n${_srtClock(s.start)} --> ${_srtClock(s.end)}\n$body\n',
+    );
   }
   return jsTrimEnd(blocks.join('\n'));
 }

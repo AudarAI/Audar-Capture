@@ -56,7 +56,7 @@ class EdgeServer {
     required this.logFile,
     this.starter,
     HttpClient Function()? client,
-  })  : _client = client ?? HttpClient.new;
+  }) : _client = client ?? HttpClient.new;
 
   final EdgeRuntime runtime;
   final Directory modelDir;
@@ -83,14 +83,19 @@ class EdgeServer {
   }
 
   /// Starts the server and waits until the model has loaded.
-  Future<Uri> start({Duration timeout = const Duration(minutes: 4), EdgeCancelToken? cancel}) async {
+  Future<Uri> start({
+    Duration timeout = const Duration(minutes: 4),
+    EdgeCancelToken? cancel,
+  }) async {
     if (_process != null && _base != null) return _base!;
     final port = await _freePort();
     final script = File('${modelDir.parent.parent.path}/launcher.py');
     await script.writeAsString(edgeLauncherScript);
     await logFile.parent.create(recursive: true);
     final log = logFile.openWrite(mode: FileMode.write);
-    log.writeln('[${DateTime.now().toIso8601String()}] starting ${modelDir.path} on 127.0.0.1:$port');
+    log.writeln(
+      '[${DateTime.now().toIso8601String()}] starting ${modelDir.path} on 127.0.0.1:$port',
+    );
     final env = runtime.environment();
     final p = await (starter ?? _defaultStart)(
       runtime.python,
@@ -106,8 +111,14 @@ class EdgeServer {
       if (tail.length > 20) tail.removeAt(0);
     }
 
-    p.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(line);
-    p.stderr.transform(utf8.decoder).transform(const LineSplitter()).listen(line);
+    p.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(line);
+    p.stderr
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen(line);
     var exitCode = -1;
     final exit = p.exitCode.then((c) {
       exitCode = c;
@@ -126,12 +137,18 @@ class EdgeServer {
       while (true) {
         if (cancel?.isCancelled ?? false) throw const EdgeCancelled();
         if (exitCode >= 0 || !identical(_process, p)) {
-          final why = tail.lastWhere((l) => l.trim().isNotEmpty, orElse: () => 'exit $exitCode');
+          final why = tail.lastWhere(
+            (l) => l.trim().isNotEmpty,
+            orElse: () => 'exit $exitCode',
+          );
           throw EdgeException(EdgeFailure.server, why);
         }
         if (DateTime.now().isAfter(deadline)) {
           p.kill();
-          throw EdgeException(EdgeFailure.server, 'timed out loading the model');
+          throw EdgeException(
+            EdgeFailure.server,
+            'timed out loading the model',
+          );
         }
         final h = await health(base);
         if (h?.ready ?? false) {
@@ -139,17 +156,28 @@ class EdgeServer {
           _log.info('ready on $base (${h!.runtime ?? ''})');
           return base;
         }
-        await Future.any([exit, Future<void>.delayed(const Duration(milliseconds: 500))]);
+        await Future.any([
+          exit,
+          Future<void>.delayed(const Duration(milliseconds: 500)),
+        ]);
       }
     } finally {
       off?.call();
     }
   }
 
-  static Future<Process> _defaultStart(String exe, List<String> args,
-          {Map<String, String>? environment, String? workingDirectory}) =>
-      Process.start(exe, args,
-          environment: environment, workingDirectory: workingDirectory, includeParentEnvironment: false);
+  static Future<Process> _defaultStart(
+    String exe,
+    List<String> args, {
+    Map<String, String>? environment,
+    String? workingDirectory,
+  }) => Process.start(
+    exe,
+    args,
+    environment: environment,
+    workingDirectory: workingDirectory,
+    includeParentEnvironment: false,
+  );
 
   /// Model state, or null when the server doesn't answer.
   Future<EdgeHealth?> health([Uri? at]) async {
@@ -159,7 +187,9 @@ class EdgeServer {
     try {
       final req = await client.getUrl(base.resolve('/health'));
       final res = await req.close().timeout(const Duration(seconds: 3));
-      final body = await utf8.decodeStream(res).timeout(const Duration(seconds: 3));
+      final body = await utf8
+          .decodeStream(res)
+          .timeout(const Duration(seconds: 3));
       if (res.statusCode != 200) return const EdgeHealth(ready: false);
       final j = jsonDecode(body) as Map;
       return EdgeHealth(
@@ -180,10 +210,13 @@ class EdgeServer {
     _base = null;
     if (p == null) return;
     p.kill(ProcessSignal.sigterm);
-    final done = await p.exitCode.timeout(const Duration(seconds: 5), onTimeout: () {
-      p.kill(ProcessSignal.sigkill);
-      return -9;
-    });
+    final done = await p.exitCode.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () {
+        p.kill(ProcessSignal.sigkill);
+        return -9;
+      },
+    );
     _log.info('stopped (exit $done)');
   }
 

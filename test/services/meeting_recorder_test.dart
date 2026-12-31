@@ -23,7 +23,11 @@ void main() {
   var autoEnd = false;
 
   MeetingRecorder make({Duration tick = const Duration(seconds: 1)}) {
-    final tokens = AudarTokenProvider.apiKey(apiBase: Uri.parse('https://api.example.com'), apiKey: 'k', http: http.request);
+    final tokens = AudarTokenProvider.apiKey(
+      apiBase: Uri.parse('https://api.example.com'),
+      apiKey: 'k',
+      http: http.request,
+    );
     return MeetingRecorder(
       capture: capture,
       api: MeetingsApi(
@@ -81,7 +85,11 @@ void main() {
     server.last.segment(0, 'We ship Friday.');
     await settle();
     expect(recorder.live!.value.segments.single.text, 'We ship Friday.');
-    expect(server.last.audioBytes, 1500 * 32, reason: 'live session gets 16 kHz audio');
+    expect(
+      server.last.audioBytes,
+      1500 * 32,
+      reason: 'live session gets 16 kHz audio',
+    );
 
     recorder.personalNotes = '- budget';
     now = now.add(const Duration(minutes: 3));
@@ -94,7 +102,9 @@ void main() {
       'POST /v1/speech/meetings',
       'POST /v1/speech/meetings/mtg-1/start',
     ]);
-    final create = http.calls.firstWhere((c) => c.url.path == '/v1/speech/meetings').body as Map;
+    final create =
+        http.calls.firstWhere((c) => c.url.path == '/v1/speech/meetings').body
+            as Map;
     expect(create['title'], 'Standup');
     expect(create['personal_notes'], '- budget');
     expect(create['notes_language'], 'zh');
@@ -105,37 +115,51 @@ void main() {
     expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
     final v = ByteData.sublistView(wav);
     expect(v.getUint32(24, Endian.little), 16000, reason: 'sample rate');
-    expect(v.getUint32(40, Endian.little), 1500 * 32, reason: 'data size patched on close');
+    expect(
+      v.getUint32(40, Endian.little),
+      1500 * 32,
+      reason: 'data size patched on close',
+    );
     expect(wav.length, 44 + 1500 * 32);
     expect(drafts.drafts, isEmpty, reason: 'uploaded drafts are removed');
-    expect(dir.listSync().whereType<File>().where((f) => f.path.endsWith('.wav')), isEmpty);
+    expect(
+      dir.listSync().whereType<File>().where((f) => f.path.endsWith('.wav')),
+      isEmpty,
+    );
   });
 
-  test('a failed upload keeps the draft; retry reuses it and succeeds', () async {
-    uploader.error = Exception('connection reset');
-    await recorder.start();
-    await settle();
-    capture.feed(2000);
-    await settle();
-    await recorder.stop();
-    await settle();
-    expect(recorder.phase, MeetingRecPhase.failed);
-    expect(recorder.failure, MeetingFailure.upload);
-    final draft = drafts.drafts.single;
-    expect(draft.error, contains('connection reset'));
-    expect(draft.meetingId, isNull);
-    expect(http.routesCalled, contains('DELETE /v1/speech/meetings/mtg-1'), reason: 'half-created meeting is dropped');
+  test(
+    'a failed upload keeps the draft; retry reuses it and succeeds',
+    () async {
+      uploader.error = Exception('connection reset');
+      await recorder.start();
+      await settle();
+      capture.feed(2000);
+      await settle();
+      await recorder.stop();
+      await settle();
+      expect(recorder.phase, MeetingRecPhase.failed);
+      expect(recorder.failure, MeetingFailure.upload);
+      final draft = drafts.drafts.single;
+      expect(draft.error, contains('connection reset'));
+      expect(draft.meetingId, isNull);
+      expect(
+        http.routesCalled,
+        contains('DELETE /v1/speech/meetings/mtg-1'),
+        reason: 'half-created meeting is dropped',
+      );
 
-    uploader.error = null;
-    recorder.acknowledge();
-    final created = <String>[];
-    recorder.created.listen(created.add);
-    await recorder.retry(draft.id);
-    await settle();
-    expect(created, ['mtg-1']);
-    expect(drafts.drafts, isEmpty);
-    expect(uploader.uploads.single.bytes.length, 44 + 2000 * 32);
-  });
+      uploader.error = null;
+      recorder.acknowledge();
+      final created = <String>[];
+      recorder.created.listen(created.add);
+      await recorder.retry(draft.id);
+      await settle();
+      expect(created, ['mtg-1']);
+      expect(drafts.drafts, isEmpty);
+      expect(uploader.uploads.single.bytes.length, 44 + 2000 * 32);
+    },
+  );
 
   test('a recording under a second is not uploaded', () async {
     await recorder.start();
@@ -240,10 +264,18 @@ void main() {
     DateTime? until;
     recorder = MeetingRecorder(
       capture: capture,
-      api: MeetingsApi(apiBase: () => Uri.parse('https://x'), authHeaders: () async => {}, http: http.request),
+      api: MeetingsApi(
+        apiBase: () => Uri.parse('https://x'),
+        authHeaders: () async => {},
+        http: http.request,
+      ),
       drafts: drafts,
       liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
-        tokens: AudarTokenProvider.apiKey(apiBase: Uri.parse('https://x'), apiKey: 'k', http: http.request),
+        tokens: AudarTokenProvider.apiKey(
+          apiBase: Uri.parse('https://x'),
+          apiKey: 'k',
+          http: http.request,
+        ),
         connector: server.connect,
         wsBase: Uri.parse('wss://x'),
         elapsedMs: elapsedMs,
@@ -271,29 +303,54 @@ void main() {
     await recorder.discard();
   });
 
-  test('an interrupted recording is recovered as a draft with a repaired header', () async {
-    final file = drafts.fileFor('m1');
-    final w = await WavFileWriter.create(file, sampleRate: 16000);
-    w.add(Uint8List(64000)); // 2 s
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    drafts.put(MeetingDraft(id: 'm1', path: file.path, createdAt: now));
-    final tiny = drafts.fileFor('m2')..writeAsBytesSync(Uint8List(1000));
-    drafts.put(MeetingDraft(id: 'm2', path: tiny.path, createdAt: now));
-    // Simulate a crash: the writer is never closed.
+  test(
+    'an interrupted recording is recovered as a draft with a repaired header',
+    () async {
+      final file = drafts.fileFor('m1');
+      final w = await WavFileWriter.create(file, sampleRate: 16000);
+      w.add(Uint8List(64000)); // 2 s
+      // Wait for the writer to reach the disk instead of guessing a delay.
+      await _eventually(() => file.lengthSync() >= 44 + 64000);
+      drafts.put(MeetingDraft(id: 'm1', path: file.path, createdAt: now));
+      final tiny = drafts.fileFor('m2')..writeAsBytesSync(Uint8List(1000));
+      drafts.put(MeetingDraft(id: 'm2', path: tiny.path, createdAt: now));
+      // Simulate a crash: the writer is never closed.
 
-    final reloaded = MeetingDraftStore(dir);
-    final r = MeetingRecorder(
-      capture: capture,
-      api: MeetingsApi(apiBase: () => Uri.parse('https://x'), authHeaders: () async => {}),
-      drafts: reloaded,
-      liveTranscriber: (_) => throw UnimplementedError(),
-    );
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(reloaded.drafts.map((d) => d.id), ['m1'], reason: 'stubs under 45 KB are dropped');
-    expect(reloaded.drafts.single.error, 'interrupted');
-    expect(reloaded.drafts.single.durationMs, 2000);
-    final v = ByteData.sublistView(file.readAsBytesSync());
-    expect(v.getUint32(40, Endian.little), 64000);
-    r.dispose();
-  });
+      final reloaded = MeetingDraftStore(dir);
+      final r = MeetingRecorder(
+        capture: capture,
+        api: MeetingsApi(
+          apiBase: () => Uri.parse('https://x'),
+          authHeaders: () async => {},
+        ),
+        drafts: reloaded,
+        liveTranscriber: (_) => throw UnimplementedError(),
+      );
+      // Recovery runs in the background: wait until it has dropped the stub
+      // and marked the real draft, however slow the machine is.
+      await _eventually(
+        () =>
+            reloaded.drafts.length == 1 && reloaded.drafts.single.error != null,
+      );
+      expect(reloaded.drafts.map((d) => d.id), [
+        'm1',
+      ], reason: 'stubs under 45 KB are dropped');
+      expect(reloaded.drafts.single.error, 'interrupted');
+      expect(reloaded.drafts.single.durationMs, 2000);
+      final v = ByteData.sublistView(file.readAsBytesSync());
+      expect(v.getUint32(40, Endian.little), 64000);
+      r.dispose();
+      // The crashed writer's handle would be gone with its process; close it
+      // so the folder can be deleted (Windows refuses while a file is open).
+      await w.close();
+    },
+  );
+}
+
+/// Polls [done] every 10 ms for up to 5 s; the following expectations report
+/// what is still wrong if it never becomes true.
+Future<void> _eventually(bool Function() done) async {
+  for (var i = 0; i < 500 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }

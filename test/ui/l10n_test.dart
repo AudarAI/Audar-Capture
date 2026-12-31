@@ -14,11 +14,12 @@ import 'package:audar/core/hotkeys/blacklist.dart';
 import 'package:audar/core/hotkeys/hotkey_features.dart';
 import 'package:audar/l10n/app_localizations.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/ui/audar_app.dart';
 import 'package:audar/ui/strings.dart';
 
 import '../support/fake_audar_server.dart';
-
+import '../support/test_home.dart';
 
 class _Capture implements AudioCapture {
   @override
@@ -35,11 +36,14 @@ class _Inserter implements TextInserter {
 }
 
 Map<String, Object?> _arb(String name) =>
-    (jsonDecode(File('lib/l10n/$name').readAsStringSync()) as Map).cast<String, Object?>();
+    (jsonDecode(File('lib/l10n/$name').readAsStringSync()) as Map)
+        .cast<String, Object?>();
 
-Set<String> _messageKeys(Map<String, Object?> arb) => arb.keys.where((k) => !k.startsWith('@')).toSet();
+Set<String> _messageKeys(Map<String, Object?> arb) =>
+    arb.keys.where((k) => !k.startsWith('@')).toSet();
 
-Set<String> _placeholders(String message) => RegExp(r'\{(\w+)\}').allMatches(message).map((m) => m.group(1)!).toSet();
+Set<String> _placeholders(String message) =>
+    RegExp(r'\{(\w+)\}').allMatches(message).map((m) => m.group(1)!).toSet();
 
 void main() {
   group('resolveAppLocale', () {
@@ -52,17 +56,28 @@ void main() {
       expect(resolveAppLocale('', 'zh_CN'), appLocaleZhHans);
       expect(resolveAppLocale('', 'zh-Hans-CN'), appLocaleZhHans);
       expect(resolveAppLocale('', 'zh_TW'), appLocaleZhHant); // '_' accepted
-      expect(resolveAppLocale('', 'zh_HK'), appLocaleZhHant); // HK/MO → Traditional
+      expect(
+        resolveAppLocale('', 'zh_HK'),
+        appLocaleZhHant,
+      ); // HK/MO → Traditional
       expect(resolveAppLocale('', 'zh-MO'), appLocaleZhHant);
-      expect(resolveAppLocale('', 'zh_Hant'), appLocaleZhHant); // script subtag honoured
+      expect(
+        resolveAppLocale('', 'zh_Hant'),
+        appLocaleZhHant,
+      ); // script subtag honoured
       expect(resolveAppLocale('', 'en_GB'), appLocaleEn);
-      expect(resolveAppLocale('', 'ja_JP'), appLocaleEn); // unsupported → English
+      expect(
+        resolveAppLocale('', 'ja_JP'),
+        appLocaleEn,
+      ); // unsupported → English
       expect(resolveAppLocale('', ''), appLocaleEn);
     });
   });
 
   group('ARB catalogues', () {
-    final en = _arb('app_en.arb'), zh = _arb('app_zh.arb'), zht = _arb('app_zh_Hant.arb');
+    final en = _arb('app_en.arb'),
+        zh = _arb('app_zh.arb'),
+        zht = _arb('app_zh_Hant.arb');
 
     test('every locale has exactly the template keys', () {
       expect(_messageKeys(zh), _messageKeys(en));
@@ -78,7 +93,14 @@ void main() {
     });
 
     test('Chinese catalogues are actually translated', () {
-      final same = _messageKeys(en).where((k) => k != '@@locale' && k != 'appTitle' && zh[k] == en[k]).toList();
+      // The product name is a brand and stays in English, so strings that are
+      // nothing but the product name (the app title, login title and tray
+      // tooltip) are the same in every catalogue.
+      final same = _messageKeys(en)
+          .where(
+            (k) => k != '@@locale' && en[k] != en['appTitle'] && zh[k] == en[k],
+          )
+          .toList();
       expect(same, isEmpty, reason: 'untranslated zh keys');
     });
   });
@@ -101,13 +123,28 @@ void main() {
       });
     }
 
-    test('errors localize by errorMsgKey, falling back to the English default', () {
-      final zh = lookupAppLocalizations(appLocaleZhHans);
-      expect(localizedError(zh, createErrorFromCode(ErrorCode.voiceNoAudioDetected)), '声音太小，请大声一点再试一次。');
-      expect(localizedError(zh, createErrorFromCode(ErrorCode.quotaExceeded)), contains('额度'));
-      // Unmapped key → original English message.
-      expect(localizedError(zh, createErrorFromCode(ErrorCode.sessionExpired)), 'Session expired');
-    });
+    test(
+      'errors localize by errorMsgKey, falling back to the English default',
+      () {
+        final zh = lookupAppLocalizations(appLocaleZhHans);
+        expect(
+          localizedError(
+            zh,
+            createErrorFromCode(ErrorCode.voiceNoAudioDetected),
+          ),
+          '声音太小，请大声一点再试一次。',
+        );
+        expect(
+          localizedError(zh, createErrorFromCode(ErrorCode.quotaExceeded)),
+          contains('额度'),
+        );
+        // Unmapped key → original English message.
+        expect(
+          localizedError(zh, createErrorFromCode(ErrorCode.sessionExpired)),
+          'Session expired',
+        );
+      },
+    );
   });
 
   test('preferences.language is coerced to supported values', () {
@@ -123,8 +160,19 @@ void main() {
   });
 
   group('widgets in Chinese', () {
-    Future<AppServices> pump(WidgetTester tester, {String systemLocale = 'zh_CN', String language = ''}) async {
+    Future<AppServices> pump(
+      WidgetTester tester, {
+      String systemLocale = 'zh_CN',
+      String language = '',
+    }) async {
+      // Never the real ~/.audar.
+      final home = TestHome();
       final services = AppServices.create(
+        meetingsDir: home.meetings,
+        liveTranslateDir: home.liveTranslate,
+        clipboardDir: home.clipboard,
+        edge: home.edge(),
+        permissions: const UngatedPermissions(),
         backend: MemoryConfigBackend({
           ...signedInAudarConfig(),
           if (language.isNotEmpty) 'preferences': {'language': language},
@@ -160,7 +208,9 @@ void main() {
       s.settings.store.flush();
     });
 
-    testWidgets('switching the interface language in Settings updates the UI', (tester) async {
+    testWidgets('switching the interface language in Settings updates the UI', (
+      tester,
+    ) async {
       final s = await pump(tester, systemLocale: 'en_US');
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
@@ -179,27 +229,46 @@ void main() {
       s.settings.store.flush();
     });
 
-    testWidgets('shortcut validation messages are localized, including feature names', (tester) async {
-      final s = await pump(tester, language: 'zh-CN');
-      await tester.tap(find.text('快捷键'));
-      await tester.pumpAndSettle();
-      expect(find.text('剪贴板面板'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('add-handsFree')));
-      await tester.pumpAndSettle();
-      for (final k in [PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.keyC]) {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA, physicalKey: k);
-      }
-      await tester.pump();
-      expect(find.text('该快捷键与系统快捷键冲突或已被保留'), findsOneWidget);
-      for (final k in [PhysicalKeyboardKey.keyC, PhysicalKeyboardKey.metaLeft]) {
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA, physicalKey: k);
-      }
-      for (final k in [PhysicalKeyboardKey.shiftLeft, PhysicalKeyboardKey.metaLeft, PhysicalKeyboardKey.keyV]) {
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.keyA, physicalKey: k);
-      }
-      await tester.pump();
-      expect(find.text('该快捷键与 [剪贴板面板] 冲突'), findsOneWidget);
-      s.settings.store.flush();
-    });
+    testWidgets(
+      'shortcut validation messages are localized, including feature names',
+      (tester) async {
+        final s = await pump(tester, language: 'zh-CN');
+        await tester.tap(find.text('快捷键'));
+        await tester.pumpAndSettle();
+        expect(find.text('剪贴板面板'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('add-handsFree')));
+        await tester.pumpAndSettle();
+        for (final k in [
+          PhysicalKeyboardKey.metaLeft,
+          PhysicalKeyboardKey.keyC,
+        ]) {
+          await tester.sendKeyDownEvent(
+            LogicalKeyboardKey.keyA,
+            physicalKey: k,
+          );
+        }
+        await tester.pump();
+        expect(find.text('该快捷键与系统快捷键冲突或已被保留'), findsOneWidget);
+        for (final k in [
+          PhysicalKeyboardKey.keyC,
+          PhysicalKeyboardKey.metaLeft,
+        ]) {
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.keyA, physicalKey: k);
+        }
+        for (final k in [
+          PhysicalKeyboardKey.shiftLeft,
+          PhysicalKeyboardKey.metaLeft,
+          PhysicalKeyboardKey.keyV,
+        ]) {
+          await tester.sendKeyDownEvent(
+            LogicalKeyboardKey.keyA,
+            physicalKey: k,
+          );
+        }
+        await tester.pump();
+        expect(find.text('该快捷键与 [剪贴板面板] 冲突'), findsOneWidget);
+        s.settings.store.flush();
+      },
+    );
   });
 }

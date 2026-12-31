@@ -28,7 +28,8 @@ class ClipMeta {
 
   bool get hasText => textContent != null && textContent!.isNotEmpty;
 
-  ClipMeta copyWith({DateTime? lastUsedAt, int? useCount, bool? isPinned}) => ClipMeta(
+  ClipMeta copyWith({DateTime? lastUsedAt, int? useCount, bool? isPinned}) =>
+      ClipMeta(
         id: id,
         contentType: contentType,
         textContent: textContent,
@@ -49,7 +50,8 @@ enum ClipFilter {
   file,
   pinned;
 
-  static ClipFilter? parse(Object? v) => values.where((f) => f.name == v).firstOrNull;
+  static ClipFilter? parse(Object? v) =>
+      values.where((f) => f.name == v).firstOrNull;
 }
 
 /// The store's order: pinned first, then most recently used, newest id first.
@@ -59,22 +61,30 @@ int compareClips(ClipMeta a, ClipMeta b) {
   return used != 0 ? used : b.id - a.id;
 }
 
-List<ClipMeta> sortClips(Iterable<ClipMeta> clips) => [...clips]..sort(compareClips);
+List<ClipMeta> sortClips(Iterable<ClipMeta> clips) =>
+    [...clips]..sort(compareClips);
 
-List<ClipMeta> filterClips(List<ClipMeta> clips, ClipFilter? filter) => switch (filter) {
+List<ClipMeta> filterClips(List<ClipMeta> clips, ClipFilter? filter) =>
+    switch (filter) {
       null => clips,
       ClipFilter.pinned => clips.where((c) => c.isPinned).toList(),
-      ClipFilter.text => clips.where((c) => c.contentType == ClipContentType.text).toList(),
-      ClipFilter.html => clips.where((c) => c.contentType == ClipContentType.html).toList(),
-      ClipFilter.image => clips.where((c) => c.contentType == ClipContentType.image).toList(),
-      ClipFilter.file => clips.where((c) => c.contentType == ClipContentType.filePath).toList(),
+      ClipFilter.text =>
+        clips.where((c) => c.contentType == ClipContentType.text).toList(),
+      ClipFilter.html =>
+        clips.where((c) => c.contentType == ClipContentType.html).toList(),
+      ClipFilter.image =>
+        clips.where((c) => c.contentType == ClipContentType.image).toList(),
+      ClipFilter.file =>
+        clips.where((c) => c.contentType == ClipContentType.filePath).toList(),
     };
 
 /// Case-insensitive substring search over the clip text (images never match).
 List<ClipMeta> searchClips(List<ClipMeta> clips, String query) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return clips;
-  return clips.where((c) => c.textContent?.toLowerCase().contains(q) ?? false).toList();
+  return clips
+      .where((c) => c.textContent?.toLowerCase().contains(q) ?? false)
+      .toList();
 }
 
 /// A text clip shown with the JSON badge.
@@ -92,9 +102,14 @@ bool isUrlText(String? text) {
 }
 
 /// The paths of a file clip, one per line, blank lines dropped.
-List<String> clipFilePaths(ClipMeta clip) => clip.contentType != ClipContentType.filePath
+List<String> clipFilePaths(ClipMeta clip) =>
+    clip.contentType != ClipContentType.filePath
     ? const []
-    : (clip.textContent ?? '').split('\n').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+    : (clip.textContent ?? '')
+          .split('\n')
+          .map((p) => p.trim())
+          .where((p) => p.isNotEmpty)
+          .toList();
 
 String fileBaseName(String path) {
   final parts = path.split(RegExp(r'[/\\]'));
@@ -131,7 +146,9 @@ ClipGroup clipGroup(ClipMeta clip, DateTime now) {
   final todayStart = DateTime(now.year, now.month, now.day);
   final used = clip.lastUsedAt.toLocal();
   if (!used.isBefore(todayStart)) return ClipGroup.today;
-  if (!used.isBefore(todayStart.subtract(const Duration(days: 1)))) return ClipGroup.yesterday;
+  if (!used.isBefore(todayStart.subtract(const Duration(days: 1)))) {
+    return ClipGroup.yesterday;
+  }
   return ClipGroup.earlier;
 }
 
@@ -155,4 +172,5 @@ int? moveSelection(List<ClipMeta> clips, int? currentId, int delta) {
 /// Allowed history sizes (Settings).
 const minMaxClips = 10, maxMaxClips = 10000, defaultMaxClips = 500;
 
-const defaultIgnoredApps = '1Password,Keychain Access,KeePassXC,Bitwarden,Dashlane,LastPass,Enpass';
+const defaultIgnoredApps =
+    '1Password,Keychain Access,KeePassXC,Bitwarden,Dashlane,LastPass,Enpass';

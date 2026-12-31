@@ -9,7 +9,9 @@ import '../l10n/app_localizations.dart';
 import '../platform/app_tray.dart' show NoAppTray;
 import '../platform/window_chrome.dart';
 import '../services/auth/audar_auth.dart';
+import '../services/onboarding/first_run_controller.dart';
 import '../services/meetings/meeting_recorder.dart';
+import 'first_run/first_run_flow.dart';
 import 'meetings/meeting_format.dart';
 import '../services/live_translate/live_translate_session.dart';
 import 'pages/clipboard_page.dart';
@@ -53,7 +55,10 @@ class AudarApp extends StatelessWidget {
       // Tint the native title bar like the sidebar, in the theme in use.
       builder: (context, child) {
         unawaited(
-          WindowChrome.sync(mode: services.settings.theme, color: AudarColors.of(context).chrome),
+          WindowChrome.sync(
+            mode: services.settings.theme,
+            color: AudarColors.of(context).chrome,
+          ),
         );
         return child!;
       },
@@ -61,7 +66,8 @@ class AudarApp extends StatelessWidget {
       // (global hotkeys are gated too, see AppServices).
       home: ListenableBuilder(
         listenable: services.audarAuth,
-        builder: (context, _) => services.audarAuth.status == AudarAuthStatus.signedIn
+        builder: (context, _) =>
+            services.audarAuth.status == AudarAuthStatus.signedIn
             ? HomeShell(services: services)
             : LoginPage(auth: services.audarAuth, settings: services.settings),
       ),
@@ -81,6 +87,7 @@ class _HomeShellState extends State<HomeShell> {
   static const _meetingsIndex = 1;
   static const _liveTranslationIndex = 2;
   static const _clipboardIndex = 3;
+  static const _shortcutsIndex = 4;
   static const _settingsIndex = 5;
   static const _logsIndex = 6;
   int _index = 0;
@@ -90,13 +97,30 @@ class _HomeShellState extends State<HomeShell> {
   StreamSubscription<void>? _subtitleFocus;
   StreamSubscription<void>? _clipboardOpen;
 
+  /// The first-run guide; it replaces the whole shell while open.
+  late final FirstRunController _firstRun;
+  bool _firstRunVisible = false;
+
   @override
   void initState() {
     super.initState();
+    final s = widget.services;
+    _firstRun = FirstRunController(
+      settings: s.settings,
+      permissions: s.permissions,
+      hotkeys: s.hotkeys,
+      dictation: s.dictation,
+      microphones: s.microphones,
+      onDevice: s.dictationOnDevice,
+      shortcutActive: s.globalHotkeys?.active,
+    )..showIfFirstRun();
+    _firstRunVisible = _firstRun.visible;
+    _firstRun.addListener(_onFirstRunChanged);
     widget.services.dictation.askAudar.listen((_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).askAudarOpened)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).askAudarOpened)),
+      );
     });
     _traySettings = widget.services.tray.settingsRequests.listen((_) {
       if (mounted) setState(() => _index = _settingsIndex);
@@ -106,7 +130,9 @@ class _HomeShellState extends State<HomeShell> {
       if (mounted) setState(() => _index = _meetingsIndex);
     });
     // The floating subtitles handed back to the window.
-    _subtitleFocus = widget.services.subtitlePresenter.focusRequests.listen((_) {
+    _subtitleFocus = widget.services.subtitlePresenter.focusRequests.listen((
+      _,
+    ) {
       if (mounted) setState(() => _index = _liveTranslationIndex);
     });
     // "Open app" on the clipboard panel.
@@ -122,8 +148,20 @@ class _HomeShellState extends State<HomeShell> {
 
   void _go(int index) => setState(() => _index = index);
 
+  void _onFirstRunChanged() {
+    if (mounted && _firstRun.visible != _firstRunVisible) {
+      setState(() => _firstRunVisible = _firstRun.visible);
+    }
+  }
+
+  /// Help › Replay setup guide (account menu and Settings).
+  void _replaySetup() => _firstRun.replay();
+
   @override
   void dispose() {
+    _firstRun
+      ..removeListener(_onFirstRunChanged)
+      ..dispose();
     unawaited(_traySettings?.cancel());
     unawaited(_meetingStart?.cancel());
     unawaited(_subtitleFocus?.cancel());
@@ -134,12 +172,25 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final s = widget.services;
+    if (_firstRunVisible) {
+      return FirstRunFlow(
+        controller: _firstRun,
+        onChangeShortcut: () {
+          _firstRun.skip();
+          _go(_shortcutsIndex);
+        },
+      );
+    }
     final l = AppLocalizations.of(context);
     final pages = [
       HomePage(services: s),
       MeetingNotesPage(services: s),
       LiveTranslationPage(services: s, onOpenMeeting: _openMeeting),
-      ClipboardPage(manager: s.clipboard, settings: s.settings, hotkeys: s.hotkeys),
+      ClipboardPage(
+        manager: s.clipboard,
+        settings: s.settings,
+        hotkeys: s.hotkeys,
+      ),
       ShortcutsPage(hotkeys: s.hotkeys),
       SettingsPage(
         settings: s.settings,
@@ -151,6 +202,7 @@ class _HomeShellState extends State<HomeShell> {
         edge: s.edge,
         speakers: s.speakers,
         fileDialogs: s.fileDialogs,
+        onReplaySetup: _replaySetup,
       ),
       const LogsPage(),
     ];
@@ -174,8 +226,14 @@ class _HomeShellState extends State<HomeShell> {
       selected: _index == i,
       onTap: () => _go(i),
       trailing: switch (i) {
-        _meetingsIndex => _RecordingBadge(recorder: s.meetingRecorder, rail: rail),
-        _liveTranslationIndex => _LiveTranslateBadge(session: s.liveTranslate, rail: rail),
+        _meetingsIndex => _RecordingBadge(
+          recorder: s.meetingRecorder,
+          rail: rail,
+        ),
+        _liveTranslationIndex => _LiveTranslateBadge(
+          session: s.liveTranslate,
+          rail: rail,
+        ),
         _ => null,
       },
     );
@@ -189,6 +247,7 @@ class _HomeShellState extends State<HomeShell> {
             onToggleSidebar: () => setState(() => _collapsed = !_collapsed),
             onSettings: () => _go(_settingsIndex),
             onLogs: () => _go(_logsIndex),
+            onReplaySetup: _replaySetup,
           ),
           Expanded(
             child: Row(
@@ -212,16 +271,22 @@ class _HomeShellState extends State<HomeShell> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _Brand(rail: rail),
-                                for (final (i, (icon, label)) in nav.indexed) navItem(i, icon, label),
+                                for (final (i, (icon, label)) in nav.indexed)
+                                  navItem(i, icon, label),
                                 const Spacer(),
                                 const SizedBox(height: AudarTokens.s4),
                                 PermissionBanner(
                                   permissions: s.permissions,
                                   collapsed: rail,
-                                  onExpand: () => setState(() => _collapsed = false),
+                                  onExpand: () =>
+                                      setState(() => _collapsed = false),
                                 ),
                                 const SizedBox(height: AudarTokens.s3),
-                                navItem(_settingsIndex, LucideIcons.settings, l.navSettings),
+                                navItem(
+                                  _settingsIndex,
+                                  LucideIcons.settings,
+                                  l.navSettings,
+                                ),
                                 const SizedBox(height: AudarTokens.s3),
                               ],
                             ),
@@ -237,14 +302,22 @@ class _HomeShellState extends State<HomeShell> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: c.bg,
-                        borderRadius: BorderRadius.circular(AudarTokens.radiusSheet),
+                        borderRadius: BorderRadius.circular(
+                          AudarTokens.radiusSheet,
+                        ),
                         border: Border.all(color: c.hairline),
                         boxShadow: [
-                          BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.5), blurRadius: 3, offset: const Offset(0, 1)),
+                          BoxShadow(
+                            color: c.shadow.withValues(alpha: c.shadow.a * 0.5),
+                            blurRadius: 3,
+                            offset: const Offset(0, 1),
+                          ),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AudarTokens.radiusSheet),
+                        borderRadius: BorderRadius.circular(
+                          AudarTokens.radiusSheet,
+                        ),
                         // Pages switch instantly, like native panes: a fade
                         // would leave the page invisible while macOS throttles
                         // frames for a window in the background.
@@ -275,7 +348,10 @@ class _Brand extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
     if (rail) {
-      return const Padding(padding: EdgeInsets.fromLTRB(0, 6, 0, 22), child: Center(child: AudarLogo(size: 26)));
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(0, 6, 0, 22),
+        child: Center(child: AudarLogo(size: 26)),
+      );
     }
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 6, 16, 22),
@@ -313,12 +389,14 @@ class _TopBar extends StatelessWidget {
     required this.onToggleSidebar,
     required this.onSettings,
     required this.onLogs,
+    required this.onReplaySetup,
   });
   final AppServices services;
   final bool collapsed;
   final VoidCallback onToggleSidebar;
   final VoidCallback onSettings;
   final VoidCallback onLogs;
+  final VoidCallback onReplaySetup;
 
   @override
   Widget build(BuildContext context) {
@@ -330,27 +408,33 @@ class _TopBar extends StatelessWidget {
       'dark' => (LucideIcons.moon, l.themeDark, 'system'),
       _ => (LucideIcons.sunMoon, l.themeSystem, 'light'),
     };
-    Widget iconButton({required Key key, required String tooltip, required IconData icon, required VoidCallback onPressed}) =>
-        IconButton(
-          key: key,
-          tooltip: tooltip,
-          onPressed: onPressed,
-          iconSize: 19,
-          style: IconButton.styleFrom(
-            foregroundColor: c.ink2,
-            hoverColor: c.chromeHover,
-            minimumSize: const Size(36, 36),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton)),
-          ),
-          icon: AnimatedSwitcher(
-            duration: AudarTokens.state,
-            transitionBuilder: (child, a) => RotationTransition(
-              turns: Tween(begin: 0.8, end: 1.0).animate(a),
-              child: FadeTransition(opacity: a, child: child),
-            ),
-            child: Icon(icon, key: ValueKey(icon)),
-          ),
-        );
+    Widget iconButton({
+      required Key key,
+      required String tooltip,
+      required IconData icon,
+      required VoidCallback onPressed,
+    }) => IconButton(
+      key: key,
+      tooltip: tooltip,
+      onPressed: onPressed,
+      iconSize: 19,
+      style: IconButton.styleFrom(
+        foregroundColor: c.ink2,
+        hoverColor: c.chromeHover,
+        minimumSize: const Size(36, 36),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+        ),
+      ),
+      icon: AnimatedSwitcher(
+        duration: AudarTokens.state,
+        transitionBuilder: (child, a) => RotationTransition(
+          turns: Tween(begin: 0.8, end: 1.0).animate(a),
+          child: FadeTransition(opacity: a, child: child),
+        ),
+        child: Icon(icon, key: ValueKey(icon)),
+      ),
+    );
     return SizedBox(
       height: 52,
       child: Padding(
@@ -371,7 +455,12 @@ class _TopBar extends StatelessWidget {
               onPressed: () => settings.theme = nextTheme,
             ),
             const SizedBox(width: 4),
-            _AccountMenu(auth: services.audarAuth, onSettings: onSettings, onLogs: onLogs),
+            _AccountMenu(
+              auth: services.audarAuth,
+              onSettings: onSettings,
+              onLogs: onLogs,
+              onReplaySetup: onReplaySetup,
+            ),
           ],
         ),
       ),
@@ -379,13 +468,19 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The account, top right: who is signed in, the balance, Settings, Logs and
-/// sign out.
+/// The account, top right: who is signed in, the balance, Settings, Logs,
+/// Help (replay the setup guide) and sign out.
 class _AccountMenu extends StatelessWidget {
-  const _AccountMenu({required this.auth, required this.onSettings, required this.onLogs});
+  const _AccountMenu({
+    required this.auth,
+    required this.onSettings,
+    required this.onLogs,
+    required this.onReplaySetup,
+  });
   final AudarAuth auth;
   final VoidCallback onSettings;
   final VoidCallback onLogs;
+  final VoidCallback onReplaySetup;
 
   @override
   Widget build(BuildContext context) {
@@ -396,29 +491,50 @@ class _AccountMenu extends StatelessWidget {
       builder: (context, _) {
         final a = auth.account;
         final email = a?.email ?? '';
-        final name =
-            [a?.displayName, a?.email].whereType<String>().firstWhere((x) => x.isNotEmpty, orElse: () => 'Audar');
+        final name = [a?.displayName, a?.email].whereType<String>().firstWhere(
+          (x) => x.isNotEmpty,
+          orElse: () => 'Audar',
+        );
         final balance = a?.balance;
         final initial = name.characters.first.toUpperCase();
         final seed = email.isNotEmpty ? email : name;
-        Widget item(IconData icon, String label, VoidCallback onPressed) => MenuItemButton(
-          onPressed: onPressed,
-          leadingIcon: Padding(padding: const EdgeInsets.only(right: 4), child: Icon(icon, size: 17, color: c.muted)),
-          style: ButtonStyle(
-            minimumSize: const WidgetStatePropertyAll(Size(296, 38)),
-            padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 14)),
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(AudarTokens.radiusButton - 2)),
-            ),
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.hovered) || s.contains(WidgetState.focused) ? c.panel2 : null,
-            ),
-            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-            foregroundColor: WidgetStatePropertyAll(c.ink),
-            textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w500)),
-          ),
-          child: Text(label),
-        );
+        Widget item(IconData icon, String label, VoidCallback onPressed) =>
+            MenuItemButton(
+              onPressed: onPressed,
+              leadingIcon: Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Icon(icon, size: 17, color: c.muted),
+              ),
+              style: ButtonStyle(
+                minimumSize: const WidgetStatePropertyAll(Size(296, 38)),
+                padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 14),
+                ),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AudarTokens.radiusButton - 2,
+                    ),
+                  ),
+                ),
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (s) =>
+                      s.contains(WidgetState.hovered) ||
+                          s.contains(WidgetState.focused)
+                      ? c.panel2
+                      : null,
+                ),
+                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                foregroundColor: WidgetStatePropertyAll(c.ink),
+                textStyle: const WidgetStatePropertyAll(
+                  TextStyle(
+                    fontSize: AudarTokens.fsBase,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              child: Text(label),
+            );
         return MenuAnchor(
           alignmentOffset: const Offset(-268, 8),
           style: MenuStyle(
@@ -458,17 +574,25 @@ class _AccountMenu extends StatelessWidget {
                             email,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: AudarTokens.fsSm + 0.5, color: c.muted),
+                            style: TextStyle(
+                              fontSize: AudarTokens.fsSm + 0.5,
+                              color: c.muted,
+                            ),
                           ),
                         if (balance != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Text(
-                              l.audarBalance('${balance.toStringAsFixed(2)} ${a!.currency}'.trim()),
+                              l.audarBalance(
+                                '${balance.toStringAsFixed(2)} ${a!.currency}'
+                                    .trim(),
+                              ),
                               style: TextStyle(
                                 fontSize: AudarTokens.fsSm + 0.5,
                                 color: c.muted,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ),
@@ -481,6 +605,7 @@ class _AccountMenu extends StatelessWidget {
             Divider(height: 13, color: c.hairline),
             item(LucideIcons.settings, l.navSettings, onSettings),
             item(LucideIcons.scrollText, l.navLogs, onLogs),
+            item(LucideIcons.circleHelp, l.frReplay, onReplaySetup),
             Divider(height: 13, color: c.hairline),
             item(LucideIcons.logOut, l.audarSignOut, auth.signOut),
           ],
@@ -490,13 +615,18 @@ class _AccountMenu extends StatelessWidget {
               cursor: SystemMouseCursors.click,
               builder: (context, hovered) => GestureDetector(
                 key: const Key('sidebar-account'),
-                onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                onTap: () =>
+                    controller.isOpen ? controller.close() : controller.open(),
                 child: AnimatedContainer(
                   duration: AudarTokens.fast,
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: controller.isOpen || hovered ? c.chromeHover : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
+                    color: controller.isOpen || hovered
+                        ? c.chromeHover
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(
+                      AudarTokens.radiusButton,
+                    ),
                   ),
                   child: _Avatar(initial: initial, seed: seed, size: 28),
                 ),
@@ -512,7 +642,11 @@ class _AccountMenu extends StatelessWidget {
 /// A round initial on a muted colour chosen from the account, so the same
 /// person always gets the same colour.
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initial, required this.seed, required this.size});
+  const _Avatar({
+    required this.initial,
+    required this.seed,
+    required this.size,
+  });
   final String initial;
   final String seed;
   final double size;
@@ -528,7 +662,12 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colour = _palette[seed.codeUnits.fold<int>(0, (h, u) => (h * 31 + u) & 0x7fffffff) % _palette.length];
+    final colour =
+        _palette[seed.codeUnits.fold<int>(
+              0,
+              (h, u) => (h * 31 + u) & 0x7fffffff,
+            ) %
+            _palette.length];
     return Container(
       width: size,
       height: size,
@@ -536,7 +675,12 @@ class _Avatar extends StatelessWidget {
       decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
       child: Text(
         initial,
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * 0.42, height: 1),
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+          fontSize: size * 0.42,
+          height: 1,
+        ),
       ),
     );
   }
@@ -568,7 +712,9 @@ class _NavItem extends StatelessWidget {
       height: 40,
       padding: EdgeInsets.symmetric(horizontal: rail ? 0 : 12),
       decoration: BoxDecoration(
-        color: selected ? c.chromeSelected : (hovered ? c.chromeHover : Colors.transparent),
+        color: selected
+            ? c.chromeSelected
+            : (hovered ? c.chromeHover : Colors.transparent),
         borderRadius: BorderRadius.circular(AudarTokens.radiusButton),
       ),
       child: rail
@@ -576,7 +722,8 @@ class _NavItem extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Icon(icon, size: 19, color: selected ? c.ink : c.ink2),
-                if (trailing != null) Positioned(top: 7, right: 9, child: trailing!),
+                if (trailing != null)
+                  Positioned(top: 7, right: 9, child: trailing!),
               ],
             )
           : Row(
@@ -602,12 +749,17 @@ class _NavItem extends StatelessWidget {
     );
     final item = Hoverable(
       cursor: SystemMouseCursors.click,
-      builder: (context, hovered) =>
-          GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: tile(hovered)),
+      builder: (context, hovered) => GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: tile(hovered),
+      ),
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(rail ? 12 : 12, 0, rail ? 12 : 12, 3),
-      child: rail ? Tooltip(message: label, preferBelow: false, child: item) : item,
+      child: rail
+          ? Tooltip(message: label, preferBelow: false, child: item)
+          : item,
     );
   }
 }
@@ -663,7 +815,12 @@ class _LiveTranslateBadge extends StatelessWidget {
 }
 
 class _LiveBadge extends StatelessWidget {
-  const _LiveBadge({super.key, required this.color, required this.time, required this.rail});
+  const _LiveBadge({
+    super.key,
+    required this.color,
+    required this.time,
+    required this.rail,
+  });
   final Color color;
   final String time;
   final bool rail;
@@ -677,7 +834,9 @@ class _LiveBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 6)],
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.45), blurRadius: 6),
+        ],
       ),
     );
     if (rail) return dot;
@@ -688,7 +847,11 @@ class _LiveBadge extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           time,
-          style: TextStyle(fontSize: AudarTokens.fsXs, color: c.muted, fontFeatures: const [FontFeature.tabularFigures()]),
+          style: TextStyle(
+            fontSize: AudarTokens.fsXs,
+            color: c.muted,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     );

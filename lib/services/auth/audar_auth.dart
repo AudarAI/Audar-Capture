@@ -7,12 +7,22 @@ import 'package:flutter/foundation.dart';
 import '../../core/config/user_config.dart';
 import '../../core/errors/error_code.dart';
 import '../../platform/platform_services.dart';
-import '../stt/audar_stt_session.dart' show AudarApiException, AudarHttp, AudarHttpResponse, ioHttp, unwrapAudarData;
+import '../stt/audar_stt_session.dart'
+    show
+        AudarApiException,
+        AudarHttp,
+        AudarHttpResponse,
+        ioHttp,
+        unwrapAudarData;
 import '../stt/recognition_session.dart' show SttError;
 
 /// Where the Keycloak relay sends the browser back after login. Must match the
 /// relay's `return_to` allow-list exactly (query parameters are allowed).
-final audarCallbackBase = Uri(scheme: urlScheme, host: 'auth', path: '/callback');
+final audarCallbackBase = Uri(
+  scheme: urlScheme,
+  host: 'auth',
+  path: '/callback',
+);
 
 enum AudarAuthStatus { signedOut, signingIn, signedIn }
 
@@ -30,15 +40,24 @@ class AudarCredentials {
   });
 
   /// From a relay `TokenSet`; a refresh may omit tokens that stay valid.
-  factory AudarCredentials.fromTokenSet(Map<String, Object?> t, DateTime now, {AudarCredentials? previous}) {
+  factory AudarCredentials.fromTokenSet(
+    Map<String, Object?> t,
+    DateTime now, {
+    AudarCredentials? previous,
+  }) {
     final access = t['access_token'];
-    if (access is! String || access.isEmpty) throw FormatException('TokenSet without access_token');
-    DateTime? after(Object? secs) => secs is num ? now.add(Duration(seconds: secs.toInt())) : null;
+    if (access is! String || access.isEmpty) {
+      throw FormatException('TokenSet without access_token');
+    }
+    DateTime? after(Object? secs) =>
+        secs is num ? now.add(Duration(seconds: secs.toInt())) : null;
     return AudarCredentials(
       accessToken: access,
       expiresAt: after(t['expires_in']) ?? now.add(const Duration(minutes: 5)),
       refreshToken: t['refresh_token'] as String? ?? previous?.refreshToken,
-      refreshExpiresAt: t.containsKey('refresh_token') ? after(t['refresh_expires_in']) : previous?.refreshExpiresAt,
+      refreshExpiresAt: t.containsKey('refresh_token')
+          ? after(t['refresh_expires_in'])
+          : previous?.refreshExpiresAt,
       idToken: t['id_token'] as String? ?? previous?.idToken,
       email: previous?.email ?? '',
       displayName: previous?.displayName ?? '',
@@ -49,10 +68,12 @@ class AudarCredentials {
     try {
       final m = jsonDecode(json);
       if (m is! Map || m['access_token'] is! String) return null;
-      DateTime? at(Object? ms) => ms is num ? DateTime.fromMillisecondsSinceEpoch(ms.toInt()) : null;
+      DateTime? at(Object? ms) =>
+          ms is num ? DateTime.fromMillisecondsSinceEpoch(ms.toInt()) : null;
       return AudarCredentials(
         accessToken: m['access_token'] as String,
-        expiresAt: at(m['expires_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        expiresAt:
+            at(m['expires_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
         refreshToken: m['refresh_token'] as String?,
         refreshExpiresAt: at(m['refresh_expires_at']),
         idToken: m['id_token'] as String?,
@@ -74,31 +95,40 @@ class AudarCredentials {
   final String email;
   final String displayName;
 
-  AudarCredentials withProfile({required String email, required String displayName}) => AudarCredentials(
-        accessToken: accessToken,
-        expiresAt: expiresAt,
-        refreshToken: refreshToken,
-        refreshExpiresAt: refreshExpiresAt,
-        idToken: idToken,
-        email: email,
-        displayName: displayName,
-      );
+  AudarCredentials withProfile({
+    required String email,
+    required String displayName,
+  }) => AudarCredentials(
+    accessToken: accessToken,
+    expiresAt: expiresAt,
+    refreshToken: refreshToken,
+    refreshExpiresAt: refreshExpiresAt,
+    idToken: idToken,
+    email: email,
+    displayName: displayName,
+  );
 
   String toJson() => jsonEncode({
-        'access_token': accessToken,
-        'expires_at': expiresAt.millisecondsSinceEpoch,
-        if (refreshToken != null) 'refresh_token': refreshToken,
-        if (refreshExpiresAt != null) 'refresh_expires_at': refreshExpiresAt!.millisecondsSinceEpoch,
-        if (idToken != null) 'id_token': idToken,
-        'email': email,
-        'display_name': displayName,
-      });
+    'access_token': accessToken,
+    'expires_at': expiresAt.millisecondsSinceEpoch,
+    if (refreshToken != null) 'refresh_token': refreshToken,
+    if (refreshExpiresAt != null)
+      'refresh_expires_at': refreshExpiresAt!.millisecondsSinceEpoch,
+    if (idToken != null) 'id_token': idToken,
+    'email': email,
+    'display_name': displayName,
+  });
 }
 
 /// Account summary shown in Settings.
 @immutable
 class AudarAccount {
-  const AudarAccount({this.email = '', this.displayName = '', this.balance, this.currency = ''});
+  const AudarAccount({
+    this.email = '',
+    this.displayName = '',
+    this.balance,
+    this.currency = '',
+  });
   final String email;
   final String displayName;
   final double? balance;
@@ -120,11 +150,16 @@ class AudarAuth extends ChangeNotifier {
     Random? random,
     this.signInTimeout = const Duration(minutes: 5),
     this.refreshMargin = const Duration(seconds: 30),
-  })  : _http = http ?? ioHttp,
-        _clock = clock ?? DateTime.now,
-        _random = random ?? Random.secure() {
+  }) : _http = http ?? ioHttp,
+       _clock = clock ?? DateTime.now,
+       _random = random ?? Random.secure() {
     _creds = AudarCredentials.tryParse(store.get(_section, _key));
-    if (_creds != null) _account = AudarAccount(email: _creds!.email, displayName: _creds!.displayName);
+    if (_creds != null) {
+      _account = AudarAccount(
+        email: _creds!.email,
+        displayName: _creds!.displayName,
+      );
+    }
     _sub = callbacks.listen(handleCallback);
   }
 
@@ -153,8 +188,8 @@ class AudarAuth extends ChangeNotifier {
   AudarAuthStatus get status => _pending != null
       ? AudarAuthStatus.signingIn
       : _creds != null
-          ? AudarAuthStatus.signedIn
-          : AudarAuthStatus.signedOut;
+      ? AudarAuthStatus.signedIn
+      : AudarAuthStatus.signedOut;
   AudarCredentials? get credentials => _creds;
   AudarAccount? get account => _account;
 
@@ -167,12 +202,18 @@ class AudarAuth extends ChangeNotifier {
 
   Uri _endpoint(String path) {
     final base = apiBase();
-    return base.replace(path: '${base.path.replaceAll(RegExp(r'/+$'), '')}$path');
+    return base.replace(
+      path: '${base.path.replaceAll(RegExp(r'/+$'), '')}$path',
+    );
   }
 
-  Uri loginUrl(String state) => _endpoint('/v1/auth/login').replace(queryParameters: {
-        'return_to': audarCallbackBase.replace(queryParameters: {'state': state}).toString(),
-      });
+  Uri loginUrl(String state) => _endpoint('/v1/auth/login').replace(
+    queryParameters: {
+      'return_to': audarCallbackBase
+          .replace(queryParameters: {'state': state})
+          .toString(),
+    },
+  );
 
   // ---------------------------------------------------------------- sign in
 
@@ -181,16 +222,25 @@ class AudarAuth extends ChangeNotifier {
   /// Failures are also reported on [failures]. Never throws.
   Future<bool> signIn() async {
     if (_pending case final p?) return p.done.future;
-    final state = base64Url.encode(List.generate(32, (_) => _random.nextInt(256))).replaceAll('=', '');
+    final state = base64Url
+        .encode(List.generate(32, (_) => _random.nextInt(256)))
+        .replaceAll('=', '');
     final done = Completer<bool>();
     _pending = (state: state, done: done);
     _lastError = null;
-    _signInTimer = Timer(signInTimeout, () => _endSignIn(SttError(ErrorCode.connectionTimeout, 'sign-in timed out')));
+    _signInTimer = Timer(
+      signInTimeout,
+      () => _endSignIn(
+        SttError(ErrorCode.connectionTimeout, 'sign-in timed out'),
+      ),
+    );
     notifyListeners();
     try {
       await opener.open(loginUrl(state));
     } catch (e) {
-      _endSignIn(SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'));
+      _endSignIn(
+        SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'),
+      );
     }
     return done.future;
   }
@@ -202,11 +252,14 @@ class AudarAuth extends ChangeNotifier {
     try {
       await opener.open(loginUrl(p.state));
     } catch (e) {
-      _endSignIn(SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'));
+      _endSignIn(
+        SttError(ErrorCode.connectionFailed, 'cannot open the browser: $e'),
+      );
     }
   }
 
-  void cancelSignIn() => _endSignIn(SttError(ErrorCode.cancelled), report: false);
+  void cancelSignIn() =>
+      _endSignIn(SttError(ErrorCode.cancelled), report: false);
 
   /// Handles a `audar://auth/callback` link. Links for other paths, without a
   /// pending sign-in or with a foreign `state`
@@ -221,12 +274,22 @@ class AudarAuth extends ChangeNotifier {
     final q = uri.queryParameters;
     if (p == null || q['state'] != p.state) return;
     if (q['error'] case final error?) {
-      _endSignIn(SttError(ErrorCode.authInvalidCredentials, q['error_description'] ?? error));
+      _endSignIn(
+        SttError(
+          ErrorCode.authInvalidCredentials,
+          q['error_description'] ?? error,
+        ),
+      );
       return;
     }
     final code = q['transfer_code'];
     if (code == null || code.isEmpty) {
-      _endSignIn(SttError(ErrorCode.authInvalidCredentials, 'callback without transfer_code'));
+      _endSignIn(
+        SttError(
+          ErrorCode.authInvalidCredentials,
+          'callback without transfer_code',
+        ),
+      );
       return;
     }
     try {
@@ -252,7 +315,12 @@ class AudarAuth extends ChangeNotifier {
     try {
       final me = await _authed('POST', '/v1/account/sync');
       if (identical(_creds, c)) {
-        _save(c.withProfile(email: '${me['email'] ?? ''}', displayName: '${me['display_name'] ?? ''}'));
+        _save(
+          c.withProfile(
+            email: '${me['email'] ?? ''}',
+            displayName: '${me['display_name'] ?? ''}',
+          ),
+        );
       }
     } on SttError {
       // keep the tokens; the profile is refreshed by fetchAccount() later
@@ -278,15 +346,25 @@ class AudarAuth extends ChangeNotifier {
   /// `networkError` when the relay is unreachable (credentials are kept).
   Future<String> accessToken() {
     final c = _creds;
-    if (c == null) return Future.error(SttError(ErrorCode.authExpired, 'not signed in to Audar'));
-    if (_clock().isBefore(c.expiresAt.subtract(refreshMargin))) return Future.value(c.accessToken);
+    if (c == null) {
+      return Future.error(
+        SttError(ErrorCode.authExpired, 'not signed in to Audar'),
+      );
+    }
+    if (_clock().isBefore(c.expiresAt.subtract(refreshMargin))) {
+      return Future.value(c.accessToken);
+    }
     return _refreshing ??= _refresh(c).whenComplete(() => _refreshing = null);
   }
 
   /// Refreshes regardless of the local expiry (the server rejected the token).
   Future<void> forceRefresh() {
     final c = _creds;
-    if (c == null) return Future.error(SttError(ErrorCode.authExpired, 'not signed in to Audar'));
+    if (c == null) {
+      return Future.error(
+        SttError(ErrorCode.authExpired, 'not signed in to Audar'),
+      );
+    }
     return _refreshing ??= _refresh(c).whenComplete(() => _refreshing = null);
   }
 
@@ -304,7 +382,9 @@ class AudarAuth extends ChangeNotifier {
       if (e.code == ErrorCode.authExpired) _expire();
       rethrow;
     }
-    if (!identical(_creds, c)) throw SttError(ErrorCode.authExpired, 'signed out');
+    if (!identical(_creds, c)) {
+      throw SttError(ErrorCode.authExpired, 'signed out');
+    }
     final next = AudarCredentials.fromTokenSet(data, _clock(), previous: c);
     _save(next);
     return next.accessToken;
@@ -355,8 +435,9 @@ class AudarAuth extends ChangeNotifier {
   // ---------------------------------------------------------------- http
 
   Future<Map<String, Object?>> _authed(String method, String path) async {
-    Future<AudarHttpResponse> send() async =>
-        _call(method, path, {'Authorization': 'Bearer ${await accessToken()}'}, null);
+    Future<AudarHttpResponse> send() async => _call(method, path, {
+      'Authorization': 'Bearer ${await accessToken()}',
+    }, null);
     var res = await send();
     if (res.status == 401) {
       await forceRefresh();
@@ -365,10 +446,21 @@ class AudarAuth extends ChangeNotifier {
     return _unwrap(res);
   }
 
-  Future<Map<String, Object?>> _post(String path, Map<String, Object?> body) async =>
-      _unwrap(await _call('POST', path, {'Content-Type': 'application/json; charset=utf-8'}, jsonEncode(body)));
+  Future<Map<String, Object?>> _post(
+    String path,
+    Map<String, Object?> body,
+  ) async => _unwrap(
+    await _call('POST', path, {
+      'Content-Type': 'application/json; charset=utf-8',
+    }, jsonEncode(body)),
+  );
 
-  Future<AudarHttpResponse> _call(String method, String path, Map<String, String> headers, String? body) async {
+  Future<AudarHttpResponse> _call(
+    String method,
+    String path,
+    Map<String, String> headers,
+    String? body,
+  ) async {
     try {
       return await _http(method, _endpoint(path), headers, body);
     } catch (e) {
@@ -382,14 +474,21 @@ class AudarAuth extends ChangeNotifier {
       return unwrapAudarData(res);
     } on AudarApiException catch (e) {
       final clientError = e.status >= 400 && e.status < 500;
-      throw SttError(clientError ? ErrorCode.authExpired : ErrorCode.httpStatusError, e.toString());
+      throw SttError(
+        clientError ? ErrorCode.authExpired : ErrorCode.httpStatusError,
+        e.toString(),
+      );
     }
   }
 
   void _save(AudarCredentials c) {
     _creds = c;
     _account = AudarAccount(
-        email: c.email, displayName: c.displayName, balance: _account?.balance, currency: _account?.currency ?? '');
+      email: c.email,
+      displayName: c.displayName,
+      balance: _account?.balance,
+      currency: _account?.currency ?? '',
+    );
     store.set(_section, _key, c.toJson());
     notifyListeners();
   }

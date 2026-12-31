@@ -10,8 +10,15 @@ const pasteMaxMessageChars = 2000;
 /// 1..500 non-blank strings of ≤2000 chars. The
 /// 10-message minimum is advertised but not enforced here (SPEC M-16).
 bool isValidPastedCorpus(Object? messages) {
-  if (messages is! List || messages.isEmpty || messages.length > pasteMaxMessages) return false;
-  return messages.every((m) => m is String && jsTrim(m).isNotEmpty && m.length <= pasteMaxMessageChars);
+  if (messages is! List ||
+      messages.isEmpty ||
+      messages.length > pasteMaxMessages) {
+    return false;
+  }
+  return messages.every(
+    (m) =>
+        m is String && jsTrim(m).isNotEmpty && m.length <= pasteMaxMessageChars,
+  );
 }
 
 const _matchers = [

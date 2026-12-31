@@ -19,12 +19,13 @@ String permissionTitle(AppLocalizations l, PermissionKind k) => switch (k) {
   PermissionKind.screenRecording => l.permScreenRecordingTitle,
 };
 
-String permissionDescription(AppLocalizations l, PermissionKind k) => switch (k) {
-  PermissionKind.microphone => l.permMicrophoneDesc,
-  PermissionKind.accessibility => l.permAccessibilityDesc,
-  PermissionKind.systemAudio => l.permSystemAudioDesc,
-  PermissionKind.screenRecording => l.permScreenRecordingDesc,
-};
+String permissionDescription(AppLocalizations l, PermissionKind k) =>
+    switch (k) {
+      PermissionKind.microphone => l.permMicrophoneDesc,
+      PermissionKind.accessibility => l.permAccessibilityDesc,
+      PermissionKind.systemAudio => l.permSystemAudioDesc,
+      PermissionKind.screenRecording => l.permScreenRecordingDesc,
+    };
 
 IconData _icon(PermissionKind k) => switch (k) {
   PermissionKind.microphone => Icons.mic_none_rounded,
@@ -68,7 +69,10 @@ class _PermissionsPanelState extends State<PermissionsPanel> {
       helper.show(
         DragHelperContent(
           kind: kind,
-          instruction: l.dragHelperInstruction(l.appTitle, permissionTitle(l, kind)),
+          instruction: l.dragHelperInstruction(
+            l.appTitle,
+            permissionTitle(l, kind),
+          ),
           hint: l.dragHelperAfterHint(l.appTitle),
           dragLabel: l.dragHelperDragLabel,
           appName: l.appTitle,
@@ -117,13 +121,22 @@ class _PermissionsPanelState extends State<PermissionsPanel> {
               tooltip: l.permissionsRefresh,
               onPressed: _model.anyLoading ? null : _model.refresh,
               icon: _model.anyLoading
-                  ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.muted))
+                  ? SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: c.muted,
+                      ),
+                    )
                   : const Icon(Icons.refresh_rounded, size: 18),
             ),
           ),
           if (_diagnostics case final d? when d.hasIssues) _DiagnosticsCard(d),
           SettingsCard(
-            children: [for (final kind in PermissionKind.values) _PermissionRow(kind: kind, model: _model)],
+            children: [
+              for (final kind in PermissionKind.values)
+                _PermissionRow(kind: kind, model: _model),
+            ],
           ),
         ],
       ),
@@ -140,13 +153,21 @@ class _DiagnosticsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
-    final style = TextStyle(color: c.muted, fontSize: AudarTokens.fsSm + 0.5, height: 1.5);
+    final style = TextStyle(
+      color: c.muted,
+      fontSize: AudarTokens.fsSm + 0.5,
+      height: 1.5,
+    );
     Widget bullet(String text) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 8, right: 8),
-          child: Container(width: 4, height: 4, decoration: BoxDecoration(color: c.muted2, shape: BoxShape.circle)),
+          child: Container(
+            width: 4,
+            height: 4,
+            decoration: BoxDecoration(color: c.muted2, shape: BoxShape.circle),
+          ),
         ),
         Expanded(child: Text(text, style: style)),
       ],
@@ -166,7 +187,10 @@ class _DiagnosticsCard extends StatelessWidget {
           Container(
             width: 28,
             height: 28,
-            decoration: BoxDecoration(color: c.warnBg, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+              color: c.warnBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: Icon(Icons.info_outline_rounded, size: 16, color: c.warn),
           ),
           const SizedBox(width: AudarTokens.s3),
@@ -179,17 +203,30 @@ class _DiagnosticsCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     l.permDiagTitle,
-                    style: style.copyWith(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, color: c.ink),
+                    style: style.copyWith(
+                      fontSize: AudarTokens.fsBase,
+                      fontWeight: FontWeight.w600,
+                      color: c.ink,
+                    ),
                   ),
                 ),
-                if (d.responsibleApp case final app?) bullet(l.permDiagResponsible(app)),
+                if (d.responsibleApp case final app?)
+                  bullet(l.permDiagResponsible(app)),
                 if (d.sandboxed) bullet(l.permDiagSandboxed),
                 if (d.adHocSigned) bullet(l.permDiagAdHoc),
                 if (d.bundlePath.isNotEmpty)
                   Container(
                     margin: const EdgeInsets.only(top: 2),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                    decoration: BoxDecoration(color: c.bg2, borderRadius: BorderRadius.circular(AudarTokens.radiusChip)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.bg2,
+                      borderRadius: BorderRadius.circular(
+                        AudarTokens.radiusChip,
+                      ),
+                    ),
                     child: SelectableText(
                       l.permDiagBundle(d.bundlePath),
                       style: TextStyle(
@@ -221,11 +258,15 @@ class _PermissionRow extends StatelessWidget {
     final state = model.state(kind);
     Widget trailing;
     if (state == null) {
-      trailing = SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.muted));
+      trailing = SizedBox.square(
+        dimension: 14,
+        child: CircularProgressIndicator(strokeWidth: 2, color: c.muted),
+      );
     } else {
       final (color, label) = switch (state) {
         PermissionState.granted => (c.ok, l.permStatusGranted),
-        PermissionState.denied || PermissionState.restricted => (c.danger, l.permStatusDenied),
+        PermissionState.denied ||
+        PermissionState.restricted => (c.danger, l.permStatusDenied),
         PermissionState.notDetermined => (c.warn, l.permStatusNotDetermined),
         PermissionState.unknown => (c.muted, l.permStatusUnknown),
       };
@@ -234,7 +275,11 @@ class _PermissionRow extends StatelessWidget {
       trailing = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          StatusPill(color: color, label: label, labelKey: Key('permission-status-${kind.id}')),
+          StatusPill(
+            color: color,
+            label: label,
+            labelKey: Key('permission-status-${kind.id}'),
+          ),
           const SizedBox(width: 12),
           SizedBox(
             width: 200,
@@ -243,16 +288,29 @@ class _PermissionRow extends StatelessWidget {
               child: action == null
                   ? null
                   : OutlinedButton(
-              key: Key('permission-action-${kind.id}'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 14)),
-              onPressed: model.busy == kind ? null : () => unawaited(model.grant(kind)),
-              child: model.busy == kind
-                  ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2, color: c.muted))
-                  : Text(
-                      action == PermissionAction.grant ? l.permActionGrant : l.permActionOpenSettings,
-                      maxLines: 1,
-                      softWrap: false,
-                    ),
+                      key: Key('permission-action-${kind.id}'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 34),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      onPressed: model.busy == kind
+                          ? null
+                          : () => unawaited(model.grant(kind)),
+                      child: model.busy == kind
+                          ? SizedBox.square(
+                              dimension: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: c.muted,
+                              ),
+                            )
+                          : Text(
+                              action == PermissionAction.grant
+                                  ? l.permActionGrant
+                                  : l.permActionOpenSettings,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
                     ),
             ),
           ),
@@ -327,7 +385,8 @@ class _PermissionBannerState extends State<PermissionBanner> {
       final l = AppLocalizations.of(context);
       final c = AudarColors.of(context);
       final mic = micBannerLine(_model.microphone);
-      final micTone = (mic?.severity ?? BannerSeverity.error) == BannerSeverity.warning
+      final micTone =
+          (mic?.severity ?? BannerSeverity.error) == BannerSeverity.warning
           ? NoticeTone.warning
           : NoticeTone.danger;
       if (widget.collapsed) {
@@ -363,19 +422,33 @@ class _PermissionBannerState extends State<PermissionBanner> {
                   Container(
                     width: 22,
                     height: 22,
-                    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                     child: Icon(icon, size: 13, color: fg),
                   ),
                   const SizedBox(width: 9),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(message, style: TextStyle(fontSize: AudarTokens.fsSm, height: 1.4, color: c.ink2)),
+                      child: Text(
+                        message,
+                        style: TextStyle(
+                          fontSize: AudarTokens.fsSm,
+                          height: 1.4,
+                          color: c.ink2,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              if (action != null) Padding(padding: const EdgeInsets.only(top: AudarTokens.s2), child: action),
+              if (action != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AudarTokens.s2),
+                  child: action,
+                ),
             ],
           ),
         );
@@ -397,7 +470,13 @@ class _PermissionBannerState extends State<PermissionBanner> {
           color: c.bg,
           border: Border.all(color: c.hairline),
           borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-          boxShadow: [BoxShadow(color: c.shadow.withValues(alpha: c.shadow.a * 0.5), blurRadius: 3, offset: const Offset(0, 1))],
+          boxShadow: [
+            BoxShadow(
+              color: c.shadow.withValues(alpha: c.shadow.a * 0.5),
+              blurRadius: 3,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -407,7 +486,12 @@ class _PermissionBannerState extends State<PermissionBanner> {
             children: [
               Text(
                 l.setupTitle,
-                style: TextStyle(fontSize: AudarTokens.fsBase, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: c.ink),
+                style: TextStyle(
+                  fontSize: AudarTokens.fsBase,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.1,
+                  color: c.ink,
+                ),
               ),
               const SizedBox(height: 10),
               ClipRRect(
@@ -416,14 +500,20 @@ class _PermissionBannerState extends State<PermissionBanner> {
                   tween: Tween(end: done / 2),
                   duration: AudarTokens.slow,
                   curve: AudarTokens.ease,
-                  builder: (context, v, _) =>
-                      LinearProgressIndicator(value: v, minHeight: 5, color: c.ink, backgroundColor: c.panel2),
+                  builder: (context, v, _) => LinearProgressIndicator(
+                    value: v,
+                    minHeight: 5,
+                    color: c.ink,
+                    backgroundColor: c.panel2,
+                  ),
                 ),
               ),
               if (mic != null)
                 row(
                   tone: micTone,
-                  icon: mic.messageKey.endsWith('restricted') ? LucideIcons.lock : LucideIcons.mic,
+                  icon: mic.messageKey.endsWith('restricted')
+                      ? LucideIcons.lock
+                      : LucideIcons.mic,
                   message: _micMessage(l, mic.messageKey),
                   action: micButton == null
                       ? null
@@ -431,7 +521,8 @@ class _PermissionBannerState extends State<PermissionBanner> {
                           key: const Key('banner-mic-action'),
                           label: micButton,
                           primary: true,
-                          onPressed: () => unawaited(_model.requestMicrophone()),
+                          onPressed: () =>
+                              unawaited(_model.requestMicrophone()),
                         ),
                 ),
               if (!_model.accessibility)

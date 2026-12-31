@@ -59,7 +59,11 @@ class MeetingEndWatcher {
 
   /// A new recording; [enabled] is `preferences.meetingAutoEndEnabled` (read
   /// once), [hasMeetingApp] the current detector state.
-  void start(DateTime now, {required bool enabled, required bool hasMeetingApp}) {
+  void start(
+    DateTime now, {
+    required bool enabled,
+    required bool hasMeetingApp,
+  }) {
     _enabled = enabled;
     _lastActivity = now;
     _deadline = null;
@@ -112,7 +116,13 @@ class MeetingEndWatcher {
       if (_reason == MeetingEndReason.appRelease) _hide();
       return;
     }
-    if (!_everSawApp || _suppressRelease || _releaseFired || _releaseSince != null || showing) return;
+    if (!_everSawApp ||
+        _suppressRelease ||
+        _releaseFired ||
+        _releaseSince != null ||
+        showing) {
+      return;
+    }
     _releaseSince = now;
   }
 
@@ -136,7 +146,12 @@ class MeetingEndWatcher {
 
   /// Called every tick while recording ([listening]: the live transcript is
   /// connected, so silence means silence; [snoozed]: reminders are muted).
-  MeetingEndAction tick(DateTime now, {required bool recording, required bool listening, required bool snoozed}) {
+  MeetingEndAction tick(
+    DateTime now, {
+    required bool recording,
+    required bool listening,
+    required bool snoozed,
+  }) {
     if (!_enabled) return MeetingEndAction.none;
     if (showing) {
       if (_frozen == null && !now.isBefore(_deadline!)) {
@@ -146,11 +161,14 @@ class MeetingEndWatcher {
       return MeetingEndAction.none;
     }
     MeetingEndReason? fire;
-    if (_releaseSince case final since? when !_hasApp && now.difference(since) >= appReleaseSustain) {
+    if (_releaseSince case final since?
+        when !_hasApp && now.difference(since) >= appReleaseSustain) {
       _releaseSince = null;
       _releaseFired = true;
       fire = MeetingEndReason.appRelease;
-    } else if (recording && listening && now.difference(_lastActivity ?? now) >= noContentIdle) {
+    } else if (recording &&
+        listening &&
+        now.difference(_lastActivity ?? now) >= noContentIdle) {
       fire = MeetingEndReason.noContent;
     }
     if (fire == null) return MeetingEndAction.none;

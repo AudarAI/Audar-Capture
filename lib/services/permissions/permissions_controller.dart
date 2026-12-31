@@ -17,7 +17,9 @@ class PermissionsPanelModel extends ChangeNotifier {
   /// helper.
   final void Function(PermissionKind kind)? onSettingsOpened;
 
-  final Map<PermissionKind, PermissionState?> _rows = {for (final k in PermissionKind.values) k: null};
+  final Map<PermissionKind, PermissionState?> _rows = {
+    for (final k in PermissionKind.values) k: null,
+  };
   PermissionKind? _busy;
   bool _disposed = false;
 
@@ -39,11 +41,19 @@ class PermissionsPanelModel extends ChangeNotifier {
       _rows[k] = null;
     }
     notifyListeners();
-    void row(PermissionKind kind, Future<PermissionState> f) =>
-        unawaited(f.then((s) => _set(kind, s), onError: (Object _) => _set(kind, PermissionState.unknown)));
+    void row(PermissionKind kind, Future<PermissionState> f) => unawaited(
+      f.then(
+        (s) => _set(kind, s),
+        onError: (Object _) => _set(kind, PermissionState.unknown),
+      ),
+    );
     row(PermissionKind.microphone, permissions.checkMicrophone());
-    row(PermissionKind.accessibility,
-        permissions.checkAccessibility().then((v) => v ? PermissionState.granted : PermissionState.denied));
+    row(
+      PermissionKind.accessibility,
+      permissions.checkAccessibility().then(
+        (v) => v ? PermissionState.granted : PermissionState.denied,
+      ),
+    );
     row(PermissionKind.systemAudio, permissions.checkSystemAudio());
     row(PermissionKind.screenRecording, permissions.checkScreenRecording());
   }
@@ -62,7 +72,8 @@ class PermissionsPanelModel extends ChangeNotifier {
     try {
       switch (kind) {
         case PermissionKind.systemAudio:
-          if (await permissions.requestSystemAudio() != PermissionState.granted) {
+          if (await permissions.requestSystemAudio() !=
+              PermissionState.granted) {
             await _openSettings(kind);
           }
         case PermissionKind.screenRecording:
@@ -73,7 +84,9 @@ class PermissionsPanelModel extends ChangeNotifier {
               ? await permissions.requestMicrophone()
               : await permissions.requestAccessibility();
           // A declined mic prompt leaves nothing on screen and is never shown again.
-          if (!granted && kind == PermissionKind.microphone) await _openSettings(kind);
+          if (!granted && kind == PermissionKind.microphone) {
+            await _openSettings(kind);
+          }
         case _:
           await _openSettings(kind);
       }
@@ -98,7 +111,10 @@ class PermissionsPanelModel extends ChangeNotifier {
 /// microphone and accessibility only. It re-checks every [pollInterval] while
 /// something is missing and stops polling once both are granted.
 class PermissionBannerModel extends ChangeNotifier {
-  PermissionBannerModel(this.permissions, {this.pollInterval = const Duration(seconds: 5)});
+  PermissionBannerModel(
+    this.permissions, {
+    this.pollInterval = const Duration(seconds: 5),
+  });
   final SystemPermissions permissions;
   final Duration pollInterval;
 
@@ -117,7 +133,10 @@ class PermissionBannerModel extends ChangeNotifier {
   Future<void> check() async {
     if (_disposed || !permissions.gated) return;
     try {
-      final (mic, ax) = await (permissions.checkMicrophone(), permissions.checkAccessibility()).wait;
+      final (mic, ax) = await (
+        permissions.checkMicrophone(),
+        permissions.checkAccessibility(),
+      ).wait;
       if (_disposed) return;
       _microphone = mic;
       _accessibility = ax;
@@ -157,7 +176,10 @@ class PermissionBannerModel extends ChangeNotifier {
           if (await permissions.requestMicrophone()) {
             unawaited(check());
           } else {
-            _after(const Duration(milliseconds: 500), () => permissions.openSettings(PermissionKind.microphone));
+            _after(
+              const Duration(milliseconds: 500),
+              () => permissions.openSettings(PermissionKind.microphone),
+            );
           }
         case PermissionState.denied:
           await permissions.requestMicrophone();

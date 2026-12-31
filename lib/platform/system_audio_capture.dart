@@ -30,7 +30,8 @@ class NoSystemAudio implements SystemAudioCapture {
   bool get supported => false;
 
   @override
-  Stream<Uint8List> start() => Stream.error(UnsupportedError('system audio capture is not available'));
+  Stream<Uint8List> start() =>
+      Stream.error(UnsupportedError('system audio capture is not available'));
 
   @override
   Future<void> stop() async {}
@@ -45,9 +46,13 @@ class NativeSystemAudioCapture implements SystemAudioCapture {
   /// macOS 14.4 or later; elsewhere [NoSystemAudio].
   static SystemAudioCapture forCurrentPlatform() {
     if (!Platform.isMacOS) return const NoSystemAudio();
-    final v = RegExp(r'(\d+)\.(\d+)').firstMatch(Platform.operatingSystemVersion);
-    final major = int.tryParse(v?.group(1) ?? '') ?? 0, minor = int.tryParse(v?.group(2) ?? '') ?? 0;
-    return NativeSystemAudioCapture._(major > 14 || (major == 14 && minor >= 4));
+    final v = RegExp(r'(\d+)\.(\d+)')
+        .firstMatch(Platform.operatingSystemVersion);
+    final major = int.tryParse(v?.group(1) ?? '') ?? 0,
+        minor = int.tryParse(v?.group(2) ?? '') ?? 0;
+    return NativeSystemAudioCapture._(
+      major > 14 || (major == 14 && minor >= 4),
+    );
   }
 
   final bool _supported;
@@ -62,14 +67,18 @@ class NativeSystemAudioCapture implements SystemAudioCapture {
     unawaited(stop());
     final ctl = _ctl = StreamController<Uint8List>(onCancel: stop);
     if (!_supported) {
-      ctl.addError(UnsupportedError('system audio capture needs macOS 14.4 or later'));
+      ctl.addError(
+        UnsupportedError('system audio capture needs macOS 14.4 or later'),
+      );
       return ctl.stream;
     }
     var chunks = 0;
     _sub = _events.receiveBroadcastStream().listen(
       (e) {
         if (e is Uint8List && !ctl.isClosed) {
-          if (++chunks == 1) _log.info('first system audio chunk: ${e.length} bytes');
+          if (++chunks == 1) {
+            _log.info('first system audio chunk: ${e.length} bytes');
+          }
           // The codec hands out a view into the message, possibly at an odd
           // offset; give listeners bytes they can read as 16-bit samples.
           ctl.add(e.offsetInBytes.isEven ? e : Uint8List.fromList(e));

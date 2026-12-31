@@ -38,28 +38,35 @@ void main() {
     });
   });
 
-  test('re-anchors under the System Settings window once it appears, then holds', () {
-    fakeAsync((async) {
-      helper.show(_content);
-      async.flushMicrotasks();
-      async.elapse(const Duration(milliseconds: 300));
-      expect(panel.frames, isEmpty, reason: 'unchanged slot is not re-applied');
+  test(
+    're-anchors under the System Settings window once it appears, then holds',
+    () {
+      fakeAsync((async) {
+        helper.show(_content);
+        async.flushMicrotasks();
+        async.elapse(const Duration(milliseconds: 300));
+        expect(
+          panel.frames,
+          isEmpty,
+          reason: 'unchanged slot is not re-applied',
+        );
 
-      panel.target = const Rect(300, 120, 715, 600);
-      async.elapse(const Duration(milliseconds: 300));
-      expect(panel.frames.single, const Rect(427, 524, 460, 176));
+        panel.target = const Rect(300, 120, 715, 600);
+        async.elapse(const Duration(milliseconds: 300));
+        expect(panel.frames.single, const Rect(427, 524, 460, 176));
 
-      panel.target = const Rect(400, 120, 715, 600);
-      async.elapse(const Duration(milliseconds: 300));
-      expect(panel.frames.last, const Rect(527, 524, 460, 176));
+        panel.target = const Rect(400, 120, 715, 600);
+        async.elapse(const Duration(milliseconds: 300));
+        expect(panel.frames.last, const Rect(527, 524, 460, 176));
 
-      // Window closed or minimised: keep the last position.
-      panel.target = null;
-      async.elapse(const Duration(seconds: 1));
-      expect(panel.frames, hasLength(2));
-      helper.hide();
-    });
-  });
+        // Window closed or minimised: keep the last position.
+        panel.target = null;
+        async.elapse(const Duration(seconds: 1));
+        expect(panel.frames, hasLength(2));
+        helper.hide();
+      });
+    },
+  );
 
   test('closes itself once the permission is granted (1.5 s poll)', () {
     fakeAsync((async) {
@@ -80,10 +87,22 @@ void main() {
   test('each kind closes on its own state', () {
     fakeAsync((async) {
       perms.screenRecording = PermissionState.granted;
-      helper.show(DragHelperContent(
-          kind: PermissionKind.microphone, instruction: '', hint: '', dragLabel: '', appName: '', closeLabel: ''));
+      helper.show(
+        DragHelperContent(
+          kind: PermissionKind.microphone,
+          instruction: '',
+          hint: '',
+          dragLabel: '',
+          appName: '',
+          closeLabel: '',
+        ),
+      );
       async.elapse(const Duration(seconds: 3));
-      expect(helper.visible, isTrue, reason: 'screen recording is not the microphone');
+      expect(
+        helper.visible,
+        isTrue,
+        reason: 'screen recording is not the microphone',
+      );
       perms.microphone = PermissionState.granted;
       async.elapse(const Duration(milliseconds: 1500));
       expect(helper.visible, isFalse);
@@ -102,18 +121,26 @@ void main() {
   });
 
   test('no native panel or ungated platform: nothing is shown', () async {
-    final none = PermissionDragHelper(panel: const NoPermissionHelper(), permissions: perms);
+    final none = PermissionDragHelper(
+      panel: const NoPermissionHelper(),
+      permissions: perms,
+    );
     await none.show(_content);
     expect(none.visible, isFalse);
-    final ungated = PermissionDragHelper(panel: panel, permissions: const UngatedPermissions());
+    final ungated = PermissionDragHelper(
+      panel: panel,
+      permissions: const UngatedPermissions(),
+    );
     await ungated.show(_content);
     expect(panel.shown, isEmpty);
   });
 
   test('the panel model reports every System Settings jump, so the helper is shown each time', () async {
     final opened = <PermissionKind>[];
-    final m = PermissionsPanelModel(FakePermissions(microphone: PermissionState.denied), onSettingsOpened: opened.add)
-      ..refresh();
+    final m = PermissionsPanelModel(
+      FakePermissions(microphone: PermissionState.denied),
+      onSettingsOpened: opened.add,
+    )..refresh();
     await pumpEventQueue();
     await m.grant(PermissionKind.microphone);
     await m.grant(PermissionKind.accessibility);
@@ -128,8 +155,18 @@ void main() {
   });
 
   test('dragHelperSlot clamps into the work area', () {
-    expect(dragHelperSlot(const Rect(0, 0, 300, 100), 460, 176, null), const Rect(0, 0, 460, 176));
-    expect(dragHelperSlot(const Rect(0, 25, 1440, 875), 460, 176, const Rect(1300, 800, 715, 600)),
-        const Rect(980, 724, 460, 176));
+    expect(
+      dragHelperSlot(const Rect(0, 0, 300, 100), 460, 176, null),
+      const Rect(0, 0, 460, 176),
+    );
+    expect(
+      dragHelperSlot(
+        const Rect(0, 25, 1440, 875),
+        460,
+        176,
+        const Rect(1300, 800, 715, 600),
+      ),
+      const Rect(980, 724, 460, 176),
+    );
   });
 }

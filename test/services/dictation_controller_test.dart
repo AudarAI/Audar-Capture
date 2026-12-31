@@ -23,7 +23,8 @@ class FakeCapture implements AudioCapture {
     return ctl!.stream;
   }
 
-  void frame([double level = 0.5]) => ctl?.add(AudioFrame(Uint8List.fromList([1, 2]), level: level));
+  void frame([double level = 0.5]) =>
+      ctl?.add(AudioFrame(Uint8List.fromList([1, 2]), level: level));
 
   @override
   Future<void> stop() async {
@@ -69,8 +70,12 @@ class FakeSession implements RecognitionSession {
   void sendAudio(List<int> frame) => frames++;
 
   @override
-  Future<RecognitionResult> commitAndWait() async =>
-      RecognitionResult(text: text, asr: text, hasVoice: text != null, language: 'en');
+  Future<RecognitionResult> commitAndWait() async => RecognitionResult(
+    text: text,
+    asr: text,
+    hasVoice: text != null,
+    language: 'en',
+  );
 
   @override
   Future<void> cancel() async => cancelled = true;
@@ -86,19 +91,27 @@ void main() {
   String? text;
   String? partialOnStart;
 
-  DictationController make(FakeAsync async, {DictationSettings settings = const DictationSettings()}) {
+  DictationController make(
+    FakeAsync async, {
+    DictationSettings settings = const DictationSettings(),
+  }) {
     var n = 0;
     return DictationController(
       capture: capture,
       inserter: inserter,
       createSession: (sid, codec) {
-        final session = FakeSession(sid, text: text, partialOnStart: partialOnStart);
+        final session = FakeSession(
+          sid,
+          text: text,
+          partialOnStart: partialOnStart,
+        );
         sessions.add(session);
         return session;
       },
       settings: () => settings,
       contextProvider: () async => {'appName': 'Notes'},
-      clock: () => DateTime.fromMillisecondsSinceEpoch(1000000).add(async.elapsed),
+      clock: () =>
+          DateTime.fromMillisecondsSinceEpoch(1000000).add(async.elapsed),
       newSessionId: () => 'sid${n++}',
     );
   }
@@ -111,19 +124,22 @@ void main() {
     partialOnStart = null;
   });
 
-  test('microphone failure surfaces as an error instead of silently recording', () {
-    fakeAsync((async) {
-      final c = make(async);
-      c.togglePressed(VoiceMode.handsFree);
-      async.flushMicrotasks();
-      expect(c.value.phase, DictationPhase.recording);
-      capture.ctl!.addError(Exception('microphone permission denied'));
-      async.flushMicrotasks();
-      expect(c.value.phase, DictationPhase.error);
-      expect(c.value.error!.errorCode, ErrorCode.voicePermissionDenied);
-      expect(capture.stops, 1);
-    });
-  });
+  test(
+    'microphone failure surfaces as an error instead of silently recording',
+    () {
+      fakeAsync((async) {
+        final c = make(async);
+        c.togglePressed(VoiceMode.handsFree);
+        async.flushMicrotasks();
+        expect(c.value.phase, DictationPhase.recording);
+        capture.ctl!.addError(Exception('microphone permission denied'));
+        async.flushMicrotasks();
+        expect(c.value.phase, DictationPhase.error);
+        expect(c.value.error!.errorCode, ErrorCode.voicePermissionDenied);
+        expect(capture.stops, 1);
+      });
+    },
+  );
 
   test('D-1: hold ≥10 ms records; release + 200 ms stops; text inserted', () {
     fakeAsync((async) {
@@ -181,7 +197,10 @@ void main() {
       async.flushMicrotasks();
       expect(asks, 1);
 
-      final off = make(async, settings: const DictationSettings(agentModeEnabled: false));
+      final off = make(
+        async,
+        settings: const DictationSettings(agentModeEnabled: false),
+      );
       var asks2 = 0;
       off.askAudar.listen((_) => asks2++);
       off.dictationPressed();
@@ -195,10 +214,34 @@ void main() {
   });
 
   test('D-2: recordings shorter than 700 ms are cancelled as accidental', () {
-    expect(isAccidentalKeyPress(pressedAtMs: 1000, releasedAtMs: 1500, sessionLifeMs: 5000), isTrue);
-    expect(isAccidentalKeyPress(pressedAtMs: 1000, releasedAtMs: 1700, sessionLifeMs: 5000), isFalse);
-    expect(isAccidentalKeyPress(pressedAtMs: 0, releasedAtMs: 1500, sessionLifeMs: 699), isTrue);
-    expect(isAccidentalKeyPress(pressedAtMs: 0, releasedAtMs: 0, sessionLifeMs: 700), isFalse);
+    expect(
+      isAccidentalKeyPress(
+        pressedAtMs: 1000,
+        releasedAtMs: 1500,
+        sessionLifeMs: 5000,
+      ),
+      isTrue,
+    );
+    expect(
+      isAccidentalKeyPress(
+        pressedAtMs: 1000,
+        releasedAtMs: 1700,
+        sessionLifeMs: 5000,
+      ),
+      isFalse,
+    );
+    expect(
+      isAccidentalKeyPress(
+        pressedAtMs: 0,
+        releasedAtMs: 1500,
+        sessionLifeMs: 699,
+      ),
+      isTrue,
+    );
+    expect(
+      isAccidentalKeyPress(pressedAtMs: 0, releasedAtMs: 0, sessionLifeMs: 700),
+      isFalse,
+    );
     fakeAsync((async) {
       final c = make(async);
       c.dictationPressed();
@@ -222,7 +265,11 @@ void main() {
       async.elapse(const Duration(milliseconds: 300));
       async.flushMicrotasks();
       expect(c.value.phase, DictationPhase.cancelled);
-      expect(isTooShort(c.value), isTrue, reason: 'shown as "Hold while you speak", not "Cancelled"');
+      expect(
+        isTooShort(c.value),
+        isTrue,
+        reason: 'shown as "Hold while you speak", not "Cancelled"',
+      );
       async.elapse(const Duration(milliseconds: 2500));
       expect(c.value.phase, DictationPhase.idle);
     });
@@ -252,25 +299,32 @@ void main() {
     });
   });
 
-  test('errors stay longer; a new dictation is not cleared by an old timer', () {
-    fakeAsync((async) {
-      text = null;
-      final c = make(async);
-      c.togglePressed(VoiceMode.handsFree);
-      async.elapse(const Duration(seconds: 2));
-      c.togglePressed(VoiceMode.handsFree);
-      async.elapse(const Duration(milliseconds: 250));
-      async.flushMicrotasks();
-      expect(c.value.phase, DictationPhase.error);
-      async.elapse(const Duration(seconds: 3));
-      expect(c.value.phase, DictationPhase.error, reason: 'still readable after 3 s');
-      // Start again before the error's timer fires.
-      c.togglePressed(VoiceMode.handsFree);
-      async.flushMicrotasks();
-      async.elapse(const Duration(seconds: 4));
-      expect(c.value.phase, DictationPhase.recording);
-    });
-  });
+  test(
+    'errors stay longer; a new dictation is not cleared by an old timer',
+    () {
+      fakeAsync((async) {
+        text = null;
+        final c = make(async);
+        c.togglePressed(VoiceMode.handsFree);
+        async.elapse(const Duration(seconds: 2));
+        c.togglePressed(VoiceMode.handsFree);
+        async.elapse(const Duration(milliseconds: 250));
+        async.flushMicrotasks();
+        expect(c.value.phase, DictationPhase.error);
+        async.elapse(const Duration(seconds: 3));
+        expect(
+          c.value.phase,
+          DictationPhase.error,
+          reason: 'still readable after 3 s',
+        );
+        // Start again before the error's timer fires.
+        c.togglePressed(VoiceMode.handsFree);
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 4));
+        expect(c.value.phase, DictationPhase.recording);
+      });
+    },
+  );
 
   test('the result card stays until the next dictation', () {
     fakeAsync((async) {
@@ -312,7 +366,10 @@ void main() {
       on.cancel();
       async.elapse(const Duration(seconds: 1));
 
-      final off = make(async, settings: const DictationSettings(showMiddleResult: false));
+      final off = make(
+        async,
+        settings: const DictationSettings(showMiddleResult: false),
+      );
       off.togglePressed(VoiceMode.handsFree);
       async.elapse(const Duration(milliseconds: 50));
       expect(off.value.partial, '');
@@ -332,6 +389,40 @@ void main() {
       expect(c.value.phase, DictationPhase.error);
       expect(c.value.error!.errorCode, ErrorCode.voiceNoAudioDetected);
       expect(inserter.inserted, isEmpty);
+    });
+  });
+
+  test('a result sink takes the text instead of the inserter, per session', () {
+    fakeAsync((async) {
+      text = 'practice line';
+      final c = make(async);
+      final results = <DictationResult>[];
+      c.results.listen(results.add);
+      final routed = <String>[];
+      c.resultSink = routed.add;
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 1));
+      // Clearing the sink mid-session does not re-route the running session.
+      c.resultSink = null;
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(routed, ['practice line']);
+      expect(inserter.inserted, isEmpty);
+      expect(c.history, isEmpty, reason: 'practice is not dictation history');
+      expect(results, isEmpty, reason: 'practice does not count towards stats');
+      expect(c.value.phase, DictationPhase.done);
+
+      // The next session, without a sink, inserts as usual.
+      async.elapse(const Duration(seconds: 3));
+      text = 'real line';
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(seconds: 1));
+      c.togglePressed(VoiceMode.handsFree);
+      async.elapse(const Duration(milliseconds: 250));
+      async.flushMicrotasks();
+      expect(routed, ['practice line']);
+      expect(inserter.inserted, ['real line']);
     });
   });
 }

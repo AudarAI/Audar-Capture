@@ -1399,7 +1399,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge 在你的 Mac 上运行。音频不会离开设备，听写和会议转写离线也能使用。';
+      'Audar-ASR-V2-Edge 在你的 Mac 上运行。除非你开启 Audar 云端备用，音频不会离开设备；登录后，听写和会议转写离线也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -1408,7 +1408,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seLocalUnsupported => '需要搭载 Apple 芯片且运行 macOS 14 或更高版本的 Mac。';
 
   @override
-  String get seLocalScope => '用于听写和会议纪要的转写。AI 纪要和实时翻译仍使用 Audar 云端。';
+  String get seLocalScope =>
+      '用于在 Audar 中录制的听写和会议。导入的文件、AI 纪要和实时翻译仍使用 Audar 云端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -1588,7 +1589,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeFallback => '模型不可用时使用 Audar 云端';
 
   @override
-  String get edgeFallbackHint => '否则听写会等待模型，或显示错误。';
+  String get edgeFallbackHint =>
+      '适用于听写和新的会议。关闭时，它们会等待模型或显示错误，而不会把音频发送到 Audar 云端。';
 
   @override
   String get edgeTry => '用文件试一试';
@@ -1665,7 +1667,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String edgeInstallMessage(String model, String runtime) {
-    return '将从 Hugging Face 下载 Audar-ASR-V2-Edge（$model）及其所需的运行环境（约 $runtime），并安装到你的 Audar 文件夹。不会更改 Mac 上的其他内容，可随时移除。';
+    return '将从 Hugging Face 下载 Audar-ASR-V2-Edge（$model），并从 GitHub 和 Python 软件包索引（PyPI）下载其所需的运行环境（约 $runtime），二者都安装到你的 Audar 文件夹。不会更改 Mac 上的其他内容，可随时移除。';
   }
 
   @override
@@ -1684,7 +1686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get edgeErrNetworkTitle => '下载已中断';
 
   @override
-  String get edgeErrNetwork => '无法连接 Hugging Face。请检查网络连接；下载会从中断处继续。';
+  String get edgeErrNetwork => '无法连接下载服务器。请检查网络连接；下载会从中断处继续。';
 
   @override
   String get edgeErrUnavailableTitle => '模型暂时不可用';
@@ -1861,6 +1863,207 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnLive => '实时';
+
+  @override
+  String get frTitle => '设置听写';
+
+  @override
+  String frStepOf(int step, int total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get frSkip => '跳过设置';
+
+  @override
+  String get frBack => '上一步';
+
+  @override
+  String get frNextMicrophone => '检查麦克风';
+
+  @override
+  String get frNextPractice => '试用快捷键';
+
+  @override
+  String get frDone => '完成';
+
+  @override
+  String get frPermissionsTitle => '允许听写所需的权限';
+
+  @override
+  String get frPermissionsBody => '听写需要以下两项权限，现在不会请求其他权限。';
+
+  @override
+  String get frProcessingCloud => '在 Audar 云端处理';
+
+  @override
+  String get frProcessingCloudHint => '你说的内容会发送到 Audar 云端进行转写。你可以在设置中改为在本机处理。';
+
+  @override
+  String get frProcessingLocal => '在这台 Mac 上处理';
+
+  @override
+  String get frProcessingLocalHint => '你说的内容在这台 Mac 上转写，不会离开本机。';
+
+  @override
+  String get frMicNeeded => '让 Audar 在你按住快捷键时听到你的声音。';
+
+  @override
+  String get frAccessibilityNeeded => '让 Audar 在任何应用中识别快捷键，并把结果输入到光标所在位置。';
+
+  @override
+  String get frAllow => '允许';
+
+  @override
+  String get frMicDeniedHelp =>
+      '麦克风权限已关闭。请在“系统设置 › 隐私与安全性 › 麦克风”中打开 Audar Capture，然后返回。返回后本页会自动重新检查。';
+
+  @override
+  String get frCheckAgain => '重新检查';
+
+  @override
+  String get frChecking => '正在检查…';
+
+  @override
+  String get frMicTitle => '检查你的麦克风';
+
+  @override
+  String get frMicBody => '用平常的音量说几句话。检查期间不会录音，也不会发送任何内容。';
+
+  @override
+  String get frInputLabel => '输入设备';
+
+  @override
+  String get frInputDefault => '自动选择（系统默认）';
+
+  @override
+  String get frLoadingInputs => '正在查找输入设备…';
+
+  @override
+  String get frLevelLabel => '输入音量';
+
+  @override
+  String get frLevelWaiting => '允许麦克风权限后即可测试输入。';
+
+  @override
+  String get frLevelListening => '正在聆听…';
+
+  @override
+  String get frLevelNoSound => '还没有检测到声音。请大声一点、靠近一些，或换一个输入设备。';
+
+  @override
+  String get frLevelDetected => '已检测到声音';
+
+  @override
+  String get frLevelUnavailable => '无法打开此输入设备，请换一个试试。';
+
+  @override
+  String get frPracticeTitle => '试用快捷键';
+
+  @override
+  String frPracticeBody(String key) {
+    return '按住 $key，说一句话，然后松开。文字会出现在下方的练习框中，不会输入到其他应用。';
+  }
+
+  @override
+  String get frPracticeNoKey => '尚未设置听写快捷键。可以按住下方按钮练习，或在“快捷键”中设置。';
+
+  @override
+  String get frKeyLabel => '听写快捷键';
+
+  @override
+  String get frKeyReady => '就绪';
+
+  @override
+  String get frKeyListening => '正在聆听…';
+
+  @override
+  String get frKeyThinking => '正在转写…';
+
+  @override
+  String get frShortcutInactive => '允许辅助功能后快捷键才会生效。在此之前，可以按住下方按钮练习。';
+
+  @override
+  String get frHoldToPractice => '按住练习';
+
+  @override
+  String get frSampleLabel => '练习框';
+
+  @override
+  String get frSampleHint => '练习文字会显示在这里，你可以编辑。';
+
+  @override
+  String get frRetry => '再试一次';
+
+  @override
+  String get frDiscard => '清除';
+
+  @override
+  String get frChangeShortcut => '更改快捷键';
+
+  @override
+  String get helpSection => '帮助';
+
+  @override
+  String get frReplay => '重新查看设置引导';
+
+  @override
+  String get frReplayHint => '再次进行权限设置、麦克风检查和快捷键练习。';
+
+  @override
+  String get mnNotesCloudLabel => '笔记由 Audar 云端生成';
+
+  @override
+  String get mnNotesCloudHint =>
+      'AI 笔记由 Audar 云端根据这场会议的转写稿生成。无论笔记是否生成成功，转写稿都会保留在屏幕上，并且可以导出。';
+
+  @override
+  String get mnNotesGeneratingCloud =>
+      'Audar 云端正在根据转写稿生成笔记。在此期间，你可以继续阅读或导出转写稿。';
+
+  @override
+  String get mnNotesReady => '笔记已生成';
+
+  @override
+  String get mnNotesEmptyTitle => '无法根据此转写稿生成笔记';
+
+  @override
+  String get mnNotesEmptyBody => 'Audar 云端已处理完成，但没有返回任何笔记内容。请尝试重新生成，或换一种笔记语言。';
+
+  @override
+  String get mnNotesFailedTitle => '笔记生成失败';
+
+  @override
+  String mnNotesFailedReason(String reason) {
+    return 'Audar 云端返回：$reason';
+  }
+
+  @override
+  String get mnNotesFailedOffline => '无法连接 Audar 云端。请检查网络连接后重试。';
+
+  @override
+  String get mnNotesFailedGeneric => 'Audar 云端这次未能生成笔记。';
+
+  @override
+  String get mnNotesTranscriptSafe => '转写稿已保存，仍可导出。';
+
+  @override
+  String get mnRegenerateEmptyKept => 'Audar 云端没有返回笔记内容，当前笔记未变更。';
+
+  @override
+  String get mnNoteOverview => '概述';
+
+  @override
+  String get mnNoteKeyPoints => '要点';
+
+  @override
+  String get mnNoteDecisions => '决策';
+
+  @override
+  String get mnNoteActionItems => '行动项';
+
+  @override
+  String get mnNoteNextSteps => '后续步骤';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3257,7 +3460,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get seLocalHint =>
-      'Audar-ASR-V2-Edge 在你的 Mac 上運行。音頻不會離開設備，聽寫和會議轉寫離線也能使用。';
+      'Audar-ASR-V2-Edge 在你的 Mac 上運行。除非你開啟 Audar 雲端備用，音頻不會離開設備；登入後，聽寫和會議轉寫離線也能使用。';
 
   @override
   String get sePrivate => '私密';
@@ -3266,7 +3469,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seLocalUnsupported => '需要搭載 Apple 晶片且執行 macOS 14 或更新版本的 Mac。';
 
   @override
-  String get seLocalScope => '用於聽寫和會議紀要的轉寫。AI 紀要和實時翻譯仍使用 Audar 雲端。';
+  String get seLocalScope =>
+      '用於在 Audar 中錄製的聽寫和會議。匯入的檔案、AI 紀要和實時翻譯仍使用 Audar 雲端。';
 
   @override
   String edgeModelMeta(String size) {
@@ -3446,7 +3650,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgeFallback => '模型不可用時使用 Audar 雲端';
 
   @override
-  String get edgeFallbackHint => '否則聽寫會等待模型，或顯示錯誤。';
+  String get edgeFallbackHint =>
+      '適用於聽寫和新的會議。關閉時，它們會等待模型或顯示錯誤，而不會把音頻傳送到 Audar 雲端。';
 
   @override
   String get edgeTry => '用文件試一試';
@@ -3523,7 +3728,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String edgeInstallMessage(String model, String runtime) {
-    return '將從 Hugging Face 下載 Audar-ASR-V2-Edge（$model）及其所需的運行環境（約 $runtime），並安裝到你的 Audar 文件夾。不會更改 Mac 上的其他內容，可隨時移除。';
+    return '將從 Hugging Face 下載 Audar-ASR-V2-Edge（$model），並從 GitHub 和 Python 套件索引（PyPI）下載其所需的運行環境（約 $runtime），兩者都安裝到你的 Audar 文件夾。不會更改 Mac 上的其他內容，可隨時移除。';
   }
 
   @override
@@ -3542,7 +3747,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get edgeErrNetworkTitle => '下載已中斷';
 
   @override
-  String get edgeErrNetwork => '無法連接 Hugging Face。請檢查網絡連接；下載會從中斷處繼續。';
+  String get edgeErrNetwork => '無法連接下載伺服器。請檢查網絡連接；下載會從中斷處繼續。';
 
   @override
   String get edgeErrUnavailableTitle => '模型暫時不可用';
@@ -3719,4 +3924,205 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnLive => '即時';
+
+  @override
+  String get frTitle => '設定聽寫';
+
+  @override
+  String frStepOf(int step, int total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get frSkip => '略過設定';
+
+  @override
+  String get frBack => '上一步';
+
+  @override
+  String get frNextMicrophone => '檢查麥克風';
+
+  @override
+  String get frNextPractice => '試用快速鍵';
+
+  @override
+  String get frDone => '完成';
+
+  @override
+  String get frPermissionsTitle => '允許聽寫所需的權限';
+
+  @override
+  String get frPermissionsBody => '聽寫需要以下兩項權限，現在不會要求其他權限。';
+
+  @override
+  String get frProcessingCloud => '在 Audar 雲端處理';
+
+  @override
+  String get frProcessingCloudHint => '你說的內容會傳送到 Audar 雲端進行轉寫。你可以在設定中改為在本機處理。';
+
+  @override
+  String get frProcessingLocal => '在這台 Mac 上處理';
+
+  @override
+  String get frProcessingLocalHint => '你說的內容在這台 Mac 上轉寫，不會離開本機。';
+
+  @override
+  String get frMicNeeded => '讓 Audar 在你按住快速鍵時聽到你的聲音。';
+
+  @override
+  String get frAccessibilityNeeded => '讓 Audar 在任何 App 中辨識快速鍵，並把結果輸入到游標所在位置。';
+
+  @override
+  String get frAllow => '允許';
+
+  @override
+  String get frMicDeniedHelp =>
+      '麥克風權限已關閉。請在「系統設定 › 隱私權與安全性 › 麥克風」中開啟 Audar Capture，然後返回。返回後本頁會自動重新檢查。';
+
+  @override
+  String get frCheckAgain => '重新檢查';
+
+  @override
+  String get frChecking => '正在檢查…';
+
+  @override
+  String get frMicTitle => '檢查你的麥克風';
+
+  @override
+  String get frMicBody => '用平常的音量說幾句話。檢查期間不會錄音，也不會傳送任何內容。';
+
+  @override
+  String get frInputLabel => '輸入裝置';
+
+  @override
+  String get frInputDefault => '自動選擇（系統預設）';
+
+  @override
+  String get frLoadingInputs => '正在尋找輸入裝置…';
+
+  @override
+  String get frLevelLabel => '輸入音量';
+
+  @override
+  String get frLevelWaiting => '允許麥克風權限後即可測試輸入。';
+
+  @override
+  String get frLevelListening => '正在聆聽…';
+
+  @override
+  String get frLevelNoSound => '還沒有偵測到聲音。請大聲一點、靠近一些，或換一個輸入裝置。';
+
+  @override
+  String get frLevelDetected => '已偵測到聲音';
+
+  @override
+  String get frLevelUnavailable => '無法開啟此輸入裝置，請換一個試試。';
+
+  @override
+  String get frPracticeTitle => '試用快速鍵';
+
+  @override
+  String frPracticeBody(String key) {
+    return '按住 $key，說一句話，然後放開。文字會出現在下方的練習欄位中，不會輸入到其他 App。';
+  }
+
+  @override
+  String get frPracticeNoKey => '尚未設定聽寫快速鍵。可以按住下方按鈕練習，或在「快速鍵」中設定。';
+
+  @override
+  String get frKeyLabel => '聽寫快速鍵';
+
+  @override
+  String get frKeyReady => '就緒';
+
+  @override
+  String get frKeyListening => '正在聆聽…';
+
+  @override
+  String get frKeyThinking => '正在轉寫…';
+
+  @override
+  String get frShortcutInactive => '允許輔助使用後快速鍵才會生效。在此之前，可以按住下方按鈕練習。';
+
+  @override
+  String get frHoldToPractice => '按住練習';
+
+  @override
+  String get frSampleLabel => '練習欄位';
+
+  @override
+  String get frSampleHint => '練習文字會顯示在這裡，你可以編輯。';
+
+  @override
+  String get frRetry => '再試一次';
+
+  @override
+  String get frDiscard => '清除';
+
+  @override
+  String get frChangeShortcut => '變更快速鍵';
+
+  @override
+  String get helpSection => '說明';
+
+  @override
+  String get frReplay => '重新檢視設定引導';
+
+  @override
+  String get frReplayHint => '再次進行權限設定、麥克風檢查和快速鍵練習。';
+
+  @override
+  String get mnNotesCloudLabel => '筆記由 Audar 雲端產生';
+
+  @override
+  String get mnNotesCloudHint =>
+      'AI 筆記由 Audar 雲端根據這場會議的轉寫稿產生。無論筆記是否產生成功，轉寫稿都會保留在畫面上，並且可以匯出。';
+
+  @override
+  String get mnNotesGeneratingCloud =>
+      'Audar 雲端正在根據轉寫稿產生筆記。在此期間，你可以繼續閱讀或匯出轉寫稿。';
+
+  @override
+  String get mnNotesReady => '筆記已產生';
+
+  @override
+  String get mnNotesEmptyTitle => '無法根據此轉寫稿產生筆記';
+
+  @override
+  String get mnNotesEmptyBody => 'Audar 雲端已處理完成，但沒有傳回任何筆記內容。請嘗試重新產生，或換一種筆記語言。';
+
+  @override
+  String get mnNotesFailedTitle => '筆記產生失敗';
+
+  @override
+  String mnNotesFailedReason(String reason) {
+    return 'Audar 雲端回覆：$reason';
+  }
+
+  @override
+  String get mnNotesFailedOffline => '無法連線至 Audar 雲端。請檢查網路連線後再試一次。';
+
+  @override
+  String get mnNotesFailedGeneric => 'Audar 雲端這次未能產生筆記。';
+
+  @override
+  String get mnNotesTranscriptSafe => '轉寫稿已儲存，仍可匯出。';
+
+  @override
+  String get mnRegenerateEmptyKept => 'Audar 雲端沒有傳回筆記內容，目前筆記未變更。';
+
+  @override
+  String get mnNoteOverview => '概述';
+
+  @override
+  String get mnNoteKeyPoints => '重點';
+
+  @override
+  String get mnNoteDecisions => '決策';
+
+  @override
+  String get mnNoteActionItems => '行動項目';
+
+  @override
+  String get mnNoteNextSteps => '後續步驟';
 }

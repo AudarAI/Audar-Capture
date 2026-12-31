@@ -8,12 +8,22 @@ import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_permissions.dart';
+import '../support/test_home.dart';
 
 /// The window shell: collapsible sidebar, the top bar's theme switch and
 /// account menu, and the setup card at the foot of the sidebar.
 void main() {
-  Future<AppServices> pumpApp(WidgetTester tester, {SystemPermissions? permissions}) async {
+  Future<AppServices> pumpApp(
+    WidgetTester tester, {
+    SystemPermissions? permissions,
+  }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
       backend: MemoryConfigBackend({...signedInAudarConfig()}),
       audarHttp: signedInAudarHttp().request,
       audarConnector: FakeAudarServer().connect,
@@ -43,22 +53,38 @@ void main() {
 
     await tester.tap(find.byKey(const Key('sidebar-toggle')));
     await tester.pumpAndSettle();
-    expect(find.text('Shortcuts'), findsNothing, reason: 'the rail shows icons only');
+    expect(
+      find.text('Shortcuts'),
+      findsNothing,
+      reason: 'the rail shows icons only',
+    );
 
     // The rail still navigates.
     await tester.tap(find.byTooltip('Shortcuts'));
     await tester.pumpAndSettle();
-    expect(find.text('Shortcuts'), findsOneWidget, reason: 'the Shortcuts page is open');
+    expect(
+      find.text('Shortcuts'),
+      findsOneWidget,
+      reason: 'the Shortcuts page is open',
+    );
 
     await tester.tap(find.byKey(const Key('sidebar-toggle')));
     await tester.pumpAndSettle();
-    expect(find.text('Meeting Notes'), findsOneWidget, reason: 'labels are back');
+    expect(
+      find.text('Meeting Notes'),
+      findsOneWidget,
+      reason: 'labels are back',
+    );
     await finish(tester, s);
   });
 
   testWidgets('the account menu opens Logs and Settings', (tester) async {
     final s = await pumpApp(tester);
-    expect(find.text('Logs'), findsNothing, reason: 'Logs are not in the main navigation');
+    expect(
+      find.text('Logs'),
+      findsNothing,
+      reason: 'Logs are not in the main navigation',
+    );
 
     await tester.tap(find.byKey(const Key('sidebar-account')));
     await tester.pumpAndSettle();
@@ -67,18 +93,27 @@ void main() {
     // rebuilds; Logs follow new records live, so it never "settles".
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Recent diagnostic records, newest first.'), findsOneWidget);
+    expect(
+      find.text('Recent diagnostic records, newest first.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('sidebar-account')));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(menuItem('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('ui-language')), findsOneWidget, reason: 'the Settings page is open');
+    expect(
+      find.byKey(const Key('ui-language')),
+      findsOneWidget,
+      reason: 'the Settings page is open',
+    );
     await finish(tester, s);
   });
 
-  testWidgets('signing out from the account menu returns to the login page', (tester) async {
+  testWidgets('signing out from the account menu returns to the login page', (
+    tester,
+  ) async {
     final s = await pumpApp(tester);
     await tester.tap(find.byKey(const Key('sidebar-account')));
     await tester.pumpAndSettle();
@@ -99,18 +134,30 @@ void main() {
     await finish(tester, s);
   });
 
-  testWidgets('on the rail the setup card is one alert that opens the sidebar', (tester) async {
-    final s = await pumpApp(tester, permissions: FakePermissions());
-    expect(find.text('Microphone access is needed for voice input'), findsOneWidget);
+  testWidgets(
+    'on the rail the setup card is one alert that opens the sidebar',
+    (tester) async {
+      final s = await pumpApp(tester, permissions: FakePermissions());
+      expect(
+        find.text('Microphone access is needed for voice input'),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.byKey(const Key('sidebar-toggle')));
-    await tester.pumpAndSettle();
-    expect(find.text('Microphone access is needed for voice input'), findsNothing);
-    expect(find.byKey(const Key('permission-banner')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('sidebar-toggle')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Microphone access is needed for voice input'),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('permission-banner')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('permission-banner')));
-    await tester.pumpAndSettle();
-    expect(find.text('Microphone access is needed for voice input'), findsOneWidget);
-    await finish(tester, s);
-  });
+      await tester.tap(find.byKey(const Key('permission-banner')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Microphone access is needed for voice input'),
+        findsOneWidget,
+      );
+      await finish(tester, s);
+    },
+  );
 }

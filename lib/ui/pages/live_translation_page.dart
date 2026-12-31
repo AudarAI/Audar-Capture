@@ -18,7 +18,11 @@ import '../widgets/components.dart';
 /// session. Ending a session opens what was saved; an empty one returns to
 /// the landing.
 class LiveTranslationPage extends StatefulWidget {
-  const LiveTranslationPage({super.key, required this.services, required this.onOpenMeeting});
+  const LiveTranslationPage({
+    super.key,
+    required this.services,
+    required this.onOpenMeeting,
+  });
   final AppServices services;
 
   /// Opens a meeting (the AI notes of a session) in Meeting Notes.
@@ -45,7 +49,11 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
       if (e.recordId case final id?) {
         setState(() => _detailId = id);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).ltEmptySessionToast)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).ltEmptySessionToast),
+          ),
+        );
       }
     });
   }
@@ -64,7 +72,11 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
   Future<void> _start() async {
     final s = widget.services;
     if (s.meetingRecorder.isActive) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).ltBlockedByMeeting)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).ltBlockedByMeeting),
+        ),
+      );
       return;
     }
     setState(() => _detailId = null);
@@ -82,7 +94,8 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
       return LtWorkingView(
         session: _session,
         fontSize: fontSize,
-        onFontSize: (v) => setState(() => s.settings.transcriptFontSize = v.name),
+        onFontSize: (v) =>
+            setState(() => s.settings.transcriptFontSize = v.name),
         onTargetChanged: (v) => s.settings.liveTranslateTarget = v,
         subtitlesSupported: s.subtitlePresenter.panel.supported,
         showEndCard: !s.meetingDetector.platform.hasNativePopups,
@@ -130,10 +143,17 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
               children: [
                 const IconTile(Icons.lock_outline_rounded, size: 36),
                 const SizedBox(width: 14),
-                Expanded(child: Text(l.ltSignInRequired, style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink))),
+                Expanded(
+                  child: Text(
+                    l.ltSignInRequired,
+                    style: TextStyle(fontSize: AudarTokens.fsMd, color: c.ink),
+                  ),
+                ),
                 const SizedBox(width: 14),
                 FilledButton(
-                  onPressed: _auth.status == AudarAuthStatus.signingIn ? null : () => unawaited(_auth.signIn()),
+                  onPressed: _auth.status == AudarAuthStatus.signingIn
+                      ? null
+                      : () => unawaited(_auth.signIn()),
                   child: Text(l.audarSignIn),
                 ),
               ],
@@ -159,7 +179,9 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
                 enabled: subtitles,
                 icon: Icons.subtitles_outlined,
                 title: l.ltSubtitleTitle,
-                description: subtitles ? l.ltSubtitleDesc : l.ltSubtitleUnsupported,
+                description: subtitles
+                    ? l.ltSubtitleDesc
+                    : l.ltSubtitleUnsupported,
                 onTap: () => setState(() => _subtitleMode = true),
               ),
             ),
@@ -174,7 +196,9 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
               control: AudarDropdown<String>(
                 value: 'mic',
                 onChanged: (_) {},
-                items: [DropdownMenuItem(value: 'mic', child: Text(l.ltMicrophone))],
+                items: [
+                  DropdownMenuItem(value: 'mic', child: Text(l.ltMicrophone)),
+                ],
               ),
             ),
             SettingsRow(
@@ -201,7 +225,10 @@ class _LiveTranslationPageState extends State<LiveTranslationPage> {
           ),
         ),
         const SizedBox(height: AudarTokens.s8),
-        LtHistoryList(history: s.liveTranslateHistory, onOpen: (id) => setState(() => _detailId = id)),
+        LtHistoryList(
+          history: s.liveTranslateHistory,
+          onOpen: (id) => setState(() => _detailId = id),
+        ),
       ],
     );
   }
@@ -234,7 +261,10 @@ class _ModeCard extends StatelessWidget {
         color: c.panel,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AudarTokens.radiusCard),
-          side: BorderSide(color: selected ? c.accent : Colors.transparent, width: 1.5),
+          side: BorderSide(
+            color: selected ? c.accent : Colors.transparent,
+            width: 1.5,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -249,21 +279,38 @@ class _ModeCard extends StatelessWidget {
                   height: 32,
                   decoration: BoxDecoration(
                     color: selected ? c.accent : c.panel2,
-                    borderRadius: BorderRadius.circular(AudarTokens.radiusChip + 1),
+                    borderRadius: BorderRadius.circular(
+                      AudarTokens.radiusChip + 1,
+                    ),
                   ),
-                  child: Icon(icon, size: 16, color: selected ? c.onAccent : c.ink2),
+                  child: Icon(
+                    icon,
+                    size: 16,
+                    color: selected ? c.onAccent : c.ink2,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: AudarTokens.fsMd, fontWeight: FontWeight.w600, color: c.ink)),
-                      Text(description,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: AudarTokens.fsSm, color: c.muted)),
+                      Text(
+                        title,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AudarTokens.fsMd,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
+                        ),
+                      ),
+                      Text(
+                        description,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: AudarTokens.fsSm,
+                          color: c.muted,
+                        ),
+                      ),
                     ],
                   ),
                 ),

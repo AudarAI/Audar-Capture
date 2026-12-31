@@ -6,7 +6,11 @@ bool _isLow(int c) => c >= 0xDC00 && c <= 0xDFFF;
 
 /// Up to 2048 UTF-16 units before the caret; a leading orphan low surrogate
 /// (half of a pair cut by the window) is dropped.
-String beforeCaretText(String value, int caret, [int max = cursorContextMaxUnits]) {
+String beforeCaretText(
+  String value,
+  int caret, [
+  int max = cursorContextMaxUnits,
+]) {
   final loc = caret.clamp(0, value.length);
   final n = loc < max ? loc : max;
   var s = value.substring(loc - n, loc);
@@ -16,11 +20,18 @@ String beforeCaretText(String value, int caret, [int max = cursorContextMaxUnits
 
 /// Up to 2048 units after the selection end; a trailing orphan high surrogate
 /// is dropped.
-String afterCaretText(String value, int caret, int selectionLength, [int max = cursorContextMaxUnits]) {
+String afterCaretText(
+  String value,
+  int caret,
+  int selectionLength, [
+  int max = cursorContextMaxUnits,
+]) {
   final start = (caret + selectionLength).clamp(0, value.length);
   final rest = value.length - start;
   var s = value.substring(start, start + (rest < max ? rest : max));
-  if (s.isNotEmpty && _isHigh(s.codeUnitAt(s.length - 1))) s = s.substring(0, s.length - 1);
+  if (s.isNotEmpty && _isHigh(s.codeUnitAt(s.length - 1))) {
+    s = s.substring(0, s.length - 1);
+  }
   return s;
 }
 
@@ -45,8 +56,27 @@ const cursorStateRequestDefaults = {
 
 /// Field names of the `getCursorState` response `data`.
 const cursorStateFields = [
-  'selectedText', 'beforeText', 'afterText', 'startIndex', 'endIndex', 'isEditable', 'hasCursor', //
-  'hasSelection', 'windowCenterX', 'windowCenterY', 'appName', 'appBundleId', 'url', 'windowX', 'windowY',
-  'windowWidth', 'windowHeight', 'elementX', 'elementY', 'elementWidth', 'elementHeight', 'elementTitle',
+  'selectedText',
+  'beforeText',
+  'afterText',
+  'startIndex',
+  'endIndex',
+  'isEditable',
+  'hasCursor', //
+  'hasSelection',
+  'windowCenterX',
+  'windowCenterY',
+  'appName',
+  'appBundleId',
+  'url',
+  'windowX',
+  'windowY',
+  'windowWidth',
+  'windowHeight',
+  'elementX',
+  'elementY',
+  'elementWidth',
+  'elementHeight',
+  'elementTitle',
   'elementRole', 'elementDesc', 'elementText', 'debugInfo',
 ];

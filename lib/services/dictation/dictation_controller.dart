@@ -11,7 +11,16 @@ import '../stt/recognition_session.dart';
 
 const _log = Logger('dictation');
 
-enum DictationPhase { idle, opening, recording, thinking, done, popup, cancelled, error }
+enum DictationPhase {
+  idle,
+  opening,
+  recording,
+  thinking,
+  done,
+  popup,
+  cancelled,
+  error,
+}
 
 @immutable
 class DictationStatus {
@@ -31,18 +40,25 @@ class DictationStatus {
   final String? text;
   final ErrorResponse? error;
 
-  DictationStatus copyWith({DictationPhase? phase, double? level, String? partial}) => DictationStatus(
-        phase: phase ?? this.phase,
-        mode: mode,
-        level: level ?? this.level,
-        partial: partial ?? this.partial,
-        text: text,
-        error: error,
-      );
+  DictationStatus copyWith({
+    DictationPhase? phase,
+    double? level,
+    String? partial,
+  }) => DictationStatus(
+    phase: phase ?? this.phase,
+    mode: mode,
+    level: level ?? this.level,
+    partial: partial ?? this.partial,
+    text: text,
+    error: error,
+  );
 }
 
 /// Creates the (Audar) recognition session for one utterance.
-typedef SessionFactory = RecognitionSession Function(String sessionId, String codec);
+typedef SessionFactory = RecognitionSession Function(
+  String sessionId,
+  String codec,
+);
 
 class DictationSettings {
   const DictationSettings({
@@ -74,9 +90,9 @@ class DictationController extends ValueNotifier<DictationStatus> {
     String Function()? newSessionId,
     this.settleAfter = const Duration(milliseconds: 2500),
     this.errorSettleAfter = const Duration(seconds: 6),
-  })  : _clock = clock ?? DateTime.now,
-        _newSessionId = newSessionId ?? _defaultSessionId,
-        super(const DictationStatus());
+  }) : _clock = clock ?? DateTime.now,
+       _newSessionId = newSessionId ?? _defaultSessionId,
+       super(const DictationStatus());
 
   final AudioCapture capture;
   final TextInserter inserter;
@@ -96,6 +112,14 @@ class DictationController extends ValueNotifier<DictationStatus> {
   /// Every non-empty recognition result, before it is inserted (stats).
   Stream<DictationResult> get results => _results.stream;
 
+  /// While set, a session started from now on hands its recognised text to
+  /// this sink instead of [inserter]: nothing is inserted into another app,
+  /// and the text is not added to [history] or [results] (setup practice).
+  /// The sink is captured when a session starts, so changing it never
+  /// re-routes a session already in progress.
+  void Function(String text)? resultSink;
+  void Function(String text)? _sessionSink;
+
   /// How long a finished, cancelled or too-short result stays on screen
   /// before the status returns to idle.
   final Duration settleAfter;
@@ -109,7 +133,9 @@ class DictationController extends ValueNotifier<DictationStatus> {
   DateTime? _sessionCreatedAt;
   bool _keyDown = false;
   bool get isProcessing => value.phase == DictationPhase.thinking;
-  bool get isRecording => value.phase == DictationPhase.recording || value.phase == DictationPhase.opening;
+  bool get isRecording =>
+      value.phase == DictationPhase.recording ||
+      value.phase == DictationPhase.opening;
 
   RecognitionSession? _session;
   StreamSubscription<AudioFrame>? _audioSub;
@@ -132,7 +158,9 @@ class DictationController extends ValueNotifier<DictationStatus> {
     final now = _clock();
     final last = _lastPressAt;
     _lastPressAt = now;
-    if (last != null && now.difference(last) < DictationTiming.secondPress && settings().agentModeEnabled) {
+    if (last != null &&
+        now.difference(last) < DictationTiming.secondPress &&
+        settings().agentModeEnabled) {
       _holdTimer?.cancel();
       if (isRecording) unawaited(cancel());
       _askAudar.add(null);
@@ -181,34 +209,48 @@ class DictationController extends ValueNotifier<DictationStatus> {
     value = DictationStatus(phase: DictationPhase.opening, mode: mode);
     final sid = _newSessionId();
     final session = _session = createSession(sid, capture.codec);
-    _log.info('start $mode session $sid (${session.runtimeType}, capture=${capture.runtimeType}/${capture.codec})');
+    _sessionSink = resultSink;
+    _log.info(
+      'start $mode session $sid (${session.runtimeType}, capture=${capture.runtimeType}/${capture.codec})',
+    );
     _frames = 0;
     _audioBytes = 0;
     _peakLevel = 0;
     _sessionCreatedAt = _clock();
     final s = settings();
     _partialSub = session.partials.listen((p) {
-      if (shouldShowDictationMiddleResult(mode: mode, screenQueryActive: false, settingEnabled: s.showMiddleResult)) {
+      if (shouldShowDictationMiddleResult(
+        mode: mode,
+        screenQueryActive: false,
+        settingEnabled: s.showMiddleResult,
+      )) {
         value = value.copyWith(partial: p);
       }
     });
-    _audioSub = capture.start(deviceId: s.microphoneId).listen((f) {
-      _frames++;
-      _audioBytes += f.data.length;
-      if (f.level > _peakLevel) _peakLevel = f.level;
-      session.sendAudio(f.data);
-      value = value.copyWith(level: f.level);
-    }, onError: (Object e, StackTrace st) {
-      _log.error('audio capture failed', e, st);
-      if (identical(_session, session)) {
-        unawaited(session.cancel());
-        unawaited(_finishWithError(e));
-      }
-    });
+    _audioSub = capture
+        .start(deviceId: s.microphoneId)
+        .listen(
+          (f) {
+            _frames++;
+            _audioBytes += f.data.length;
+            if (f.level > _peakLevel) _peakLevel = f.level;
+            session.sendAudio(f.data);
+            value = value.copyWith(level: f.level);
+          },
+          onError: (Object e, StackTrace st) {
+            _log.error('audio capture failed', e, st);
+            if (identical(_session, session)) {
+              unawaited(session.cancel());
+              unawaited(_finishWithError(e));
+            }
+          },
+        );
     _noAudioTimer?.cancel();
     _noAudioTimer = Timer(noAudioWarning, () {
       if (identical(_session, session) && _frames == 0) {
-        _log.warn('no audio frames from ${capture.runtimeType} after ${noAudioWarning.inSeconds}s');
+        _log.warn(
+          'no audio frames from ${capture.runtimeType} after ${noAudioWarning.inSeconds}s',
+        );
       }
     });
     value = value.copyWith(phase: DictationPhase.recording);
@@ -218,8 +260,11 @@ class DictationController extends ValueNotifier<DictationStatus> {
         ...ctx,
         'sessionId': sid,
         'mode': mode,
-        'wants_partial_results':
-            wantsPartialResultsWireValue(mode: mode, screenQueryActive: false, settingEnabled: s.showMiddleResult),
+        'wants_partial_results': wantsPartialResultsWireValue(
+          mode: mode,
+          screenQueryActive: false,
+          settingEnabled: s.showMiddleResult,
+        ),
       });
       _log.info('session $sid started');
     } catch (e, st) {
@@ -232,32 +277,66 @@ class DictationController extends ValueNotifier<DictationStatus> {
   Future<void> stop() async {
     final session = _session;
     if (session == null || !isRecording) return;
+    final sink = _sessionSink;
     _stopCapture();
-    final life = _clock().difference(_sessionCreatedAt ?? _clock()).inMilliseconds;
-    _log.info('stop after ${life}ms: $_frames frames, $_audioBytes bytes, peak level ${_peakLevel.toStringAsFixed(2)}');
+    final life = _clock()
+        .difference(_sessionCreatedAt ?? _clock())
+        .inMilliseconds;
+    _log.info(
+      'stop after ${life}ms: $_frames frames, $_audioBytes bytes, peak level ${_peakLevel.toStringAsFixed(2)}',
+    );
     if (_frames == 0) _log.warn('no audio was captured during this session');
-    if (isAccidentalKeyPress(pressedAtMs: _pressedAtMs, releasedAtMs: _releasedAtMs, sessionLifeMs: life)) {
+    if (isAccidentalKeyPress(
+      pressedAtMs: _pressedAtMs,
+      releasedAtMs: _releasedAtMs,
+      sessionLifeMs: life,
+    )) {
       _log.info('treated as accidental key press, cancelling');
       await session.cancel();
-      _endSession(DictationStatus(
-          phase: DictationPhase.cancelled, error: createErrorFromCode(ErrorCode.voiceCancelledBySystem)));
+      _endSession(
+        DictationStatus(
+          phase: DictationPhase.cancelled,
+          error: createErrorFromCode(ErrorCode.voiceCancelledBySystem),
+        ),
+      );
       return;
     }
     value = value.copyWith(phase: DictationPhase.thinking, level: 0);
     try {
       final r = await session.commitAndWait();
       final text = r.text;
-      _log.info('result: text=${text?.length ?? 0} chars, asr=${r.asr?.length ?? 0} chars, hasVoice=${r.hasVoice}');
+      _log.info(
+        'result: text=${text?.length ?? 0} chars, asr=${r.asr?.length ?? 0} chars, hasVoice=${r.hasVoice}',
+      );
       if (text == null || text.isEmpty) {
         _endSession(
-            DictationStatus(phase: DictationPhase.error, error: createErrorFromCode(ErrorCode.voiceNoAudioDetected)));
+          DictationStatus(
+            phase: DictationPhase.error,
+            error: createErrorFromCode(ErrorCode.voiceNoAudioDetected),
+          ),
+        );
+        return;
+      }
+      if (sink != null) {
+        _log.info('result routed to the practice field, not inserted');
+        sink(text);
+        _endSession(DictationStatus(phase: DictationPhase.done, text: text));
         return;
       }
       history.insert(0, (text: text, at: _clock()));
       _results.add((text: text, durationMs: life));
       final ins = await inserter.insert(text);
-      if (!ins.success) _log.info('insert failed (${ins.errorCode} ${ins.reason ?? ''}), showing result card');
-      _endSession(DictationStatus(phase: ins.success ? DictationPhase.done : DictationPhase.popup, text: text));
+      if (!ins.success) {
+        _log.info(
+          'insert failed (${ins.errorCode} ${ins.reason ?? ''}), showing result card',
+        );
+      }
+      _endSession(
+        DictationStatus(
+          phase: ins.success ? DictationPhase.done : DictationPhase.popup,
+          text: text,
+        ),
+      );
     } catch (e, st) {
       _log.error('recognition failed', e, st);
       await _finishWithError(e);
@@ -271,7 +350,11 @@ class DictationController extends ValueNotifier<DictationStatus> {
     _stopCapture();
     await session.cancel();
     _endSession(
-        DictationStatus(phase: DictationPhase.cancelled, error: createErrorFromCode(ErrorCode.voiceCancelledByUser)));
+      DictationStatus(
+        phase: DictationPhase.cancelled,
+        error: createErrorFromCode(ErrorCode.voiceCancelledByUser),
+      ),
+    );
   }
 
   void _stopCapture() {
@@ -288,7 +371,10 @@ class DictationController extends ValueNotifier<DictationStatus> {
   Future<void> _finishWithError(Object e) async {
     _stopCapture();
     final err = switch (e) {
-      SttError(:final code, :final message) => createErrorFromCode(code, message.isEmpty ? null : message),
+      SttError(:final code, :final message) => createErrorFromCode(
+        code,
+        message.isEmpty ? null : message,
+      ),
       _ => createErrorResponse('$e'),
     };
     _log.warn('session ended with error ${err.errorCode}: ${err.rawMsg}');

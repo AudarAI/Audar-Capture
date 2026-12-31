@@ -28,39 +28,64 @@ void main() {
 
   /// Calls Dart as the native side does.
   Future<Object?> native(String method, [Object? args]) async {
-    final reply = await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .handlePlatformMessage(channel.name, codec.encodeMethodCall(MethodCall(method, args)), (_) {});
+    final reply = await TestDefaultBinaryMessengerBinding
+        .instance
+        .defaultBinaryMessenger
+        .handlePlatformMessage(
+          channel.name,
+          codec.encodeMethodCall(MethodCall(method, args)),
+          (_) {},
+        );
     return codec.decodeEnvelope(reply!);
   }
 
-  test('scroll frames are stitched off the UI isolate and the image written raw', () async {
-    NativeScreenCapture(channel: channel);
-    const w = 160, h = 200;
-    final dir = Directory.systemTemp.createTempSync('audar-stitch-');
-    addTearDown(() => dir.deleteSync(recursive: true));
+  test(
+    'scroll frames are stitched off the UI isolate and the image written raw',
+    () async {
+      NativeScreenCapture(channel: channel);
+      const w = 160, h = 200;
+      final dir = Directory.systemTemp.createTempSync('audar-stitch-');
+      addTearDown(() => dir.deleteSync(recursive: true));
 
-    await native('scrollBegin');
-    Map? last;
-    for (final offset in [0, 40, 95, 150, 150, 230]) {
-      last = await native('scrollFrame', {'width': w, 'height': h, 'data': frame(w, h, offset)}) as Map?;
-    }
-    expect(last, {'height': 430, 'stitched': 5, 'tooFast': false, 'autoStop': false});
+      await native('scrollBegin');
+      Map? last;
+      for (final offset in [0, 40, 95, 150, 150, 230]) {
+        last = await native('scrollFrame', {
+          'width': w,
+          'height': h,
+          'data': frame(w, h, offset),
+        }) as Map?;
+      }
+      expect(last, {
+        'height': 430,
+        'stitched': 5,
+        'tooFast': false,
+        'autoStop': false,
+      });
 
-    final path = '${dir.path}/raw';
-    expect(await native('scrollFinish', {'path': path}), {'width': w, 'height': 430});
-    final raw = File(path).readAsBytesSync();
-    expect(raw, hasLength(w * 430 * 4));
-    // The stitched image is the page from the top.
-    expect(raw, frame(w, 430, 0));
+      final path = '${dir.path}/raw';
+      expect(await native('scrollFinish', {'path': path}), {
+        'width': w,
+        'height': 430,
+      });
+      final raw = File(path).readAsBytesSync();
+      expect(raw, hasLength(w * 430 * 4));
+      // The stitched image is the page from the top.
+      expect(raw, frame(w, 430, 0));
 
-    // The worker is gone; a new session starts empty.
-    expect(await native('scrollFinish', {'path': path}), isNull);
-  });
+      // The worker is gone; a new session starts empty.
+      expect(await native('scrollFinish', {'path': path}), isNull);
+    },
+  );
 
   test('a cancelled session leaves nothing behind', () async {
     NativeScreenCapture(channel: channel);
     await native('scrollBegin');
-    await native('scrollFrame', {'width': 64, 'height': 64, 'data': frame(64, 64, 0)});
+    await native('scrollFrame', {
+      'width': 64,
+      'height': 64,
+      'data': frame(64, 64, 0),
+    });
     await native('scrollCancel');
     expect(await native('scrollFinish', {'path': '/nonexistent/raw'}), isNull);
   });

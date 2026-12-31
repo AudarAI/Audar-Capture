@@ -2,14 +2,19 @@ import '../js_compat.dart';
 
 /// Minimal `latest*.yml` reader (SPEC M-7). `version:` must start a line;
 /// `url:` entries may be indented or list items.
-({String version, List<String> fileUrls})? parseUpdateFeedManifest(String? text) {
+({String version, List<String> fileUrls})? parseUpdateFeedManifest(
+  String? text,
+) {
   if (text == null || text.isEmpty) return null;
-  final v = RegExp(r'''^version:\s*['"]?([^'"\s]+)''', multiLine: true).firstMatch(text);
+  final v = RegExp(
+    r'''^version:\s*['"]?([^'"\s]+)''',
+    multiLine: true,
+  ).firstMatch(text);
   if (v == null) return null;
-  final urls = RegExp(r'''^\s*-?\s*url:\s*['"]?([^'"\s]+)''', multiLine: true)
-      .allMatches(text)
-      .map((m) => m.group(1)!)
-      .toList();
+  final urls = RegExp(
+    r'''^\s*-?\s*url:\s*['"]?([^'"\s]+)''',
+    multiLine: true,
+  ).allMatches(text).map((m) => m.group(1)!).toList();
   return (version: v.group(1)!, fileUrls: urls);
 }
 
@@ -17,7 +22,10 @@ import '../js_compat.dart';
 String? pickInstallerUrl(List<String> fileUrls, String platform) {
   if (fileUrls.isEmpty) return null;
   final ext = platform == 'darwin' ? '.dmg' : '.exe';
-  return fileUrls.firstWhere((u) => u.toLowerCase().endsWith(ext), orElse: () => fileUrls.first);
+  return fileUrls.firstWhere(
+    (u) => u.toLowerCase().endsWith(ext),
+    orElse: () => fileUrls.first,
+  );
 }
 
 const releaseNotesMaxLength = 200;
@@ -53,13 +61,21 @@ String normalizeDistributionId(Object? candidate) {
   return t.isNotEmpty && _distId.hasMatch(t) ? t : '';
 }
 
-String resolveDistributionFromBinary(Map<String, Object?>? pkgConfig, Object? envValue) {
+String resolveDistributionFromBinary(
+  Map<String, Object?>? pkgConfig,
+  Object? envValue,
+) {
   final fromPkg = normalizeDistributionId(pkgConfig?['distributionId']);
   return fromPkg.isNotEmpty ? fromPkg : normalizeDistributionId(envValue);
 }
 
-({bool shouldWrite, String? newValue}) decideDistributionWrite(String fromBinary, String? persisted) {
-  if (fromBinary.isEmpty || persisted == fromBinary) return (shouldWrite: false, newValue: null);
+({bool shouldWrite, String? newValue}) decideDistributionWrite(
+  String fromBinary,
+  String? persisted,
+) {
+  if (fromBinary.isEmpty || persisted == fromBinary) {
+    return (shouldWrite: false, newValue: null);
+  }
   return (shouldWrite: true, newValue: fromBinary);
 }
 
@@ -83,5 +99,7 @@ const toolingArgPrefixes = [
 bool hasPromoBlockingLaunchArgs(List<String> argv, {required bool isPackaged}) {
   final skip = isPackaged ? 1 : 2;
   final extras = argv.length > skip ? argv.sublist(skip) : const <String>[];
-  return extras.any((a) => a != '.' && a.isNotEmpty && !toolingArgPrefixes.any(a.startsWith));
+  return extras.any(
+    (a) => a != '.' && a.isNotEmpty && !toolingArgPrefixes.any(a.startsWith),
+  );
 }

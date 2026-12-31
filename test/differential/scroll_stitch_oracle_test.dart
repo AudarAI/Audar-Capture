@@ -28,12 +28,16 @@ const _paper = [250, 250, 250], _ink = [28, 28, 32];
 List<int> pagePixel(int seed, int x, int y) {
   final line = y ~/ 22;
   final inLine = y % 22;
-  if (line % 13 == 7) return [(y * 3 + x) & 255, (y * 7) & 255, (x * 5 + line) & 255];
+  if (line % 13 == 7) {
+    return [(y * 3 + x) & 255, (y * 7) & 255, (x * 5 + line) & 255];
+  }
   if (line % 10 == 4 && inLine == 18) return const [200, 200, 205];
   if (inLine >= 16) return _paper;
   final word = x ~/ 36;
   final lineLen = 3 + (mix(seed, line, 1) % 6);
-  if (word >= lineLen || x % 36 >= 30 || mix(seed, line, word + 100) % 7 == 0) return _paper;
+  if (word >= lineLen || x % 36 >= 30 || mix(seed, line, word + 100) % 7 == 0) {
+    return _paper;
+  }
   final glyph = (x % 36) ~/ 6;
   final g = mix(seed, line * 8 + glyph, word);
   final col = x % 6;
@@ -43,7 +47,9 @@ List<int> pagePixel(int seed, int x, int y) {
 
 StitchPlane frameAt(Map<String, Object?> spec, int offset) {
   final w = spec['width'] as int, h = spec['height'] as int;
-  final sidebar = spec['sidebar'] as int, header = spec['header'] as int, footer = spec['footer'] as int;
+  final sidebar = spec['sidebar'] as int,
+      header = spec['header'] as int,
+      footer = spec['footer'] as int;
   final seed = spec['seed'] as int;
   final floating = (spec['floating'] as Map?)?.cast<String, int>();
   final data = Uint8List(w * h * 4);
@@ -84,11 +90,19 @@ int fnv(Uint8List bytes) {
 }
 
 void main() {
-  final fixture = jsonDecode(File('test/fixtures/scroll_stitch_oracle.json').readAsStringSync()) as Map;
+  final fixture = jsonDecode(
+    File('test/fixtures/scroll_stitch_oracle.json').readAsStringSync(),
+  ) as Map;
   final scenarios = (fixture['scenarios'] as List).cast<Map<String, Object?>>();
 
   test('the fixture covers the cases that matter', () {
-    expect(scenarios.map((s) => s['name']), containsAll(['sidebar, sticky header and footer', 'starts at the bottom, scrolls up']));
+    expect(
+      scenarios.map((s) => s['name']),
+      containsAll([
+        'sidebar, sticky header and footer',
+        'starts at the bottom, scrolls up',
+      ]),
+    );
   });
 
   for (final s in scenarios) {
@@ -98,7 +112,11 @@ void main() {
       final expected = (s['statuses'] as List).cast<Map<String, Object?>>();
       final engine = StitchEngine();
       for (final (i, o) in offsets.indexed) {
-        expect(engine.submitFrame(frameAt(spec, o)).toJson(), expected[i], reason: 'frame $i at offset $o');
+        expect(
+          engine.submitFrame(frameAt(spec, o)).toJson(),
+          expected[i],
+          reason: 'frame $i at offset $o',
+        );
       }
       expect(engine.height, s['height']);
       expect(fnv(engine.canvas?.toBytes() ?? Uint8List(0)), s['imageHash']);

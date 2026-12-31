@@ -23,7 +23,8 @@ class _Inserter implements TextInserter {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   group('countWords (ignorePunctuation)', () {
     test('documented examples', () {
@@ -47,12 +48,18 @@ void main() {
     });
   });
 
-  test('timeSavedMinutes: typing at 40 wpm minus speaking time, half-up, ≥ 0', () {
-    expect(timeSavedMinutes(totalWords: 0, totalDurationSec: 0), 0);
-    expect(timeSavedMinutes(totalWords: 400, totalDurationSec: 60), 9);
-    expect(timeSavedMinutes(totalWords: 100, totalDurationSec: 0), 3); // 2.5 rounds up
-    expect(timeSavedMinutes(totalWords: 10, totalDurationSec: 600), 0);
-  });
+  test(
+    'timeSavedMinutes: typing at 40 wpm minus speaking time, half-up, ≥ 0',
+    () {
+      expect(timeSavedMinutes(totalWords: 0, totalDurationSec: 0), 0);
+      expect(timeSavedMinutes(totalWords: 400, totalDurationSec: 60), 9);
+      expect(
+        timeSavedMinutes(totalWords: 100, totalDurationSec: 0),
+        3,
+      ); // 2.5 rounds up
+      expect(timeSavedMinutes(totalWords: 10, totalDurationSec: 600), 0);
+    },
+  );
 
   test('RecordStats accumulates results and persists them', () {
     final backend = MemoryConfigBackend();
@@ -70,7 +77,10 @@ void main() {
     expect(stats.sessionCount, 2);
     expect(changes, 2);
     store.flush();
-    final reloaded = RecordStats(UserConfigStore(backend), const Stream.empty());
+    final reloaded = RecordStats(
+      UserConfigStore(backend),
+      const Stream.empty(),
+    );
     expect(reloaded.totalWords, 8);
     expect(reloaded.totalDurationSec, 4);
     stats.dispose();
@@ -81,13 +91,20 @@ void main() {
     test('keeps a successful native paste', () async {
       final native = _Inserter(const InsertResult.ok());
       final clip = _Inserter(const InsertResult.failed(-2));
-      expect((await FallbackInserter(native, clip).insert('hi')).success, isTrue);
+      expect(
+        (await FallbackInserter(native, clip).insert('hi')).success,
+        isTrue,
+      );
       expect(clip.calls, isEmpty);
     });
 
     test('falls back to the clipboard when the paste fails', () async {
-      final native = _Inserter(const InsertResult.failed(-2, 'Audar is frontmost'));
-      final clip = _Inserter(const InsertResult.failed(-2, 'copied to clipboard'));
+      final native = _Inserter(
+        const InsertResult.failed(-2, 'Audar is frontmost'),
+      );
+      final clip = _Inserter(
+        const InsertResult.failed(-2, 'copied to clipboard'),
+      );
       final r = await FallbackInserter(native, clip).insert('hi');
       expect(r.reason, 'copied to clipboard');
       expect(clip.calls, ['hi']);
@@ -103,19 +120,27 @@ void main() {
         {'success': true},
         {
           'success': false,
-          'data': {'errorCode': -1, 'reason': 'Accessibility permission not granted'},
+          'data': {
+            'errorCode': -1,
+            'reason': 'Accessibility permission not granted',
+          },
         },
       ];
       final calls = <MethodCall>[];
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call);
-        if (replies.isEmpty) throw PlatformException(code: 'boom', message: 'bad');
+        if (replies.isEmpty) {
+          throw PlatformException(code: 'boom', message: 'bad');
+        }
         return replies.removeAt(0);
       });
       final bridge = NativeBridge(channel: channel);
       expect((await bridge.insert('a')).success, isTrue);
       final denied = await bridge.insert('b');
-      expect((denied.success, denied.errorCode, denied.reason), (false, -1, 'Accessibility permission not granted'));
+      expect(
+        (denied.success, denied.errorCode, denied.reason),
+        (false, -1, 'Accessibility permission not granted'),
+      );
       expect((await bridge.insert('c')).reason, 'bad');
       expect(calls.first.arguments, {'text': 'a'});
     });
@@ -125,11 +150,14 @@ void main() {
     const channel = MethodChannel('audar/tray');
     tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    Future<void> fromNative(String method, [Object? args]) => messenger.handlePlatformMessage(
-      channel.name,
-      const StandardMethodCodec().encodeMethodCall(MethodCall(method, args)),
-      (_) {},
-    );
+    Future<void> fromNative(String method, [Object? args]) =>
+        messenger.handlePlatformMessage(
+          channel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall(method, args),
+          ),
+          (_) {},
+        );
 
     test('decodes native events and sends options', () async {
       final calls = <MethodCall>[];
@@ -151,26 +179,47 @@ void main() {
       expect((hidden, settings), (1, 1));
       await tray.setAutoHideDockIcon(false);
       await tray.showHint(
-        const TrayHint(title: 't', description: 'd', settingsHint: 's', openSettings: 'o', dismiss: 'x'),
+        const TrayHint(
+          title: 't',
+          description: 'd',
+          settingsHint: 's',
+          openSettings: 'o',
+          dismiss: 'x',
+        ),
       );
       expect(calls.map((c) => c.method), ['setOptions', 'showHint']);
       expect(calls.first.arguments, {'autoHideDockIcon': false});
     });
   });
 
-  test('NativeFloatBarPanel sends updates and survives a missing plugin', () async {
-    const channel = MethodChannel('audar/floatbar');
-    final calls = <MethodCall>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return null;
-    });
-    final panel = NativeFloatBarPanel(channel: channel);
-    await panel.update(phase: 'recording', label: 'Listening', text: 'hello', level: 0.5);
-    await panel.hide();
-    expect(calls.map((c) => c.method), ['update', 'hide']);
-    expect(calls.first.arguments, {'phase': 'recording', 'label': 'Listening', 'text': 'hello', 'level': 0.5});
-    messenger.setMockMethodCallHandler(channel, null);
-    await NativeFloatBarPanel(channel: const MethodChannel('audar/floatbar/none')).hide();
-  });
+  test(
+    'NativeFloatBarPanel sends updates and survives a missing plugin',
+    () async {
+      const channel = MethodChannel('audar/floatbar');
+      final calls = <MethodCall>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        return null;
+      });
+      final panel = NativeFloatBarPanel(channel: channel);
+      await panel.update(
+        phase: 'recording',
+        label: 'Listening',
+        text: 'hello',
+        level: 0.5,
+      );
+      await panel.hide();
+      expect(calls.map((c) => c.method), ['update', 'hide']);
+      expect(calls.first.arguments, {
+        'phase': 'recording',
+        'label': 'Listening',
+        'text': 'hello',
+        'level': 0.5,
+      });
+      messenger.setMockMethodCallHandler(channel, null);
+      await NativeFloatBarPanel(
+        channel: const MethodChannel('audar/floatbar/none'),
+      ).hide();
+    },
+  );
 }

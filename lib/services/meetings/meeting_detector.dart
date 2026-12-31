@@ -47,7 +47,9 @@ const browserBundleIds = {
 /// Whether an app holding the microphone looks like a meeting.
 bool isMeetingAppBundleId(String bundleId) {
   final id = bundleId.toLowerCase();
-  return id.startsWith('us.zoom.') || meetingAppBundleIds.contains(id) || browserBundleIds.contains(id);
+  return id.startsWith('us.zoom.') ||
+      meetingAppBundleIds.contains(id) ||
+      browserBundleIds.contains(id);
 }
 
 class _Session {
@@ -119,15 +121,21 @@ class MeetingDetector {
       if (_subs.isEmpty) {
         _subs
           ..add(platform.micApps.listen(_onApps))
-          ..add(platform.popupStart.listen((_) {
-            final app = _shown;
-            _shown = null;
-            if (app != null) _startRequests.add(app);
-          }))
+          ..add(
+            platform.popupStart.listen((_) {
+              final app = _shown;
+              _shown = null;
+              if (app != null) _startRequests.add(app);
+            }),
+          )
           ..add(platform.popupDismissed.listen((_) => _shown = null));
       }
       _supported = await platform.start();
-      _log.info(_supported ? 'monitoring microphone use' : 'microphone use cannot be monitored on this system');
+      _log.info(
+        _supported
+            ? 'monitoring microphone use'
+            : 'microphone use cannot be monitored on this system',
+      );
     } else if (!enabled() && _running) {
       _running = false;
       await platform.stop();
@@ -137,7 +145,10 @@ class MeetingDetector {
   }
 
   void _onApps(List<MicApp> apps) {
-    final meeting = {for (final a in apps.where((a) => isMeetingAppBundleId(a.bundleId))) a.bundleId: a};
+    final meeting = {
+      for (final a in apps.where((a) => isMeetingAppBundleId(a.bundleId)))
+        a.bundleId: a,
+    };
     for (final key in _sessions.keys.toList()) {
       final s = _sessions[key]!;
       final now = meeting[key];
@@ -167,8 +178,15 @@ class MeetingDetector {
 
   void _maybeShow() {
     if (!_running || !enabled()) return;
-    final candidates = _sessions.values.where((s) => s.sustained && !_notified.contains(s.id)).toList()
-      ..sort((a, b) => a.app.bundleId.toLowerCase().compareTo(b.app.bundleId.toLowerCase()));
+    final candidates =
+        _sessions.values
+            .where((s) => s.sustained && !_notified.contains(s.id))
+            .toList()
+          ..sort(
+            (a, b) => a.app.bundleId.toLowerCase().compareTo(
+              b.app.bundleId.toLowerCase(),
+            ),
+          );
     if (candidates.isEmpty) return;
     if (micBusy()) {
       _log.info('skip popup, microphone busy');
@@ -178,7 +196,13 @@ class MeetingDetector {
     _notified.add(s.id);
     _shown = s.app;
     _log.info('showing popup for ${s.app.name} (${s.app.bundleId})');
-    unawaited(platform.showPopup(appName: s.app.name, bundleId: s.app.bundleId, texts: texts()));
+    unawaited(
+      platform.showPopup(
+        appName: s.app.name,
+        bundleId: s.app.bundleId,
+        texts: texts(),
+      ),
+    );
   }
 
   Future<void> hidePopup() async {

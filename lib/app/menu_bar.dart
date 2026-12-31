@@ -27,7 +27,9 @@ class TrayPresenter {
     stats.addListener(_sync);
     dictation.addListener(_syncRecording);
     _subs = [
-      tray.microphoneSelections.listen((m) => settings.selectMicrophone(m.id, m.label)),
+      tray.microphoneSelections.listen(
+        (m) => settings.selectMicrophone(m.id, m.label),
+      ),
       tray.hiddenToTray.listen((_) => _maybeShowHint()),
     ];
     _sync();
@@ -60,7 +62,9 @@ class TrayPresenter {
       micDefault: l.trayMicDefault,
       noMicDevices: l.trayNoMicDevices,
       timeSaved: l.trayTimeSaved('${stats.timeSaved}'),
-      wordCount: l.trayWordCount(NumberFormat.decimalPattern(l.localeName).format(stats.totalWords)),
+      wordCount: l.trayWordCount(
+        NumberFormat.decimalPattern(l.localeName).format(stats.totalWords),
+      ),
       version: l.trayVersion(version),
       selectedMicrophone: settings.selectedMicrophone,
     );
@@ -144,7 +148,9 @@ class FloatBarPresenter {
       return;
     }
     final active = switch (s.phase) {
-      DictationPhase.opening || DictationPhase.recording || DictationPhase.thinking => true,
+      DictationPhase.opening ||
+      DictationPhase.recording ||
+      DictationPhase.thinking => true,
       _ => false,
     };
     final next = (
@@ -162,7 +168,14 @@ class FloatBarPresenter {
         (next.level - last.level).abs() < levelStep;
     if (!same) {
       _last = next;
-      unawaited(panel.update(phase: next.phase, label: next.label, text: next.text, level: next.level));
+      unawaited(
+        panel.update(
+          phase: next.phase,
+          label: next.label,
+          text: next.text,
+          level: next.level,
+        ),
+      );
     }
     _hideTimer?.cancel();
     _hideTimer = active ? null : Timer(linger, _hide);

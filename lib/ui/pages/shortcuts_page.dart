@@ -24,11 +24,16 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
   HotkeyConfigService get hk => widget.hotkeys;
 
   Future<void> _add(HotkeyFeature f, {int? replaceIndex}) async {
-    final excludeId = replaceIndex == null ? f.id : bindingHotkeyId(f.id, replaceIndex);
+    final excludeId = replaceIndex == null
+        ? f.id
+        : bindingHotkeyId(f.id, replaceIndex);
     final binding = await showDialog<HotkeyBinding>(
       context: context,
-      builder: (_) =>
-          _RecordDialog(hotkeys: hk, excludeId: excludeId, title: trKey(AppLocalizations.of(context), f.i18nKey)),
+      builder: (_) => _RecordDialog(
+        hotkeys: hk,
+        excludeId: excludeId,
+        title: trKey(AppLocalizations.of(context), f.i18nKey),
+      ),
     );
     if (binding == null || !mounted) return;
     final list = hk.getFeatureBindings(f.id);
@@ -38,8 +43,9 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
       list.add(binding);
     }
     if (!hk.setFeatureBindings(f.id, list) && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).shortcutRejected)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).shortcutRejected)),
+      );
     }
     setState(() {});
   }
@@ -70,13 +76,19 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
       title: l.shortcutsTitle,
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(l.shortcutsSubtitle), if (hk.wantsFnSuppression) Text(l.fnSuppressed)],
+        children: [
+          Text(l.shortcutsSubtitle),
+          if (hk.wantsFnSuppression) Text(l.fnSuppressed),
+        ],
       ),
       children: [
         for (final (id, title) in groups) ...[
           GroupLabel(title),
           SettingsCard(
-            children: [for (final f in hotkeyFeatures.where((f) => _group(f) == id)) _featureRow(l, f)],
+            children: [
+              for (final f in hotkeyFeatures.where((f) => _group(f) == id))
+                _featureRow(l, f),
+            ],
           ),
         ],
       ],
@@ -92,12 +104,19 @@ class _ShortcutsPageState extends State<ShortcutsPage> {
         for (final (i, b) in bindings.indexed)
           _KbdPill(
             key: Key('binding-${f.id}-$i'),
-            label: hk.displayLabel(b, mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key)),
+            label: hk.displayLabel(
+              b,
+              mouseLabel: (m) => trKey(l, mouseButtonLabelKey(m).key),
+            ),
             onPressed: () => _add(f, replaceIndex: i),
             onDeleted: () => _remove(f, i),
           ),
         if (bindings.length < f.maxBindings)
-          _AddPill(key: Key('add-${f.id}'), label: l.addShortcut, onPressed: () => _add(f)),
+          _AddPill(
+            key: Key('add-${f.id}'),
+            label: l.addShortcut,
+            onPressed: () => _add(f),
+          ),
       ],
     );
   }
@@ -113,7 +132,10 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AudarColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AudarTokens.s4, vertical: 11),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AudarTokens.s4,
+        vertical: 11,
+      ),
       constraints: const BoxConstraints(minHeight: 54),
       child: Row(
         children: [
@@ -147,7 +169,12 @@ class _KeyRow extends StatelessWidget {
 
 /// A recorded binding (`.kbd-pill`): click to re-record, × to remove.
 class _KbdPill extends StatelessWidget {
-  const _KbdPill({super.key, required this.label, required this.onPressed, required this.onDeleted});
+  const _KbdPill({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    required this.onDeleted,
+  });
   final String label;
   final VoidCallback onPressed;
   final VoidCallback onDeleted;
@@ -186,7 +213,10 @@ class _KbdPill extends StatelessWidget {
                 onTap: onDeleted,
                 borderRadius: BorderRadius.circular(AudarTokens.radiusChip - 2),
                 hoverColor: c.panel2,
-                child: SizedBox.square(dimension: 20, child: Icon(Icons.close_rounded, size: 13, color: c.muted2)),
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: Icon(Icons.close_rounded, size: 13, color: c.muted2),
+                ),
               ),
             ],
           ),
@@ -223,7 +253,11 @@ class _AddPill extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(fontSize: AudarTokens.fsSm, fontWeight: FontWeight.w500, color: c.muted),
+              style: TextStyle(
+                fontSize: AudarTokens.fsSm,
+                fontWeight: FontWeight.w500,
+                color: c.muted,
+              ),
             ),
           ],
         ),
@@ -234,7 +268,11 @@ class _AddPill extends StatelessWidget {
 
 /// Records a key chord: keys held together are collected until all are released.
 class _RecordDialog extends StatefulWidget {
-  const _RecordDialog({required this.hotkeys, required this.excludeId, required this.title});
+  const _RecordDialog({
+    required this.hotkeys,
+    required this.excludeId,
+    required this.title,
+  });
   final HotkeyConfigService hotkeys;
   final String excludeId;
   final String title;
@@ -262,7 +300,10 @@ class _RecordDialogState extends State<_RecordDialog> {
       } else if (e is KeyUpEvent) {
         _down.remove(code);
       }
-      _validation = widget.hotkeys.validateHotkey(_codes, excludeId: widget.excludeId);
+      _validation = widget.hotkeys.validateHotkey(
+        _codes,
+        excludeId: widget.excludeId,
+      );
     });
     return KeyEventResult.handled;
   }
@@ -302,7 +343,10 @@ class _RecordDialogState extends State<_RecordDialog> {
               AnimatedContainer(
                 duration: AudarTokens.state,
                 constraints: const BoxConstraints(minHeight: 120),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: c.panel,
@@ -319,12 +363,22 @@ class _RecordDialogState extends State<_RecordDialog> {
                       Text(
                         '—',
                         key: const Key('recorded-keys'),
-                        style: TextStyle(fontSize: AudarTokens.fsXl, color: c.muted2),
+                        style: TextStyle(
+                          fontSize: AudarTokens.fsXl,
+                          color: c.muted2,
+                        ),
                       )
                     else
-                      KeyCap(shortcutDisplayName(_codes, isMac: _isMac), key: const Key('recorded-keys'), large: true),
+                      KeyCap(
+                        shortcutDisplayName(_codes, isMac: _isMac),
+                        key: const Key('recorded-keys'),
+                        large: true,
+                      ),
                     const SizedBox(height: 12),
-                    Text(l.recordHint.toUpperCase(), style: monoCaps(c, color: c.muted2)),
+                    Text(
+                      l.recordHint.toUpperCase(),
+                      style: monoCaps(c, color: c.muted2),
+                    ),
                   ],
                 ),
               ),
@@ -334,7 +388,9 @@ class _RecordDialogState extends State<_RecordDialog> {
                   Icon(
                     error
                         ? Icons.error_outline_rounded
-                        : (ok ? Icons.check_circle_outline_rounded : Icons.keyboard_rounded),
+                        : (ok
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.keyboard_rounded),
                     size: 15,
                     color: error ? c.danger : (ok ? c.ok : c.muted),
                   ),
@@ -343,7 +399,10 @@ class _RecordDialogState extends State<_RecordDialog> {
                     child: Text(
                       message,
                       key: const Key('validation-message'),
-                      style: TextStyle(fontSize: AudarTokens.fsBase, color: error ? c.danger : (ok ? c.ok : c.muted)),
+                      style: TextStyle(
+                        fontSize: AudarTokens.fsBase,
+                        color: error ? c.danger : (ok ? c.ok : c.muted),
+                      ),
                     ),
                   ),
                 ],
@@ -353,10 +412,15 @@ class _RecordDialogState extends State<_RecordDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
         FilledButton(
           key: const Key('save-shortcut'),
-          onPressed: v?.valid == true ? () => Navigator.pop(context, HotkeyBinding(_codes)) : null,
+          onPressed: v?.valid == true
+              ? () => Navigator.pop(context, HotkeyBinding(_codes))
+              : null,
           child: Text(l.save),
         ),
       ],

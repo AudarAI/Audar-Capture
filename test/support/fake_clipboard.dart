@@ -20,7 +20,15 @@ class FakeClipboard implements ClipboardSource {
   @override
   bool richFormats = true;
 
-  void copy(String kind, {String? text, String? html, List<String>? files, Uint8List? png, String? from, List<ClipRepresentation> formats = const []}) {
+  void copy(
+    String kind, {
+    String? text,
+    String? html,
+    List<String>? files,
+    Uint8List? png,
+    String? from,
+    List<ClipRepresentation> formats = const [],
+  }) {
     count++;
     if (from != null) app = from;
     content = ClipboardReadResult(
@@ -34,7 +42,8 @@ class FakeClipboard implements ClipboardSource {
     );
   }
 
-  void copyText(String text, {String? from}) => copy('text', text: text, from: from);
+  void copyText(String text, {String? from}) =>
+      copy('text', text: text, from: from);
 
   @override
   Future<int> changeCount() async => count;
@@ -62,23 +71,39 @@ class FakeClipboard implements ClipboardSource {
   }
 
   @override
-  Future<ClipboardWriteResult> writeText(String text) async =>
-      _write('text:$text', ClipboardReadResult(changeCount: 0, kind: 'text', text: text));
+  Future<ClipboardWriteResult> writeText(String text) async => _write(
+    'text:$text',
+    ClipboardReadResult(changeCount: 0, kind: 'text', text: text),
+  );
 
   @override
-  Future<ClipboardWriteResult> writeFormats(List<ClipRepresentation> formats, {List<String> filePaths = const []}) async =>
-      filePaths.isNotEmpty
-          ? _write('files:${filePaths.join(',')}', ClipboardReadResult(changeCount: 0, kind: 'file_path', filePaths: filePaths))
-          : _write(
-              'formats:${formats.map((f) => f.format).join(',')}',
-              ClipboardReadResult(
-                changeCount: 0,
-                kind: formats.any((f) => f.format == 'public.png') ? 'image' : 'text',
-                imagePng: formats.where((f) => f.format == 'public.png').firstOrNull?.data,
-                text: 'x',
-                formats: formats,
-              ),
-            );
+  Future<ClipboardWriteResult> writeFormats(
+    List<ClipRepresentation> formats, {
+    List<String> filePaths = const [],
+  }) async => filePaths.isNotEmpty
+      ? _write(
+          'files:${filePaths.join(',')}',
+          ClipboardReadResult(
+            changeCount: 0,
+            kind: 'file_path',
+            filePaths: filePaths,
+          ),
+        )
+      : _write(
+          'formats:${formats.map((f) => f.format).join(',')}',
+          ClipboardReadResult(
+            changeCount: 0,
+            kind: formats.any((f) => f.format == 'public.png')
+                ? 'image'
+                : 'text',
+            imagePng: formats
+                .where((f) => f.format == 'public.png')
+                .firstOrNull
+                ?.data,
+            text: 'x',
+            formats: formats,
+          ),
+        );
 }
 
 class FakeClipboardPanel implements ClipboardPanel {
@@ -130,7 +155,8 @@ class FakeClipboardPanel implements ClipboardPanel {
   Stream<PanelEvent> get events => _events.stream;
 }
 
-class FakeClipboardSettings extends ChangeNotifier implements ClipboardSettings {
+class FakeClipboardSettings extends ChangeNotifier
+    implements ClipboardSettings {
   bool _enabled = true;
   int _max = defaultMaxClips;
   String _ignored = defaultIgnoredApps;
@@ -204,16 +230,23 @@ class FakeScreenCapture implements ScreenCapture {
 
   Future<CaptureStatus> _run(String method, [CaptureTexts? texts]) async {
     calls.add((method, texts));
-    if (status == CaptureStatus.done) board.copy('image', png: Uint8List.fromList([137, 80, 78, 71, calls.length]));
+    if (status == CaptureStatus.done) {
+      board.copy(
+        'image',
+        png: Uint8List.fromList([137, 80, 78, 71, calls.length]),
+      );
+    }
     return status;
   }
 
   @override
   Future<CaptureStatus> screenshot() => _run('screenshot');
   @override
-  Future<CaptureStatus> scrollCapture(CaptureTexts texts) => _run('scrollCapture', texts);
+  Future<CaptureStatus> scrollCapture(CaptureTexts texts) =>
+      _run('scrollCapture', texts);
   @override
-  Future<CaptureStatus> recording(CaptureTexts texts) => _run('recording', texts);
+  Future<CaptureStatus> recording(CaptureTexts texts) =>
+      _run('recording', texts);
 }
 
 /// Records what was opened; [ok] is the answer.

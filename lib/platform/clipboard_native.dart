@@ -29,15 +29,20 @@ abstract interface class ClipboardSource {
   Future<ClipboardWriteResult> writeText(String text);
 
   /// Writes [formats] as one item, or [filePaths] as file URLs.
-  Future<ClipboardWriteResult> writeFormats(List<ClipRepresentation> formats, {List<String> filePaths = const []});
+  Future<ClipboardWriteResult> writeFormats(
+    List<ClipRepresentation> formats, {
+    List<String> filePaths = const [],
+  });
 }
 
 /// `audar/clipboard` (macos/Runner/ClipboardChannel.swift).
 class NativeClipboardSource implements ClipboardSource {
-  NativeClipboardSource({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/clipboard');
+  NativeClipboardSource({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/clipboard');
 
   /// The pasteboard channel only exists in the macOS runner.
-  static ClipboardSource forCurrentPlatform() => Platform.isMacOS ? NativeClipboardSource() : FlutterTextClipboard();
+  static ClipboardSource forCurrentPlatform() =>
+      Platform.isMacOS ? NativeClipboardSource() : FlutterTextClipboard();
 
   final MethodChannel _channel;
 
@@ -55,7 +60,8 @@ class NativeClipboardSource implements ClipboardSource {
   bool get richFormats => true;
 
   @override
-  Future<int> changeCount() async => ((await _call('changeCount'))?['changeCount'] as num?)?.toInt() ?? 0;
+  Future<int> changeCount() async =>
+      ((await _call('changeCount'))?['changeCount'] as num?)?.toInt() ?? 0;
 
   @override
   Future<ClipboardReadResult?> read() async {
@@ -79,20 +85,30 @@ class NativeClipboardSource implements ClipboardSource {
   }
 
   @override
-  Future<String?> frontmostAppName() async => (await _call('frontmostApp'))?['name'] as String?;
+  Future<String?> frontmostAppName() async =>
+      (await _call('frontmostApp'))?['name'] as String?;
 
-  ClipboardWriteResult _written(Map<String, Object?>? m) =>
-      (success: m?['success'] == true, changeCount: (m?['changeCount'] as num?)?.toInt());
+  ClipboardWriteResult _written(Map<String, Object?>? m) => (
+    success: m?['success'] == true,
+    changeCount: (m?['changeCount'] as num?)?.toInt(),
+  );
 
   @override
-  Future<ClipboardWriteResult> writeText(String text) async => _written(await _call('writeText', {'text': text}));
+  Future<ClipboardWriteResult> writeText(String text) async =>
+      _written(await _call('writeText', {'text': text}));
 
   @override
-  Future<ClipboardWriteResult> writeFormats(List<ClipRepresentation> formats, {List<String> filePaths = const []}) async =>
-      _written(await _call('writeFormats', {
-        'formats': [for (final f in formats) {'format': f.format, 'data': f.data}],
-        'filePaths': filePaths,
-      }));
+  Future<ClipboardWriteResult> writeFormats(
+    List<ClipRepresentation> formats, {
+    List<String> filePaths = const [],
+  }) async => _written(
+    await _call('writeFormats', {
+      'formats': [
+        for (final f in formats) {'format': f.format, 'data': f.data},
+      ],
+      'filePaths': filePaths,
+    }),
+  );
 }
 
 /// Plain text through Flutter's clipboard (Windows, Linux, tests). There is
@@ -126,7 +142,11 @@ class FlutterTextClipboard implements ClipboardSource {
   @override
   Future<ClipboardReadResult?> read() async {
     final t = await _text();
-    return ClipboardReadResult(changeCount: _count, kind: t == null || t.isEmpty ? 'empty' : 'text', text: t);
+    return ClipboardReadResult(
+      changeCount: _count,
+      kind: t == null || t.isEmpty ? 'empty' : 'text',
+      text: t,
+    );
   }
 
   @override
@@ -145,13 +165,18 @@ class FlutterTextClipboard implements ClipboardSource {
   }
 
   @override
-  Future<ClipboardWriteResult> writeFormats(List<ClipRepresentation> formats, {List<String> filePaths = const []}) async {
+  Future<ClipboardWriteResult> writeFormats(
+    List<ClipRepresentation> formats, {
+    List<String> filePaths = const [],
+  }) async {
     for (final f in formats) {
       if (f.format == 'public.utf8-plain-text' || f.format == 'text/plain') {
         return writeText(utf8.decode(f.data, allowMalformed: true));
       }
     }
-    return filePaths.isEmpty ? (success: false, changeCount: null) : writeText(filePaths.join('\n'));
+    return filePaths.isEmpty
+        ? (success: false, changeCount: null)
+        : writeText(filePaths.join('\n'));
   }
 }
 
@@ -236,23 +261,32 @@ abstract interface class ClipboardPanel {
 /// `audar/clipboard/panel` (macos/Runner/ClipboardPanel.swift).
 class NativeClipboardPanel implements ClipboardPanel {
   NativeClipboardPanel({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel('audar/clipboard/panel') {
+    : _channel = channel ?? const MethodChannel('audar/clipboard/panel') {
     _channel.setMethodCallHandler((call) async {
       final m = (call.arguments as Map?)?.cast<String, Object?>() ?? const {};
       final id = (m['id'] as num?)?.toInt();
       final e = switch (call.method) {
         'query' => PanelQuery(m['query'] as String? ?? ''),
         'filter' => PanelFilter(m['filter'] as String?),
-        'paste' || 'pastePlain' || 'copy' || 'pin' || 'delete' || 'open' || 'reveal' when id != null =>
-          PanelClipAction(call.method, id),
-        'clearHistory' || 'openApp' || 'hover' || 'hidden' => PanelSignal(call.method),
+        'paste' ||
+        'pastePlain' ||
+        'copy' ||
+        'pin' ||
+        'delete' ||
+        'open' ||
+        'reveal' when id != null => PanelClipAction(call.method, id),
+        'clearHistory' ||
+        'openApp' ||
+        'hover' ||
+        'hidden' => PanelSignal(call.method),
         _ => null,
       };
       if (e != null) _events.add(e);
     });
   }
 
-  static ClipboardPanel forCurrentPlatform() => Platform.isMacOS ? NativeClipboardPanel() : const NoClipboardPanel();
+  static ClipboardPanel forCurrentPlatform() =>
+      Platform.isMacOS ? NativeClipboardPanel() : const NoClipboardPanel();
 
   final MethodChannel _channel;
   final _events = StreamController<PanelEvent>.broadcast();
@@ -268,31 +302,32 @@ class NativeClipboardPanel implements ClipboardPanel {
   }
 
   static Map<String, Object?> _encode(PanelState s) => {
-        'clips': [
-          for (final c in s.clips)
-            {
-              'id': c.id,
-              'type': c.type,
-              'typeLabel': c.typeLabel,
-              'text': c.text,
-              'files': c.files,
-              'image': c.imagePath,
-              'pinned': c.pinned,
-              'meta': c.meta,
-            },
-        ],
-        'query': s.query,
-        'filter': s.filter,
-        'footer': s.footer,
-        'canClear': s.canClear,
-        'texts': s.texts,
-      };
+    'clips': [
+      for (final c in s.clips)
+        {
+          'id': c.id,
+          'type': c.type,
+          'typeLabel': c.typeLabel,
+          'text': c.text,
+          'files': c.files,
+          'image': c.imagePath,
+          'pinned': c.pinned,
+          'meta': c.meta,
+        },
+    ],
+    'query': s.query,
+    'filter': s.filter,
+    'footer': s.footer,
+    'canClear': s.canClear,
+    'texts': s.texts,
+  };
 
   @override
   bool get supported => true;
 
   @override
-  Future<void> show(PanelState state, {bool focus = true}) => _call('show', {..._encode(state), 'focus': focus});
+  Future<void> show(PanelState state, {bool focus = true}) =>
+      _call('show', {..._encode(state), 'focus': focus});
 
   @override
   Future<void> update(PanelState state) => _call('update', _encode(state));
@@ -304,7 +339,8 @@ class NativeClipboardPanel implements ClipboardPanel {
   Future<void> toast(String text) => _call('toast', {'text': text});
 
   @override
-  Future<bool> pasteToTarget() async => (await _call('pasteToTarget') as Map?)?['success'] == true;
+  Future<bool> pasteToTarget() async =>
+      (await _call('pasteToTarget') as Map?)?['success'] == true;
 
   @override
   Stream<PanelEvent> get events => _events.stream;

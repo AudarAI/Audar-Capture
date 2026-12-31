@@ -7,7 +7,12 @@ import 'package:flutter/services.dart';
 typedef MicApp = ({String bundleId, String name, int pid});
 
 /// Texts for the "Meeting Detected" popup, already localised.
-typedef MeetingDetectTexts = ({String title, String startLabel, String subtitle, String closeLabel});
+typedef MeetingDetectTexts = ({
+  String title,
+  String startLabel,
+  String subtitle,
+  String closeLabel,
+});
 
 /// Texts for the end-of-meeting countdown card, already localised.
 typedef MeetingEndTexts = ({
@@ -51,7 +56,11 @@ abstract interface class MeetingDetectPlatform {
   /// The full set, sent whenever it changes.
   Stream<List<MicApp>> get micApps;
 
-  Future<void> showPopup({required String appName, required String bundleId, required MeetingDetectTexts texts});
+  Future<void> showPopup({
+    required String appName,
+    required String bundleId,
+    required MeetingDetectTexts texts,
+  });
   Future<void> hidePopup();
 
   /// "Start Recording" was clicked (the main window is already shown).
@@ -66,7 +75,10 @@ abstract interface class MeetingDetectPlatform {
 
   /// The floating end-of-meeting card,
   /// shown or updated with [seconds] left; Dart owns the countdown.
-  Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds});
+  Future<void> showEndReminder({
+    required MeetingEndTexts texts,
+    required int seconds,
+  });
   Future<void> hideEndReminder();
   Stream<MeetingEndChoice> get endChoices;
 
@@ -76,7 +88,8 @@ abstract interface class MeetingDetectPlatform {
 
 /// `audar/meetings/detect` (macos/Runner/MeetingDetectChannel.swift).
 class NativeMeetingDetect implements MeetingDetectPlatform {
-  NativeMeetingDetect({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/meetings/detect') {
+  NativeMeetingDetect({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/meetings/detect') {
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'micApps':
@@ -100,14 +113,19 @@ class NativeMeetingDetect implements MeetingDetectPlatform {
         case 'endKeep':
           _end.add(const EndKeepRecording());
         case 'endSnooze':
-          _end.add(EndSnooze(((call.arguments as Map?)?['minutes'] as num?)?.toInt() ?? 0));
+          _end.add(
+            EndSnooze(
+              ((call.arguments as Map?)?['minutes'] as num?)?.toInt() ?? 0,
+            ),
+          );
         case 'endHover':
           _end.add(EndHover((call.arguments as Map?)?['hovered'] == true));
       }
     });
   }
 
-  static MeetingDetectPlatform forCurrentPlatform() => Platform.isMacOS ? NativeMeetingDetect() : const NoMeetingDetect();
+  static MeetingDetectPlatform forCurrentPlatform() =>
+      Platform.isMacOS ? NativeMeetingDetect() : const NoMeetingDetect();
 
   final MethodChannel _channel;
   final _apps = StreamController<List<MicApp>>.broadcast();
@@ -138,15 +156,18 @@ class NativeMeetingDetect implements MeetingDetectPlatform {
   Stream<List<MicApp>> get micApps => _apps.stream;
 
   @override
-  Future<void> showPopup({required String appName, required String bundleId, required MeetingDetectTexts texts}) =>
-      _call('showPopup', {
-        'appName': appName,
-        'bundleId': bundleId,
-        'title': texts.title,
-        'startLabel': texts.startLabel,
-        'subtitle': texts.subtitle,
-        'closeLabel': texts.closeLabel,
-      });
+  Future<void> showPopup({
+    required String appName,
+    required String bundleId,
+    required MeetingDetectTexts texts,
+  }) => _call('showPopup', {
+    'appName': appName,
+    'bundleId': bundleId,
+    'title': texts.title,
+    'startLabel': texts.startLabel,
+    'subtitle': texts.subtitle,
+    'closeLabel': texts.closeLabel,
+  });
 
   @override
   Future<void> hidePopup() => _call('hidePopup');
@@ -161,15 +182,21 @@ class NativeMeetingDetect implements MeetingDetectPlatform {
   bool get hasNativePopups => true;
 
   @override
-  Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds}) => _call('showEndReminder', {
-        'title': texts.title,
-        'subtitle': texts.subtitle,
-        'stopLabel': texts.stopLabel,
-        'keepLabel': texts.keepLabel,
-        'snoozeTitle': texts.snoozeTitle,
-        'snoozeOptions': [for (final o in texts.snoozeOptions) {'label': o.label, 'minutes': o.minutes}],
-        'seconds': seconds,
-      });
+  Future<void> showEndReminder({
+    required MeetingEndTexts texts,
+    required int seconds,
+  }) => _call('showEndReminder', {
+    'title': texts.title,
+    'subtitle': texts.subtitle,
+    'stopLabel': texts.stopLabel,
+    'keepLabel': texts.keepLabel,
+    'snoozeTitle': texts.snoozeTitle,
+    'snoozeOptions': [
+      for (final o in texts.snoozeOptions)
+        {'label': o.label, 'minutes': o.minutes},
+    ],
+    'seconds': seconds,
+  });
 
   @override
   Future<void> hideEndReminder() => _call('hideEndReminder');
@@ -190,7 +217,11 @@ class NoMeetingDetect implements MeetingDetectPlatform {
   @override
   Stream<List<MicApp>> get micApps => const Stream.empty();
   @override
-  Future<void> showPopup({required String appName, required String bundleId, required MeetingDetectTexts texts}) async {}
+  Future<void> showPopup({
+    required String appName,
+    required String bundleId,
+    required MeetingDetectTexts texts,
+  }) async {}
   @override
   Future<void> hidePopup() async {}
   @override
@@ -200,7 +231,10 @@ class NoMeetingDetect implements MeetingDetectPlatform {
   @override
   bool get hasNativePopups => false;
   @override
-  Future<void> showEndReminder({required MeetingEndTexts texts, required int seconds}) async {}
+  Future<void> showEndReminder({
+    required MeetingEndTexts texts,
+    required int seconds,
+  }) async {}
   @override
   Future<void> hideEndReminder() async {}
   @override

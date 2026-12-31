@@ -26,7 +26,10 @@ class RecordStats extends ChangeNotifier {
   /// Seconds spent recording.
   double get totalDurationSec => _store.getFloat(_section, 'totalDuration', 0);
   int get sessionCount => _store.getInt(_section, 'sessionCount', 0);
-  int get timeSaved => timeSavedMinutes(totalWords: totalWords, totalDurationSec: totalDurationSec);
+  int get timeSaved => timeSavedMinutes(
+    totalWords: totalWords,
+    totalDurationSec: totalDurationSec,
+  );
 
   /// Adds one session; only sessions with text and a duration count.
   void record(String text, int durationMs) {
@@ -35,7 +38,9 @@ class RecordStats extends ChangeNotifier {
     _store.set(_section, 'totalWords', totalWords + words);
     _store.set(_section, 'totalDuration', totalDurationSec + durationMs / 1000);
     _store.set(_section, 'sessionCount', sessionCount + 1);
-    _log.info('session: $words words, ${durationMs}ms; total $totalWords words, saved ${timeSaved}min');
+    _log.info(
+      'session: $words words, ${durationMs}ms; total $totalWords words, saved ${timeSaved}min',
+    );
     notifyListeners();
   }
 

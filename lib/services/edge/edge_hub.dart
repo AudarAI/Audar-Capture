@@ -8,7 +8,8 @@ import 'package:crypto/crypto.dart';
 const edgeRepo = 'audarai/Audar-ASR-V2-Edge';
 const edgeModelName = 'Audar-ASR-V2-Edge';
 const edgeModelPage = 'https://huggingface.co/$edgeRepo';
-const edgeLicenseUrl = 'https://www.audarai.com/license/audarai-community-license-v1.0';
+const edgeLicenseUrl =
+    'https://www.audarai.com/license/audarai-community-license-v1.0';
 
 /// Only what the local runtime needs: the Python package, the weights, the
 /// checksums and the licence. Benchmarks, images and the CUDA/C++ sources
@@ -16,11 +17,22 @@ const edgeLicenseUrl = 'https://www.audarai.com/license/audarai-community-licens
 bool edgeFileWanted(String path) =>
     path.startsWith('edge/') ||
     path.startsWith('weights/') ||
-    const {'SHA256SUMS', 'LICENSE', 'NOTICE', 'requirements.txt', 'requirements-server.txt'}.contains(path);
+    const {
+      'SHA256SUMS',
+      'LICENSE',
+      'NOTICE',
+      'requirements.txt',
+      'requirements-server.txt',
+    }.contains(path);
 
 /// One file of a snapshot, with what its content must hash to.
 class EdgeFile {
-  const EdgeFile({required this.path, required this.size, this.sha256, this.gitSha1});
+  const EdgeFile({
+    required this.path,
+    required this.size,
+    this.sha256,
+    this.gitSha1,
+  });
 
   final String path;
   final int size;
@@ -34,16 +46,22 @@ class EdgeFile {
   /// Same content as [other], so an installed copy can be reused.
   bool sameContent(EdgeFile other) =>
       size == other.size &&
-      ((sha256 != null && sha256 == other.sha256) || (sha256 == null && gitSha1 != null && gitSha1 == other.gitSha1));
+      ((sha256 != null && sha256 == other.sha256) ||
+          (sha256 == null && gitSha1 != null && gitSha1 == other.gitSha1));
 
-  Map<String, Object?> toJson() => {'path': path, 'size': size, 'sha256': sha256, 'gitSha1': gitSha1};
+  Map<String, Object?> toJson() => {
+    'path': path,
+    'size': size,
+    'sha256': sha256,
+    'gitSha1': gitSha1,
+  };
 
   static EdgeFile fromJson(Map<String, Object?> j) => EdgeFile(
-        path: j['path']! as String,
-        size: (j['size']! as num).toInt(),
-        sha256: j['sha256'] as String?,
-        gitSha1: j['gitSha1'] as String?,
-      );
+    path: j['path']! as String,
+    size: (j['size']! as num).toInt(),
+    sha256: j['sha256'] as String?,
+    gitSha1: j['gitSha1'] as String?,
+  );
 }
 
 /// A pinned revision of the model repository and the files to install from it.
@@ -53,25 +71,42 @@ class EdgeSnapshot {
   final List<EdgeFile> files;
 
   int get totalBytes => files.fold(0, (n, f) => n + f.size);
-  String get shortRevision => revision.length > 7 ? revision.substring(0, 7) : revision;
+  String get shortRevision =>
+      revision.length > 7 ? revision.substring(0, 7) : revision;
 
-  Map<String, Object?> toJson() => {'revision': revision, 'files': [for (final f in files) f.toJson()]};
+  Map<String, Object?> toJson() => {
+    'revision': revision,
+    'files': [for (final f in files) f.toJson()],
+  };
 
   static EdgeSnapshot fromJson(Map<String, Object?> j) => EdgeSnapshot(
-        revision: j['revision']! as String,
-        files: [for (final f in (j['files']! as List)) EdgeFile.fromJson((f as Map).cast<String, Object?>())],
-      );
+    revision: j['revision']! as String,
+    files: [
+      for (final f in (j['files']! as List))
+        EdgeFile.fromJson((f as Map).cast<String, Object?>()),
+    ],
+  );
 }
 
 /// Why a download step failed, in terms the UI can explain.
-enum EdgeFailure { network, unavailable, integrity, diskFull, runtime, server, unsupported, unknown }
+enum EdgeFailure {
+  network,
+  unavailable,
+  integrity,
+  diskFull,
+  runtime,
+  server,
+  unsupported,
+  unknown,
+}
 
 class EdgeException implements Exception {
   EdgeException(this.failure, [this.detail = '']);
   final EdgeFailure failure;
   final String detail;
   @override
-  String toString() => 'EdgeException(${failure.name}${detail.isEmpty ? '' : ': $detail'})';
+  String toString() =>
+      'EdgeException(${failure.name}${detail.isEmpty ? '' : ': $detail'})';
 }
 
 /// Thrown when the user paused or cancelled.
@@ -114,10 +149,18 @@ EdgeException edgeFailureFrom(Object e) {
   if (e is FileSystemException) {
     final code = e.osError?.errorCode;
     // ENOSPC / EDQUOT on macOS.
-    if (code == 28 || code == 69) return EdgeException(EdgeFailure.diskFull, e.message);
-    return EdgeException(EdgeFailure.unknown, '${e.message} ${e.path ?? ''}'.trim());
+    if (code == 28 || code == 69) {
+      return EdgeException(EdgeFailure.diskFull, e.message);
+    }
+    return EdgeException(
+      EdgeFailure.unknown,
+      '${e.message} ${e.path ?? ''}'.trim(),
+    );
   }
-  if (e is SocketException || e is HttpException || e is TimeoutException || e is HandshakeException) {
+  if (e is SocketException ||
+      e is HttpException ||
+      e is TimeoutException ||
+      e is HandshakeException) {
     return EdgeException(EdgeFailure.network, '$e');
   }
   return EdgeException(EdgeFailure.unknown, '$e');
@@ -155,7 +198,12 @@ class EdgeHub {
     this.base = 'https://huggingface.co',
     this.repo = edgeRepo,
     this.wanted = edgeFileWanted,
-    this.required = const ['weights/model.safetensors', 'edge/server.py', 'requirements-server.txt', 'SHA256SUMS'],
+    this.required = const [
+      'weights/model.safetensors',
+      'edge/server.py',
+      'requirements-server.txt',
+      'SHA256SUMS',
+    ],
     HttpClient Function()? client,
   }) : _client = client ?? HttpClient.new;
 
@@ -172,19 +220,30 @@ class EdgeHub {
   static const _userAgent = 'AudarCapture-OnDevice';
 
   /// The newest revision on `main` and the files to install from it.
-  Future<EdgeSnapshot> snapshot({String revision = 'main', EdgeCancelToken? cancel}) async {
-    final uri = Uri.parse('$base/api/models/$repo/revision/$revision?blobs=true');
+  Future<EdgeSnapshot> snapshot({
+    String revision = 'main',
+    EdgeCancelToken? cancel,
+  }) async {
+    final uri = Uri.parse(
+      '$base/api/models/$repo/revision/$revision?blobs=true',
+    );
     final client = _client()..connectionTimeout = const Duration(seconds: 20);
     final off = cancel?.onCancel(() => client.close(force: true));
     try {
       final req = await client.getUrl(uri);
       req.headers.set(HttpHeaders.userAgentHeader, _userAgent);
       final res = await req.close().timeout(const Duration(seconds: 30));
-      final body = await utf8.decodeStream(res).timeout(const Duration(seconds: 30));
-      if (res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 404) {
+      final body = await utf8
+          .decodeStream(res)
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode == 401 ||
+          res.statusCode == 403 ||
+          res.statusCode == 404) {
         throw EdgeException(EdgeFailure.unavailable, 'HTTP ${res.statusCode}');
       }
-      if (res.statusCode != 200) throw EdgeException(EdgeFailure.network, 'HTTP ${res.statusCode}');
+      if (res.statusCode != 200) {
+        throw EdgeException(EdgeFailure.network, 'HTTP ${res.statusCode}');
+      }
       final j = jsonDecode(body) as Map<String, Object?>;
       final sha = j['sha'] as String?;
       final siblings = (j['siblings'] as List?) ?? const [];
@@ -196,17 +255,21 @@ class EdgeHub {
         final path = s['rfilename'] as String? ?? '';
         if (!wanted(path) || !_safePath(path)) continue;
         final lfs = s['lfs'] as Map?;
-        files.add(EdgeFile(
-          path: path,
-          size: ((lfs?['size'] ?? s['size']) as num?)?.toInt() ?? 0,
-          sha256: lfs?['sha256'] as String?,
-          gitSha1: s['blobId'] as String?,
-        ));
+        files.add(
+          EdgeFile(
+            path: path,
+            size: ((lfs?['size'] ?? s['size']) as num?)?.toInt() ?? 0,
+            sha256: lfs?['sha256'] as String?,
+            gitSha1: s['blobId'] as String?,
+          ),
+        );
       }
       // The runtime refuses to load without these, so a snapshot missing
       // them is not installable.
       for (final need in required) {
-        if (!files.any((f) => f.path == need)) throw EdgeException(EdgeFailure.unavailable, 'missing $need');
+        if (!files.any((f) => f.path == need)) {
+          throw EdgeException(EdgeFailure.unavailable, 'missing $need');
+        }
       }
       if (files.any((f) => f.sha256 == null && f.gitSha1 == null)) {
         throw EdgeException(EdgeFailure.unavailable, 'file without checksum');
@@ -225,9 +288,12 @@ class EdgeHub {
   }
 
   static bool _safePath(String p) =>
-      p.isNotEmpty && !p.startsWith('/') && !p.split('/').any((s) => s.isEmpty || s == '.' || s == '..');
+      p.isNotEmpty &&
+      !p.startsWith('/') &&
+      !p.split('/').any((s) => s.isEmpty || s == '.' || s == '..');
 
-  Uri fileUrl(String revision, String path) => Uri.parse('$base/$repo/resolve/$revision/$path');
+  Uri fileUrl(String revision, String path) =>
+      Uri.parse('$base/$repo/resolve/$revision/$path');
 
   /// Downloads [file] to [dest], resuming a `.part` left by an earlier try.
   /// [onBytes] gets every newly received byte count (negative when a partial
@@ -273,22 +339,36 @@ class EdgeHub {
           final req = await client.getUrl(uri);
           req.followRedirects = false;
           req.headers.set(HttpHeaders.userAgentHeader, _userAgent);
-          if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
+          if (have > 0) {
+            req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
+          }
           final r = await req.close().timeout(const Duration(seconds: 30));
           if (r.isRedirect || (r.statusCode >= 300 && r.statusCode < 400)) {
             final loc = r.headers.value(HttpHeaders.locationHeader);
             await r.drain<void>();
-            if (loc == null) throw EdgeException(EdgeFailure.network, 'redirect without location');
+            if (loc == null) {
+              throw EdgeException(
+                EdgeFailure.network,
+                'redirect without location',
+              );
+            }
             uri = uri.resolve(loc);
             continue;
           }
           res = r;
           break;
         }
-        if (res == null) throw EdgeException(EdgeFailure.network, 'too many redirects');
-        if (res.statusCode == 401 || res.statusCode == 403 || res.statusCode == 404) {
+        if (res == null) {
+          throw EdgeException(EdgeFailure.network, 'too many redirects');
+        }
+        if (res.statusCode == 401 ||
+            res.statusCode == 403 ||
+            res.statusCode == 404) {
           await res.drain<void>();
-          throw EdgeException(EdgeFailure.unavailable, 'HTTP ${res.statusCode} for ${file.path}');
+          throw EdgeException(
+            EdgeFailure.unavailable,
+            'HTTP ${res.statusCode} for ${file.path}',
+          );
         }
         if (res.statusCode == 416 && have > 0) {
           // The range is past the end: the partial file is not of this
@@ -305,7 +385,9 @@ class EdgeHub {
           hasher = _Hasher(file);
           sink = part.openWrite();
         } else if (res.statusCode == 206 || res.statusCode == 200) {
-          sink = part.openWrite(mode: have > 0 ? FileMode.append : FileMode.write);
+          sink = part.openWrite(
+            mode: have > 0 ? FileMode.append : FileMode.write,
+          );
         } else {
           await res.drain<void>();
           throw EdgeException(EdgeFailure.network, 'HTTP ${res.statusCode}');

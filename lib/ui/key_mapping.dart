@@ -5,29 +5,59 @@ import '../core/hotkeys/keyboard.dart';
 typedef _Codes = (int mac, int win);
 
 const _letters = [
-  (PhysicalKeyboardKey.keyA, 0), (PhysicalKeyboardKey.keyB, 11), (PhysicalKeyboardKey.keyC, 8), //
-  (PhysicalKeyboardKey.keyD, 2), (PhysicalKeyboardKey.keyE, 14), (PhysicalKeyboardKey.keyF, 3),
-  (PhysicalKeyboardKey.keyG, 5), (PhysicalKeyboardKey.keyH, 4), (PhysicalKeyboardKey.keyI, 34),
-  (PhysicalKeyboardKey.keyJ, 38), (PhysicalKeyboardKey.keyK, 40), (PhysicalKeyboardKey.keyL, 37),
-  (PhysicalKeyboardKey.keyM, 46), (PhysicalKeyboardKey.keyN, 45), (PhysicalKeyboardKey.keyO, 31),
-  (PhysicalKeyboardKey.keyP, 35), (PhysicalKeyboardKey.keyQ, 12), (PhysicalKeyboardKey.keyR, 15),
-  (PhysicalKeyboardKey.keyS, 1), (PhysicalKeyboardKey.keyT, 17), (PhysicalKeyboardKey.keyU, 32),
-  (PhysicalKeyboardKey.keyV, 9), (PhysicalKeyboardKey.keyW, 13), (PhysicalKeyboardKey.keyX, 7),
+  (PhysicalKeyboardKey.keyA, 0),
+  (PhysicalKeyboardKey.keyB, 11),
+  (PhysicalKeyboardKey.keyC, 8), //
+  (PhysicalKeyboardKey.keyD, 2),
+  (PhysicalKeyboardKey.keyE, 14),
+  (PhysicalKeyboardKey.keyF, 3),
+  (PhysicalKeyboardKey.keyG, 5),
+  (PhysicalKeyboardKey.keyH, 4),
+  (PhysicalKeyboardKey.keyI, 34),
+  (PhysicalKeyboardKey.keyJ, 38),
+  (PhysicalKeyboardKey.keyK, 40),
+  (PhysicalKeyboardKey.keyL, 37),
+  (PhysicalKeyboardKey.keyM, 46),
+  (PhysicalKeyboardKey.keyN, 45),
+  (PhysicalKeyboardKey.keyO, 31),
+  (PhysicalKeyboardKey.keyP, 35),
+  (PhysicalKeyboardKey.keyQ, 12),
+  (PhysicalKeyboardKey.keyR, 15),
+  (PhysicalKeyboardKey.keyS, 1),
+  (PhysicalKeyboardKey.keyT, 17),
+  (PhysicalKeyboardKey.keyU, 32),
+  (PhysicalKeyboardKey.keyV, 9),
+  (PhysicalKeyboardKey.keyW, 13),
+  (PhysicalKeyboardKey.keyX, 7),
   (PhysicalKeyboardKey.keyY, 16), (PhysicalKeyboardKey.keyZ, 6),
 ];
 
 const _digits = [
-  (PhysicalKeyboardKey.digit0, 29), (PhysicalKeyboardKey.digit1, 18), (PhysicalKeyboardKey.digit2, 19), //
-  (PhysicalKeyboardKey.digit3, 20), (PhysicalKeyboardKey.digit4, 21), (PhysicalKeyboardKey.digit5, 23),
-  (PhysicalKeyboardKey.digit6, 22), (PhysicalKeyboardKey.digit7, 26), (PhysicalKeyboardKey.digit8, 28),
+  (PhysicalKeyboardKey.digit0, 29),
+  (PhysicalKeyboardKey.digit1, 18),
+  (PhysicalKeyboardKey.digit2, 19), //
+  (PhysicalKeyboardKey.digit3, 20),
+  (PhysicalKeyboardKey.digit4, 21),
+  (PhysicalKeyboardKey.digit5, 23),
+  (PhysicalKeyboardKey.digit6, 22),
+  (PhysicalKeyboardKey.digit7, 26),
+  (PhysicalKeyboardKey.digit8, 28),
   (PhysicalKeyboardKey.digit9, 25),
 ];
 
 const _fKeys = [
-  (PhysicalKeyboardKey.f1, 122), (PhysicalKeyboardKey.f2, 120), (PhysicalKeyboardKey.f3, 99), //
-  (PhysicalKeyboardKey.f4, 118), (PhysicalKeyboardKey.f5, 96), (PhysicalKeyboardKey.f6, 97),
-  (PhysicalKeyboardKey.f7, 98), (PhysicalKeyboardKey.f8, 100), (PhysicalKeyboardKey.f9, 101),
-  (PhysicalKeyboardKey.f10, 109), (PhysicalKeyboardKey.f11, 103), (PhysicalKeyboardKey.f12, 111),
+  (PhysicalKeyboardKey.f1, 122),
+  (PhysicalKeyboardKey.f2, 120),
+  (PhysicalKeyboardKey.f3, 99), //
+  (PhysicalKeyboardKey.f4, 118),
+  (PhysicalKeyboardKey.f5, 96),
+  (PhysicalKeyboardKey.f6, 97),
+  (PhysicalKeyboardKey.f7, 98),
+  (PhysicalKeyboardKey.f8, 100),
+  (PhysicalKeyboardKey.f9, 101),
+  (PhysicalKeyboardKey.f10, 109),
+  (PhysicalKeyboardKey.f11, 103),
+  (PhysicalKeyboardKey.f12, 111),
 ];
 
 /// Physical key → (mac kVK code, Windows VK code) for the in-app shortcut

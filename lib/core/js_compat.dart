@@ -20,7 +20,8 @@ final RegExp _trailingWs = RegExp(r'\s+$');
 final RegExp _anyWsRun = RegExp(r'\s+');
 
 /// JS `String.prototype.trim`. Unlike Dart's `trim()`, U+0085 is *not* stripped.
-String jsTrim(String s) => s.replaceFirst(_leadingWs, '').replaceFirst(_trailingWs, '');
+String jsTrim(String s) =>
+    s.replaceFirst(_leadingWs, '').replaceFirst(_trailingWs, '');
 
 /// JS `String.prototype.trimEnd`.
 String jsTrimEnd(String s) => s.replaceFirst(_trailingWs, '');
@@ -38,7 +39,8 @@ bool jsTruthy(Object? v) {
 }
 
 /// `a ?? b` where `undefined` also counts as nullish.
-T? jsNullish<T>(Object? v, T? fallback) => (v == null || v is JsUndefined) ? fallback : v as T?;
+T? jsNullish<T>(Object? v, T? fallback) =>
+    (v == null || v is JsUndefined) ? fallback : v as T?;
 
 final RegExp _decimal = RegExp(r'^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$');
 final RegExp _radix = RegExp(r'^0([xXoObB])([0-9a-fA-F]+)$');
@@ -61,7 +63,11 @@ double jsNumber(Object? v) {
   }
   final r = _radix.firstMatch(s);
   if (r != null) {
-    final base = switch (r.group(1)!.toLowerCase()) { 'x' => 16, 'o' => 8, _ => 2 };
+    final base = switch (r.group(1)!.toLowerCase()) {
+      'x' => 16,
+      'o' => 8,
+      _ => 2,
+    };
     final n = BigInt.tryParse(r.group(2)!, radix: base);
     return n == null ? double.nan : n.toDouble();
   }
@@ -70,7 +76,8 @@ double jsNumber(Object? v) {
 }
 
 /// JS `Number.isInteger`.
-bool jsIsInteger(Object? v) => v is int || (v is double && v.isFinite && v == v.truncateToDouble());
+bool jsIsInteger(Object? v) =>
+    v is int || (v is double && v.isFinite && v == v.truncateToDouble());
 
 /// JS `Math.round` (rounds .5 towards +∞).
 num jsRound(num v) => (v + 0.5).floorToDouble();
@@ -82,7 +89,9 @@ String jsString(Object? v) {
   if (v is double) {
     if (v.isNaN) return 'NaN';
     if (v.isInfinite) return v > 0 ? 'Infinity' : '-Infinity';
-    if (v == v.truncateToDouble() && v.abs() < 1e21) return v.toInt().toString();
+    if (v == v.truncateToDouble() && v.abs() < 1e21) {
+      return v.toInt().toString();
+    }
   }
   return v.toString();
 }

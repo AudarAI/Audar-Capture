@@ -16,14 +16,17 @@ void main() {
   late FakeEdgeHub hub;
   var requirements = 'nemo-toolkit==3.0.0 --hash=sha256:aa';
 
-  SpeakerModelManager make({ServiceStarter? startService, Duration idleStop = const Duration(seconds: 60)}) =>
-      SpeakerModelManager(
-        edge: edge,
-        hub: hub,
-        assets: (key) async => key.endsWith('.txt') ? requirements : 'print("service")',
-        startService: startService,
-        idleStop: idleStop,
-      );
+  SpeakerModelManager make({
+    ServiceStarter? startService,
+    Duration idleStop = const Duration(seconds: 60),
+  }) => SpeakerModelManager(
+    edge: edge,
+    hub: hub,
+    assets: (key) async =>
+        key.endsWith('.txt') ? requirements : 'print("service")',
+    startService: startService,
+    idleStop: idleStop,
+  );
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('audar-speakers-');
@@ -51,53 +54,83 @@ void main() {
     await edge.install();
   }
 
-  test('needs the on-device model first; offered once it is installed', () async {
-    final s = make();
-    await s.init();
-    expect(s.phase, SpeakerPhase.needsEdge);
-    expect(s.connector, isNull);
-    await installEdge();
-    expect(s.phase, SpeakerPhase.notInstalled);
-    expect(s.connector, isNull);
-    s.dispose();
-  });
+  test(
+    'needs the on-device model first; offered once it is installed',
+    () async {
+      final s = make();
+      await s.init();
+      expect(s.phase, SpeakerPhase.needsEdge);
+      expect(s.connector, isNull);
+      await installEdge();
+      expect(s.phase, SpeakerPhase.notInstalled);
+      expect(s.connector, isNull);
+      s.dispose();
+    },
+  );
 
-  test('installs the pinned weights and locked packages beside the speech runtime', () async {
-    await installEdge();
-    final s = make();
-    await s.init();
-    final stages = <String?>[];
-    s.addListener(() => stages.add(s.stage));
-    await s.install();
+  test(
+    'installs the pinned weights and locked packages beside the speech runtime',
+    () async {
+      await installEdge();
+      final s = make();
+      await s.init();
+      final stages = <String?>[];
+      s.addListener(() => stages.add(s.stage));
+      await s.install();
 
-    expect(s.phase, SpeakerPhase.ready, reason: '${s.failure}');
-    expect(s.isInstalled, isTrue);
-    expect(stages.toSet().containsAll(['download', 'packages', 'convert', 'check']), isTrue);
-    expect(hub.downloaded, containsAll(['config.yaml', 'model.safetensors']));
+      expect(s.phase, SpeakerPhase.ready, reason: '${s.failure}');
+      expect(s.isInstalled, isTrue);
+      expect(
+        stages.toSet().containsAll([
+          'download',
+          'packages',
+          'convert',
+          'check',
+        ]),
+        isTrue,
+      );
+      expect(hub.downloaded, containsAll(['config.yaml', 'model.safetensors']));
 
-    final pip = runtime.uvCalls.firstWhere((a) => a.contains('pip'));
-    expect(pip, containsAll(['--target', '--no-deps', '--require-hashes', '--compile-bytecode', '--python']));
-    expect(pip[pip.indexOf('--python') + 1], runtime.python, reason: 'the speech model\'s interpreter');
-    expect(runtime.pyCalls.map((a) => a[2]), ['convert', 'check']);
+      final pip = runtime.uvCalls.firstWhere((a) => a.contains('pip'));
+      expect(
+        pip,
+        containsAll([
+          '--target',
+          '--no-deps',
+          '--require-hashes',
+          '--compile-bytecode',
+          '--python',
+        ]),
+      );
+      expect(
+        pip[pip.indexOf('--python') + 1],
+        runtime.python,
+        reason: 'the speech model\'s interpreter',
+      );
+      expect(runtime.pyCalls.map((a) => a[2]), ['convert', 'check']);
 
-    expect(await File('${s.modelDir.path}/model.safetensors').readAsString(), 'fp16');
-    expect(await File('${s.modelDir.path}/config.yaml').exists(), isTrue);
-    expect(await Directory('${s.siteDir.path}/nemo').exists(), isTrue);
-    expect(await Directory('${s.root.path}/staging').exists(), isFalse);
-    expect(s.connector, isNotNull);
+      expect(
+        await File('${s.modelDir.path}/model.safetensors').readAsString(),
+        'fp16',
+      );
+      expect(await File('${s.modelDir.path}/config.yaml').exists(), isTrue);
+      expect(await Directory('${s.siteDir.path}/nemo').exists(), isTrue);
+      expect(await Directory('${s.root.path}/staging').exists(), isFalse);
+      expect(s.connector, isNotNull);
 
-    // Survives a restart; a different package lock means it must be redone.
-    final again = make();
-    await again.init();
-    expect(again.phase, SpeakerPhase.ready);
-    requirements = 'nemo-toolkit==3.1.0 --hash=sha256:bb';
-    final changed = make();
-    await changed.init();
-    expect(changed.phase, SpeakerPhase.notInstalled);
-    for (final m in [s, again, changed]) {
-      m.dispose();
-    }
-  });
+      // Survives a restart; a different package lock means it must be redone.
+      final again = make();
+      await again.init();
+      expect(again.phase, SpeakerPhase.ready);
+      requirements = 'nemo-toolkit==3.1.0 --hash=sha256:bb';
+      final changed = make();
+      await changed.init();
+      expect(changed.phase, SpeakerPhase.notInstalled);
+      for (final m in [s, again, changed]) {
+        m.dispose();
+      }
+    },
+  );
 
   test('refuses weights that are not the pinned ones', () async {
     await installEdge();
@@ -112,21 +145,24 @@ void main() {
     s.dispose();
   });
 
-  test('a failed check leaves nothing half-installed; retry installs again', () async {
-    await installEdge();
-    runtime.failCheck = true;
-    final s = make();
-    await s.init();
-    await s.install();
-    expect(s.phase, SpeakerPhase.failed);
-    expect(s.failedDuring, SpeakerPhase.installing);
-    expect(s.isInstalled, isFalse);
-    expect(await s.modelDir.exists(), isFalse);
-    runtime.failCheck = false;
-    await s.retry();
-    expect(s.phase, SpeakerPhase.ready);
-    s.dispose();
-  });
+  test(
+    'a failed check leaves nothing half-installed; retry installs again',
+    () async {
+      await installEdge();
+      runtime.failCheck = true;
+      final s = make();
+      await s.init();
+      await s.install();
+      expect(s.phase, SpeakerPhase.failed);
+      expect(s.failedDuring, SpeakerPhase.installing);
+      expect(s.isInstalled, isFalse);
+      expect(await s.modelDir.exists(), isFalse);
+      runtime.failCheck = false;
+      await s.retry();
+      expect(s.phase, SpeakerPhase.ready);
+      s.dispose();
+    },
+  );
 
   test('remove deletes only the speaker files; removing the speech model removes them too', () async {
     await installEdge();
@@ -152,7 +188,10 @@ void main() {
     Future<SpeakerModelManager> installed() async {
       await installEdge();
       service = _FakeService();
-      final m = make(startService: service.start, idleStop: const Duration(milliseconds: 300));
+      final m = make(
+        startService: service.start,
+        idleStop: const Duration(milliseconds: 300),
+      );
       await m.init();
       await m.install();
       expect(m.isInstalled, isTrue, reason: '${m.failure}');
@@ -167,21 +206,32 @@ void main() {
 
     tearDown(() => service.closeAll());
 
-    test('loads while a meeting app has the microphone and stops after it leaves', () async {
-      final m = await installed();
-      m.keepWarm(true);
-      await until(() => m.phase == SpeakerPhase.running);
-      expect(m.phase, SpeakerPhase.running);
-      expect(service.starts, 1);
+    test(
+      'loads while a meeting app has the microphone and stops after it leaves',
+      () async {
+        final m = await installed();
+        m.keepWarm(true);
+        await until(() => m.phase == SpeakerPhase.running);
+        expect(m.phase, SpeakerPhase.running);
+        expect(service.starts, 1);
 
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      expect(service.kills, 0, reason: 'kept while the call is on, past the idle time');
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        expect(
+          service.kills,
+          0,
+          reason: 'kept while the call is on, past the idle time',
+        );
 
-      m.keepWarm(false);
-      await until(() => service.kills == 1);
-      expect(service.kills, 1, reason: 'stopped after the idle time once the call ended');
-      m.dispose();
-    });
+        m.keepWarm(false);
+        await until(() => service.kills == 1);
+        expect(
+          service.kills,
+          1,
+          reason: 'stopped after the idle time once the call ended',
+        );
+        m.dispose();
+      },
+    );
 
     test('turning it on twice starts one service', () async {
       final m = await installed();
@@ -212,7 +262,12 @@ class _FakeService {
   var kills = 0;
   final _servers = <HttpServer>[];
 
-  Future<Process> start(String executable, List<String> args, {Map<String, String>? environment, String? workingDirectory}) async {
+  Future<Process> start(
+    String executable,
+    List<String> args, {
+    Map<String, String>? environment,
+    String? workingDirectory,
+  }) async {
     starts++;
     final port = int.parse(args[3]);
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);

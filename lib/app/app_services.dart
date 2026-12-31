@@ -18,6 +18,7 @@ import '../platform/meeting_detect_native.dart';
 import '../platform/clip_player.dart';
 import '../platform/native_mic.dart';
 import '../platform/mic_capture.dart';
+import '../platform/microphones.dart';
 import '../platform/platform_services.dart';
 import '../platform/permission_helper_panel.dart';
 import '../platform/screen_capture_native.dart';
@@ -57,12 +58,11 @@ import 'app_locale.dart';
 import 'menu_bar.dart';
 import 'settings_repository.dart';
 
-
 HotkeyPlatform currentHotkeyPlatform() => Platform.isMacOS
     ? HotkeyPlatform.mac
     : Platform.isWindows
-        ? HotkeyPlatform.windows
-        : HotkeyPlatform.linux;
+    ? HotkeyPlatform.windows
+    : HotkeyPlatform.linux;
 
 /// Composition root: builds the object graph used by the UI.
 class AppServices {
@@ -96,7 +96,11 @@ class AppServices {
     this.tray = const NoAppTray(),
     this.trayPresenter,
     this.floatBarPresenter,
+    this.microphones = const NoMicrophoneDevices(),
+    this.dictationOnDevice = _cloud,
   });
+
+  static bool _cloud() => false;
 
   final SettingsRepository settings;
   final HotkeyConfigService hotkeys;
@@ -172,21 +176,33 @@ class AppServices {
   /// Import / export panels.
   final FileDialogs fileDialogs;
 
+  /// Audio inputs to choose from (the setup guide's input selector).
+  final MicrophoneDevices microphones;
+
+  /// Whether dictation is transcribed on this Mac right now (the on-device
+  /// engine) rather than by Audar Cloud. Read per call, like dictation does.
+  final bool Function() dictationOnDevice;
+
   /// Locale the UI should render in right now.
   Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
 
   static String _home() =>
-      Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
+      Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      Directory.systemTemp.path;
 
   static File defaultConfigFile() => File('${_home()}/.audar/user-config.json');
 
   static Directory defaultLogDir() => Directory('${_home()}/.audar/logs');
 
-  static Directory defaultMeetingsDir() => Directory('${_home()}/.audar/meetings');
+  static Directory defaultMeetingsDir() =>
+      Directory('${_home()}/.audar/meetings');
 
-  static Directory defaultLiveTranslateDir() => Directory('${_home()}/.audar/live-translate');
+  static Directory defaultLiveTranslateDir() =>
+      Directory('${_home()}/.audar/live-translate');
 
-  static Directory defaultClipboardDir() => Directory('${_home()}/.audar/clipboard');
+  static Directory defaultClipboardDir() =>
+      Directory('${_home()}/.audar/clipboard');
 
   static Directory defaultEdgeDir() => Directory('${_home()}/.audar/on-device');
 
@@ -213,6 +229,7 @@ class AppServices {
     SystemAudioCapture? systemAudio,
     ClipPlayer? clipPlayer,
     FileDialogs? fileDialogs,
+    MicrophoneDevices? microphones,
     MeetingDetectPlatform? meetingDetect,
     TextInserter? inserter,
     SystemPermissions? permissions,
@@ -225,13 +242,20 @@ class AppServices {
     String? systemLocale,
     DateTime Function()? clock,
   }) {
-    final store = UserConfigStore(backend ?? JsonFileConfigBackend(defaultConfigFile()));
+    final store = UserConfigStore(
+      backend ?? JsonFileConfigBackend(defaultConfigFile()),
+    );
     final settings = SettingsRepository(store);
     final hp = platform ?? currentHotkeyPlatform();
     final locale = systemLocale ?? Platform.localeName;
     // Validation messages, tray texts etc. use the currently selected UI language.
-    AppLocalizations l10n() => lookupAppLocalizations(resolveAppLocale(settings.language, locale));
-    final hotkeys = HotkeyConfigService(store, platform: hp, translate: (key) => trKey(l10n(), key));
+    AppLocalizations l10n() =>
+        lookupAppLocalizations(resolveAppLocale(settings.language, locale));
+    final hotkeys = HotkeyConfigService(
+      store,
+      platform: hp,
+      translate: (key) => trKey(l10n(), key),
+    );
     // Hands-free (no wake) is merged into hands-free; its keys move there.
     hotkeys.moveFeatureBindings('handsFreeNoWake', 'handsFree');
     final audarAuth = AudarAuth(
@@ -244,7 +268,9 @@ class AppServices {
     );
     final audarTokens = AudarTokenProvider(
       apiBase: () => Uri.parse(settings.audarApiBase),
-      authHeaders: () async => {'Authorization': 'Bearer ${await audarAuth.accessToken()}'},
+      authHeaders: () async => {
+        'Authorization': 'Bearer ${await audarAuth.accessToken()}',
+      },
       onUnauthorized: audarAuth.forceRefresh,
       clock: clock,
       http: audarHttp,
@@ -260,54 +286,76 @@ class AppServices {
       if (settings.speechEngine != 'edge') return false;
       if (!settings.edgeCloudFallback) return true;
       final p = edgeModel.phase;
-      return edgeModel.isInstalled && p != EdgePhase.failed && p != EdgePhase.settingUp;
+      return edgeModel.isInstalled &&
+          p != EdgePhase.failed &&
+          p != EdgePhase.settingUp;
     }
 
     final dictation = DictationController(
       capture: mic,
       // Dictation pastes through the clipboard; that is not a user copy.
-      inserter: _UnrecordedInserter(inserter ?? FallbackInserter.forCurrentPlatform(), () => clipboard),
+      inserter: _UnrecordedInserter(
+        inserter ?? FallbackInserter.forCurrentPlatform(),
+        () => clipboard,
+      ),
       // Settings are read per utterance, so changes need no restart.
       createSession: (sid, codec) => useEdge()
           ? EdgeSttSession(
               endpoint: edgeModel.ensureRunning,
               readyEndpoint: () => edgeModel.endpoint,
               sampleRate: switch (mic) {
-                RecordMicCapture(:final sampleRate) || NativeMic(:final sampleRate) => sampleRate,
+                RecordMicCapture(:final sampleRate) ||
+                NativeMic(:final sampleRate) => sampleRate,
                 _ => NativeMic.speechSampleRate,
               },
-              options: EdgeSttOptions(mode: settings.edgeMode, beams: settings.edgeQuality == 'fast' ? 1 : 4),
+              options: EdgeSttOptions(
+                mode: settings.edgeMode,
+                beams: settings.edgeQuality == 'fast' ? 1 : 4,
+              ),
             )
           : AudarSttSession(
               tokens: audarTokens,
               connector: audarConnector ?? IoAudarSocket.connect,
               wsBase: settings.audarWsBase,
               codec: codec,
-              language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+              language: settings.audarLanguage.isEmpty
+                  ? null
+                  : settings.audarLanguage,
             ),
       clock: clock,
       settings: () => DictationSettings(
         dictationEnabled: settings.dictationEnabled,
         agentModeEnabled: settings.agentModeEnabled,
         showMiddleResult: settings.showDictationMiddleResult,
-        microphoneId: settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
+        microphoneId: settings.selectedMicrophone.isEmpty
+            ? null
+            : settings.selectedMicrophone,
       ),
       contextProvider: () async => {
         'language': normalizeOsLocale(locale),
         'language_settings': settings.languageSettings(locale),
         if (settings.spokenLanguages.isNotEmpty)
-          'spoken_languages': applyVariantsToSpokenLanguages(settings.spokenLanguages, settings.outputLanguageMap(locale)),
-        'os': {'type': Platform.operatingSystem, 'version': Platform.operatingSystemVersion},
+          'spoken_languages': applyVariantsToSpokenLanguages(
+            settings.spokenLanguages,
+            settings.outputLanguageMap(locale),
+          ),
+        'os': {
+          'type': Platform.operatingSystem,
+          'version': Platform.operatingSystemVersion,
+        },
         'app': {'version': appVersion},
       },
     );
-    final perms = permissions ?? NativeSystemPermissions.forCurrentPlatform(opener: urlOpener);
+    final perms =
+        permissions ??
+        NativeSystemPermissions.forCurrentPlatform(opener: urlOpener);
     // The panel and diagnostics only exist in the macOS runner.
-    final native = perms is NativeSystemPermissions ? NativePermissionHelper() : null;
+    final native = perms is NativeSystemPermissions
+        ? NativePermissionHelper()
+        : null;
     final panel = dragHelperPanel ?? native;
     final tap = nativeHotkeys ?? NativeGlobalHotkeys.forCurrentPlatform();
-    final globalHotkeys =
-        tap.supported
+    final globalHotkeys = tap.supported
         ? GlobalHotkeyService(
             native: tap,
             hotkeys: hotkeys,
@@ -318,7 +366,10 @@ class AppServices {
         : null;
     unawaited(globalHotkeys?.start());
     clipboard = ClipboardManager(
-      store: ClipStore(clipboardDir ?? defaultClipboardDir(), thumbnailer: scalePng),
+      store: ClipStore(
+        clipboardDir ?? defaultClipboardDir(),
+        thumbnailer: scalePng,
+      ),
       source: clipboardSource ?? NativeClipboardSource.forCurrentPlatform(),
       panel: clipboardPanel ?? NativeClipboardPanel.forCurrentPlatform(),
       settings: settings,
@@ -339,31 +390,59 @@ class AppServices {
     audarAuth.addListener(() {
       final was = authStatus;
       authStatus = audarAuth.status;
-      if (was == AudarAuthStatus.signingIn && authStatus == AudarAuthStatus.signedIn) {
+      if (was == AudarAuthStatus.signingIn &&
+          authStatus == AudarAuthStatus.signedIn) {
         unawaited(appTray.showWindow());
       }
     });
     final stats = RecordStats(store, dictation.results);
     final trayPresenter = TrayPresenter(
-        tray: appTray, settings: settings, stats: stats, dictation: dictation, l10n: l10n, version: appVersion);
+      tray: appTray,
+      settings: settings,
+      stats: stats,
+      dictation: dictation,
+      l10n: l10n,
+      version: appVersion,
+    );
     final floatBar = FloatBarPresenter(
-        panel: floatBarPanel ?? NativeFloatBarPanel.forCurrentPlatform(), dictation: dictation, l10n: l10n);
+      panel: floatBarPanel ?? NativeFloatBarPanel.forCurrentPlatform(),
+      dictation: dictation,
+      l10n: l10n,
+    );
     final meetingsApi = MeetingsApi(
       apiBase: () => Uri.parse(settings.audarApiBase),
-      authHeaders: () async => {'Authorization': 'Bearer ${await audarAuth.accessToken()}'},
+      authHeaders: () async => {
+        'Authorization': 'Bearer ${await audarAuth.accessToken()}',
+      },
       onUnauthorized: audarAuth.forceRefresh,
       http: audarHttp,
       uploader: meetingUploader,
     );
-    final meetingDrafts = MeetingDraftStore(meetingsDir ?? defaultMeetingsDir());
-    final localMeetings = LocalMeetingStore(Directory('${(meetingsDir ?? defaultMeetingsDir()).path}/local'));
+    final meetingDrafts = MeetingDraftStore(
+      meetingsDir ?? defaultMeetingsDir(),
+    );
+    final localMeetings = LocalMeetingStore(
+      Directory('${(meetingsDir ?? defaultMeetingsDir()).path}/local'),
+    );
     unawaited(localMeetings.load());
     final speakerModel = speakers ?? SpeakerModelManager(edge: edgeModel);
     // One keep-alive connection to the local model for meeting lines.
-    final meetingAsrClient = HttpClient()..idleTimeout = const Duration(seconds: 30);
-    Future<String> onDeviceText(Uint8List pcm, {required int beams, required bool fast}) async {
-      final r = await edgeTranscribePcm(meetingAsrClient, await edgeModel.ensureRunning(), pcm,
-          sampleRate: 16000, mode: settings.edgeMode, beams: beams, fast: fast);
+    final meetingAsrClient = HttpClient()
+      ..idleTimeout = const Duration(seconds: 30);
+    Future<String> onDeviceText(
+      Uint8List pcm, {
+      required int beams,
+      required bool fast,
+    }) async {
+      final r = await edgeTranscribePcm(
+        meetingAsrClient,
+        await edgeModel.ensureRunning(),
+        pcm,
+        sampleRate: 16000,
+        mode: settings.edgeMode,
+        beams: beams,
+        fast: fast,
+      );
       return r['text'] as String? ?? '';
     }
 
@@ -377,7 +456,9 @@ class AppServices {
     late final MeetingPolisher polisher;
     final meetingRecorder = MeetingRecorder(
       capture: meetingMic,
-      inputSampleRate: meetingCapture == null ? NativeMic.meetingSampleRate : NativeMic.speechSampleRate,
+      inputSampleRate: meetingCapture == null
+          ? NativeMic.meetingSampleRate
+          : NativeMic.speechSampleRate,
       api: meetingsApi,
       drafts: meetingDrafts,
       systemAudio: systemAudio ?? NativeSystemAudioCapture.forCurrentPlatform(),
@@ -385,29 +466,37 @@ class AppServices {
       systemAudioAllowed: () async {
         var state = await perms.checkSystemAudio();
         // Asks once; after a refusal macOS answers at once without asking.
-        if (state != PermissionState.granted) state = await perms.requestSystemAudio();
+        if (state != PermissionState.granted) {
+          state = await perms.requestSystemAudio();
+        }
         return state == PermissionState.granted;
       },
       // Same choice as dictation: Settings › Speech engine.
       onDevice: useEdge,
       local: localMeetings,
-      onDeviceTranscriber: (onSegment, systemAudioPending) => OnDeviceMeetingTranscriber(
-        // Live lines use the quick single-beam pass; the full-quality pass
-        // runs after the meeting (see MeetingPolisher).
-        asr: (pcm, {required fast}) => onDeviceText(pcm, beams: 1, fast: true),
-        diarizer: speakerModel.connector,
-        onSegment: onSegment,
-        systemAudioPending: systemAudioPending,
-      ),
+      onDeviceTranscriber: (onSegment, systemAudioPending) =>
+          OnDeviceMeetingTranscriber(
+            // Live lines use the quick single-beam pass; the full-quality pass
+            // runs after the meeting (see MeetingPolisher).
+            asr: (pcm, {required fast}) =>
+                onDeviceText(pcm, beams: 1, fast: true),
+            diarizer: speakerModel.connector,
+            onSegment: onSegment,
+            systemAudioPending: systemAudioPending,
+          ),
       onLocalSaved: (_) => polisher.poke(),
       liveTranscriber: (elapsedMs) => MeetingLiveTranscriber(
         tokens: audarTokens,
         connector: audarConnector ?? IoAudarSocket.connect,
         wsBase: settings.audarWsBase,
-        language: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+        language: settings.audarLanguage.isEmpty
+            ? null
+            : settings.audarLanguage,
         elapsedMs: elapsedMs,
       ),
-      microphoneId: () => settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
+      microphoneId: () => settings.selectedMicrophone.isEmpty
+          ? null
+          : settings.selectedMicrophone,
       notesLanguage: () => settings.meetingNotesLanguage,
       autoEndEnabled: () => settings.meetingAutoEndEnabled,
       snoozedUntil: () => settings.meetingAutoEndSnoozeUntil,
@@ -418,7 +507,10 @@ class AppServices {
       store: localMeetings,
       asr: (pcm) => onDeviceText(pcm, beams: 4, fast: false),
       idle: () =>
-          !meetingRecorder.isActive && !dictation.isRecording && !dictation.isProcessing && edgeModel.endpoint != null,
+          !meetingRecorder.isActive &&
+          !dictation.isRecording &&
+          !dictation.isProcessing &&
+          edgeModel.endpoint != null,
       enabled: () => settings.edgeQuality == 'best',
     )..start();
     final ltDir = liveTranslateDir ?? defaultLiveTranslateDir();
@@ -431,7 +523,9 @@ class AppServices {
         tokens: audarTokens,
         connector: audarConnector ?? IoAudarSocket.connect,
         wsBase: settings.audarWsBase,
-        sourceLanguage: settings.audarLanguage.isEmpty ? null : settings.audarLanguage,
+        sourceLanguage: settings.audarLanguage.isEmpty
+            ? null
+            : settings.audarLanguage,
         targetLanguage: target,
         elapsedMs: elapsedMs,
       ),
@@ -441,32 +535,45 @@ class AppServices {
         final file = meetingDrafts.fileFor(draft.id);
         await file.parent.create(recursive: true);
         final moved = await draft.file.rename(file.path);
-        meetingDrafts.put(MeetingDraft(
-          id: draft.id,
-          path: moved.path,
-          createdAt: draft.createdAt,
-          notesLanguage: draft.notesLanguage,
-          durationMs: draft.durationMs,
-          liveTranscript: draft.liveTranscript,
-          error: draft.error,
-        ));
+        meetingDrafts.put(
+          MeetingDraft(
+            id: draft.id,
+            path: moved.path,
+            createdAt: draft.createdAt,
+            notesLanguage: draft.notesLanguage,
+            durationMs: draft.durationMs,
+            liveTranscript: draft.liveTranscript,
+            error: draft.error,
+          ),
+        );
         return meetingRecorder.isBusy ? null : meetingRecorder.retry(draft.id);
       },
-      microphoneId: () => settings.selectedMicrophone.isEmpty ? null : settings.selectedMicrophone,
+      microphoneId: () => settings.selectedMicrophone.isEmpty
+          ? null
+          : settings.selectedMicrophone,
       snoozedUntil: () => settings.meetingAutoEndSnoozeUntil,
       setSnoozedUntil: (until) => settings.meetingAutoEndSnoozeUntil = until,
       clock: clock,
     );
-    final meetingPopups = meetingDetect ?? NativeMeetingDetect.forCurrentPlatform();
+    final meetingPopups =
+        meetingDetect ?? NativeMeetingDetect.forCurrentPlatform();
     final meetingDetector = MeetingDetector(
       platform: meetingPopups,
       // Recording needs Audar, so only offer it when signed in.
       enabled: () => audarAuth.status == AudarAuthStatus.signedIn,
       micBusy: () =>
-          meetingRecorder.isBusy || liveTranslate.isActive || dictation.isRecording || dictation.isProcessing,
+          meetingRecorder.isBusy ||
+          liveTranslate.isActive ||
+          dictation.isRecording ||
+          dictation.isProcessing,
       texts: () {
         final l = l10n();
-        return (title: l.mnDetectTitle, startLabel: l.mnDetectStart, subtitle: l.mnDetectOpen, closeLabel: l.mnDismiss);
+        return (
+          title: l.mnDetectTitle,
+          startLabel: l.mnDetectStart,
+          subtitle: l.mnDetectOpen,
+          closeLabel: l.mnDismiss,
+        );
       },
       clock: clock,
     );
@@ -520,14 +627,26 @@ class AppServices {
       );
     }
 
-    final ltEndPresenter = LtEndPresenter(platform: meetingPopups, session: liveTranslate, texts: ltEndTexts);
+    final ltEndPresenter = LtEndPresenter(
+      platform: meetingPopups,
+      session: liveTranslate,
+      texts: ltEndTexts,
+    );
     final subtitlePresenter = LtSubtitlePresenter(
       panel: subtitlePanel ?? NativeSubtitlePanel.forCurrentPlatform(),
       session: liveTranslate,
-      fontScale: () => LtFontSize.parse(settings.transcriptFontSize).px / LtFontSize.standard.px,
+      fontScale: () =>
+          LtFontSize.parse(settings.transcriptFontSize).px /
+          LtFontSize.standard.px,
       texts: () {
         final l = l10n();
-        return (emptyHint: l.ltEmptyHint, pause: l.mnPause, resume: l.mnResume, end: l.ltEndSession, openApp: l.ltOpenApp);
+        return (
+          emptyHint: l.ltEmptyHint,
+          pause: l.mnPause,
+          resume: l.mnResume,
+          end: l.ltEndSession,
+          openApp: l.ltOpenApp,
+        );
       },
     );
     unawaited(meetingDetector.sync());
@@ -544,37 +663,45 @@ class AppServices {
     meetingRecorder.addListener(polisher.poke);
     dictation.addListener(polisher.poke);
     unawaited(edgeModel.init().then((_) => speakerModel.init()));
-    if (audarAuth.status == AudarAuthStatus.signedIn) unawaited(audarAuth.fetchAccount());
+    if (audarAuth.status == AudarAuthStatus.signedIn) {
+      unawaited(audarAuth.fetchAccount());
+    }
     return AppServices(
-        settings: settings,
-        hotkeys: hotkeys,
-        dictation: dictation,
-        systemLocale: locale,
-        audarAuth: audarAuth,
-        permissions: perms,
-        launchDiagnostics: launchDiagnostics ?? native ?? const NoPermissionHelper(),
-        dragHelper: panel == null ? null : PermissionDragHelper(panel: panel, permissions: perms),
-        globalHotkeys: globalHotkeys,
-        tray: appTray,
-        stats: stats,
-        meetingsApi: meetingsApi,
-        meetingDrafts: meetingDrafts,
-        meetingRecorder: meetingRecorder,
-        meetingDetector: meetingDetector,
-        meetingEndPresenter: meetingEndPresenter,
-        liveTranslate: liveTranslate,
-        liveTranslateHistory: ltHistory,
-        liveTranslateEndPresenter: ltEndPresenter,
-        subtitlePresenter: subtitlePresenter,
-        clipboard: clipboard,
-        edge: edgeModel,
-        speakers: speakerModel,
-        localMeetings: localMeetings,
-        meetingPolisher: polisher,
-        clipPlayer: clipPlayer ?? NativeClipPlayer.forCurrentPlatform(),
-        fileDialogs: fileDialogs ?? const NativeFileDialogs(),
-        trayPresenter: trayPresenter,
-        floatBarPresenter: floatBar);
+      settings: settings,
+      hotkeys: hotkeys,
+      dictation: dictation,
+      systemLocale: locale,
+      audarAuth: audarAuth,
+      permissions: perms,
+      launchDiagnostics:
+          launchDiagnostics ?? native ?? const NoPermissionHelper(),
+      dragHelper: panel == null
+          ? null
+          : PermissionDragHelper(panel: panel, permissions: perms),
+      globalHotkeys: globalHotkeys,
+      tray: appTray,
+      stats: stats,
+      meetingsApi: meetingsApi,
+      meetingDrafts: meetingDrafts,
+      meetingRecorder: meetingRecorder,
+      meetingDetector: meetingDetector,
+      meetingEndPresenter: meetingEndPresenter,
+      liveTranslate: liveTranslate,
+      liveTranslateHistory: ltHistory,
+      liveTranslateEndPresenter: ltEndPresenter,
+      subtitlePresenter: subtitlePresenter,
+      clipboard: clipboard,
+      edge: edgeModel,
+      speakers: speakerModel,
+      localMeetings: localMeetings,
+      meetingPolisher: polisher,
+      clipPlayer: clipPlayer ?? NativeClipPlayer.forCurrentPlatform(),
+      fileDialogs: fileDialogs ?? const NativeFileDialogs(),
+      trayPresenter: trayPresenter,
+      floatBarPresenter: floatBar,
+      microphones: microphones ?? RecordMicrophoneDevices(),
+      dictationOnDevice: useEdge,
+    );
   }
 
   Future<void> dispose() async {
@@ -612,5 +739,6 @@ class _UnrecordedInserter implements TextInserter {
   final ClipboardManager Function() clipboard;
 
   @override
-  Future<InsertResult> insert(String text) => clipboard().withoutRecording(() => inner.insert(text));
+  Future<InsertResult> insert(String text) =>
+      clipboard().withoutRecording(() => inner.insert(text));
 }

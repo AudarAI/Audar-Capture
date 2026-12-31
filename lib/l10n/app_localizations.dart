@@ -2724,7 +2724,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalHint.
   ///
   /// In en, this message translates to:
-  /// **'Audar-ASR-V2-Edge runs on your Mac. Your audio never leaves it, and dictation and meeting transcripts work offline.'**
+  /// **'Audar-ASR-V2-Edge runs on your Mac. Unless you turn on the Audar Cloud fallback, your audio stays on it, and dictation and meeting transcripts work offline once you\'re signed in.'**
   String get seLocalHint;
 
   /// No description provided for @sePrivate.
@@ -2742,7 +2742,7 @@ abstract class AppLocalizations {
   /// No description provided for @seLocalScope.
   ///
   /// In en, this message translates to:
-  /// **'Used for dictation and Meeting Notes transcripts. AI notes and Live Translation keep using Audar Cloud.'**
+  /// **'Used for dictation and meetings recorded in Audar. Imported files, AI notes and Live Translation keep using Audar Cloud.'**
   String get seLocalScope;
 
   /// No description provided for @edgeModelMeta.
@@ -3066,7 +3066,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeFallbackHint.
   ///
   /// In en, this message translates to:
-  /// **'Otherwise dictation waits for the model, or shows an error.'**
+  /// **'Applies to dictation and new meetings. When off, they wait for the model or show an error instead of sending audio to Audar Cloud.'**
   String get edgeFallbackHint;
 
   /// No description provided for @edgeTry.
@@ -3198,7 +3198,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeInstallMessage.
   ///
   /// In en, this message translates to:
-  /// **'Audar-ASR-V2-Edge ({model}) and the runtime it needs (about {runtime}) are downloaded from Hugging Face and installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.'**
+  /// **'Audar-ASR-V2-Edge ({model}) is downloaded from Hugging Face, and the runtime it needs (about {runtime}) from GitHub and the Python Package Index. Both are installed in your Audar folder. Nothing else on your Mac is changed, and you can remove it at any time.'**
   String edgeInstallMessage(String model, String runtime);
 
   /// No description provided for @edgeInstallTime.
@@ -3234,7 +3234,7 @@ abstract class AppLocalizations {
   /// No description provided for @edgeErrNetwork.
   ///
   /// In en, this message translates to:
-  /// **'Hugging Face couldn\'t be reached. Check your connection; the download continues from where it stopped.'**
+  /// **'A download server couldn\'t be reached. Check your connection; the download continues from where it stopped.'**
   String get edgeErrNetwork;
 
   /// No description provided for @edgeErrUnavailableTitle.
@@ -3554,6 +3554,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live'**
   String get mnLive;
+
+  /// No description provided for @frTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up dictation'**
+  String get frTitle;
+
+  /// No description provided for @frStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {total}'**
+  String frStepOf(int step, int total);
+
+  /// No description provided for @frSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip setup'**
+  String get frSkip;
+
+  /// No description provided for @frBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get frBack;
+
+  /// No description provided for @frNextMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check microphone'**
+  String get frNextMicrophone;
+
+  /// No description provided for @frNextPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Test shortcut'**
+  String get frNextPractice;
+
+  /// No description provided for @frDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get frDone;
+
+  /// No description provided for @frPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow what dictation needs'**
+  String get frPermissionsTitle;
+
+  /// No description provided for @frPermissionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation needs two permissions. Nothing else is asked for now.'**
+  String get frPermissionsBody;
+
+  /// No description provided for @frProcessingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing in Audar Cloud'**
+  String get frProcessingCloud;
+
+  /// No description provided for @frProcessingCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you say is sent to Audar Cloud to be transcribed. You can choose on-device processing in Settings.'**
+  String get frProcessingCloudHint;
+
+  /// No description provided for @frProcessingLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing on this Mac'**
+  String get frProcessingLocal;
+
+  /// No description provided for @frProcessingLocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you say is transcribed on this Mac and does not leave it.'**
+  String get frProcessingLocalHint;
+
+  /// No description provided for @frMicNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'So Audar can hear you while you hold the shortcut.'**
+  String get frMicNeeded;
+
+  /// No description provided for @frAccessibilityNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'So Audar can notice the shortcut in any app and type the result where your cursor is.'**
+  String get frAccessibilityNeeded;
+
+  /// No description provided for @frAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get frAllow;
+
+  /// No description provided for @frMicDeniedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is off. In System Settings › Privacy & Security › Microphone, turn on Audar Capture, then come back. This page checks again when you return.'**
+  String get frMicDeniedHelp;
+
+  /// No description provided for @frCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get frCheckAgain;
+
+  /// No description provided for @frChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get frChecking;
+
+  /// No description provided for @frMicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your microphone'**
+  String get frMicTitle;
+
+  /// No description provided for @frMicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something at your normal volume. Nothing is recorded or sent during this check.'**
+  String get frMicBody;
+
+  /// No description provided for @frInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get frInputLabel;
+
+  /// No description provided for @frInputDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect (system default)'**
+  String get frInputDefault;
+
+  /// No description provided for @frLoadingInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for inputs…'**
+  String get frLoadingInputs;
+
+  /// No description provided for @frLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input level'**
+  String get frLevelLabel;
+
+  /// No description provided for @frLevelWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to test your input.'**
+  String get frLevelWaiting;
+
+  /// No description provided for @frLevelListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get frLevelListening;
+
+  /// No description provided for @frLevelNoSound.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound yet. Speak up, move closer or try another input.'**
+  String get frLevelNoSound;
+
+  /// No description provided for @frLevelDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound detected'**
+  String get frLevelDetected;
+
+  /// No description provided for @frLevelUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This input could not be opened. Try another input.'**
+  String get frLevelUnavailable;
+
+  /// No description provided for @frPracticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the shortcut'**
+  String get frPracticeTitle;
+
+  /// No description provided for @frPracticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key}, say a sentence, then let go. The text appears in the practice field below and is never typed into another app.'**
+  String frPracticeBody(String key);
+
+  /// No description provided for @frPracticeNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictation shortcut is set. Hold the button below to practise, or set a shortcut in Shortcuts.'**
+  String get frPracticeNoKey;
+
+  /// No description provided for @frKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation shortcut'**
+  String get frKeyLabel;
+
+  /// No description provided for @frKeyReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get frKeyReady;
+
+  /// No description provided for @frKeyListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get frKeyListening;
+
+  /// No description provided for @frKeyThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get frKeyThinking;
+
+  /// No description provided for @frShortcutInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'The shortcut starts working once Accessibility is allowed. Until then, hold the button below to practise.'**
+  String get frShortcutInactive;
+
+  /// No description provided for @frHoldToPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to practise'**
+  String get frHoldToPractice;
+
+  /// No description provided for @frSampleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice field'**
+  String get frSampleLabel;
+
+  /// No description provided for @frSampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your practice text appears here. You can edit it.'**
+  String get frSampleHint;
+
+  /// No description provided for @frRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get frRetry;
+
+  /// No description provided for @frDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get frDiscard;
+
+  /// No description provided for @frChangeShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Change shortcut'**
+  String get frChangeShortcut;
+
+  /// No description provided for @helpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpSection;
+
+  /// No description provided for @frReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay setup guide'**
+  String get frReplay;
+
+  /// No description provided for @frReplayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through permissions, the microphone check and shortcut practice again.'**
+  String get frReplayHint;
+
+  /// No description provided for @mnNotesCloudLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes by Audar Cloud'**
+  String get mnNotesCloudLabel;
+
+  /// No description provided for @mnNotesCloudHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI notes are written in Audar Cloud from this meeting\'s transcript. The transcript stays on screen and can be exported whatever happens to the notes.'**
+  String get mnNotesCloudHint;
+
+  /// No description provided for @mnNotesGeneratingCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud is writing notes from your transcript. You can keep reading or export the transcript meanwhile.'**
+  String get mnNotesGeneratingCloud;
+
+  /// No description provided for @mnNotesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes ready'**
+  String get mnNotesReady;
+
+  /// No description provided for @mnNotesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes couldn\'t be generated from this transcript'**
+  String get mnNotesEmptyTitle;
+
+  /// No description provided for @mnNotesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud finished but returned no notes. Try regenerating, or pick another notes language.'**
+  String get mnNotesEmptyBody;
+
+  /// No description provided for @mnNotesFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t generate notes'**
+  String get mnNotesFailedTitle;
+
+  /// No description provided for @mnNotesFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud said: {reason}'**
+  String mnNotesFailedReason(String reason);
+
+  /// No description provided for @mnNotesFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach Audar Cloud. Check your connection and try again.'**
+  String get mnNotesFailedOffline;
+
+  /// No description provided for @mnNotesFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud couldn\'t generate notes this time.'**
+  String get mnNotesFailedGeneric;
+
+  /// No description provided for @mnNotesTranscriptSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transcript is saved and can still be exported.'**
+  String get mnNotesTranscriptSafe;
+
+  /// No description provided for @mnRegenerateEmptyKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Audar Cloud returned no notes. Your current notes are unchanged.'**
+  String get mnRegenerateEmptyKept;
+
+  /// No description provided for @mnNoteOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get mnNoteOverview;
+
+  /// No description provided for @mnNoteKeyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Key points'**
+  String get mnNoteKeyPoints;
+
+  /// No description provided for @mnNoteDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get mnNoteDecisions;
+
+  /// No description provided for @mnNoteActionItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Action items'**
+  String get mnNoteActionItems;
+
+  /// No description provided for @mnNoteNextSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Next steps'**
+  String get mnNoteNextSteps;
 }
 
 class _AppLocalizationsDelegate

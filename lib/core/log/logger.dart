@@ -6,7 +6,14 @@ import 'dart:io';
 enum LogLevel { debug, info, warn, error }
 
 class LogRecord {
-  LogRecord(this.time, this.level, this.tag, this.message, [this.error, this.stack]);
+  LogRecord(
+    this.time,
+    this.level,
+    this.tag,
+    this.message, [
+    this.error,
+    this.stack,
+  ]);
   final DateTime time;
   final LogLevel level;
   final String tag;
@@ -20,8 +27,11 @@ class LogRecord {
   String format() {
     final t = time;
     final ms = t.millisecond.toString().padLeft(3, '0');
-    final ts = '${t.year}-${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}.$ms';
-    final b = StringBuffer('$ts ${level.name.toUpperCase().padRight(5)} [$tag] $message');
+    final ts =
+        '${t.year}-${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}:${_two(t.second)}.$ms';
+    final b = StringBuffer(
+      '$ts ${level.name.toUpperCase().padRight(5)} [$tag] $message',
+    );
     if (error != null) b.write(' | $error');
     if (stack != null) b.write('\n$stack');
     return b.toString();
@@ -38,12 +48,19 @@ abstract interface class LogSink {
 class ConsoleLogSink implements LogSink {
   @override
   void write(LogRecord r) {
-    developer.log(r.message,
-        time: r.time,
-        name: 'audar.${r.tag}',
-        level: switch (r.level) { LogLevel.debug => 500, LogLevel.info => 800, LogLevel.warn => 900, LogLevel.error => 1000 },
-        error: r.error,
-        stackTrace: r.stack);
+    developer.log(
+      r.message,
+      time: r.time,
+      name: 'audar.${r.tag}',
+      level: switch (r.level) {
+        LogLevel.debug => 500,
+        LogLevel.info => 800,
+        LogLevel.warn => 900,
+        LogLevel.error => 1000,
+      },
+      error: r.error,
+      stackTrace: r.stack,
+    );
     // developer.log is invisible in `flutter run` stdout; mirror there too.
     stdout.writeln(r.format());
   }
@@ -146,6 +163,8 @@ class Logger {
 
   void debug(String msg) => _log(LogLevel.debug, msg);
   void info(String msg) => _log(LogLevel.info, msg);
-  void warn(String msg, [Object? e, StackTrace? st]) => _log(LogLevel.warn, msg, e, st);
-  void error(String msg, [Object? e, StackTrace? st]) => _log(LogLevel.error, msg, e, st);
+  void warn(String msg, [Object? e, StackTrace? st]) =>
+      _log(LogLevel.warn, msg, e, st);
+  void error(String msg, [Object? e, StackTrace? st]) =>
+      _log(LogLevel.error, msg, e, st);
 }

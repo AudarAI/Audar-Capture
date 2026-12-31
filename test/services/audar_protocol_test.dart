@@ -16,51 +16,108 @@ void main() {
   group('parseAudarMessage', () {
     test('every frame type', () {
       expect(
-          parseAudarMessage('{"type":"ready","session_id":"as_9","language":"zh"}'),
-          isA<AudarReady>()
-              .having((e) => e.sessionId, 'sessionId', 'as_9')
-              .having((e) => e.language, 'language', 'zh'));
+        parseAudarMessage(
+          '{"type":"ready","session_id":"as_9","language":"zh"}',
+        ),
+        isA<AudarReady>()
+            .having((e) => e.sessionId, 'sessionId', 'as_9')
+            .having((e) => e.language, 'language', 'zh'),
+      );
       expect(
-          parseAudarMessage('{"type":"partial","text":"今天","segment":2,"language":"zh"}'),
-          isA<AudarPartial>().having((e) => e.text, 'text', '今天').having((e) => e.segment, 'segment', 2));
+        parseAudarMessage(
+          '{"type":"partial","text":"今天","segment":2,"language":"zh"}',
+        ),
+        isA<AudarPartial>()
+            .having((e) => e.text, 'text', '今天')
+            .having((e) => e.segment, 'segment', 2),
+      );
       expect(
-          parseAudarMessage('{"type":"segment","segment_index":3,"text":"hi","audio_duration":1.2,"reason":"silence"}'),
-          isA<AudarSegment>().having((e) => e.index, 'index', 3).having((e) => e.text, 'text', 'hi'));
+        parseAudarMessage(
+          '{"type":"segment","segment_index":3,"text":"hi","audio_duration":1.2,"reason":"silence"}',
+        ),
+        isA<AudarSegment>()
+            .having((e) => e.index, 'index', 3)
+            .having((e) => e.text, 'text', 'hi'),
+      );
       expect(
-          parseAudarMessage('{"type":"final","text":"a b","language":"en","duration":2.5}'),
-          isA<AudarFinal>()
-              .having((e) => e.text, 'text', 'a b')
-              .having((e) => e.language, 'language', 'en')
-              .having((e) => e.duration, 'duration', 2.5));
-      expect(parseAudarMessage('{"type":"error","code":1008,"message":"bad token"}'),
-          isA<AudarServerError>().having((e) => e.code, 'code', 1008));
+        parseAudarMessage(
+          '{"type":"final","text":"a b","language":"en","duration":2.5}',
+        ),
+        isA<AudarFinal>()
+            .having((e) => e.text, 'text', 'a b')
+            .having((e) => e.language, 'language', 'en')
+            .having((e) => e.duration, 'duration', 2.5),
+      );
+      expect(
+        parseAudarMessage('{"type":"error","code":1008,"message":"bad token"}'),
+        isA<AudarServerError>().having((e) => e.code, 'code', 1008),
+      );
     });
 
     test('lenient fields', () {
-      expect(parseAudarMessage('{"type":"segment","text":"x"}'),
-          isA<AudarSegment>().having((e) => e.index, 'index', isNull));
-      expect(parseAudarMessage('{"type":"partial"}'), isA<AudarPartial>().having((e) => e.text, 'text', ''));
-      expect(parseAudarMessage('{"type":"error","code":"402"}'),
-          isA<AudarServerError>().having((e) => e.code, 'code', 402).having((e) => e.message, 'message', ''));
+      expect(
+        parseAudarMessage('{"type":"segment","text":"x"}'),
+        isA<AudarSegment>().having((e) => e.index, 'index', isNull),
+      );
+      expect(
+        parseAudarMessage('{"type":"partial"}'),
+        isA<AudarPartial>().having((e) => e.text, 'text', ''),
+      );
+      expect(
+        parseAudarMessage('{"type":"error","code":"402"}'),
+        isA<AudarServerError>()
+            .having((e) => e.code, 'code', 402)
+            .having((e) => e.message, 'message', ''),
+      );
     });
 
     test('ignored, unknown and malformed frames', () {
-      for (final t in ['polished', 'polish_error', 'polished_delta', 'refined', 'speaker_turn', 'whatever']) {
-        expect(parseAudarMessage('{"type":"$t","text":"x"}'), isA<AudarIgnored>().having((e) => e.type, 'type', t));
+      for (final t in [
+        'polished',
+        'polish_error',
+        'polished_delta',
+        'refined',
+        'speaker_turn',
+        'whatever',
+      ]) {
+        expect(
+          parseAudarMessage('{"type":"$t","text":"x"}'),
+          isA<AudarIgnored>().having((e) => e.type, 'type', t),
+        );
       }
-      for (final bad in ['not json', '[1,2]', '{"no":"type"}', '{"type":5}', '']) {
-        expect(parseAudarMessage(bad), isA<AudarIgnored>().having((e) => e.type, 'type', 'malformed'));
+      for (final bad in [
+        'not json',
+        '[1,2]',
+        '{"no":"type"}',
+        '{"type":5}',
+        '',
+      ]) {
+        expect(
+          parseAudarMessage(bad),
+          isA<AudarIgnored>().having((e) => e.type, 'type', 'malformed'),
+        );
       }
     });
   });
 
   group('ws url', () {
     test('path and query', () {
-      final u = buildAudarWsUrl(Uri.parse('wss://api.staging.audarai.com/'),
-          token: 'stk_1', language: 'zh', hotwords: ['Audar', 'Dictation']);
+      final u = buildAudarWsUrl(
+        Uri.parse('wss://api.staging.audarai.com/'),
+        token: 'stk_1',
+        language: 'zh',
+        hotwords: ['Audar', 'Dictation'],
+      );
       expect(u.path, '/v1/speech/audio/transcriptions/ws');
-      expect(u.queryParameters, {'token': 'stk_1', 'language': 'zh', 'context': 'Audar Dictation'});
-      expect(buildAudarWsUrl(Uri.parse('wss://h'), token: 't').queryParameters, {'token': 't'});
+      expect(u.queryParameters, {
+        'token': 'stk_1',
+        'language': 'zh',
+        'context': 'Audar Dictation',
+      });
+      expect(
+        buildAudarWsUrl(Uri.parse('wss://h'), token: 't').queryParameters,
+        {'token': 't'},
+      );
     });
   });
 
@@ -80,7 +137,11 @@ void main() {
       expect(c.actions, [const ArmTimer(AudarTimer.finish)]);
       final r = reduceAudar(c.state, msg(const AudarReady()));
       expect(r.state.phase, AudarPhase.stopping);
-      expect(r.actions, [const SendStart(), const FlushBufferedAudio(), const SendStop()]);
+      expect(r.actions, [
+        const SendStart(),
+        const FlushBufferedAudio(),
+        const SendStop(),
+      ]);
     });
 
     test('commit while streaming', () {
@@ -110,13 +171,21 @@ void main() {
       ]);
       expect(s.state.phase, AudarPhase.done);
       expect(s.actions, [
-        const Complete('Hello there. How are you?', asr: 'Hello there. How are you?', language: 'en'),
+        const Complete(
+          'Hello there. How are you?',
+          asr: 'Hello there. How are you?',
+          language: 'en',
+        ),
         const CloseSocket(),
       ]);
     });
 
     test('final.text is used only when no segment arrived', () {
-      final s = run(start, [msg(const AudarReady()), const CommitRequested(), msg(const AudarFinal('  hi  '))]);
+      final s = run(start, [
+        msg(const AudarReady()),
+        const CommitRequested(),
+        msg(const AudarFinal('  hi  ')),
+      ]);
       expect(s.actions.first, const Complete('hi', asr: 'hi'));
     });
 
@@ -130,23 +199,48 @@ void main() {
     });
 
     test('empty final completes with nothing', () {
-      final s = run(start, [msg(const AudarReady()), const CommitRequested(), msg(const AudarFinal(''))]);
+      final s = run(start, [
+        msg(const AudarReady()),
+        const CommitRequested(),
+        msg(const AudarFinal('')),
+      ]);
       expect(s.state.phase, AudarPhase.done);
       expect(s.actions.first, const Complete('', asr: ''));
     });
 
     test('server error codes before final', () {
       final ready = run(start, [msg(const AudarReady())]).state;
-      expect(reduceAudar(ready, msg(const AudarServerError(code: 1008, message: 'bad'))).actions,
-          [const Fail(ErrorCode.authInvalidCredentials, 'bad'), const CloseSocket()]);
-      expect(reduceAudar(ready, msg(const AudarServerError(code: 402))).actions.first,
-          const Fail(ErrorCode.quotaExceeded));
-      expect(reduceAudar(ready, msg(const AudarServerError(code: 1011))).actions.first,
-          const Fail(ErrorCode.voiceRecognitionFailed));
+      expect(
+        reduceAudar(
+          ready,
+          msg(const AudarServerError(code: 1008, message: 'bad')),
+        ).actions,
+        [
+          const Fail(ErrorCode.authInvalidCredentials, 'bad'),
+          const CloseSocket(),
+        ],
+      );
+      expect(
+        reduceAudar(
+          ready,
+          msg(const AudarServerError(code: 402)),
+        ).actions.first,
+        const Fail(ErrorCode.quotaExceeded),
+      );
+      expect(
+        reduceAudar(
+          ready,
+          msg(const AudarServerError(code: 1011)),
+        ).actions.first,
+        const Fail(ErrorCode.voiceRecognitionFailed),
+      );
     });
 
     test('error frame wins over the close that follows', () {
-      final s = run(start, [msg(const AudarServerError(code: 402)), const SocketClosed(1008)]);
+      final s = run(start, [
+        msg(const AudarServerError(code: 402)),
+        const SocketClosed(1008),
+      ]);
       expect(s.state.phase, AudarPhase.failed);
       expect(s.actions, isEmpty);
     });
@@ -155,19 +249,33 @@ void main() {
       final s = reduceAudar(start, const SocketClosed(1008));
       expect(s.state.phase, AudarPhase.failed);
       expect((s.actions.first as Fail).code, ErrorCode.authInvalidCredentials);
-      final stopping = run(start, [msg(const AudarReady()), const CommitRequested(), const SocketClosed(1000)]);
-      expect((stopping.actions.first as Fail).code, ErrorCode.voiceRecognitionFailed);
+      final stopping = run(start, [
+        msg(const AudarReady()),
+        const CommitRequested(),
+        const SocketClosed(1000),
+      ]);
+      expect(
+        (stopping.actions.first as Fail).code,
+        ErrorCode.voiceRecognitionFailed,
+      );
     });
 
     test('finish timeout', () {
-      final s = run(start, [msg(const AudarReady()), const CommitRequested(), const TimerFired(AudarTimer.finish)]);
+      final s = run(start, [
+        msg(const AudarReady()),
+        const CommitRequested(),
+        const TimerFired(AudarTimer.finish),
+      ]);
       expect((s.actions.first as Fail).code, ErrorCode.connectionTimeout);
     });
 
     test('cancel', () {
       final s = reduceAudar(start, const CancelRequested());
       expect(s.state.phase, AudarPhase.cancelled);
-      expect(s.actions, [const Fail(ErrorCode.voiceCancelledByUser), const CloseSocket()]);
+      expect(s.actions, [
+        const Fail(ErrorCode.voiceCancelledByUser),
+        const CloseSocket(),
+      ]);
     });
 
     test('terminal states ignore everything', () {

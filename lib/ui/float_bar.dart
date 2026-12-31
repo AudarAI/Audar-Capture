@@ -22,12 +22,21 @@ class FloatBar extends StatelessWidget {
       DictationPhase.idle => (null, AudarTokens.hudInk),
       DictationPhase.opening => (Icons.mic_none_rounded, AudarTokens.hudInk),
       DictationPhase.recording => (null, AudarTokens.hudInk),
-      DictationPhase.thinking => (Icons.auto_awesome_rounded, AudarTokens.hudInk),
+      DictationPhase.thinking => (
+        Icons.auto_awesome_rounded,
+        AudarTokens.hudInk,
+      ),
       DictationPhase.done => (Icons.check_rounded, c.ok),
       DictationPhase.popup => (Icons.content_paste_rounded, AudarTokens.hudInk),
-      DictationPhase.cancelled when isTooShort(status) => (Icons.mic_none_rounded, AudarTokens.hudInk),
+      DictationPhase.cancelled when isTooShort(status) => (
+        Icons.mic_none_rounded,
+        AudarTokens.hudInk,
+      ),
       DictationPhase.cancelled => (Icons.close_rounded, AudarTokens.hudMuted),
-      DictationPhase.error => (Icons.error_outline_rounded, const Color(0xFFFF8A65)),
+      DictationPhase.error => (
+        Icons.error_outline_rounded,
+        const Color(0xFFFF8A65),
+      ),
     };
     return Semantics(
       label: l.floatBarSemantics(label),
@@ -41,8 +50,17 @@ class FloatBar extends StatelessWidget {
           border: Border.all(color: AudarTokens.hudBorder),
           borderRadius: BorderRadius.circular(16),
           boxShadow: const [
-            BoxShadow(color: Color(0x2E000000), blurRadius: 24, offset: Offset(0, 10), spreadRadius: -8),
-            BoxShadow(color: Color(0x14000000), blurRadius: 4, offset: Offset(0, 1)),
+            BoxShadow(
+              color: Color(0x2E000000),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+              spreadRadius: -8,
+            ),
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 4,
+              offset: Offset(0, 1),
+            ),
           ],
         ),
         child: Row(
@@ -85,27 +103,36 @@ class FloatBar extends StatelessWidget {
 }
 
 /// Status text of the capsule (also used by the native one over other apps).
-String floatBarLabel(AppLocalizations l, DictationStatus status) => switch (status.phase) {
-  DictationPhase.idle => l.floatBarReady,
-  DictationPhase.opening => l.floatBarOpening,
-  DictationPhase.recording => l.floatBarListening,
-  DictationPhase.thinking => l.floatBarThinking,
-  DictationPhase.done => l.floatBarInserted,
-  DictationPhase.popup => l.floatBarCopied,
-  DictationPhase.cancelled when isTooShort(status) => l.floatBarHoldHint,
-  DictationPhase.cancelled => l.floatBarCancelled,
-  DictationPhase.error => status.error == null ? l.floatBarError : localizedError(l, status.error!),
-};
+String floatBarLabel(AppLocalizations l, DictationStatus status) =>
+    switch (status.phase) {
+      DictationPhase.idle => l.floatBarReady,
+      DictationPhase.opening => l.floatBarOpening,
+      DictationPhase.recording => l.floatBarListening,
+      DictationPhase.thinking => l.floatBarThinking,
+      DictationPhase.done => l.floatBarInserted,
+      DictationPhase.popup => l.floatBarCopied,
+      DictationPhase.cancelled when isTooShort(status) => l.floatBarHoldHint,
+      DictationPhase.cancelled => l.floatBarCancelled,
+      DictationPhase.error =>
+        status.error == null
+            ? l.floatBarError
+            : localizedError(l, status.error!),
+    };
 
 /// A press too short to be speech (a click on the mic, a tap of the key):
 /// shown as a hint to hold, not as "Cancelled".
-bool isTooShort(DictationStatus status) => status.error?.errorCode == ErrorCode.voiceCancelledBySystem;
+bool isTooShort(DictationStatus status) =>
+    status.error?.errorCode == ErrorCode.voiceCancelledBySystem;
 
 /// Nine 3 px white bars whose heights follow the input level, tallest just
 /// right of centre; each bar eases to its new height
 /// (`.wave-bar { transition: height .15s }`).
 class Waveform extends StatelessWidget {
-  const Waveform({super.key, required this.level, this.color = AudarTokens.hudInk});
+  const Waveform({
+    super.key,
+    required this.level,
+    this.color = AudarTokens.hudInk,
+  });
   final double level;
   final Color color;
 

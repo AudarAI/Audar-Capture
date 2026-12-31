@@ -33,23 +33,24 @@ class TrayMenu {
   final String selectedMicrophone;
 
   Map<String, Object?> toJson() => {
-        'show': show,
-        'hide': hide,
-        'openSettings': openSettings,
-        'quit': quit,
-        'tooltip': tooltip,
-        'microphone': microphone,
-        'micAutoDetect': micAutoDetect,
-        'micDefault': micDefault,
-        'noMicDevices': noMicDevices,
-        'timeSaved': timeSaved,
-        'wordCount': wordCount,
-        'version': version,
-        'selectedMicrophone': selectedMicrophone,
-      };
+    'show': show,
+    'hide': hide,
+    'openSettings': openSettings,
+    'quit': quit,
+    'tooltip': tooltip,
+    'microphone': microphone,
+    'micAutoDetect': micAutoDetect,
+    'micDefault': micDefault,
+    'noMicDevices': noMicDevices,
+    'timeSaved': timeSaved,
+    'wordCount': wordCount,
+    'version': version,
+    'selectedMicrophone': selectedMicrophone,
+  };
 
   @override
-  bool operator ==(Object other) => other is TrayMenu && mapEquals(other.toJson(), toJson());
+  bool operator ==(Object other) =>
+      other is TrayMenu && mapEquals(other.toJson(), toJson());
 
   @override
   int get hashCode => Object.hashAll(toJson().values);
@@ -67,12 +68,12 @@ class TrayHint {
   final String title, description, settingsHint, openSettings, dismiss;
 
   Map<String, Object?> toJson() => {
-        'title': title,
-        'description': description,
-        'settingsHint': settingsHint,
-        'openSettings': openSettings,
-        'dismiss': dismiss,
-      };
+    'title': title,
+    'description': description,
+    'settingsHint': settingsHint,
+    'openSettings': openSettings,
+    'dismiss': dismiss,
+  };
 }
 
 /// A microphone picked in the tray; an empty [id] means auto-detect.
@@ -106,7 +107,8 @@ abstract interface class AppTray {
 
 /// `audar/tray` (macos/Runner/TrayController.swift).
 class NativeAppTray implements AppTray {
-  NativeAppTray({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('audar/tray') {
+  NativeAppTray({MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel('audar/tray') {
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'openSettings':
@@ -115,12 +117,16 @@ class NativeAppTray implements AppTray {
           _hidden.add(null);
         case 'selectMicrophone':
           final m = (call.arguments as Map).cast<String, Object?>();
-          _mics.add((id: m['id'] as String? ?? '', label: m['label'] as String? ?? ''));
+          _mics.add((
+            id: m['id'] as String? ?? '',
+            label: m['label'] as String? ?? '',
+          ));
       }
     });
   }
 
-  static AppTray forCurrentPlatform() => Platform.isMacOS ? NativeAppTray() : const NoAppTray();
+  static AppTray forCurrentPlatform() =>
+      Platform.isMacOS ? NativeAppTray() : const NoAppTray();
 
   final MethodChannel _channel;
   final _settings = StreamController<void>.broadcast();
@@ -141,10 +147,12 @@ class NativeAppTray implements AppTray {
   Future<void> setMenu(TrayMenu menu) => _call('setMenu', menu.toJson());
 
   @override
-  Future<void> setRecording(bool recording) => _call('setRecording', {'recording': recording});
+  Future<void> setRecording(bool recording) =>
+      _call('setRecording', {'recording': recording});
 
   @override
-  Future<void> setAutoHideDockIcon(bool hide) => _call('setOptions', {'autoHideDockIcon': hide});
+  Future<void> setAutoHideDockIcon(bool hide) =>
+      _call('setOptions', {'autoHideDockIcon': hide});
 
   @override
   Future<void> showHint(TrayHint hint) => _call('showHint', hint.toJson());

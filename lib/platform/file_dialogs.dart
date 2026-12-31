@@ -9,7 +9,10 @@ const _log = Logger('file-dialogs');
 /// Open / save panels used by Meeting Notes (import and export).
 abstract interface class FileDialogs {
   /// Path of the chosen file, or null when cancelled.
-  Future<String?> openFile({required String label, required List<String> extensions});
+  Future<String?> openFile({
+    required String label,
+    required List<String> extensions,
+  });
 
   /// Where to write [suggestedName], or null when cancelled.
   Future<String?> saveLocation({required String suggestedName, String? title});
@@ -22,9 +25,16 @@ class NativeFileDialogs implements FileDialogs {
   const NativeFileDialogs();
 
   @override
-  Future<String?> openFile({required String label, required List<String> extensions}) async {
+  Future<String?> openFile({
+    required String label,
+    required List<String> extensions,
+  }) async {
     try {
-      final f = await fs.openFile(acceptedTypeGroups: [fs.XTypeGroup(label: label, extensions: extensions)]);
+      final f = await fs.openFile(
+        acceptedTypeGroups: [
+          fs.XTypeGroup(label: label, extensions: extensions),
+        ],
+      );
       return f?.path;
     } catch (e) {
       _log.warn('open panel unavailable: $e');
@@ -33,9 +43,15 @@ class NativeFileDialogs implements FileDialogs {
   }
 
   @override
-  Future<String?> saveLocation({required String suggestedName, String? title}) async {
+  Future<String?> saveLocation({
+    required String suggestedName,
+    String? title,
+  }) async {
     try {
-      final loc = await fs.getSaveLocation(suggestedName: suggestedName, confirmButtonText: title);
+      final loc = await fs.getSaveLocation(
+        suggestedName: suggestedName,
+        confirmButtonText: title,
+      );
       return loc?.path;
     } catch (e) {
       _log.warn('save panel unavailable, using Downloads: $e');
@@ -45,7 +61,10 @@ class NativeFileDialogs implements FileDialogs {
 }
 
 Directory downloadsDirectory() {
-  final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.systemTemp.path;
+  final home =
+      Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      Directory.systemTemp.path;
   final d = Directory('$home${Platform.pathSeparator}Downloads');
   return d.existsSync() ? d : Directory(home);
 }
@@ -65,7 +84,10 @@ String uniquePath(Directory dir, String name) {
 /// Same rule as the meeting exporter: `\/:*?"<>|` and CR/LF/tab become
 /// spaces, whitespace collapses, at most 120 characters; [fallback] if empty.
 String sanitizeFilename(String name, String fallback) {
-  final s = name.replaceAll(RegExp(r'[\\/:*?"<>|\r\n\t]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final s = name
+      .replaceAll(RegExp(r'[\\/:*?"<>|\r\n\t]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
   final cut = s.length > 120 ? s.substring(0, 120).trim() : s;
   return cut.isEmpty ? fallback : cut;
 }

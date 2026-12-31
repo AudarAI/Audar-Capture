@@ -11,9 +11,11 @@ import 'package:audar/platform/app_tray.dart';
 import 'package:audar/platform/float_bar_panel.dart';
 import 'package:audar/platform/global_hotkeys.dart';
 import 'package:audar/platform/platform_services.dart';
+import 'package:audar/platform/system_permissions.dart';
 import 'package:audar/ui/audar_app.dart';
 
 import '../support/fake_audar_server.dart';
+import '../support/test_home.dart';
 
 class _Capture implements AudioCapture {
   StreamController<AudioFrame>? ctl;
@@ -70,7 +72,12 @@ class _FloatBar implements FloatBarPanel {
   final log = <String>[];
   final texts = <String>[];
   @override
-  Future<void> update({required String phase, required String label, String text = '', double level = 0}) async {
+  Future<void> update({
+    required String phase,
+    required String label,
+    String text = '',
+    double level = 0,
+  }) async {
     log.add('$phase:$label');
     texts.add(text);
   }
@@ -82,7 +89,8 @@ class _FloatBar implements FloatBarPanel {
 class _Tap implements GlobalHotkeys {
   bool trusted = true;
   final triggers$ = StreamController<HotkeyTrigger>.broadcast();
-  void fire(HotkeyEdge edge) => triggers$.add(HotkeyTrigger('voicemode:dictation#0', edge, 0));
+  void fire(HotkeyEdge edge) =>
+      triggers$.add(HotkeyTrigger('voicemode:dictation#0', edge, 0));
   @override
   bool get supported => true;
   @override
@@ -114,8 +122,18 @@ void main() {
     floatBar = _FloatBar();
   });
 
-  Future<AppServices> pumpApp(WidgetTester tester, {String language = ''}) async {
+  Future<AppServices> pumpApp(
+    WidgetTester tester, {
+    String language = '',
+  }) async {
+    // Never the real ~/.audar.
+    final home = TestHome();
     final services = AppServices.create(
+      meetingsDir: home.meetings,
+      liveTranslateDir: home.liveTranslate,
+      clipboardDir: home.clipboard,
+      edge: home.edge(),
+      permissions: const UngatedPermissions(),
       appVersion: '9.8.7',
       backend: MemoryConfigBackend({
         ...signedInAudarConfig(),
@@ -144,7 +162,9 @@ void main() {
     s.settings.store.flush();
   }
 
-  testWidgets('holding Fn dictates and inserts; the tray icon follows', (tester) async {
+  testWidgets('holding Fn dictates and inserts; the tray icon follows', (
+    tester,
+  ) async {
     scriptAudarRecognizer(server, text: 'typed by fn');
     final services = await pumpApp(tester);
     await tester.pump();
@@ -172,8 +192,16 @@ void main() {
     expect(tray.menus.last.wordCount, 'Word Count: 3 words');
     expect(tray.menus.last.timeSaved, 'Time Saved: 0 min');
     // The capsule followed the session, levels throttled, then hides.
-    expect(floatBar.log.toSet(), {'opening:Opening…', 'recording:Listening', 'thinking:Thinking…', 'done:Inserted'});
-    expect(floatBar.log.where((e) => e.startsWith('recording')).length, lessThan(5));
+    expect(floatBar.log.toSet(), {
+      'opening:Opening…',
+      'recording:Listening',
+      'thinking:Thinking…',
+      'done:Inserted',
+    });
+    expect(
+      floatBar.log.where((e) => e.startsWith('recording')).length,
+      lessThan(5),
+    );
     await tester.pump(const Duration(milliseconds: 1500));
     expect(floatBar.log.last, 'hide');
     // Let the finished status return to idle.
@@ -181,7 +209,9 @@ void main() {
     await finish(services);
   });
 
-  testWidgets('holding Fn shows the live transcript on the capsule', (tester) async {
+  testWidgets('holding Fn shows the live transcript on the capsule', (
+    tester,
+  ) async {
     scriptAudarRecognizer(server, text: 'hello world');
     final services = await pumpApp(tester);
     await tester.pump();
@@ -217,21 +247,29 @@ void main() {
     await finish(services);
   });
 
-  testWidgets('the tray shows the version the app was started with', (tester) async {
+  testWidgets('the tray shows the version the app was started with', (
+    tester,
+  ) async {
     final services = await pumpApp(tester);
     await tester.pumpAndSettle();
     expect(tray.menus.last.version, contains('9.8.7'));
     await finish(services);
   });
 
-  testWidgets('tray gets localised labels and "Open Settings" switches page', (tester) async {
+  testWidgets('tray gets localised labels and "Open Settings" switches page', (
+    tester,
+  ) async {
     final services = await pumpApp(tester, language: 'zh-CN');
     await tester.pumpAndSettle();
     expect(tray.menus.last.openSettings, '打开设置');
-    expect(tray.menus.last.quit, '退出 Audar');
+    expect(tray.menus.last.quit, '退出 Audar Capture');
     expect(tray.menus.last.microphone, '选择麦克风');
     expect(tray.menus.last.wordCount, '字数统计: 0 字');
-    expect(tray.menus.last.version, '版本 9.8.7', reason: 'the version passed in at startup, not a constant');
+    expect(
+      tray.menus.last.version,
+      '版本 9.8.7',
+      reason: 'the version passed in at startup, not a constant',
+    );
     expect(find.byKey(const Key('ui-language')), findsNothing);
     tray.settings.add(null);
     await tester.pumpAndSettle();
@@ -239,41 +277,47 @@ void main() {
     await finish(services);
   });
 
-  testWidgets('home explains an inactive shortcut until Accessibility is granted', (tester) async {
-    tap.trusted = false;
-    final services = await pumpApp(tester);
-    await tester.pump();
-    expect(find.byKey(const Key('hotkey-inactive')), findsOneWidget);
-    tap.trusted = true;
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump();
-    expect(find.byKey(const Key('hotkey-inactive')), findsNothing);
-    await finish(services);
-  });
+  testWidgets(
+    'home explains an inactive shortcut until Accessibility is granted',
+    (tester) async {
+      tap.trusted = false;
+      final services = await pumpApp(tester);
+      await tester.pump();
+      expect(find.byKey(const Key('hotkey-inactive')), findsOneWidget);
+      tap.trusted = true;
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
+      expect(find.byKey(const Key('hotkey-inactive')), findsNothing);
+      await finish(services);
+    },
+  );
 
-  testWidgets('a microphone picked in the tray is stored and used for the next recording', (tester) async {
-    final services = await pumpApp(tester);
-    tray.mics.add((id: 'usb-mic-1', label: 'USB Mic'));
-    await tester.pump();
-    expect(services.settings.selectedMicrophone, 'usb-mic-1');
-    expect(services.settings.selectedMicrophoneLabel, 'USB Mic');
-    expect(tray.menus.last.selectedMicrophone, 'usb-mic-1');
-    tap.fire(HotkeyEdge.pressed);
-    await tester.pump(const Duration(milliseconds: 20));
-    await tester.pump();
-    expect(capture.devices, ['usb-mic-1']);
-    tap.fire(HotkeyEdge.released); // short press: cancelled as accidental
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump();
-    tray.mics.add((id: '', label: ''));
-    await tester.pump();
-    expect(services.settings.selectedMicrophone, '');
-    expect(services.settings.selectedMicrophoneLabel, '');
-    await tester.pump(const Duration(seconds: 2));
-    // Let the finished status return to idle.
-    await tester.pump(const Duration(seconds: 3));
-    await finish(services);
-  });
+  testWidgets(
+    'a microphone picked in the tray is stored and used for the next recording',
+    (tester) async {
+      final services = await pumpApp(tester);
+      tray.mics.add((id: 'usb-mic-1', label: 'USB Mic'));
+      await tester.pump();
+      expect(services.settings.selectedMicrophone, 'usb-mic-1');
+      expect(services.settings.selectedMicrophoneLabel, 'USB Mic');
+      expect(tray.menus.last.selectedMicrophone, 'usb-mic-1');
+      tap.fire(HotkeyEdge.pressed);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump();
+      expect(capture.devices, ['usb-mic-1']);
+      tap.fire(HotkeyEdge.released); // short press: cancelled as accidental
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump();
+      tray.mics.add((id: '', label: ''));
+      await tester.pump();
+      expect(services.settings.selectedMicrophone, '');
+      expect(services.settings.selectedMicrophoneLabel, '');
+      await tester.pump(const Duration(seconds: 2));
+      // Let the finished status return to idle.
+      await tester.pump(const Duration(seconds: 3));
+      await finish(services);
+    },
+  );
 
   testWidgets('the first trip to the tray shows the hint once', (tester) async {
     final services = await pumpApp(tester, language: 'zh-CN');

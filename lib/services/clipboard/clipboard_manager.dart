@@ -90,7 +90,8 @@ class ClipboardManager extends ChangeNotifier {
   final FileOpener files;
 
   /// Registers (or with null, removes) a hotkey feature's handler.
-  final void Function(String featureId, void Function()? onPressed)? setHotkeyAction;
+  final void Function(String featureId, void Function()? onPressed)?
+  setHotkeyAction;
 
   /// The panel hotkey as shown to the user ("⇧⌘V").
   final String Function()? hotkeyLabel;
@@ -159,7 +160,10 @@ class ClipboardManager extends ChangeNotifier {
     if (!capture.supported) return;
     set('clipboardScreenshot', on ? () => unawaited(screenshot()) : null);
     set('clipboardScrollCapture', on ? () => unawaited(scrollCapture()) : null);
-    set('clipboardScreenRecording', on ? () => unawaited(toggleRecording()) : null);
+    set(
+      'clipboardScreenRecording',
+      on ? () => unawaited(toggleRecording()) : null,
+    );
   }
 
   /// Runs [body] without recording the clipboard changes it makes —
@@ -207,9 +211,15 @@ class ClipboardManager extends ChangeNotifier {
       final app = await source.frontmostAppName();
       // Stopped, or dictation started pasting while this poll was reading.
       if (!_running || logic.isSuppressed) return;
-      final d = logic.decide(result, app == null || app.isEmpty ? null : app, settings.clipboardIgnoredApps);
+      final d = logic.decide(
+        result,
+        app == null || app.isEmpty ? null : app,
+        settings.clipboardIgnoredApps,
+      );
       if (!d.ingest) {
-        if (d.reason != 'retry_pending') _log.debug('skipped kind:${result.kind} reason:${d.reason}');
+        if (d.reason != 'retry_pending') {
+          _log.debug('skipped kind:${result.kind} reason:${d.reason}');
+        }
         return;
       }
       _ingest(d.clip!, d.sourceApp);
@@ -224,7 +234,9 @@ class ClipboardManager extends ChangeNotifier {
     final existing = store.findByHash(clip.contentHash);
     if (existing != null) {
       store.touch(existing.id);
-      _log.info('duplicate touched id:${existing.id} type:${clip.contentType.wire}');
+      _log.info(
+        'duplicate touched id:${existing.id} type:${clip.contentType.wire}',
+      );
       _changed();
       return;
     }
@@ -237,16 +249,22 @@ class ClipboardManager extends ChangeNotifier {
       representations: clip.representations,
     );
     store.enforceLimit(settings.clipboardMaxClips);
-    _log.info('captured id:${meta.id} type:${clip.contentType.wire} reps:${clip.representations.length} '
-        'text:${clip.textContent?.length ?? 0} image:${clip.imagePng?.length ?? 0}');
+    _log.info(
+      'captured id:${meta.id} type:${clip.contentType.wire} reps:${clip.representations.length} '
+      'text:${clip.textContent?.length ?? 0} image:${clip.imagePng?.length ?? 0}',
+    );
     if (meta.hasImage) {
-      unawaited(store.makeThumbnail(meta.id).then((made) {
-        if (made && _running) _changed();
-      }));
+      unawaited(
+        store.makeThumbnail(meta.id).then((made) {
+          if (made && _running) _changed();
+        }),
+      );
     }
     _changed();
     // New clips only; a repeated copy just reorders the history.
-    if (settings.clipboardShowOnCopy && panel.supported && !_panelVisible) unawaited(showPanel(focus: false, reason: 'show on copy'));
+    if (settings.clipboardShowOnCopy && panel.supported && !_panelVisible) {
+      unawaited(showPanel(focus: false, reason: 'show on copy'));
+    }
   }
 
   void _changed() {
@@ -259,13 +277,17 @@ class ClipboardManager extends ChangeNotifier {
 
   /// Marks our own write so the monitor skips it; the change count after a
   /// successful write is the watermark beyond which a change is the user's.
-  Future<bool> _guardedWrite(Future<ClipboardWriteResult> Function() write) async {
+  Future<bool> _guardedWrite(
+    Future<ClipboardWriteResult> Function() write,
+  ) async {
     logic.markSelfTriggered();
     var written = false;
     try {
       final r = await write();
       written = r.success;
-      if (written && r.changeCount != null) logic.setSelfTriggerWatermark(r.changeCount!);
+      if (written && r.changeCount != null) {
+        logic.setSelfTriggerWatermark(r.changeCount!);
+      }
     } finally {
       if (!written) logic.clearSelfTrigger();
     }
@@ -278,16 +300,30 @@ class ClipboardManager extends ChangeNotifier {
   /// the text.
   Future<bool> _writeClip(ClipMeta clip, {bool plain = false}) async {
     final text = clip.textContent;
-    if (plain) return clip.hasText && await _guardedWrite(() => source.writeText(text!));
+    if (plain) {
+      return clip.hasText && await _guardedWrite(() => source.writeText(text!));
+    }
     final files = clipFilePaths(clip);
-    if (files.length > 1) return _guardedWrite(() => source.writeFormats(const [], filePaths: files));
+    if (files.length > 1) {
+      return _guardedWrite(
+        () => source.writeFormats(const [], filePaths: files),
+      );
+    }
     final reps = store.representations(clip.id);
-    if (reps.isNotEmpty && source.richFormats) return _guardedWrite(() => source.writeFormats(reps));
-    if (files.isNotEmpty) return _guardedWrite(() => source.writeFormats(const [], filePaths: files));
+    if (reps.isNotEmpty && source.richFormats) {
+      return _guardedWrite(() => source.writeFormats(reps));
+    }
+    if (files.isNotEmpty) {
+      return _guardedWrite(
+        () => source.writeFormats(const [], filePaths: files),
+      );
+    }
     if (clip.contentType == ClipContentType.image) {
       final png = store.imageBytes(clip.id);
       if (png == null || png.isEmpty) return false;
-      return _guardedWrite(() => source.writeFormats([ClipRepresentation('public.png', png)]));
+      return _guardedWrite(
+        () => source.writeFormats([ClipRepresentation('public.png', png)]),
+      );
     }
     return clip.hasText && await _guardedWrite(() => source.writeText(text!));
   }
@@ -316,7 +352,9 @@ class ClipboardManager extends ChangeNotifier {
       return false;
     }
     final ok = await panel.pasteToTarget();
-    _log.info('pasted id:$id type:${clip.contentType.wire} plain:$plain ok:$ok');
+    _log.info(
+      'pasted id:$id type:${clip.contentType.wire} plain:$plain ok:$ok',
+    );
     if (ok) {
       // The panel hid itself for the paste.
       _copyHide?.cancel();
@@ -384,17 +422,25 @@ class ClipboardManager extends ChangeNotifier {
   // ---- captures ----
 
   /// The screenshot hotkey.
-  Future<CaptureStatus> screenshot() => _capture('screenshot', capture.screenshot);
+  Future<CaptureStatus> screenshot() =>
+      _capture('screenshot', capture.screenshot);
 
   /// The scroll capture hotkey; pressed again while capturing, it finishes.
-  Future<CaptureStatus> scrollCapture() => _capture('scroll capture', () => capture.scrollCapture(texts.scrollCapture));
+  Future<CaptureStatus> scrollCapture() => _capture(
+    'scroll capture',
+    () => capture.scrollCapture(texts.scrollCapture),
+  );
 
   /// The screen recording hotkey; pressed again while recording, it stops.
-  Future<CaptureStatus> toggleRecording() => _capture('recording', () => capture.recording(texts.recording));
+  Future<CaptureStatus> toggleRecording() =>
+      _capture('recording', () => capture.recording(texts.recording));
 
   /// Runs a capture; once its result is on the clipboard the panel shows
   /// briefly (as on copy), where the new clip appears.
-  Future<CaptureStatus> _capture(String what, Future<CaptureStatus> Function() run) async {
+  Future<CaptureStatus> _capture(
+    String what,
+    Future<CaptureStatus> Function() run,
+  ) async {
     if (!_running) return CaptureStatus.unsupported;
     if (_panelVisible) await hidePanel();
     final status = await run();
@@ -421,7 +467,11 @@ class ClipboardManager extends ChangeNotifier {
         for (final c in shown)
           (
             id: c.id,
-            type: c.contentType == ClipContentType.text && isJsonText(c.textContent) ? 'json' : c.contentType.wire,
+            type:
+                c.contentType == ClipContentType.text &&
+                    isJsonText(c.textContent)
+                ? 'json'
+                : c.contentType.wire,
             typeLabel: texts.typeLabel(c),
             text: _cut(c.textContent ?? '', 2000),
             files: clipFilePaths(c).map(fileBaseName).toList(),
@@ -443,14 +493,22 @@ class ClipboardManager extends ChangeNotifier {
     );
   }
 
-  static String _cut(String s, int max) => s.length <= max ? s : s.substring(0, max);
+  static String _cut(String s, int max) =>
+      s.length <= max ? s : s.substring(0, max);
 
   /// [reason] is logged: what opened the panel.
-  Future<void> showPanel({bool focus = true, String reason = 'requested'}) async {
+  Future<void> showPanel({
+    bool focus = true,
+    String reason = 'requested',
+  }) async {
     if (!_running || !panel.supported) return;
-    _log.info('panel shown: $reason (focus:$focus, show on copy:${settings.clipboardShowOnCopy})');
+    _log.info(
+      'panel shown: $reason (focus:$focus, show on copy:${settings.clipboardShowOnCopy})',
+    );
     _copyHide?.cancel();
-    if (!focus) _copyHide = Timer(showOnCopyDuration, () => unawaited(hidePanel()));
+    if (!focus) {
+      _copyHide = Timer(showOnCopyDuration, () => unawaited(hidePanel()));
+    }
     _panelVisible = true;
     await panel.show(panelState(), focus: focus);
   }
@@ -464,7 +522,8 @@ class ClipboardManager extends ChangeNotifier {
   }
 
   /// The panel hotkey.
-  void togglePanel() => unawaited(_panelVisible ? hidePanel() : showPanel(reason: 'hotkey'));
+  void togglePanel() =>
+      unawaited(_panelVisible ? hidePanel() : showPanel(reason: 'hotkey'));
 
   void _resetPanelSession() {
     _panelQuery = '';
@@ -488,23 +547,27 @@ class ClipboardManager extends ChangeNotifier {
           case 'pastePlain':
             unawaited(pasteClip(id, plain: true));
           case 'copy':
-            unawaited(copyClip(id).then((ok) async {
-              if (ok) {
-                await hidePanel();
-              } else {
-                await panel.toast(texts.copyFailed);
-              }
-            }));
+            unawaited(
+              copyClip(id).then((ok) async {
+                if (ok) {
+                  await hidePanel();
+                } else {
+                  await panel.toast(texts.copyFailed);
+                }
+              }),
+            );
           case 'pin':
             if (!togglePin(id)) unawaited(panel.toast(texts.pinFailed));
           case 'open' || 'reveal':
-            unawaited(openClip(id, reveal: action == 'reveal').then((ok) async {
-              if (ok) {
-                await hidePanel();
-              } else {
-                await panel.toast(texts.openFailed);
-              }
-            }));
+            unawaited(
+              openClip(id, reveal: action == 'reveal').then((ok) async {
+                if (ok) {
+                  await hidePanel();
+                } else {
+                  await panel.toast(texts.openFailed);
+                }
+              }),
+            );
           case 'delete':
             deleteClip(id);
         }

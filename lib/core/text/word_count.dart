@@ -28,8 +28,9 @@ final _ws = RegExp(r'\s+');
 
 /// Same class (no `u` flag, so it works on UTF-16 units).
 final _nonWord = RegExp(
-    r'[^\wÀ-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿݐ-ݿࢠ-ࣿ'
-    r'ऀ-ॿ฀-๿ﭐ-﷿ﹰ-﻿]');
+  r'[^\wÀ-ɏͰ-ϿЀ-ӿ֐-׿؀-ۿݐ-ݿࢠ-ࣿ'
+  r'ऀ-ॿ฀-๿ﭐ-﷿ﹰ-﻿]',
+);
 
 bool _isCjkPunctuation(int c) =>
     (c >= 0x3000 && c <= 0x303F) ||
@@ -58,6 +59,7 @@ const typingSpeedWpm = 40;
 /// "Time saved" in whole minutes: typing time at 40 wpm minus the time spent
 /// speaking, rounded half-up, never negative (`RecordStatsService.getStats`).
 int timeSavedMinutes({required num totalWords, required num totalDurationSec}) {
-  final saved = jsRound(totalWords / typingSpeedWpm - totalDurationSec / 60).toInt();
+  final saved = jsRound(totalWords / typingSpeedWpm - totalDurationSec / 60)
+      .toInt();
   return saved < 0 ? 0 : saved;
 }

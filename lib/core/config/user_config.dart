@@ -11,17 +11,22 @@ abstract interface class ConfigBackend {
 }
 
 class MemoryConfigBackend implements ConfigBackend {
-  MemoryConfigBackend([Map<String, Map<String, String>>? initial]) : data = initial ?? {};
+  MemoryConfigBackend([Map<String, Map<String, String>>? initial])
+    : data = initial ?? {};
   Map<String, Map<String, String>> data;
   int saves = 0;
 
   @override
-  Map<String, Map<String, String>> load() => {for (final e in data.entries) e.key: {...e.value}};
+  Map<String, Map<String, String>> load() => {
+    for (final e in data.entries) e.key: {...e.value},
+  };
 
   @override
   void save(Map<String, Map<String, String>> d) {
     saves++;
-    data = {for (final e in d.entries) e.key: {...e.value}};
+    data = {
+      for (final e in d.entries) e.key: {...e.value},
+    };
   }
 }
 
@@ -38,7 +43,10 @@ class JsonFileConfigBackend implements ConfigBackend {
       return {
         for (final s in raw.entries)
           if (s.value is Map)
-            s.key: {for (final kv in (s.value as Map).entries) kv.key.toString(): kv.value.toString()},
+            s.key: {
+              for (final kv in (s.value as Map).entries)
+                kv.key.toString(): kv.value.toString(),
+            },
       };
     } catch (_) {
       return {};
@@ -56,7 +64,8 @@ class JsonFileConfigBackend implements ConfigBackend {
 /// (SPEC C-1): every value is stored as a string, writes are cached in memory
 /// and flushed after [flushDelay].
 class UserConfigStore {
-  UserConfigStore(this._backend, {this.flushDelay = const Duration(seconds: 1)}) : _data = _backend.load() {
+  UserConfigStore(this._backend, {this.flushDelay = const Duration(seconds: 1)})
+    : _data = _backend.load() {
     _applyDefaults();
   }
 
@@ -70,7 +79,12 @@ class UserConfigStore {
   Stream<(String, String)> get changes => _changes.stream;
 
   static const _initialDefaults = {
-    'preferences': {'theme': 'system', 'language': '', 'autoStart_v2': 'true', 'hardwareAcceleration': 'true'},
+    'preferences': {
+      'theme': 'system',
+      'language': '',
+      'autoStart_v2': 'true',
+      'hardwareAcceleration': 'true',
+    },
     'window': {'x': '100', 'y': '100', 'width': '1200', 'height': '800'},
   };
 
@@ -81,9 +95,11 @@ class UserConfigStore {
     });
   }
 
-  String get(String section, String key, [String fallback = '']) => _data[section]?[key] ?? fallback;
+  String get(String section, String key, [String fallback = '']) =>
+      _data[section]?[key] ?? fallback;
 
-  bool has(String section, String key) => _data[section]?.containsKey(key) ?? false;
+  bool has(String section, String key) =>
+      _data[section]?.containsKey(key) ?? false;
 
   void set(String section, String key, Object? value) {
     final str = switch (value) {
@@ -110,7 +126,8 @@ class UserConfigStore {
     return v == 'true' || v == '1';
   }
 
-  void setBool(String section, String key, bool value) => set(section, key, value);
+  void setBool(String section, String key, bool value) =>
+      set(section, key, value);
 
   /// JS `parseInt(v, 10)`: leading integer prefix, else [fallback].
   int getInt(String section, String key, int fallback) {
@@ -119,7 +136,8 @@ class UserConfigStore {
   }
 
   double getFloat(String section, String key, double fallback) {
-    final m = RegExp(r'^\s*([+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?)').firstMatch(get(section, key));
+    final m = RegExp(r'^\s*([+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?)')
+        .firstMatch(get(section, key));
     return m == null ? fallback : double.parse(m.group(1)!);
   }
 

@@ -19,19 +19,22 @@ void main() {
   late AudarTokenProvider tokens;
 
   AudarTokenProvider makeTokens(FakeAsync async) => AudarTokenProvider.apiKey(
-        apiBase: Uri.parse('https://api.test'),
-        apiKey: 'key-1',
-        clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
-        http: tokenEndpoint.request,
-      );
+    apiBase: Uri.parse('https://api.test'),
+    apiKey: 'key-1',
+    clock: () => DateTime.fromMillisecondsSinceEpoch(0).add(async.elapsed),
+    http: tokenEndpoint.request,
+  );
 
-  AudarSttSession makeSession({String? language, List<String> hotwords = const []}) => AudarSttSession(
-        tokens: tokens,
-        connector: server.connect,
-        wsBase: Uri.parse('wss://api.test'),
-        language: language,
-        hotwords: hotwords,
-      );
+  AudarSttSession makeSession({
+    String? language,
+    List<String> hotwords = const [],
+  }) => AudarSttSession(
+    tokens: tokens,
+    connector: server.connect,
+    wsBase: Uri.parse('wss://api.test'),
+    language: language,
+    hotwords: hotwords,
+  );
 
   /// Server that answers `stop` with [onStop].
   void onStop(void Function(FakeAudarSocket s) f) {
@@ -73,7 +76,11 @@ void main() {
       expect(r!.language, 'zh');
       expect(partials, ['今天', '今天天气不错。', '今天天气不错。我们出去走走吧。']);
       final s = server.last;
-      expect(s.url.queryParameters, {'token': 'stk_1', 'language': 'zh', 'context': 'Audar'});
+      expect(s.url.queryParameters, {
+        'token': 'stk_1',
+        'language': 'zh',
+        'context': 'Audar',
+      });
       expect(s.texts, [
         {'type': 'start'},
         {'type': 'stop'},
@@ -83,46 +90,55 @@ void main() {
     });
   });
 
-  test('the raw transcript is inserted as-is; a stray polished frame is ignored', () {
-    fakeAsync((async) {
-      tokens = makeTokens(async);
-      onStop((s) {
-        s.segment(0, '今天天气不错我们出去走走吧');
-        s.finalText('今天天气不错我们出去走走吧');
-        s.polished('今天天气不错，我们出去走走吧。');
+  test(
+    'the raw transcript is inserted as-is; a stray polished frame is ignored',
+    () {
+      fakeAsync((async) {
+        tokens = makeTokens(async);
+        onStop((s) {
+          s.segment(0, '今天天气不错我们出去走走吧');
+          s.finalText('今天天气不错我们出去走走吧');
+          s.polished('今天天气不错，我们出去走走吧。');
+        });
+        final st = makeSession(language: 'zh');
+        st.start({
+          'mode': 'dictation',
+          'dictionary': ['Audar'],
+        });
+        async.flushMicrotasks();
+        RecognitionResult? r;
+        st.commitAndWait().then((v) => r = v);
+        async.flushMicrotasks();
+
+        expect(server.last.texts.first, {'type': 'start'});
+        expect(r!.text, '今天天气不错我们出去走走吧');
+        expect(r!.asr, '今天天气不错我们出去走走吧');
       });
-      final st = makeSession(language: 'zh');
-      st.start({'mode': 'dictation', 'dictionary': ['Audar']});
-      async.flushMicrotasks();
-      RecognitionResult? r;
-      st.commitAndWait().then((v) => r = v);
-      async.flushMicrotasks();
+    },
+  );
 
-      expect(server.last.texts.first, {'type': 'start'});
-      expect(r!.text, '今天天气不错我们出去走走吧');
-      expect(r!.asr, '今天天气不错我们出去走走吧');
-    });
-  });
-
-  test('audio before ready is buffered, resampled to 16 kHz and sent after start', () {
-    fakeAsync((async) {
-      tokens = makeTokens(async);
-      final st = makeSession();
-      st.start({});
-      async.flushMicrotasks();
-      st.sendAudio(pcm24k(2400)); // 100 ms
-      st.sendAudio(pcm24k(2400));
-      final s = server.last;
-      expect(s.received, isEmpty);
-      s.ready();
-      async.flushMicrotasks();
-      expect(s.received.first, {'type': 'start'});
-      expect(s.audioBytes, closeTo(2 * 3200, 4)); // 2 × 1600 samples
-      st.sendAudio(pcm24k(2400));
-      expect(s.audioBytes, closeTo(3 * 3200, 6));
-      expect(s.received.last, isA<Uint8List>());
-    });
-  });
+  test(
+    'audio before ready is buffered, resampled to 16 kHz and sent after start',
+    () {
+      fakeAsync((async) {
+        tokens = makeTokens(async);
+        final st = makeSession();
+        st.start({});
+        async.flushMicrotasks();
+        st.sendAudio(pcm24k(2400)); // 100 ms
+        st.sendAudio(pcm24k(2400));
+        final s = server.last;
+        expect(s.received, isEmpty);
+        s.ready();
+        async.flushMicrotasks();
+        expect(s.received.first, {'type': 'start'});
+        expect(s.audioBytes, closeTo(2 * 3200, 4)); // 2 × 1600 samples
+        st.sendAudio(pcm24k(2400));
+        expect(s.audioBytes, closeTo(3 * 3200, 6));
+        expect(s.received.last, isA<Uint8List>());
+      });
+    },
+  );
 
   test('audio sent before the socket exists is kept too', () {
     fakeAsync((async) {
@@ -180,10 +196,19 @@ void main() {
         Object? err;
         st.commitAndWait().catchError((Object e) {
           err = e;
-          return const RecognitionResult(text: null, asr: null, hasVoice: false);
+          return const RecognitionResult(
+            text: null,
+            asr: null,
+            hasVoice: false,
+          );
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', expected).having((e) => e.message, 'msg', 'nope'));
+        expect(
+          err,
+          isA<SttError>()
+              .having((e) => e.code, 'code', expected)
+              .having((e) => e.message, 'msg', 'nope'),
+        );
       });
     });
   }
@@ -205,7 +230,10 @@ void main() {
         return const RecognitionResult(text: null, asr: null, hasVoice: false);
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.quotaExceeded));
+      expect(
+        err,
+        isA<SttError>().having((e) => e.code, 'code', ErrorCode.quotaExceeded),
+      );
       expect(server.last.audioBytes, 0);
     });
   });
@@ -223,7 +251,14 @@ void main() {
         return const RecognitionResult(text: null, asr: null, hasVoice: false);
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authInvalidCredentials));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.authInvalidCredentials,
+        ),
+      );
       tokens.token();
       async.flushMicrotasks();
       expect(tokenEndpoint.calls, 2);
@@ -243,7 +278,14 @@ void main() {
         return const RecognitionResult(text: null, asr: null, hasVoice: false);
       });
       async.elapse(audarFinishTimeout);
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.connectionTimeout));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.connectionTimeout,
+        ),
+      );
       expect(server.last.closedByClientWith, 1000);
     });
   });
@@ -257,7 +299,14 @@ void main() {
         err = e;
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.connectionFailed));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.connectionFailed,
+        ),
+      );
 
       tokenEndpoint.status = 401;
       tokens = makeTokens(async);
@@ -266,14 +315,28 @@ void main() {
         err = e;
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authInvalidCredentials));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.authInvalidCredentials,
+        ),
+      );
       Object? commitErr;
       st.commitAndWait().catchError((Object e) {
         commitErr = e;
         return const RecognitionResult(text: null, asr: null, hasVoice: false);
       });
       async.flushMicrotasks();
-      expect(commitErr, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authInvalidCredentials));
+      expect(
+        commitErr,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.authInvalidCredentials,
+        ),
+      );
     });
   });
 
@@ -291,7 +354,14 @@ void main() {
         return const RecognitionResult(text: null, asr: null, hasVoice: false);
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.voiceCancelledByUser));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.voiceCancelledByUser,
+        ),
+      );
       expect(server.last.closedByClientWith, 1000);
       expect(st.state.phase, AudarPhase.cancelled);
     });
@@ -324,7 +394,14 @@ void main() {
       });
       st.dispose();
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.sessionTerminated));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.sessionTerminated,
+        ),
+      );
       expect(server.last.closed, isTrue);
       expect(async.pendingTimers, isEmpty);
     });
@@ -333,13 +410,25 @@ void main() {
   test('non-PCM codec fails at start, not at construction', () {
     fakeAsync((async) {
       tokens = makeTokens(async);
-      final st = AudarSttSession(tokens: tokens, connector: server.connect, wsBase: Uri.parse('wss://h'), codec: 'opus');
+      final st = AudarSttSession(
+        tokens: tokens,
+        connector: server.connect,
+        wsBase: Uri.parse('wss://h'),
+        codec: 'opus',
+      );
       Object? err;
       st.start({}).catchError((Object e) {
         err = e;
       });
       async.flushMicrotasks();
-      expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.voiceInvalidFormat));
+      expect(
+        err,
+        isA<SttError>().having(
+          (e) => e.code,
+          'code',
+          ErrorCode.voiceInvalidFormat,
+        ),
+      );
       expect(tokenEndpoint.calls, 0);
       expect(server.sockets, isEmpty);
     });
@@ -399,7 +488,12 @@ void main() {
     for (final (name, status, body, code) in [
       ('401', 401, null, ErrorCode.authInvalidCredentials),
       ('500', 500, null, ErrorCode.httpStatusError),
-      ('code != 0', 200, '{"code":1,"message":"x","data":null}', ErrorCode.httpStatusError),
+      (
+        'code != 0',
+        200,
+        '{"code":1,"message":"x","data":null}',
+        ErrorCode.httpStatusError,
+      ),
       ('not json', 200, 'oops', ErrorCode.httpStatusError),
     ]) {
       test('error: $name', () {
@@ -419,28 +513,37 @@ void main() {
       });
     }
 
-    test('bearer credential: 401 triggers onUnauthorized once, then retries', () {
-      fakeAsync((async) {
-        var bearer = 'jwt-old';
-        var refreshes = 0;
-        tokenEndpoint.rejectNext = 1;
-        final p = AudarTokenProvider(
-          apiBase: () => Uri.parse('https://api.test'),
-          authHeaders: () async => {'Authorization': 'Bearer $bearer'},
-          onUnauthorized: () async {
-            refreshes++;
-            bearer = 'jwt-new';
-          },
-          http: tokenEndpoint.request,
-        );
-        String? t;
-        p.token().then((v) => t = v);
-        async.flushMicrotasks();
-        expect(t, 'stk_2');
-        expect(refreshes, 1);
-        expect([for (final r in tokenEndpoint.requests) r.headers['Authorization']], ['Bearer jwt-old', 'Bearer jwt-new']);
-      });
-    });
+    test(
+      'bearer credential: 401 triggers onUnauthorized once, then retries',
+      () {
+        fakeAsync((async) {
+          var bearer = 'jwt-old';
+          var refreshes = 0;
+          tokenEndpoint.rejectNext = 1;
+          final p = AudarTokenProvider(
+            apiBase: () => Uri.parse('https://api.test'),
+            authHeaders: () async => {'Authorization': 'Bearer $bearer'},
+            onUnauthorized: () async {
+              refreshes++;
+              bearer = 'jwt-new';
+            },
+            http: tokenEndpoint.request,
+          );
+          String? t;
+          p.token().then((v) => t = v);
+          async.flushMicrotasks();
+          expect(t, 'stk_2');
+          expect(refreshes, 1);
+          expect(
+            [
+              for (final r in tokenEndpoint.requests)
+                r.headers['Authorization'],
+            ],
+            ['Bearer jwt-old', 'Bearer jwt-new'],
+          );
+        });
+      },
+    );
 
     test('still unauthorized after the retry → authInvalidCredentials', () {
       fakeAsync((async) {
@@ -457,7 +560,14 @@ void main() {
           return '';
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authInvalidCredentials));
+        expect(
+          err,
+          isA<SttError>().having(
+            (e) => e.code,
+            'code',
+            ErrorCode.authInvalidCredentials,
+          ),
+        );
         expect(tokenEndpoint.calls, 2);
       });
     });
@@ -466,7 +576,8 @@ void main() {
       fakeAsync((async) {
         final p = AudarTokenProvider(
           apiBase: () => Uri.parse('https://api.test'),
-          authHeaders: () async => throw SttError(ErrorCode.authExpired, 'not signed in'),
+          authHeaders: () async =>
+              throw SttError(ErrorCode.authExpired, 'not signed in'),
           http: tokenEndpoint.request,
         );
         Object? err;
@@ -475,7 +586,10 @@ void main() {
           return '';
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired));
+        expect(
+          err,
+          isA<SttError>().having((e) => e.code, 'code', ErrorCode.authExpired),
+        );
         expect(tokenEndpoint.calls, 0);
       });
     });
@@ -483,27 +597,40 @@ void main() {
     test('changing the API base drops the cached token', () {
       fakeAsync((async) {
         var base = Uri.parse('https://a.test');
-        final p = AudarTokenProvider(apiBase: () => base, authHeaders: () async => {}, http: tokenEndpoint.request);
+        final p = AudarTokenProvider(
+          apiBase: () => base,
+          authHeaders: () async => {},
+          http: tokenEndpoint.request,
+        );
         p.token();
         async.flushMicrotasks();
         base = Uri.parse('https://b.test');
         p.token();
         async.flushMicrotasks();
-        expect([for (final r in tokenEndpoint.requests) r.url.host], ['a.test', 'b.test']);
+        expect(
+          [for (final r in tokenEndpoint.requests) r.url.host],
+          ['a.test', 'b.test'],
+        );
       });
     });
 
     test('network failure → networkError', () {
       fakeAsync((async) {
         final p = AudarTokenProvider.apiKey(
-            apiBase: Uri.parse('https://h'), apiKey: 'k', http: (_, _, _, [_]) async => throw Exception('dns'));
+          apiBase: Uri.parse('https://h'),
+          apiKey: 'k',
+          http: (_, _, _, [_]) async => throw Exception('dns'),
+        );
         Object? err;
         p.token().catchError((Object e) {
           err = e;
           return '';
         });
         async.flushMicrotasks();
-        expect(err, isA<SttError>().having((e) => e.code, 'code', ErrorCode.networkError));
+        expect(
+          err,
+          isA<SttError>().having((e) => e.code, 'code', ErrorCode.networkError),
+        );
       });
     });
   });

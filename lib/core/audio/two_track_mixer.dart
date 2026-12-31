@@ -12,7 +12,9 @@ const meetingSampleRate = 16000;
 Int16List pcm16Samples(Uint8List pcm) {
   final bytes = pcm.length ~/ 2 * 2;
   if (pcm.offsetInBytes.isEven) return Int16List.sublistView(pcm, 0, bytes);
-  return Int16List.sublistView(Uint8List.fromList(Uint8List.sublistView(pcm, 0, bytes)));
+  return Int16List.sublistView(
+    Uint8List.fromList(Uint8List.sublistView(pcm, 0, bytes)),
+  );
 }
 
 /// One stretch of meeting audio: the microphone, what the Mac played (the
@@ -34,8 +36,10 @@ class MeetingAudio {
 /// devices' clocks drift slightly apart, so system audio queued beyond
 /// [maxSystemLag] is dropped from the front.
 class TwoTrackMixer {
-  TwoTrackMixer({required int micRate, this.maxSystemLag = const Duration(milliseconds: 300)})
-      : _mic = PcmResampler(micRate, meetingSampleRate);
+  TwoTrackMixer({
+    required int micRate,
+    this.maxSystemLag = const Duration(milliseconds: 300),
+  }) : _mic = PcmResampler(micRate, meetingSampleRate);
 
   final PcmResampler _mic;
   final Duration maxSystemLag;
@@ -51,7 +55,8 @@ class TwoTrackMixer {
   /// System samples dropped to keep the tracks in step (for diagnostics).
   int droppedSystemSamples = 0;
 
-  int get _maxLagSamples => maxSystemLag.inMicroseconds * meetingSampleRate ~/ 1000000;
+  int get _maxLagSamples =>
+      maxSystemLag.inMicroseconds * meetingSampleRate ~/ 1000000;
 
   /// s16le 16 kHz mono from system audio.
   void addSystem(Uint8List pcm) {
@@ -109,7 +114,11 @@ class TwoTrackMixer {
       final v = micS[i] + sys[i];
       mix[i] = v > 32767 ? 32767 : (v < -32768 ? -32768 : v);
     }
-    return MeetingAudio(mix: mix.buffer.asUint8List(), mic: mic16, system: sys.buffer.asUint8List());
+    return MeetingAudio(
+      mix: mix.buffer.asUint8List(),
+      mic: mic16,
+      system: sys.buffer.asUint8List(),
+    );
   }
 }
 

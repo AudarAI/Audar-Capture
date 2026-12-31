@@ -1,6 +1,7 @@
 import '../js_compat.dart';
 
-String _escape(String s) => s.replaceAll('\n', r'\n').replaceAll('\t', r'\t').replaceAll('\r', r'\r');
+String _escape(String s) =>
+    s.replaceAll('\n', r'\n').replaceAll('\t', r'\t').replaceAll('\r', r'\r');
 
 String _truncate(Object? text, int max) {
   if (!jsTruthy(text)) return 'null';
@@ -14,11 +15,15 @@ String _triState(Object? v) => v == true ? 'Yes' : (v == false ? 'No' : 'null');
 
 String _orNull(Object? v) => jsTruthy(v) ? jsString(v) : 'null';
 
-String _nullish(Object? v) => (v == null || v is JsUndefined) ? 'null' : jsString(v);
+String _nullish(Object? v) =>
+    (v == null || v is JsUndefined) ? 'null' : jsString(v);
 
 /// Human-readable dump of a captured dictation context (debug tip / logs)
 /// (SPEC M-3). [context] is the JSON-shaped context object.
-String formatContextForDisplay(Map<String, Object?> context, Object? sessionId) {
+String formatContextForDisplay(
+  Map<String, Object?> context,
+  Object? sessionId,
+) {
   final lines = <String>[];
   final sid = jsTruthy(context['sessionId']) ? context['sessionId'] : sessionId;
   if (jsTruthy(sid)) lines.add('Session ID: ${jsString(sid)}');
@@ -34,18 +39,24 @@ String formatContextForDisplay(Map<String, Object?> context, Object? sessionId) 
       ..add('Selected: ${_truncate(cs['selectedText'], 50)}')
       ..add('Before: ${_truncate(cs['beforeText'], 50)}')
       ..add('After: ${_truncate(cs['afterText'], 50)}')
-      ..add('Window Center: (${_nullish(cs['windowCenterX'])}, ${_nullish(cs['windowCenterY'])})');
+      ..add(
+        'Window Center: (${_nullish(cs['windowCenterX'])}, ${_nullish(cs['windowCenterY'])})',
+      );
     if (jsTruthy(cs['debugInfo'])) lines.add(jsString(cs['debugInfo']));
   } else {
     lines.add('Cursor State: null');
   }
   final tx = context['transcriptionText'];
   if (jsTruthy(tx)) {
-    lines.add('\nTranscription (len=${tx.toString().length}): ${_truncate(tx, 200)}');
+    lines.add(
+      '\nTranscription (len=${tx.toString().length}): ${_truncate(tx, 200)}',
+    );
   }
   final fin = context['finalInsertedText'];
   if (jsTruthy(fin)) {
-    lines.add('\nFinal Insert (len=${fin.toString().length}): ${_truncate(fin, 200)}');
+    lines.add(
+      '\nFinal Insert (len=${fin.toString().length}): ${_truncate(fin, 200)}',
+    );
   }
   return lines.join('\n');
 }
