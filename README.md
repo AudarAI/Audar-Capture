@@ -17,9 +17,9 @@
 
 ## [v0.2.0 · Developer Preview](https://github.com/AudarAI/Audar-Capture/releases/tag/v0.2.0)
 
-[Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [SHA-256 checksums](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
+[macOS · Apple silicon (.dmg)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg) · [Mac SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg.sha256) · [Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [Windows & Linux SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
 
-For testing only. The Windows installer is unsigned. Both Linux packages target Ubuntu 24.04 x86_64. Some automated tests fail. The features below describe macOS, whose installer awaits signing.
+For testing only. The Windows installer is unsigned. Both Linux packages target Ubuntu 24.04 x86_64. Some automated tests fail. The Mac download is signed with Developer ID and notarized by Apple.
 
 ## Key features
 
@@ -63,9 +63,7 @@ Cloud features require an Audar account. Local recordings, on-device meetings an
 
 ## Getting started
 
-**On macOS, build from source** while we prepare the first [macOS preview](https://github.com/AudarAI/Audar-Capture/milestone/1). Check [Releases](https://github.com/AudarAI/Audar-Capture/releases) for published installers.
-
-1. Follow the [build instructions](#installation-and-development) and sign in when prompted.
+1. On Apple silicon, open the [DMG](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg) and drag Audar Capture to Applications. Open the app and sign in when prompted. To build from source, see the [developer guide](#installation-and-development).
 2. Allow Microphone access for recording and Accessibility for inserting text into other apps.
 3. Choose your speech engine, then try <kbd>Fn</kbd> in any text field.
 

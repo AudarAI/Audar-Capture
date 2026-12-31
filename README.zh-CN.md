@@ -8,9 +8,9 @@
 
 ## [v0.2.0 · 开发者预览版](https://github.com/AudarAI/Audar-Capture/releases/tag/v0.2.0)
 
-[Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [SHA-256 校验值](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
+[macOS · Apple silicon (.dmg)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg) · [Mac SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg.sha256) · [Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [Windows 和 Linux SHA-256 校验值](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
 
-仅供测试。Windows 安装程序未签名。两种 Linux 安装包均面向 Ubuntu 24.04 x86_64。部分自动化测试未通过。下文介绍的是 macOS 功能，Mac 安装包将在签名后提供。
+仅供测试。Windows 安装程序未签名。两种 Linux 安装包均面向 Ubuntu 24.04 x86_64。部分自动化测试未通过。Mac 安装包已使用开发者 ID 签名并通过 Apple 公证。
 
 ## 在光标处输入你说的话
 
@@ -46,7 +46,7 @@
 
 目前支持 macOS 12 及以上版本。Windows 和 Linux 仍处于实验阶段，全局快捷键、跨应用文字插入和悬浮面板目前仅支持 macOS。移动版在规划中。
 
-1. 在 macOS 上，请按[开发指南](README.md#installation-and-development)从源码构建。
+1. 在搭载 Apple 芯片的 Mac 上，打开 [DMG](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg)，将 Audar Capture 拖入「应用程序」文件夹。也可按[开发指南](README.md#installation-and-development)从源码构建。
 2. 按提示登录，允许使用麦克风录音，并授予辅助功能权限以便插入文字。
 3. 选择语音引擎，在输入框中按住 <kbd>Fn</kbd> 试说一句话。
 

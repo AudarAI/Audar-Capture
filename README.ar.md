@@ -10,9 +10,9 @@
 
 ## [معاينة المطوّرين · v0.2.0](https://github.com/AudarAI/Audar-Capture/releases/tag/v0.2.0)
 
-[Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [بصمات SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
+[macOS · Apple silicon (.dmg)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg) · [بصمة ماك SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg.sha256) · [Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [بصمات ويندوز ولينكس SHA-256](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
 
-للاختبار فقط. حزمة ويندوز غير موقّعة، وحزمتا لينكس مخصّصتان لتوزيعة أوبونتو 24.04 بمعمارية x86_64. لم تنجح بعض الاختبارات الآلية. الميزات أدناه تخصّ أجهزة ماك، وسنوفر حزمة التثبيت بعد توقيعها.
+للاختبار فقط. حزمة ويندوز غير موقّعة، وحزمتا لينكس مخصّصتان لتوزيعة أوبونتو 24.04 بمعمارية x86_64. لم تنجح بعض الاختبارات الآلية. حزمة ماك موقّعة بهوية المطوّر وموثّقة من Apple.
 
 ## من الكلام إلى الكتابة
 
@@ -43,7 +43,7 @@
 
 يدعم التطبيق macOS 12 والإصدارات الأحدث. دعم ويندوز ولينكس تجريبي، وبعض الميزات مثل اختصارات النظام وإدراج النص والنوافذ العائمة متاحة حاليًا على ماك فقط. نخطط لدعم الهواتف لاحقًا.
 
-١. على أجهزة ماك، اتبع [تعليمات البناء من المصدر](README.md#installation-and-development) إلى حين توفّر حزم التثبيت في [صفحة الإصدارات](https://github.com/AudarAI/Audar-Capture/releases).
+١. على أجهزة ماك المزودة بشريحة Apple، افتح [ملف DMG](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-macos-arm64.dmg) واسحب Audar Capture إلى مجلد التطبيقات. راجع [دليل المطوّرين](README.md#installation-and-development) للبناء من المصدر.
 
 ٢. سجّل الدخول عند الطلب واسمح باستخدام الميكروفون للتسجيل وميزات تسهيلات الاستخدام لإدراج النص.
 
