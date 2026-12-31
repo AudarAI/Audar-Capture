@@ -15,6 +15,12 @@
   <a href="https://github.com/orgs/AudarAI/projects/2/views/1">Project board</a>
 </p>
 
+## [v0.2.0 · Developer Preview](https://github.com/AudarAI/Audar-Capture/releases/tag/v0.2.0)
+
+[Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [SHA-256 checksums](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
+
+For testing only. The Windows installer is unsigned. Both Linux packages target Ubuntu 24.04 x86_64. Some automated tests fail. The features below describe macOS, whose installer awaits signing.
+
 ## Key features
 
 ### Speak where you write
@@ -57,7 +63,7 @@ Cloud features require an Audar account. Local recordings, on-device meetings an
 
 ## Getting started
 
-**Build from source** while we prepare the first [macOS preview](https://github.com/AudarAI/Audar-Capture/milestone/1). Check [Releases](https://github.com/AudarAI/Audar-Capture/releases) for published installers.
+**On macOS, build from source** while we prepare the first [macOS preview](https://github.com/AudarAI/Audar-Capture/milestone/1). Check [Releases](https://github.com/AudarAI/Audar-Capture/releases) for published installers.
 
 1. Follow the [build instructions](#installation-and-development) and sign in when prompted.
 2. Allow Microphone access for recording and Accessibility for inserting text into other apps.

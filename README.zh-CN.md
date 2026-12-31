@@ -6,6 +6,12 @@
 
 <p align="center"><a href="https://www.audarai.com/capture">观看介绍视频</a> · <a href="PRIVACY.md">隐私说明</a> · <a href="ROADMAP.md">产品路线图</a> · <a href="https://github.com/orgs/AudarAI/projects/2/views/1">项目看板</a></p>
 
+## [v0.2.0 · 开发者预览版](https://github.com/AudarAI/Audar-Capture/releases/tag/v0.2.0)
+
+[Windows x64 (.exe)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-windows-x64-unsigned-preview.exe) · [Linux x86_64 (.AppImage)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.AppImage) · [Ubuntu 24.04 (.deb)](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/Audar-Capture-0.2.0-linux-x86_64-preview.deb) · [SHA-256 校验值](https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/SHA256SUMS)
+
+仅供测试。Windows 安装程序未签名。两种 Linux 安装包均面向 Ubuntu 24.04 x86_64。部分自动化测试未通过。下文介绍的是 macOS 功能，Mac 安装包将在签名后提供。
+
 ## 在光标处输入你说的话
 
 将光标放在任意应用的输入框中，按住 <kbd>Fn</kbd> 说话，松开后文字就会插入光标所在位置。写长文时，也可以使用免按键模式。
@@ -40,7 +46,7 @@
 
 目前支持 macOS 12 及以上版本。Windows 和 Linux 仍处于实验阶段，全局快捷键、跨应用文字插入和悬浮面板目前仅支持 macOS。移动版在规划中。
 
-1. 目前请按[开发指南](README.md#installation-and-development)从源码构建。后续安装包将发布在[版本页面](https://github.com/AudarAI/Audar-Capture/releases)。
+1. 在 macOS 上，请按[开发指南](README.md#installation-and-development)从源码构建。
 2. 按提示登录，允许使用麦克风录音，并授予辅助功能权限以便插入文字。
 3. 选择语音引擎，在输入框中按住 <kbd>Fn</kbd> 试说一句话。
 
