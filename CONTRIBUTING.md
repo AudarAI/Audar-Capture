@@ -17,10 +17,11 @@ Use the [architecture map](docs/ARCHITECTURE.md), [layout proposals](docs/design
 
 Open [Quality checks](https://github.com/AudarAI/Audar-Capture/actions/workflows/checks.yml) or [Desktop builds](https://github.com/AudarAI/Audar-Capture/actions/workflows/desktop.yml) for the commit under review. Both run on pull requests and pushes to main. Maintainers can also use **Run workflow** to retest a selected revision. No local SDK is required to review the results.
 
-- Quality checks run formatting, static analysis and separate Linux, macOS and Windows test jobs.
-- Desktop builds compile release bundles on native Linux, macOS and Windows hosts. Builds run independently of test failures.
+- Quality checks run formatting, static analysis and separate Linux and Windows test jobs.
+- Desktop builds compile release bundles on native Linux, macOS and Windows hosts. The macOS job also runs the macOS tests, because GitHub has few Macs and each job waits for one. It builds even when those tests fail.
+- **Cancelled is not failed.** GitHub cancels a macOS job that has waited about 15 minutes for a machine. No code ran. [Retry jobs that never got a machine](https://github.com/AudarAI/Audar-Capture/actions/workflows/retry-unassigned.yml) queues it again, up to five times. Do not push or rebase to restart it: that starts every job over.
 - Download the seven-day diagnostic artifacts from the build summary. They include the revision, target, architecture, build status and diagnostic counts. Open the linked run for full step logs. Never put private data in fixtures or logs.
-- These workflows use read-only repository access and no signing secrets. A green build does not certify microphone integration, signing or installer compatibility. Use the [manual checks](docs/ACCEPTANCE.md) for those.
+- The check and build workflows use read-only repository access and no signing secrets. The retry workflow can only restart jobs, and runs no repository code. A green build does not certify microphone integration, signing or installer compatibility. Use the [manual checks](docs/ACCEPTANCE.md) for those.
 
 ### Formatting baseline
 

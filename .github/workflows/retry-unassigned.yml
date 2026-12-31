@@ -1,0 +1,47 @@
+name: Retry jobs that never got a machine
+# When GitHub is short of Macs it cancels a job that has waited about 15 minutes
+# ("The job was not acquired by Runner"). No code ran, so queue that job again.
+# Jobs that did run are never retried: a failing test stays red.
+on:
+  workflow_run:
+    workflows: [Quality checks, Desktop builds, Preview installers]
+    types: [completed]
+
+# This job checks out and runs no repository code, so a fork cannot use the
+# write permission.
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: >-
+      contains(fromJSON('["cancelled", "failure"]'), github.event.workflow_run.conclusion) &&
+      github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Queue the unassigned job again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          OWNER: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          # Retrying an outdated run would cancel the newer one on the same branch.
+          newest=$(gh api --method GET "repos/$REPO/actions/workflows/$WORKFLOW/runs" -f branch="$BRANCH" -F per_page=50 |
+            jq -r --arg owner "$OWNER" '[.workflow_runs[] | select(.head_repository.full_name == $owner)] | max_by(.id).id')
+          if [[ "$newest" != "$RUN" ]]; then echo "Run $RUN is outdated"; exit 0; fi
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" |
+            jq -r '.jobs[] | select(.conclusion == "cancelled" and (.runner_name // "") == "") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" |
+              jq -e 'any(.[]; .message | contains("not acquired by Runner"))' > /dev/null; then
+              gh api --method POST "repos/$REPO/actions/jobs/$job/rerun"
+              echo "Queued job $job again after attempt $ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "Every job got a machine, nothing to retry"

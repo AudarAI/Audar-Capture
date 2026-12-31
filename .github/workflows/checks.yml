@@ -24,7 +24,7 @@ jobs:
           - { check: Formatting, os: ubuntu-24.04 }
           - { check: Analysis, os: ubuntu-24.04 }
           - { check: Linux tests, os: ubuntu-24.04 }
-          - { check: macOS tests, os: macos-26 }
+          # macOS tests run in desktop.yml, on the same machine as the macOS build.
           - { check: Windows tests, os: windows-2022 }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
