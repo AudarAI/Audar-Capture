@@ -1,0 +1,207 @@
+name: Complete v0.2.0 macOS preview
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/macos-preview-020.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: audar-macos-preview-020
+env:
+  SOURCE: e83fcb0a601d3d970973f43204708d7f1f13a987
+  DMG: Audar-Capture-0.2.0-macos-arm64.dmg
+  GH_REPO: AudarAI/Audar-Capture
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'AudarAI/Audar-Capture'
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: refs/tags/v0.2.0
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          grep -q '^version: 0\.2\.0+' pubspec.yaml
+      - uses: ./.github/actions/flutter
+      - name: Build the exact preview without signing credentials
+        run: |
+          flutter build macos --release
+          ditto -c -k --keepParent "build/macos/Build/Products/Release/Audar Capture.app" app.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-020
+          path: app.zip
+          retention-days: 7
+          if-no-files-found: error
+  sign:
+    needs: build
+    environment: macos-signing
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: unsigned-020
+      - name: Check bundle and pinned entitlements
+        run: |
+          ditto -x -k app.zip stage
+          app="stage/Audar Capture.app"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.audarai.audar
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.2.0
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Audar Capture"
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$SOURCE/macos/Runner/Release.entitlements" > Release.entitlements
+          echo "12f439a5abeadcaeb8d68064ca4ec818f5fda8ddbde4938413aabe6b4942c5bd  Release.entitlements" | shasum -a 256 -c -
+      - name: Sign with Developer ID and submit to Apple
+        shell: bash
+        env:
+          P12: ${{ secrets.MAC_P12_BASE64 }}
+          PASSWORD: ${{ secrets.MAC_P12_PASSWORD }}
+          IDENTITY: ${{ secrets.AUDAR_SIGN_IDENTITY }}
+          ACCOUNT: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test "$TEAM" = H8X9WCQRSB
+          key="$RUNNER_TEMP/signing.keychain-db"
+          cert="$RUNNER_TEMP/signing.p12"
+          trap 'rm -f "$cert"; security delete-keychain "$key" || true' EXIT
+          pass=$(openssl rand -hex 32)
+          security create-keychain -p "$pass" "$key"
+          security unlock-keychain -p "$pass" "$key"
+          security set-keychain-settings -lut 12000 "$key"
+          security list-keychains -d user -s "$key" "$HOME/Library/Keychains/login.keychain-db"
+          (umask 077; printf %s "$P12" | base64 -D > "$cert")
+          security import "$cert" -k "$key" -P "$PASSWORD" -T /usr/bin/codesign
+          rm -f "$cert"
+          unset P12 PASSWORD
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$key" >/dev/null
+          security find-identity -v -p codesigning "$key" | grep -F "$IDENTITY" | grep -F 2DAFCD4CAD2FEB63001D7094D3314977402C7A8D >/dev/null
+          xcrun notarytool store-credentials audar --keychain "$key" --apple-id "$ACCOUNT" --team-id "$TEAM" --password "$APP_PASSWORD"
+          unset APP_PASSWORD ACCOUNT
+          app="stage/Audar Capture.app"
+          sign() { codesign --force --timestamp --options runtime --keychain "$key" --sign "$IDENTITY" "$@"; }
+          while IFS= read -r -d '' item; do
+            sign "$item"
+          done < <(find "$app/Contents/Frameworks" -depth \( -name '*.dylib' -o -name '*.framework' \) -print0)
+          sign --entitlements Release.entitlements "$app"
+          codesign --verify --deep --strict "$app"
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "Audar Capture" -srcfolder stage -format UDZO "$DMG"
+          codesign --timestamp --keychain "$key" --sign "$IDENTITY" "$DMG"
+          xcrun notarytool submit "$DMG" --keychain "$key" --keychain-profile audar --wait --output-format json > result.json
+          jq '{id,status}' result.json
+          jq -e '.status=="Accepted"' result.json
+      - name: Staple ticket and verify Gatekeeper, signature and architecture
+        run: |
+          set -eo pipefail
+          xcrun stapler staple "$DMG"
+          xcrun stapler validate "$DMG"
+          codesign --verify --strict "$DMG"
+          spctl --assess --type open --context context:primary-signature -v "$DMG"
+          hdiutil verify "$DMG"
+          mnt="$RUNNER_TEMP/mounted"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mnt" "$DMG"
+          trap 'hdiutil detach "$mnt"' EXIT
+          app="$mnt/Audar Capture.app"
+          codesign --verify --deep --strict "$app"
+          codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx 'TeamIdentifier=H8X9WCQRSB'
+          spctl --assess --type execute -v "$app"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Audar Capture"
+          shasum -a 256 "$DMG" | tee "$DMG.sha256"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: verified-macos-020
+          path: Audar-Capture-0.2.0-macos-arm64.dmg*
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: sign
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-macos-020
+      - name: Append verified assets to the existing preview without replacing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c "$DMG.sha256"
+          test "$(gh api "repos/$GH_REPO/commits/v0.2.0" --jq .sha)" = "$SOURCE"
+          api="repos/$GH_REPO/releases/504936687"
+          gh api "$api" > release.json
+          jq -e '.tag_name=="v0.2.0" and .prerelease and (.draft|not) and (.immutable|not)' release.json
+          for asset in "$DMG.sha256" "$DMG"; do
+            if ! jq -e --arg f "$asset" 'any(.assets[]; .name==$f)' release.json; then
+              gh release upload v0.2.0 "$asset"
+            fi
+            curl --retry 5 --retry-all-errors -fsSL "https://github.com/$GH_REPO/releases/download/v0.2.0/$asset" -o downloaded
+            cmp "$asset" downloaded
+          done
+          gh api "$api" --jq .body > notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path("notes.md")
+          notes = p.read_text()
+          if 'macOS downloads will follow after signing.' in notes:
+              notes = notes.replace('testing Windows and Linux', 'testing macOS, Windows and Linux').replace(' macOS downloads will follow after signing.', '')
+              notes = notes.replace('| Windows x64 |', '| macOS · Apple silicon | `.dmg` | Open the signed, notarized disk image and drag Audar Capture to Applications. |\n| Windows x64 |',1)
+              notes = notes.replace('Compare your file with', 'On macOS, download the DMG and its checksum into one folder and run `shasum -a 256 -c '+os.environ['DMG']+'.sha256` there.\n\nOn Windows and Linux, compare your file with')
+              notes = notes.replace('## What we checked', '## What we checked\n\nApple accepted the macOS notarization. [GitHub Actions](https://github.com/'+os.environ['GH_REPO']+'/actions/runs/'+os.environ['GITHUB_RUN_ID']+') verified the stapled ticket, Developer ID signature, Gatekeeper and public download.')
+              p.write_text(notes)
+          PY
+          gh api -X PATCH "$api" -F body=@notes.md --silent
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          path: docs-update
+          sparse-checkout: |
+            README.md
+            README.ar.md
+            README.zh-CN.md
+          sparse-checkout-cone-mode: false
+      - name: Link checked public downloads in all three languages
+        working-directory: docs-update
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          url = 'https://github.com/AudarAI/Audar-Capture/releases/download/v0.2.0/'+os.environ['DMG']
+          for file,checksum in [('README.md','Mac SHA-256'),('README.ar.md','بصمة ماك SHA-256'),('README.zh-CN.md','Mac SHA-256')]:
+              p=Path(file)
+              s=p.read_text()
+              if url in s:
+                  assert url+'.sha256' in s
+                  continue
+              link='[macOS · Apple silicon (.dmg)]('+url+')'
+              assert s.count('[Windows x64 (.exe)]')==1
+              s=s.replace('[Windows x64 (.exe)]',link+' · ['+checksum+']('+url+'.sha256) · [Windows x64 (.exe)]')
+              if file=='README.md':
+                  s=s.replace('The features below describe macOS, whose installer awaits signing.', 'The Mac download is signed with Developer ID and notarized by Apple.')
+                  start=s.index('**On macOS, build from source**')
+                  s=s[:start]+'1. On Apple silicon, open the [DMG]('+url+') and drag Audar Capture to Applications. Open the app and sign in when prompted. To build from source, see the [developer guide](#installation-and-development).\n'+s[s.index('2. Allow Microphone',start):]
+                  s=s.replace('[SHA-256 checksums]', '[Windows & Linux SHA-256]')
+              elif file=='README.ar.md':
+                  s=s.replace('الميزات أدناه تخصّ أجهزة ماك، وسنوفر حزمة التثبيت بعد توقيعها.', 'حزمة ماك موقّعة بهوية المطوّر وموثّقة من Apple.').replace('[بصمات SHA-256]', '[بصمات ويندوز ولينكس SHA-256]')
+                  start=s.index('١. على أجهزة ماك،')
+                  s=s[:start]+'١. على أجهزة ماك المزودة بشريحة Apple، افتح [ملف DMG]('+url+') واسحب Audar Capture إلى مجلد التطبيقات. راجع [دليل المطوّرين](README.md#installation-and-development) للبناء من المصدر.\n\n'+s[s.index('٢. سجّل',start):]
+              else:
+                  s=s.replace('下文介绍的是 macOS 功能，Mac 安装包将在签名后提供。','Mac 安装包已使用开发者 ID 签名并通过 Apple 公证。').replace('[SHA-256 校验值]', '[Windows 和 Linux SHA-256 校验值]')
+                  s=s.replace('在 macOS 上，请按','在搭载 Apple 芯片的 Mac 上，打开 [DMG]('+url+')，将 Audar Capture 拖入「应用程序」文件夹。也可按')
+              assert s.count(url)>=3 and not any(x in s for x in ['awaits signing','将在签名后','بعد توقيعها'])
+              p.write_text(s)
+          PY
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md README.ar.md README.zh-CN.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Link the verified v0.2.0 Apple silicon DMG in all three READMEs'
+            git push origin HEAD:main
+          fi
