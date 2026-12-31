@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:audar/platform/screen_capture_native.dart';
 
+import '../support/test_home.dart';
+
 /// A page of blocky "text": each 8×1 cell is ink or paper by a hash of its
 /// position.
 Uint8List frame(int width, int height, int offset) {
@@ -45,7 +47,7 @@ void main() {
       NativeScreenCapture(channel: channel);
       const w = 160, h = 200;
       final dir = Directory.systemTemp.createTempSync('audar-stitch-');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      addTearDown(() => deleteTempDir(dir));
 
       await native('scrollBegin');
       Map? last;

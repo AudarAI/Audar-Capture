@@ -24,7 +24,7 @@ void main() {
     board = FakeClipboard();
     panel = FakeClipboardPanel();
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   Future<AppServices> pumpApp(
     WidgetTester tester, {

@@ -25,13 +25,13 @@ class _NoLinks implements DeepLinks {
 void main() {
   late Directory root;
   setUp(() => root = Directory.systemTemp.createTempSync('speaker-ui'));
-  tearDown(() {
-    if (root.existsSync()) root.deleteSync(recursive: true);
+  tearDown(() async {
+    if (root.existsSync()) await deleteTempDir(root);
   });
 
   /// Lets real file I/O run between frames until [done].
   Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 300 && !done(); i++) {
+    for (var i = 0; i < 1000 && !done(); i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );

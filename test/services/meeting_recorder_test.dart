@@ -8,8 +8,10 @@ import 'package:audar/services/meetings/meeting_recorder.dart';
 import 'package:audar/services/meetings/meetings_api.dart';
 import 'package:audar/services/stt/audar_stt_session.dart';
 
+import '../support/eventually.dart';
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory dir;
@@ -66,7 +68,7 @@ void main() {
 
   tearDown(() async {
     recorder.dispose();
-    await dir.delete(recursive: true);
+    await deleteTempDir(dir);
   });
 
   test('records to a WAV draft, uploads it and starts processing', () async {
@@ -204,7 +206,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(recorder.autoEndRemaining, isNull);
     now = now.add(const Duration(seconds: 2));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.autoEndRemaining, const Duration(seconds: 60));
 
     // Speech hides the reminder.
@@ -214,15 +216,14 @@ void main() {
 
     // "Keep recording" asks again after another idle minute; then it stops.
     now = now.add(const Duration(seconds: 61));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.autoEndRemaining, isNotNull);
     recorder.keepRecording();
     expect(recorder.autoEndRemaining, isNull);
     now = now.add(const Duration(seconds: 61));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     now = now.add(const Duration(seconds: 61));
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await settle();
+    await eventually(() => created.isNotEmpty && !recorder.isBusy);
     expect(created, ['mtg-1']);
   });
 
@@ -240,7 +241,7 @@ void main() {
 
     recorder.meetingAppsChanged(false);
     now = now.add(const Duration(seconds: 6));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.end.reason?.name, 'appRelease');
     // The app takes the mic again: the reminder goes away.
     recorder.meetingAppsChanged(true);
@@ -249,11 +250,10 @@ void main() {
     // Released again → reminds again; the countdown runs out → stop + upload.
     recorder.meetingAppsChanged(false);
     now = now.add(const Duration(seconds: 6));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.autoEndRemaining, const Duration(seconds: 60));
     now = now.add(const Duration(seconds: 60));
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await settle();
+    await eventually(() => uploader.uploads.isNotEmpty && !recorder.isBusy);
     expect(stopped, hasLength(1));
     expect(uploader.uploads, hasLength(1));
     expect(snoozed, isNull);
@@ -289,7 +289,7 @@ void main() {
     await recorder.start();
     await settle();
     now = now.add(const Duration(seconds: 61));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.autoEndRemaining, isNotNull);
     recorder.snoozeEndReminders(15);
     expect(until, now.add(const Duration(minutes: 15)));
@@ -298,7 +298,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     expect(recorder.autoEndRemaining, isNull, reason: 'snoozed');
     now = now.add(const Duration(minutes: 11));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await eventually(() => recorder.autoEndRemaining != null);
     expect(recorder.autoEndRemaining, isNotNull);
     await recorder.discard();
   });
@@ -310,7 +310,7 @@ void main() {
       final w = await WavFileWriter.create(file, sampleRate: 16000);
       w.add(Uint8List(64000)); // 2 s
       // Wait for the writer to reach the disk instead of guessing a delay.
-      await _eventually(() => file.lengthSync() >= 44 + 64000);
+      await eventually(() => file.lengthSync() >= 44 + 64000);
       drafts.put(MeetingDraft(id: 'm1', path: file.path, createdAt: now));
       final tiny = drafts.fileFor('m2')..writeAsBytesSync(Uint8List(1000));
       drafts.put(MeetingDraft(id: 'm2', path: tiny.path, createdAt: now));
@@ -328,7 +328,7 @@ void main() {
       );
       // Recovery runs in the background: wait until it has dropped the stub
       // and marked the real draft, however slow the machine is.
-      await _eventually(
+      await eventually(
         () =>
             reloaded.drafts.length == 1 && reloaded.drafts.single.error != null,
       );
@@ -345,12 +345,4 @@ void main() {
       await w.close();
     },
   );
-}
-
-/// Polls [done] every 10 ms for up to 5 s; the following expectations report
-/// what is still wrong if it never becomes true.
-Future<void> _eventually(bool Function() done) async {
-  for (var i = 0; i < 500 && !done(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  }
 }

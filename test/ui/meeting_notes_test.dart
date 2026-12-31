@@ -62,7 +62,7 @@ void main() {
     );
   });
 
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   Future<AppServices> pumpApp(
     WidgetTester tester, {
@@ -346,7 +346,7 @@ void main() {
       // (Windows cannot delete the folder while it is open).
       for (
         var i = 0;
-        i < 50 && find.text('Export successful').evaluate().isEmpty;
+        i < 1000 && find.text('Export successful').evaluate().isEmpty;
         i++
       ) {
         await tester.runAsync(
@@ -492,7 +492,7 @@ void main() {
 
       /// Real time for the file I/O, fake time for the widgets.
       Future<void> until(bool Function() done) async {
-        for (var i = 0; i < 100 && !done(); i++) {
+        for (var i = 0; i < 1000 && !done(); i++) {
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 10)),
           );
@@ -583,7 +583,7 @@ void main() {
       detect.start_.add(null);
       for (
         var i = 0;
-        i < 100 &&
+        i < 1000 &&
             (mic.ctl == null ||
                 find.byKey(const Key('meeting-timer')).evaluate().isEmpty);
         i++

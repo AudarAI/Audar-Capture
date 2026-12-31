@@ -9,15 +9,17 @@ import 'package:audar/services/meetings/meeting_recorder.dart';
 import 'package:audar/services/meetings/meetings_api.dart';
 import 'package:audar/services/stt/audar_stt_session.dart';
 
+import '../support/eventually.dart';
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 void main() {
   test(
     'mirrors the end reminder to the floating card and routes its buttons',
     () async {
       final dir = await Directory.systemTemp.createTemp('audar-end-');
-      addTearDown(() => dir.delete(recursive: true));
+      addTearDown(() => deleteTempDir(dir));
       final server = FakeAudarServer();
       scriptLiveServer(server);
       final http = meetingsHttp();
@@ -68,10 +70,10 @@ void main() {
       await recorder.start();
       await settle();
       now = now.add(const Duration(seconds: 61));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await eventually(() => platform.endShown.isNotEmpty);
       expect(platform.endShown, [60]);
       now = now.add(const Duration(seconds: 10));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await eventually(() => platform.endShown.length > 1);
       expect(platform.endShown, [60, 50], reason: 'updated once per second');
 
       // Hover freezes the countdown.
@@ -82,34 +84,26 @@ void main() {
       platform.end.add(const EndHover(false));
 
       platform.end.add(const EndKeepRecording());
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await eventually(() => platform.endShown.last == null);
       expect(platform.endShown.last, isNull, reason: 'hidden');
 
       now = now.add(const Duration(seconds: 61));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await eventually(() => platform.endShown.last != null);
       platform.end.add(const EndSnooze(15));
       expect(snoozed, now.add(const Duration(minutes: 15)));
 
+      await eventually(() => platform.endShown.last == null);
       snoozed = null;
       now = now.add(const Duration(seconds: 61));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await eventually(() => platform.endShown.last != null);
       expect(platform.endShown.last, isNotNull);
       platform.end.add(const EndStopNow());
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      await settle();
+      // "Stop now" stops and uploads in the background; let it finish before
+      // teardown disposes the recorder.
+      await eventually(() => platform.mainWindowShown == 1 && !recorder.isBusy);
       expect(platform.mainWindowShown, 1);
       expect(recorder.isActive, isFalse);
       expect(platform.endShown.last, isNull);
-      // "Stop now" runs the stop and upload in the background; let it finish
-      // before teardown disposes the recorder.
-      await _eventually(() => !recorder.isBusy);
     },
   );
-}
-
-/// Polls [done] every 10 ms for up to 5 s.
-Future<void> _eventually(bool Function() done) async {
-  for (var i = 0; i < 500 && !done(); i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  }
 }

@@ -26,9 +26,16 @@ Open [Quality checks](https://github.com/AudarAI/Audar-Capture/actions/workflows
 
 The [initial full-tree check](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609872/job/163158437593) found existing formatting differences at the pre-CI source revision `bf9d13f`. CI reports all differences and fails on unformatted Dart files added or modified under lib or test. It compares against the PR base or previous main revision. Manual runs compare against the pre-CI revision. A temporary runner-only sample verifies rejection and recovery without editing the checkout.
 
-### Test baseline
+### Tests
 
-The first CI runs found failures in the existing [Linux suite](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609872/job/163158438111) and [Windows suite](https://github.com/AudarAI/Audar-Capture/actions/runs/52718609867/job/163158438416), including settings widget tests. Compare the actual failing test names against the base revision when triaging. No tests are excluded.
+All suites pass on Linux, macOS and Windows, so a red test job is a problem in the change or in the test. No tests are excluded.
+
+CI machines are slower than a laptop and run several test files at once. To keep a test from failing at random there:
+
+- **Wait for the result, not for a time.** Use `eventually(() => ...)` from [test/support/eventually.dart](test/support/eventually.dart) before asserting that background work has finished. Use a fixed delay only to show that something does *not* happen.
+- **Never use the real machine.** Pass fakes for plugins, and `TestHome` or a temporary folder for files. [flutter_test_config.dart](test/flutter_test_config.dart) replaces the sign-in link plugin for every test.
+- **Delete temporary folders with `deleteTempDir`.** Windows refuses to delete a file that is still being closed.
+- **Finish what you start.** Wait for a recorder or session to stop before the test ends.
 
 ## Development setup
 

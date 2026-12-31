@@ -22,6 +22,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
+import '../support/test_home.dart';
 
 /// No deep links (the plugin has no test implementation).
 class _NoLinks implements DeepLinks {
@@ -544,7 +545,7 @@ void main() {
   group('with the whole app', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('audar-mn-states-'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    tearDown(() => deleteTempDir(dir));
 
     testWidgets(
       'a recording that starts while notes are retried keeps going; nothing is uploaded',
@@ -597,7 +598,7 @@ void main() {
         detect.start_.add(null);
         for (
           var i = 0;
-          i < 100 &&
+          i < 1000 &&
               (mic.ctl == null ||
                   find.byKey(const Key('meeting-timer')).evaluate().isEmpty);
           i++

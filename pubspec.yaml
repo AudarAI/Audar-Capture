@@ -28,6 +28,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   fake_async: any
+  # Lets tests replace the real sign-in link plugin.
+  app_links_platform_interface: any
 
 flutter:
   uses-material-design: true

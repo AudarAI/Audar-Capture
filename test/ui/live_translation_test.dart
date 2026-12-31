@@ -49,7 +49,7 @@ void main() {
     mic = FakeCapture();
   });
 
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   Future<AppServices> pumpApp(
     WidgetTester tester, {
@@ -99,7 +99,7 @@ void main() {
 
   /// Real time for the file I/O, fake time for the widgets.
   Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 100 && !done(); i++) {
+    for (var i = 0; i < 1000 && !done(); i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );

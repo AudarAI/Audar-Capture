@@ -27,8 +27,8 @@ class _NoLinks implements DeepLinks {
 void main() {
   late Directory root;
   setUp(() => root = Directory.systemTemp.createTempSync('edge-ui'));
-  tearDown(() {
-    if (root.existsSync()) root.deleteSync(recursive: true);
+  tearDown(() async {
+    if (root.existsSync()) await deleteTempDir(root);
   });
 
   Future<AppServices> pumpSettings(
@@ -124,7 +124,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('edge-install-confirm')));
       // The install does real file I/O: let it run between frames.
-      for (var i = 0; i < 300 && edge.phase != EdgePhase.ready; i++) {
+      for (var i = 0; i < 1000 && edge.phase != EdgePhase.ready; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
@@ -147,7 +147,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('engine-cloud')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('engine-cloud')));
-      for (var i = 0; i < 20 && edge.phase != EdgePhase.stopped; i++) {
+      for (var i = 0; i < 1000 && edge.phase != EdgePhase.stopped; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
