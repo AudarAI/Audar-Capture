@@ -987,6 +987,108 @@ abstract class AppLocalizations {
   /// **'Write, translate and capture ideas as naturally as you speak.'**
   String get homeSubtitle;
 
+  /// No description provided for @homeDictateWithKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} to dictate'**
+  String homeDictateWithKey(String key);
+
+  /// No description provided for @homeNoShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictation shortcut is set.'**
+  String get homeNoShortcut;
+
+  /// No description provided for @homeSetShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Set shortcut'**
+  String get homeSetShortcut;
+
+  /// No description provided for @homeShortcutInactiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut inactive'**
+  String get homeShortcutInactiveTitle;
+
+  /// No description provided for @homeNewMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'New meeting'**
+  String get homeNewMeeting;
+
+  /// No description provided for @homeImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file'**
+  String get homeImportFile;
+
+  /// No description provided for @homeInputDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'System default microphone'**
+  String get homeInputDefault;
+
+  /// No description provided for @homeEngineCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation via Audar Cloud'**
+  String get homeEngineCloud;
+
+  /// No description provided for @homeEngineLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation on this Mac'**
+  String get homeEngineLocal;
+
+  /// No description provided for @homeRecentDictations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent dictations'**
+  String get homeRecentDictations;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictations yet'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a short practice dictation to see how it works.'**
+  String get homeEmptyHint;
+
+  /// No description provided for @homePractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice dictation'**
+  String get homePractice;
+
+  /// No description provided for @homeFailureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation failed'**
+  String get homeFailureTitle;
+
+  /// No description provided for @homeRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get homeRetry;
+
+  /// No description provided for @homeCopyLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy last text'**
+  String get homeCopyLast;
+
+  /// No description provided for @homeDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get homeDismiss;
+
   /// No description provided for @copy.
   ///
   /// In en, this message translates to:

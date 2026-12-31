@@ -822,6 +822,7 @@ class AudarNotice extends StatelessWidget {
     this.actions = const [],
     this.messageKey,
     this.dense = false,
+    this.actionsBelow = false,
   });
 
   final String? title;
@@ -833,6 +834,10 @@ class AudarNotice extends StatelessWidget {
 
   /// One tight line, for rows stacked inside another card.
   final bool dense;
+
+  /// Puts [actions] on their own wrapping line under the message, for narrow
+  /// layouts and large text where they would not fit beside it.
+  final bool actionsBelow;
 
   static (Color, Color, IconData) toneStyle(AudarColors c, NoticeTone tone) =>
       switch (tone) {
@@ -893,10 +898,20 @@ class AudarNotice extends StatelessWidget {
                   fontWeight: title == null ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
+              if (actionsBelow && actions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AudarTokens.s3),
+                  child: Wrap(
+                    spacing: AudarTokens.s2,
+                    runSpacing: AudarTokens.s2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: actions,
+                  ),
+                ),
             ],
           ),
         ),
-        if (actions.isNotEmpty) ...[
+        if (actions.isNotEmpty && !actionsBelow) ...[
           const SizedBox(width: AudarTokens.s3),
           Wrap(
             spacing: AudarTokens.s2,
@@ -947,7 +962,8 @@ class CompactButton extends StatelessWidget {
   Widget build(BuildContext context) {
     const size = Size(0, 32);
     const padding = EdgeInsets.symmetric(horizontal: 13);
-    const text = TextStyle(
+    // From the theme so the platform font family carries over.
+    final text = Theme.of(context).textTheme.labelLarge!.copyWith(
       fontSize: AudarTokens.fsSm + 0.5,
       fontWeight: FontWeight.w600,
     );
