@@ -37,6 +37,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get floatBarThinking => '思考中…';
 
   @override
+  String floatBarViaCloud(String status) {
+    return '$status · Audar 云端';
+  }
+
+  @override
   String get floatBarInserted => '已插入';
 
   @override
@@ -517,6 +522,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeEngineLocal => '在这台 Mac 上听写';
 
   @override
+  String get homeEngineFallback => '通过 Audar 云端听写（模型未就绪）';
+
+  @override
   String get homeRecentDictations => '最近的听写';
 
   @override
@@ -584,6 +592,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mnImportDesc => '音频或视频文件';
+
+  @override
+  String get mnImportCloudTitle => '将此文件上传到 Audar 云端？';
+
+  @override
+  String mnImportCloudMessage(String name) {
+    return '“$name”将被上传以进行转写。即使选择了“在这台 Mac 上”，导入的文件也始终使用 Audar 云端。';
+  }
+
+  @override
+  String get mnImportCloudConfirm => '上传';
 
   @override
   String get mnNotes => '笔记';
@@ -1103,13 +1122,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ltNotesUploading => '正在上传录音以生成 AI 笔记…';
 
   @override
-  String get ltNotesInMeetingNotes => 'AI 笔记在“会议笔记”中生成。';
+  String get ltNotesInMeetingNotes => '会将本次会话的录音上传到 Audar 云端。笔记会显示在“会议笔记”中。';
 
   @override
   String get ltOpenNotes => '查看笔记';
 
   @override
   String get ltDeleteConfirm => '从历史记录中删除此会话？此操作无法撤销。';
+
+  @override
+  String get ltDeleteKeepsMeeting => '“会议笔记”中的录音和 AI 笔记会保留，直到你在那里删除它们。';
 
   @override
   String get ltCopied => '已复制';
@@ -1778,6 +1800,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mnOnThisMac => '在这台 Mac 上';
 
   @override
+  String get mnCloudFallback =>
+      '设备端模型尚未就绪，因此本次会议使用 Audar 云端。音频会发送给 Audar 进行转写。';
+
+  @override
   String get mnSpeakersLoading => '正在准备说话人标注，稍后每行都会显示说话人。';
 
   @override
@@ -2275,6 +2301,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get floatBarThinking => '思考中…';
 
   @override
+  String floatBarViaCloud(String status) {
+    return '$status · Audar 雲端';
+  }
+
+  @override
   String get floatBarInserted => '已插入';
 
   @override
@@ -2755,6 +2786,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get homeEngineLocal => '在這台 Mac 上聽寫';
 
   @override
+  String get homeEngineFallback => '透過 Audar 雲端聽寫（模型尚未就緒）';
+
+  @override
   String get homeRecentDictations => '最近的聽寫';
 
   @override
@@ -2822,6 +2856,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnImportDesc => '音訊或影片檔案';
+
+  @override
+  String get mnImportCloudTitle => '將此檔案上傳到 Audar 雲端？';
+
+  @override
+  String mnImportCloudMessage(String name) {
+    return '「$name」將被上傳以進行轉寫。即使選擇了「在這台 Mac 上」，匯入的檔案也一律使用 Audar 雲端。';
+  }
+
+  @override
+  String get mnImportCloudConfirm => '上傳';
 
   @override
   String get mnNotes => '筆記';
@@ -3341,13 +3386,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ltNotesUploading => '正在上傳錄音以產生 AI 筆記…';
 
   @override
-  String get ltNotesInMeetingNotes => 'AI 筆記在「會議筆記」中產生。';
+  String get ltNotesInMeetingNotes => '會將本次會話的錄音上傳到 Audar 雲端。筆記會顯示在「會議筆記」中。';
 
   @override
   String get ltOpenNotes => '查看筆記';
 
   @override
   String get ltDeleteConfirm => '從歷史紀錄中刪除此會話？此操作無法復原。';
+
+  @override
+  String get ltDeleteKeepsMeeting => '「會議筆記」中的錄音和 AI 筆記會保留，直到你在那裡刪除它們。';
 
   @override
   String get ltCopied => '已複製';
@@ -4014,6 +4062,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mnOnThisMac => '在這台 Mac 上';
+
+  @override
+  String get mnCloudFallback =>
+      '裝置端模型尚未就緒，因此本次會議使用 Audar 雲端。音訊會傳送給 Audar 進行轉寫。';
 
   @override
   String get mnSpeakersLoading => '正在準備說話人標註，稍後每行都會顯示說話人。';

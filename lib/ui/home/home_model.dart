@@ -27,7 +27,11 @@ class HomeModel extends ChangeNotifier {
     required this.hotkeys,
     required this.settings,
     this.shortcutActive,
+    this.cloudFallback,
+    this.engine,
   }) {
+    _fallback = usesCloudFallback;
+    engine?.addListener(_onEngine);
     _phase = dictation.value.phase;
     _historyLength = dictation.history.length;
     dictation.addListener(_onDictation);
@@ -44,6 +48,13 @@ class HomeModel extends ChangeNotifier {
 
   /// Whether the global hotkey tap is running; null where there is no tap.
   final ValueListenable<bool>? shortcutActive;
+
+  /// Whether dictation goes to Audar Cloud although "On this Mac" is chosen.
+  final bool Function()? cloudFallback;
+
+  /// Notifies when the on-device model's state changes.
+  final Listenable? engine;
+  bool _fallback = false;
 
   static const dictationFeatureId = 'dictation';
 
@@ -73,8 +84,10 @@ class HomeModel extends ChangeNotifier {
     return label.isEmpty ? id : label;
   }
 
-  /// Whether dictation is set to run on this Mac rather than Audar Cloud.
-  bool get onDevice => settings.speechEngine == 'edge';
+  bool get usesCloudFallback => cloudFallback?.call() ?? false;
+
+  /// Whether dictation runs on this Mac rather than Audar Cloud.
+  bool get onDevice => settings.speechEngine == 'edge' && !usesCloudFallback;
 
   List<({String text, DateTime at})> get recent =>
       dictation.history.take(recentLimit).toList(growable: false);
@@ -112,6 +125,14 @@ class HomeModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The model also notifies on every download step; only a change of engine
+  /// matters here.
+  void _onEngine() {
+    if (usesCloudFallback == _fallback) return;
+    _fallback = usesCloudFallback;
+    notifyListeners();
+  }
+
   void _onDictation() {
     final s = dictation.value;
     final history = dictation.history.length;
@@ -135,6 +156,7 @@ class HomeModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    engine?.removeListener(_onEngine);
     dictation.removeListener(_onDictation);
     settings.removeListener(notifyListeners);
     shortcutActive?.removeListener(notifyListeners);

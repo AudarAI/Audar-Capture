@@ -37,6 +37,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get floatBarThinking => 'Thinking…';
 
   @override
+  String floatBarViaCloud(String status) {
+    return '$status · Audar Cloud';
+  }
+
+  @override
   String get floatBarInserted => 'Inserted';
 
   @override
@@ -533,6 +538,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEngineLocal => 'Dictation on this Mac';
 
   @override
+  String get homeEngineFallback =>
+      'Dictation via Audar Cloud (model not ready)';
+
+  @override
   String get homeRecentDictations => 'Recent dictations';
 
   @override
@@ -603,6 +612,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnImportDesc => 'Audio or video files';
+
+  @override
+  String get mnImportCloudTitle => 'Upload this file to Audar Cloud?';
+
+  @override
+  String mnImportCloudMessage(String name) {
+    return '“$name” will be uploaded to be transcribed. Imported files always use Audar Cloud, even when On this Mac is selected.';
+  }
+
+  @override
+  String get mnImportCloudConfirm => 'Upload';
 
   @override
   String get mnNotes => 'Notes';
@@ -1155,7 +1175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ltNotesInMeetingNotes =>
-      'AI notes are generated in Meeting Notes.';
+      'Uploads this session\'s recording to Audar Cloud. The notes appear in Meeting Notes.';
 
   @override
   String get ltOpenNotes => 'Open notes';
@@ -1163,6 +1183,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ltDeleteConfirm =>
       'Delete this session from History? This action cannot be undone.';
+
+  @override
+  String get ltDeleteKeepsMeeting =>
+      'The recording and AI notes in Meeting Notes are kept until you delete them there.';
 
   @override
   String get ltCopied => 'Copied';
@@ -1860,6 +1884,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mnOnThisMac => 'On this Mac';
+
+  @override
+  String get mnCloudFallback =>
+      'The on-device model isn\'t ready, so this meeting uses Audar Cloud. Its audio is sent to Audar to be transcribed.';
 
   @override
   String get mnSpeakersLoading =>

@@ -103,7 +103,14 @@ class FloatBar extends StatelessWidget {
 }
 
 /// Status text of the capsule (also used by the native one over other apps).
-String floatBarLabel(AppLocalizations l, DictationStatus status) =>
+/// It names Audar Cloud while audio goes there in place of the chosen
+/// on-device engine.
+String floatBarLabel(AppLocalizations l, DictationStatus status) {
+  final label = _phaseLabel(l, status);
+  return status.cloudFallback ? l.floatBarViaCloud(label) : label;
+}
+
+String _phaseLabel(AppLocalizations l, DictationStatus status) =>
     switch (status.phase) {
       DictationPhase.idle => l.floatBarReady,
       DictationPhase.opening => l.floatBarOpening,

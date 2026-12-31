@@ -449,7 +449,12 @@ class _ModelCard extends StatelessWidget {
           ),
           child: _body(context, l, c),
         ),
-        if (installed) ..._options(context, l),
+        if (installed) _quality(l),
+        // Also while the model is missing or installing: that is when the
+        // fallback applies.
+        if (installed || settings.speechEngine == 'edge') _fallback(l),
+        if (installed)
+          _TryIt(settings: settings, edge: edge, fileDialogs: fileDialogs),
         if (installed) _footer(context, l, c),
       ],
     );
@@ -519,29 +524,27 @@ class _ModelCard extends StatelessWidget {
     unawaited(edge.install());
   }
 
-  List<Widget> _options(BuildContext context, AppLocalizations l) => [
-    SettingsRow(
-      title: l.edgeQuality,
-      description: l.edgeQualityHint,
-      control: SegmentedPills<String>(
-        key: const Key('edge-quality'),
-        segments: [('best', l.edgeQualityBest), ('fast', l.edgeQualityFast)],
-        selected: settings.edgeQuality,
-        onChanged: (v) => settings.edgeQuality = v,
-      ),
+  Widget _quality(AppLocalizations l) => SettingsRow(
+    title: l.edgeQuality,
+    description: l.edgeQualityHint,
+    control: SegmentedPills<String>(
+      key: const Key('edge-quality'),
+      segments: [('best', l.edgeQualityBest), ('fast', l.edgeQualityFast)],
+      selected: settings.edgeQuality,
+      onChanged: (v) => settings.edgeQuality = v,
     ),
-    SettingsRow(
-      key: const Key('edge-fallback'),
-      title: l.edgeFallback,
-      description: l.edgeFallbackHint,
-      onTap: () => settings.edgeCloudFallback = !settings.edgeCloudFallback,
-      control: AudarSwitch(
-        value: settings.edgeCloudFallback,
-        onChanged: (v) => settings.edgeCloudFallback = v,
-      ),
+  );
+
+  Widget _fallback(AppLocalizations l) => SettingsRow(
+    key: const Key('edge-fallback'),
+    title: l.edgeFallback,
+    description: l.edgeFallbackHint,
+    onTap: () => settings.edgeCloudFallback = !settings.edgeCloudFallback,
+    control: AudarSwitch(
+      value: settings.edgeCloudFallback,
+      onChanged: (v) => settings.edgeCloudFallback = v,
     ),
-    _TryIt(settings: settings, edge: edge, fileDialogs: fileDialogs),
-  ];
+  );
 
   Widget _footer(BuildContext context, AppLocalizations l, AudarColors c) {
     final snap = edge.installed!;

@@ -179,6 +179,25 @@ void main() {
     await finish(tester, s);
   });
 
+  testWidgets('the fallback switch shows while the model is missing', (
+    tester,
+  ) async {
+    final s = await pumpSettings(tester, fakeEdgeManager(root));
+    final fallback = find.byKey(const Key('edge-fallback'));
+    expect(fallback, findsNothing, reason: 'no effect with Audar Cloud');
+
+    s.settings
+      ..speechEngine = 'edge'
+      ..edgeCloudFallback = true;
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    await tester.tap(fallback);
+    await tester.pumpAndSettle();
+    expect(s.settings.edgeCloudFallback, isFalse);
+    await finish(tester, s);
+  });
+
   testWidgets('an Intel Mac sees why On this Mac is unavailable', (
     tester,
   ) async {

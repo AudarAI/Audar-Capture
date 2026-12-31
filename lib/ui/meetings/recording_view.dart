@@ -482,6 +482,13 @@ class _TranscriptPanelState extends State<_TranscriptPanel> {
           final r = widget.recorder;
           final onDevice = r.isOnDevice;
           final notices = <(String, Color, Key, Widget?)>[
+            if (r.usesCloudFallback)
+              (
+                l.mnCloudFallback,
+                c.warn,
+                const Key('cloud-fallback-notice'),
+                null,
+              ),
             if (t.status == LiveStatus.reconnecting)
               (
                 onDevice ? l.edgeErrServer : l.mnLiveNetwork,
