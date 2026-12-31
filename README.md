@@ -137,9 +137,8 @@ Follow [release milestones](https://github.com/AudarAI/Audar-Capture/milestones)
 
 ## License
 
-Audar Capture is intended to be released under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The licence will be added before
-the first public release. Until a `LICENSE` file is present, no licence is granted.
+Audar Capture’s original code is licensed under the [Apache License 2.0](LICENSE).
+Third-party components retain their own licences. The licence does not grant trademark rights.
 
 - Dart packages are used under their own licences; see `pubspec.yaml` and `pubspec.lock`.
 - The platform runner files in `macos/`, `windows/` and `linux/` come from the Flutter project

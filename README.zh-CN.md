@@ -54,6 +54,6 @@
 
 ## 许可
 
-项目计划采用 Apache 2.0 许可证。在加入 LICENSE 文件之前，项目尚未授予许可。详见[许可和第三方声明](README.md#license)。
+Audar Capture 的原创代码采用 [Apache 2.0 许可证](LICENSE)。详见[许可和第三方声明](README.md#license)。
 
 由 [AudarAI](https://audarai.com) 开发。
