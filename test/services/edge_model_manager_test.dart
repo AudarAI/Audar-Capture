@@ -5,7 +5,9 @@ import 'package:audar/services/edge/edge_hub.dart';
 import 'package:audar/services/edge/edge_model_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/eventually.dart';
 import '../support/fake_edge.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory root;
@@ -26,8 +28,8 @@ void main() {
     rt = FakeEdgeRuntime(Directory('${root.path}/runtime'));
     FakeEdgeServer.starts = FakeEdgeServer.stops = 0;
   });
-  tearDown(() {
-    if (root.existsSync()) root.deleteSync(recursive: true);
+  tearDown(() async {
+    if (root.existsSync()) await deleteTempDir(root);
   });
 
   test(
@@ -76,10 +78,10 @@ void main() {
     expect(m.phase, EdgePhase.stopped);
     expect(FakeEdgeServer.starts, 0);
     m.wantRunning = true;
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await eventually(() => m.phase == EdgePhase.ready);
     expect(m.phase, EdgePhase.ready);
     m.wantRunning = false;
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await eventually(() => m.phase == EdgePhase.stopped);
     expect(m.phase, EdgePhase.stopped);
     expect(FakeEdgeServer.stops, 1);
   });
@@ -91,7 +93,7 @@ void main() {
       await m.init();
       hub.gate = Completer();
       final f = m.install();
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await eventually(() => m.phase == EdgePhase.downloading);
       expect(m.phase, EdgePhase.downloading);
       m.pause();
       await f;
@@ -112,7 +114,7 @@ void main() {
     await m.init();
     hub.gate = Completer();
     final f = m.install();
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await eventually(() => m.phase == EdgePhase.downloading);
     await m.cancelInstall();
     await f;
     expect(m.phase, EdgePhase.notInstalled);

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:audar/core/log/logger.dart';
 import 'package:audar/platform/mic_capture.dart';
 
+import '../support/test_home.dart';
+
 void main() {
   test('records are formatted with level, tag and error', () {
     final r = LogRecord(
@@ -38,7 +40,7 @@ void main() {
 
   test('FileLogSink appends lines and rotates past maxBytes', () async {
     final dir = await Directory.systemTemp.createTemp('audar-log');
-    addTearDown(() => dir.delete(recursive: true));
+    addTearDown(() => deleteTempDir(dir));
     final sink = FileLogSink(dir, maxBytes: 200);
     for (var i = 0; i < 10; i++) {
       sink.write(

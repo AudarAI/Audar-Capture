@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_audar_server.dart';
 import '../../support/fake_meetings.dart';
+import '../../support/test_home.dart';
 
 /// An on-device transcriber that writes one line when it stops.
 class FakeOnDevice extends ValueNotifier<LiveTranscript>
@@ -128,7 +129,7 @@ void main() {
 
   tearDown(() async {
     recorder.dispose();
-    await dir.delete(recursive: true);
+    await deleteTempDir(dir);
   });
 
   List<int> wavSamples(Uint8List wav) =>

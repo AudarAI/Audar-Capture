@@ -7,7 +7,9 @@ import 'package:audar/services/edge/edge_model_manager.dart';
 import 'package:audar/services/edge/speaker_model_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/eventually.dart';
 import '../../support/fake_edge.dart';
+import '../../support/test_home.dart';
 
 void main() {
   late Directory root;
@@ -45,7 +47,7 @@ void main() {
 
   tearDown(() async {
     edge.dispose();
-    if (await root.exists()) await root.delete(recursive: true);
+    if (await root.exists()) await deleteTempDir(root);
   });
 
   /// The speech model's install leaves its runtime's interpreter in place.
@@ -198,12 +200,6 @@ void main() {
       return m;
     }
 
-    Future<void> until(bool Function() ok) async {
-      for (var i = 0; i < 100 && !ok(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      }
-    }
-
     tearDown(() => service.closeAll());
 
     test(
@@ -211,7 +207,7 @@ void main() {
       () async {
         final m = await installed();
         m.keepWarm(true);
-        await until(() => m.phase == SpeakerPhase.running);
+        await eventually(() => m.phase == SpeakerPhase.running);
         expect(m.phase, SpeakerPhase.running);
         expect(service.starts, 1);
 
@@ -223,7 +219,7 @@ void main() {
         );
 
         m.keepWarm(false);
-        await until(() => service.kills == 1);
+        await eventually(() => service.kills == 1);
         expect(
           service.kills,
           1,
@@ -237,7 +233,7 @@ void main() {
       final m = await installed();
       m.keepWarm(true);
       m.keepWarm(true);
-      await until(() => m.phase == SpeakerPhase.running);
+      await eventually(() => m.phase == SpeakerPhase.running);
       expect(service.starts, 1);
       m.keepWarm(false);
       m.dispose();

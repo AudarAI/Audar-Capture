@@ -9,6 +9,7 @@ import 'package:audar/services/live_translate/lt_models.dart';
 import 'package:audar/services/meetings/meeting_drafts.dart';
 import 'package:audar/services/stt/audar_stt_session.dart';
 
+import '../support/eventually.dart';
 import '../support/fake_audar_server.dart';
 import '../support/fake_meetings.dart';
 import '../support/test_home.dart';
@@ -240,7 +241,9 @@ void main() {
         });
         await settle();
         await session.end(notes: true, notesLanguage: 'zh');
-        await settle();
+        await eventually(
+          () => notes.isNotEmpty && session.notesUploading.isEmpty,
+        );
         final d = notes.single;
         expect(d.notesLanguage, 'zh');
         expect(d.error, 'pending');
@@ -278,12 +281,12 @@ void main() {
       });
       await settle();
       now = now.add(const Duration(seconds: 31));
-      await settle();
+      await eventually(() => session.autoEndRemaining != null);
       expect(session.autoEndRemaining, isNotNull);
       final stopped = session.autoStopped.first;
       now = now.add(const Duration(seconds: 61));
       await stopped;
-      await settle();
+      await eventually(() => !session.isActive && history.records.isNotEmpty);
       expect(session.isActive, isFalse);
       expect(history.records.single.rows.single.text, 'Anyone there?');
     });

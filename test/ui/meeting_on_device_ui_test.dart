@@ -62,7 +62,7 @@ void main() {
   late Directory dir;
 
   setUp(() => dir = Directory.systemTemp.createTempSync('audar-on-device-ui-'));
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   group('recording on this Mac', () {
     late MeetingRecorder recorder;
@@ -287,7 +287,7 @@ void main() {
         clock: () => tester.binding.clock.now(),
       );
       // The store reads its folder with real file I/O.
-      for (var i = 0; i < 200 && !services.localMeetings.loaded; i++) {
+      for (var i = 0; i < 1000 && !services.localMeetings.loaded; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 5)),
         );

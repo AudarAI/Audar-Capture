@@ -7,6 +7,8 @@ import 'package:audar/services/stt/edge_stt_session.dart';
 import 'package:audar/services/stt/recognition_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/eventually.dart';
+
 /// Answers `/v1/audio/transcriptions` like the model's server.
 class _FakeModel {
   late HttpServer server;
@@ -119,6 +121,7 @@ void main() {
       s.sendAudio(_pcm(0.5));
       await Future<void>.delayed(const Duration(milliseconds: 30));
     }
+    await eventually(() => partials.isNotEmpty);
     final r = await s.commitAndWait();
     expect(partials, isNotEmpty);
     expect(partials.first, 'partial');
@@ -219,7 +222,7 @@ void main() {
     await s.start({});
     s.sendAudio(_pcm(1));
     final f = s.commitAndWait();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await eventually(() => model.requests.isNotEmpty);
     await s.cancel();
     await expectLater(f, throwsA(isA<SttError>()));
   });

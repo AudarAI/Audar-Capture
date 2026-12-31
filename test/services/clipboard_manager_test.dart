@@ -11,6 +11,7 @@ import 'package:audar/services/clipboard/clip_store.dart';
 import 'package:audar/services/clipboard/clipboard_manager.dart';
 
 import '../support/fake_clipboard.dart';
+import '../support/test_home.dart';
 
 void main() {
   late Directory dir;
@@ -21,7 +22,7 @@ void main() {
     dir = Directory.systemTemp.createTempSync('audar-clip-');
     now = DateTime.utc(2026, 10, 23, 12);
   });
-  tearDown(() => dir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   group('ClipStore', () {
     ClipMeta add(ClipStore s, String text, {String type = 'text'}) {

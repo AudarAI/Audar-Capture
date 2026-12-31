@@ -5,6 +5,8 @@ import 'package:audar/services/edge/edge_hub.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/test_home.dart';
+
 /// A stand-in for the Hub: the revision API, `resolve` with a redirect to a
 /// "CDN" that honours Range.
 class _FakeHub {
@@ -95,7 +97,7 @@ class _FakeHub {
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('edge-hub'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(tmp));
 
   final weights = List<int>.generate(300000, (i) => (i * 7) % 251);
   final files = {

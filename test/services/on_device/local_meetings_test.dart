@@ -8,13 +8,16 @@ import 'package:audar/services/meetings/meeting_models.dart';
 import 'package:audar/services/meetings/on_device/meeting_polisher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/eventually.dart';
+import '../../support/test_home.dart';
+
 void main() {
   late Directory dir;
 
   setUp(
     () async => dir = await Directory.systemTemp.createTemp('audar-local-'),
   );
-  tearDown(() async => dir.delete(recursive: true));
+  tearDown(() => deleteTempDir(dir));
 
   /// A 16 kHz WAV of [seconds] where sample i has value i % 1000.
   Future<void> writeWav(File f, double seconds, {bool header = true}) async {
@@ -207,7 +210,7 @@ void main() {
           LocalSegment(startMs: 2000, endMs: 2600, text: 'two'),
         ]);
         final p = make()..start();
-        await settle();
+        await eventually(() => store.byId(m.id)!.unpolished == 0);
         expect(asked, [1000 + 320, 600 + 320]);
         final r = store.byId(m.id)!;
         expect(r.segments.map((s) => s.text), ['polished 1', 'polished 2']);
@@ -233,7 +236,7 @@ void main() {
         expect(asked, isEmpty);
         enabled = true;
         p.poke();
-        await settle();
+        await eventually(() => store.byId(m.id)!.unpolished == 0);
         expect(store.byId(m.id)!.segments.single.polished, isTrue);
         p.dispose();
       },
@@ -246,7 +249,7 @@ void main() {
       ]);
       answers = {0: '', 1: ''};
       final p = make()..start();
-      await settle();
+      await eventually(() => store.byId(m.id)!.unpolished == 0);
       final r = store.byId(m.id)!;
       expect(r.segments.single.text, 'kept');
       expect(r.segments.single.polished, isTrue);
@@ -261,7 +264,8 @@ void main() {
         ]);
         failWith = StateError('model gone');
         final p = make()..start();
-        await settle();
+        await eventually(() => asked.length >= 2);
+        await settle(); // it must not try a third time
         expect(asked.length, 2);
         expect(store.byId(m.id)!.segments.single.polished, isFalse);
         p.dispose();
