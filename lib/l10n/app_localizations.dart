@@ -153,6 +153,12 @@ abstract class AppLocalizations {
   /// **'Thinking…'**
   String get floatBarThinking;
 
+  /// No description provided for @floatBarViaCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'{status} · Audar Cloud'**
+  String floatBarViaCloud(String status);
+
   /// No description provided for @floatBarInserted.
   ///
   /// In en, this message translates to:
@@ -1035,6 +1041,12 @@ abstract class AppLocalizations {
   /// **'Dictation on this Mac'**
   String get homeEngineLocal;
 
+  /// No description provided for @homeEngineFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation via Audar Cloud (model not ready)'**
+  String get homeEngineFallback;
+
   /// No description provided for @homeRecentDictations.
   ///
   /// In en, this message translates to:
@@ -1172,6 +1184,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio or video files'**
   String get mnImportDesc;
+
+  /// No description provided for @mnImportCloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload this file to Audar Cloud?'**
+  String get mnImportCloudTitle;
+
+  /// No description provided for @mnImportCloudMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be uploaded to be transcribed. Imported files always use Audar Cloud, even when On this Mac is selected.'**
+  String mnImportCloudMessage(String name);
+
+  /// No description provided for @mnImportCloudConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get mnImportCloudConfirm;
 
   /// No description provided for @mnNotes.
   ///
@@ -2178,7 +2208,7 @@ abstract class AppLocalizations {
   /// No description provided for @ltNotesInMeetingNotes.
   ///
   /// In en, this message translates to:
-  /// **'AI notes are generated in Meeting Notes.'**
+  /// **'Uploads this session\'s recording to Audar Cloud. The notes appear in Meeting Notes.'**
   String get ltNotesInMeetingNotes;
 
   /// No description provided for @ltOpenNotes.
@@ -2192,6 +2222,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this session from History? This action cannot be undone.'**
   String get ltDeleteConfirm;
+
+  /// No description provided for @ltDeleteKeepsMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording and AI notes in Meeting Notes are kept until you delete them there.'**
+  String get ltDeleteKeepsMeeting;
 
   /// No description provided for @ltCopied.
   ///
@@ -3410,6 +3446,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this Mac'**
   String get mnOnThisMac;
+
+  /// No description provided for @mnCloudFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model isn\'t ready, so this meeting uses Audar Cloud. Its audio is sent to Audar to be transcribed.'**
+  String get mnCloudFallback;
 
   /// No description provided for @mnSpeakersLoading.
   ///

@@ -31,6 +31,7 @@ class DictationStatus {
     this.partial = '',
     this.text,
     this.error,
+    this.cloudFallback = false,
   });
 
   final DictationPhase phase;
@@ -39,6 +40,10 @@ class DictationStatus {
   final String partial;
   final String? text;
   final ErrorResponse? error;
+
+  /// "On this Mac" is chosen, but this utterance goes to Audar Cloud. Set
+  /// while it is captured and recognised.
+  final bool cloudFallback;
 
   DictationStatus copyWith({
     DictationPhase? phase,
@@ -51,6 +56,7 @@ class DictationStatus {
     partial: partial ?? this.partial,
     text: text,
     error: error,
+    cloudFallback: cloudFallback,
   );
 }
 
@@ -86,6 +92,7 @@ class DictationController extends ValueNotifier<DictationStatus> {
     required this.createSession,
     required this.settings,
     required this.contextProvider,
+    this.cloudFallback,
     DateTime Function()? clock,
     String Function()? newSessionId,
     this.settleAfter = const Duration(milliseconds: 2500),
@@ -97,6 +104,10 @@ class DictationController extends ValueNotifier<DictationStatus> {
   final AudioCapture capture;
   final TextInserter inserter;
   final SessionFactory createSession;
+
+  /// Whether [createSession] uses the cloud in place of the on-device engine.
+  /// Read together with it, once per utterance.
+  final bool Function()? cloudFallback;
   DictationSettings Function() settings;
   final Future<Map<String, Object?>> Function() contextProvider;
   final DateTime Function() _clock;
@@ -206,7 +217,11 @@ class DictationController extends ValueNotifier<DictationStatus> {
   // ---------------------------------------------------------------- session
   Future<void> _startRecording(String mode) async {
     _settleTimer?.cancel();
-    value = DictationStatus(phase: DictationPhase.opening, mode: mode);
+    value = DictationStatus(
+      phase: DictationPhase.opening,
+      mode: mode,
+      cloudFallback: cloudFallback?.call() ?? false,
+    );
     final sid = _newSessionId();
     final session = _session = createSession(sid, capture.codec);
     _sessionSink = resultSink;

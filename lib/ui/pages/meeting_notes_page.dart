@@ -168,12 +168,46 @@ class _MeetingNotesPageState extends State<MeetingNotesPage> {
       extensions: importableExtensions,
     );
     if (path == null) return;
+    // With "On this Mac" chosen, an upload is not what people expect.
+    if (widget.services.settings.speechEngine == 'edge' &&
+        !await _confirmUpload(path)) {
+      return;
+    }
+    if (!mounted) return;
     unawaited(
       _list.importFile(
         path,
         notesLanguage: widget.services.settings.meetingNotesLanguage,
       ),
     );
+  }
+
+  Future<bool> _confirmUpload(String path) async {
+    if (!mounted) return false;
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.mnImportCloudTitle),
+        content: SizedBox(
+          width: 360,
+          child: Text(l.mnImportCloudMessage(MeetingImport(path).name)),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('import-cloud-cancel'),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('import-cloud-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.mnImportCloudConfirm),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
   }
 
   Future<bool> _confirm(String message) async {

@@ -90,6 +90,7 @@ class MeetingRecorder extends ChangeNotifier {
     this.recordSystemAudio,
     this.systemAudioAllowed,
     this.onDevice,
+    this.cloudFallback,
     this.onDeviceTranscriber,
     this.local,
     this.onLocalSaved,
@@ -120,6 +121,10 @@ class MeetingRecorder extends ChangeNotifier {
 
   /// Read when a recording starts: transcribe it on this Mac.
   final bool Function()? onDevice;
+
+  /// Whether a meeting started now uses the cloud although the user chose the
+  /// on-device engine.
+  final bool Function()? cloudFallback;
   final OnDeviceTranscriberFactory? onDeviceTranscriber;
   final LocalMeetingStore? local;
 
@@ -186,6 +191,10 @@ class MeetingRecorder extends ChangeNotifier {
   /// The on-device meeting being recorded (its local id), if this one is.
   String? localId;
   bool get isOnDevice => localId != null;
+
+  /// This meeting uses Audar Cloud although "On this Mac" is chosen. Fixed
+  /// when it starts, like the engine.
+  bool usesCloudFallback = false;
 
   SystemAudioState systemAudioState = SystemAudioState.off;
 
@@ -262,6 +271,7 @@ class MeetingRecorder extends ChangeNotifier {
     final store = local, onDeviceLive = onDeviceTranscriber;
     final onDeviceNow =
         (onDevice?.call() ?? false) && store != null && onDeviceLive != null;
+    usesCloudFallback = !onDeviceNow && (cloudFallback?.call() ?? false);
     live?.dispose();
     try {
       if (onDeviceNow) {

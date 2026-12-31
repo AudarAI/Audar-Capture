@@ -98,6 +98,7 @@ class AppServices {
     this.floatBarPresenter,
     this.microphones = const NoMicrophoneDevices(),
     this.dictationOnDevice = _cloud,
+    this.cloudFallback = _cloud,
   });
 
   static bool _cloud() => false;
@@ -182,6 +183,10 @@ class AppServices {
   /// Whether dictation is transcribed on this Mac right now (the on-device
   /// engine) rather than by Audar Cloud. Read per call, like dictation does.
   final bool Function() dictationOnDevice;
+
+  /// Whether "On this Mac" is chosen but audio goes to Audar Cloud right now,
+  /// because the model is not usable and the user allowed the fallback.
+  final bool Function() cloudFallback;
 
   /// Locale the UI should render in right now.
   Locale get appLocale => resolveAppLocale(settings.language, systemLocale);
@@ -293,8 +298,11 @@ class AppServices {
           p != EdgePhase.settingUp;
     }
 
+    bool cloudFallback() => settings.speechEngine == 'edge' && !useEdge();
+
     final dictation = DictationController(
       capture: mic,
+      cloudFallback: cloudFallback,
       // Dictation pastes through the clipboard; that is not a user copy.
       inserter: _UnrecordedInserter(
         inserter ?? FallbackInserter.forCurrentPlatform(),
@@ -473,6 +481,7 @@ class AppServices {
       },
       // Same choice as dictation: Settings › Speech engine.
       onDevice: useEdge,
+      cloudFallback: cloudFallback,
       local: localMeetings,
       onDeviceTranscriber: (onSegment, systemAudioPending) =>
           OnDeviceMeetingTranscriber(
@@ -697,6 +706,7 @@ class AppServices {
       floatBarPresenter: floatBar,
       microphones: microphones ?? RecordMicrophoneDevices(),
       dictationOnDevice: useEdge,
+      cloudFallback: cloudFallback,
     );
   }
 

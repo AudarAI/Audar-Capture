@@ -11,6 +11,14 @@
   "floatBarOpening": "Opening…",
   "floatBarListening": "Listening",
   "floatBarThinking": "Thinking…",
+  "floatBarViaCloud": "{status} · Audar Cloud",
+  "@floatBarViaCloud": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "floatBarInserted": "Inserted",
   "floatBarCopied": "Copied – paste where you need it",
   "floatBarCancelled": "Cancelled",
@@ -186,6 +194,7 @@
   "homeInputDefault": "System default microphone",
   "homeEngineCloud": "Dictation via Audar Cloud",
   "homeEngineLocal": "Dictation on this Mac",
+  "homeEngineFallback": "Dictation via Audar Cloud (model not ready)",
   "homeRecentDictations": "Recent dictations",
   "homeEmptyTitle": "No dictations yet",
   "homeEmptyHint": "Try a short practice dictation to see how it works.",
@@ -210,6 +219,16 @@
   "mnNewNoteDesc": "Record your meeting",
   "mnImport": "Import File",
   "mnImportDesc": "Audio or video files",
+  "mnImportCloudTitle": "Upload this file to Audar Cloud?",
+  "mnImportCloudMessage": "“{name}” will be uploaded to be transcribed. Imported files always use Audar Cloud, even when On this Mac is selected.",
+  "@mnImportCloudMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mnImportCloudConfirm": "Upload",
   "mnNotes": "Notes",
   "mnSearchPlaceholder": "Search Notes...",
   "mnNoMatchingNotes": "No notes match your search",
@@ -385,9 +404,10 @@
   "ltKeepTranslating": "Keep translating",
   "ltOpenApp": "Open the app",
   "ltNotesUploading": "Uploading the recording for AI notes…",
-  "ltNotesInMeetingNotes": "AI notes are generated in Meeting Notes.",
+  "ltNotesInMeetingNotes": "Uploads this session's recording to Audar Cloud. The notes appear in Meeting Notes.",
   "ltOpenNotes": "Open notes",
   "ltDeleteConfirm": "Delete this session from History? This action cannot be undone.",
+  "ltDeleteKeepsMeeting": "The recording and AI notes in Meeting Notes are kept until you delete them there.",
   "ltCopied": "Copied",
   "ltBlockedByMeeting": "A meeting is being recorded. End it before starting Live Translation.",
   "mnBlockedByLiveTranslation": "Live Translation is running. End it before recording a meeting.",
@@ -619,6 +639,7 @@
   "mnSpeakerYou": "You",
   "mnSpeakerOthers": "Others",
   "mnOnThisMac": "On this Mac",
+  "mnCloudFallback": "The on-device model isn't ready, so this meeting uses Audar Cloud. Its audio is sent to Audar to be transcribed.",
   "mnSpeakersLoading": "Getting speaker labels ready. Lines will show who spoke in a moment.",
   "mnSpeakersFallback": "Speaker labels aren't available for this meeting, so lines show You or Others.",
   "mnSpeakersNotInstalled": "Lines show You or Others. To tell everyone apart, add speaker labels in Settings › Speech engine.",

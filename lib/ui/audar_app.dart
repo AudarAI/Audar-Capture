@@ -110,6 +110,8 @@ class _HomeShellState extends State<HomeShell> {
     hotkeys: widget.services.hotkeys,
     settings: widget.services.settings,
     shortcutActive: widget.services.globalHotkeys?.active,
+    cloudFallback: widget.services.cloudFallback,
+    engine: widget.services.edge,
   );
 
   /// Home's New meeting / Import file, taken by Meeting Notes when it opens.

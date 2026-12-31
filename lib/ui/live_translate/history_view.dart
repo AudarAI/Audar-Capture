@@ -155,11 +155,21 @@ class LtHistoryDetail extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final l = AppLocalizations.of(context);
     final c = AudarColors.of(context);
+    // Its recording became a meeting of its own (or is becoming one).
+    final hasMeeting = history.byId(id)?.meetingId != null || uploading(id);
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l.mnDeleteConfirmTitle),
-        content: SizedBox(width: 360, child: Text(l.ltDeleteConfirm)),
+        content: SizedBox(
+          width: 360,
+          child: Text(
+            [
+              l.ltDeleteConfirm,
+              if (hasMeeting) l.ltDeleteKeepsMeeting,
+            ].join('\n\n'),
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),

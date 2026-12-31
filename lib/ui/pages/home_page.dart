@@ -119,7 +119,11 @@ class HomePage extends StatelessWidget {
         controller: model.dictation,
         keyLabel: keyLabel,
         input: model.microphoneLabel ?? l.homeInputDefault,
-        engine: model.onDevice ? l.homeEngineLocal : l.homeEngineCloud,
+        engine: model.onDevice
+            ? l.homeEngineLocal
+            : model.usesCloudFallback
+            ? l.homeEngineFallback
+            : l.homeEngineCloud,
         onDevice: model.onDevice,
         compact: compact,
         onOpenShortcuts: onOpenShortcuts,
