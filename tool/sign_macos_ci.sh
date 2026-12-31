@@ -33,7 +33,7 @@ codesign --verify --deep --strict --verbose=2 "$app"
 codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx "TeamIdentifier=$APPLE_TEAM_ID"
 [[ $(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist") == com.audarai.audar ]]
 [[ $(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist") == "$VERSION" ]]
-lipo -verify_arch arm64 "$app/Contents/MacOS/Audar Capture"
+lipo "$app/Contents/MacOS/Audar Capture" -verify_arch arm64
 hdiutil detach "$mnt"
 mkdir -p signed
 mv "$dmg" "signed/Audar-Capture-$VERSION-macos-arm64.dmg"

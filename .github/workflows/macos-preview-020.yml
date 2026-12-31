@@ -12,8 +12,28 @@ env:
   DMG: Audar-Capture-0.2.0-macos-arm64.dmg
   GH_REPO: AudarAI/Audar-Capture
 jobs:
+  recover:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'AudarAI/Audar-Capture'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      - name: Reuse the exact unsigned v0.2.0 build from run 52994109825
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/18340954227/zip" > artifact.zip
+          echo 'd1fe9907f089fd3aa4e963196e41893697a38e9932752daaf044da81df09d650  artifact.zip' | sha256sum -c -
+          unzip artifact.zip app.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: unsigned-020
+          path: app.zip
+          retention-days: 7
+          if-no-files-found: error
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'AudarAI/Audar-Capture'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'AudarAI/Audar-Capture'
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -36,7 +56,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
   sign:
-    needs: build
+    needs: [build, recover]
+    if: >-
+      !cancelled() && (needs.build.result == 'success' || needs.recover.result == 'success')
     environment: macos-signing
     runs-on: macos-26
     timeout-minutes: 180
@@ -46,11 +68,12 @@ jobs:
           name: unsigned-020
       - name: Check bundle and pinned entitlements
         run: |
+          set -ex
           ditto -x -k app.zip stage
           app="stage/Audar Capture.app"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.audarai.audar
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 0.2.0
-          lipo -verify_arch arm64 "$app/Contents/MacOS/Audar Capture"
+          lipo "$app/Contents/MacOS/Audar Capture" -verify_arch arm64
           curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$SOURCE/macos/Runner/Release.entitlements" > Release.entitlements
           echo "12f439a5abeadcaeb8d68064ca4ec818f5fda8ddbde4938413aabe6b4942c5bd  Release.entitlements" | shasum -a 256 -c -
       - name: Sign with Developer ID and submit to Apple
@@ -72,7 +95,7 @@ jobs:
           security create-keychain -p "$pass" "$key"
           security unlock-keychain -p "$pass" "$key"
           security set-keychain-settings -lut 12000 "$key"
-          security list-keychains -d user -s "$key" "$HOME/Library/Keychains/login.keychain-db"
+          security list-keychains -d user -s "$key"
           (umask 077; printf %s "$P12" | base64 -D > "$cert")
           security import "$cert" -k "$key" -P "$PASSWORD" -T /usr/bin/codesign
           rm -f "$cert"
@@ -109,7 +132,7 @@ jobs:
           codesign --verify --deep --strict "$app"
           codesign -dv --verbose=4 "$app" 2>&1 | grep -Fx 'TeamIdentifier=H8X9WCQRSB'
           spctl --assess --type execute -v "$app"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/Audar Capture"
+          lipo "$app/Contents/MacOS/Audar Capture" -verify_arch arm64
           shasum -a 256 "$DMG" | tee "$DMG.sha256"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
