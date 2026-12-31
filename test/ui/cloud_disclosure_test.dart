@@ -42,7 +42,8 @@ void main() {
 
   setUp(() {
     home = TestHome();
-    recording = File('${home.root.path}/standup.wav')
+    // The separator a real file dialog returns, so Windows shows the name too.
+    recording = File('${home.root.path}${Platform.pathSeparator}standup.wav')
       ..writeAsBytesSync(List.filled(2048, 0));
     http = meetingsHttp();
     server = FakeAudarServer();
